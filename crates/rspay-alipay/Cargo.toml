@@ -1,0 +1,32 @@
+[package]
+name = "rspay-alipay"
+description = "Alipay (支付宝) channel for rspay — openapi v2 RSA2 signing, payments, refunds and notify verification"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+documentation.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+rspay-core.workspace = true
+chrono.workspace = true
+tokio.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+form_urlencoded.workspace = true
+async-trait.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+axum.workspace = true
+form_urlencoded.workspace = true
+
+[lints]
+workspace = true

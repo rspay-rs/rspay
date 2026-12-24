@@ -1,0 +1,720 @@
+//! Alipay openapi v2 client.
+
+use std::collections::BTreeMap;
+
+use async_trait::async_trait;
+use chrono::{FixedOffset, Utc};
+use rspay_core::{
+  Amount, ChannelError, ClosePaymentRequest, CreatePaymentRequest, CreatePaymentResponse, Error, HttpClient,
+  HttpRequest, NotifyEvent, NotifyRequest, PaymentChannel, PaymentPayload, PaymentQueryResponse,
+  PaymentScene, QueryPaymentRequest, QueryRefundRequest, RefundQueryResponse, RefundRequest, RefundResponse,
+  RefundState, Result, TradeState,
+};
+use serde::de::DeserializeOwned;
+use serde_json::value::RawValue;
+use serde_json::{Value, json};
+
+use crate::config::AlipayConfig;
+use crate::models::{
+  TradeCancelBiz, TradeCancelResponse, TradeCloseBiz, TradeCloseResponse, TradeCreateBiz,
+  TradeCreateResponse, TradeFastpayRefundQueryResponse, TradePageBiz, TradePageRefundBiz,
+  TradePageRefundResponse, TradePrecreateBiz, TradePrecreateResponse, TradeQueryBiz, TradeQueryResponse,
+  TradeRefundBiz, TradeRefundQueryBiz, TradeRefundResponse,
+};
+use crate::sign::{SignType, canonicalize, encode_url_params, sign_params};
+
+/// Alipay API version.
+const API_VERSION: &str = "1.0";
+
+/// Alipay openapi v2 client.
+///
+/// Cloning is cheap: the inner HTTP client and parsed keys are shared.
+#[derive(Clone)]
+pub struct AlipayClient {
+  config: AlipayConfig,
+  http: HttpClient,
+}
+
+impl std::fmt::Debug for AlipayClient {
+  fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    f.debug_struct("AlipayClient")
+      .field("config", &self.config)
+      .finish_non_exhaustive()
+  }
+}
+
+impl AlipayClient {
+  /// Create a client from configuration.
+  pub fn new(config: AlipayConfig) -> Result<Self> {
+    let http = HttpClient::new(config.timeout)?;
+    Ok(Self { config, http })
+  }
+
+  /// Replace the underlying HTTP client (useful for custom proxies / tests).
+  #[must_use]
+  pub fn with_http_client(mut self, http: HttpClient) -> Self {
+    self.http = http;
+    self
+  }
+
+  /// Access the client configuration.
+  pub fn config(&self) -> &AlipayConfig {
+    &self.config
+  }
+
+  // ------------------------------------------------------------------
+  // Generic request plumbing
+  // ------------------------------------------------------------------
+
+  /// Build the signed public request parameters for an API `method` with a
+  /// JSON `biz_content` payload.
+  pub fn build_params(
+    &self,
+    method: &str,
+    biz_content: Option<&Value>,
+    overrides: &BTreeMap<String, String>,
+  ) -> Result<BTreeMap<String, String>> {
+    let mut params = BTreeMap::new();
+    params.insert("app_id".to_string(), self.config.app_id.clone());
+    params.insert("method".to_string(), method.to_string());
+    params.insert("format".to_string(), "JSON".to_string());
+    params.insert("charset".to_string(), self.config.charset.clone());
+    params.insert(
+      "sign_type".to_string(),
+      self.config.sign_type.as_str().to_string(),
+    );
+    params.insert("version".to_string(), API_VERSION.to_string());
+    params.insert("timestamp".to_string(), shanghai_timestamp());
+
+    if let Some(token) = &self.config.app_auth_token {
+      params.insert("app_auth_token".to_string(), token.clone());
+    }
+    if let Some(sn) = &self.config.app_cert_sn {
+      params.insert("app_cert_sn".to_string(), sn.clone());
+    }
+    if let Some(sn) = &self.config.alipay_root_cert_sn {
+      params.insert("alipay_root_cert_sn".to_string(), sn.clone());
+    }
+    if let Some(url) = &self.config.notify_url {
+      params.insert("notify_url".to_string(), url.clone());
+    }
+    if let Some(url) = &self.config.return_url {
+      params.insert("return_url".to_string(), url.clone());
+    }
+    for (key, value) in overrides {
+      if value.is_empty() {
+        params.remove(key);
+      } else {
+        params.insert(key.clone(), value.clone());
+      }
+    }
+    if let Some(biz) = biz_content {
+      params.insert("biz_content".to_string(), serde_json::to_string(biz)?);
+    }
+
+    let sign = sign_params(&self.config.signer, self.config.sign_type, &params)?;
+    params.insert("sign".to_string(), sign);
+    Ok(params)
+  }
+
+  /// Execute a gateway API call and return the parsed response node together
+  /// with the signed request parameters that were sent.
+  ///
+  /// `response_key` is the top-level response node name, e.g.
+  /// `alipay_trade_query_response` (use `error_response` for error payloads).
+  pub async fn execute(
+    &self,
+    method: &str,
+    biz_content: Option<&Value>,
+    overrides: &BTreeMap<String, String>,
+    response_key: &str,
+  ) -> Result<(Value, BTreeMap<String, String>)> {
+    let params = self.build_params(method, biz_content, overrides)?;
+    let body = encode_url_params(&params);
+    let request = HttpRequest::post(&self.config.gateway)
+      .header("content-type", "application/x-www-form-urlencoded;charset=utf-8")
+      .header("accept", "application/json")
+      .body(body.into_bytes());
+    let response = self.http.send(request).await?;
+    if !response.is_success() {
+      return Err(Error::UnexpectedResponse(format!(
+        "alipay gateway returned HTTP {}: {}",
+        response.status,
+        truncate(&response.text(), 512)
+      )));
+    }
+    let text = response.text();
+    let parsed = self.parse_response(&text, response_key)?;
+    Ok((parsed, params))
+  }
+
+  /// Parse and verify a synchronous gateway response body.
+  ///
+  /// Returns the response node (e.g. the value of `alipay_trade_query_response`)
+  /// as a JSON value after verifying its signature and checking the business
+  /// code.
+  fn parse_response(&self, body: &str, response_key: &str) -> Result<Value> {
+    let raw_map: BTreeMap<String, Box<RawValue>> = serde_json::from_str(body)
+      .map_err(|e| Error::UnexpectedResponse(format!("invalid alipay response JSON: {e}: {body}")))?;
+
+    let response_raw = raw_map
+      .get(response_key)
+      .or_else(|| raw_map.get("error_response"))
+      .ok_or_else(|| {
+        Error::UnexpectedResponse(format!(
+          "alipay response missing {response_key}: {}",
+          truncate(body, 512)
+        ))
+      })?;
+    let sign = raw_map.get("sign").map(|v| {
+      let s: String = serde_json::from_str(v.get()).unwrap_or_default();
+      s
+    });
+
+    if self.config.verify_sync_response {
+      if let Some(cert_sn) = raw_map.get("alipay_cert_sn") {
+        let returned: String = serde_json::from_str(cert_sn.get()).unwrap_or_default();
+        if let Some(expected) = &self.config.alipay_cert_sn
+          && !returned.is_empty()
+          && &returned != expected
+        {
+          return Err(Error::signature(format!(
+            "alipay_cert_sn mismatch: response={returned}, configured={expected}"
+          )));
+        }
+      }
+      let sign = sign
+        .as_deref()
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| Error::signature("alipay response missing sign"))?;
+      // Alipay signs the exact raw JSON text of the response node.
+      self
+        .config
+        .verifier
+        .verify(self.config.sign_type.hash(), response_raw.get().as_bytes(), sign)?;
+    }
+
+    let value: Value = serde_json::from_str(response_raw.get())?;
+    if let Some(code) = value.get("code").and_then(Value::as_str)
+      && code != "10000"
+    {
+      return Err(Error::Channel(channel_error_from_value(&value)));
+    }
+    Ok(value)
+  }
+
+  /// Call an endpoint whose response node has a predictable name derived from
+  /// the method (`alipay.trade.query` -> `alipay_trade_query_response`).
+  async fn call<T: DeserializeOwned>(
+    &self,
+    method: &str,
+    biz: &Value,
+    overrides: &BTreeMap<String, String>,
+  ) -> Result<(T, Value)> {
+    let response_key = format!("{}_response", method.replace('.', "_"));
+    let (value, _) = self.execute(method, Some(biz), overrides, &response_key).await?;
+    let typed: T = serde_json::from_value(value.clone())?;
+    Ok((typed, value))
+  }
+
+  // ------------------------------------------------------------------
+  // Business APIs
+  // ------------------------------------------------------------------
+
+  /// `alipay.trade.precreate` — generate a QR code for in-person payment.
+  pub async fn trade_precreate(&self, biz: &TradePrecreateBiz) -> Result<TradePrecreateResponse> {
+    let value = serde_json::to_value(biz)?;
+    let overrides = notify_override(&self.config);
+    let (resp, _) = self
+      .call::<TradePrecreateResponse>("alipay.trade.precreate", &value, &overrides)
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.trade.create` — create a trade and return its `trade_no`.
+  pub async fn trade_create(&self, biz: &TradeCreateBiz) -> Result<TradeCreateResponse> {
+    let value = serde_json::to_value(biz)?;
+    let overrides = notify_override(&self.config);
+    let (resp, _) = self
+      .call::<TradeCreateResponse>("alipay.trade.create", &value, &overrides)
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.trade.query` — query the trade state.
+  pub async fn trade_query(&self, biz: &TradeQueryBiz) -> Result<TradeQueryResponse> {
+    let value = serde_json::to_value(biz)?;
+    let (resp, _) = self
+      .call::<TradeQueryResponse>("alipay.trade.query", &value, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.trade.close` — close an unpaid trade.
+  pub async fn trade_close(&self, biz: &TradeCloseBiz) -> Result<TradeCloseResponse> {
+    let value = serde_json::to_value(biz)?;
+    let (resp, _) = self
+      .call::<TradeCloseResponse>("alipay.trade.close", &value, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.trade.cancel` — cancel (undo) a payment that has not been
+  /// settled, or reverse it after settlement.
+  ///
+  /// Note that Alipay may return `retry_flag = "Y"` with a suggested `action`
+  /// (`close` or `refund`); the response fields are exposed for callers to
+  /// inspect.
+  pub async fn trade_cancel(&self, biz: &TradeCancelBiz) -> Result<TradeCancelResponse> {
+    let value = serde_json::to_value(biz)?;
+    let (resp, _) = self
+      .call::<TradeCancelResponse>("alipay.trade.cancel", &value, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.trade.page.refund` — refund for page-pay / app-pay / wap-pay
+  /// orders that were created before the unified trade API.
+  pub async fn trade_page_refund(&self, biz: &TradePageRefundBiz) -> Result<TradePageRefundResponse> {
+    let value = serde_json::to_value(biz)?;
+    let (resp, _) = self
+      .call::<TradePageRefundResponse>("alipay.trade.page.refund", &value, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.trade.refund` — refund a paid trade.
+  pub async fn trade_refund(&self, biz: &TradeRefundBiz) -> Result<TradeRefundResponse> {
+    let value = serde_json::to_value(biz)?;
+    let (resp, _) = self
+      .call::<TradeRefundResponse>("alipay.trade.refund", &value, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.trade.fastpay.refund.query` — query a refund.
+  pub async fn trade_refund_query(
+    &self,
+    biz: &TradeRefundQueryBiz,
+  ) -> Result<TradeFastpayRefundQueryResponse> {
+    let value = serde_json::to_value(biz)?;
+    let (resp, _) = self
+      .call::<TradeFastpayRefundQueryResponse>("alipay.trade.fastpay.refund.query", &value, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// Build the signed order string for `alipay.trade.app.pay`.
+  pub fn trade_app_pay(&self, biz: &TradePageBiz) -> Result<String> {
+    let mut biz = biz.clone();
+    biz.product_code = "QUICK_MSECURITY_PAY".to_string();
+    let value = serde_json::to_value(&biz)?;
+    let overrides = notify_override(&self.config);
+    let params = self.build_params("alipay.trade.app.pay", Some(&value), &overrides)?;
+    Ok(encode_url_params(&params))
+  }
+
+  /// Build the redirect URL for `alipay.trade.wap.pay` (mobile H5).
+  pub fn trade_wap_pay(&self, biz: &TradePageBiz) -> Result<String> {
+    let mut biz = biz.clone();
+    biz.product_code = "QUICK_WAP_WAY".to_string();
+    let value = serde_json::to_value(&biz)?;
+    self.build_redirect_url("alipay.trade.wap.pay", &value, &notify_override(&self.config))
+  }
+
+  /// Build the redirect URL for `alipay.trade.page.pay` (desktop page).
+  pub fn trade_page_pay(&self, biz: &TradePageBiz) -> Result<String> {
+    let mut biz = biz.clone();
+    biz.product_code = "FAST_INSTANT_TRADE_PAY".to_string();
+    let value = serde_json::to_value(&biz)?;
+    self.build_redirect_url("alipay.trade.page.pay", &value, &notify_override(&self.config))
+  }
+
+  fn build_redirect_url(
+    &self,
+    method: &str,
+    biz: &Value,
+    overrides: &BTreeMap<String, String>,
+  ) -> Result<String> {
+    let params = self.build_params(method, Some(biz), overrides)?;
+    let query = encode_url_params(&params);
+    let separator = if self.config.gateway.contains('?') {
+      '&'
+    } else {
+      '?'
+    };
+    Ok(format!("{}{separator}{query}", self.config.gateway))
+  }
+
+  // ------------------------------------------------------------------
+  // Notify handling
+  // ------------------------------------------------------------------
+
+  /// Verify an asynchronous notification body (form-urlencoded) and return
+  /// the decoded parameters.
+  ///
+  /// Both `sign` and `sign_type` are excluded from the signing content, as
+  /// required by Alipay.
+  pub fn verify_notify_params(&self, body: &[u8]) -> Result<BTreeMap<String, String>> {
+    let mut params = BTreeMap::new();
+    for (key, value) in form_urlencoded::parse(body) {
+      params.insert(key.into_owned(), value.into_owned());
+    }
+    let sign = params
+      .get("sign")
+      .cloned()
+      .filter(|s| !s.is_empty())
+      .ok_or_else(|| Error::signature("alipay notify missing sign parameter"))?;
+    let sign_type = match params.get("sign_type") {
+      Some(value) if !value.is_empty() => SignType::parse(value)?,
+      _ => self.config.sign_type,
+    };
+    let mut sign_params_map = params.clone();
+    sign_params_map.remove("sign");
+    sign_params_map.remove("sign_type");
+    let content = canonicalize(&sign_params_map);
+    self
+      .config
+      .verifier
+      .verify(sign_type.hash(), content.as_bytes(), &sign)?;
+    Ok(params)
+  }
+
+  /// Verify a notification and translate it into a unified [`NotifyEvent`].
+  pub fn verify_notify(&self, request: &NotifyRequest) -> Result<NotifyEvent> {
+    let params = self.verify_notify_params(&request.body)?;
+    let raw = serde_json::to_value(&params)?;
+    let trade_status = params.get("trade_status").cloned().unwrap_or_default();
+    let state = match trade_status.as_str() {
+      "TRADE_SUCCESS" | "TRADE_FINISHED" => TradeState::Paid,
+      "WAIT_BUYER_PAY" => TradeState::Pending,
+      "TRADE_CLOSED" => TradeState::Closed,
+      other => TradeState::Unknown(other.to_string()),
+    };
+    let total_amount = params
+      .get("total_amount")
+      .filter(|s| !s.is_empty())
+      .map(|s| Amount::from_yuan_str(s))
+      .transpose()?;
+    Ok(NotifyEvent {
+      channel: "alipay".to_string(),
+      event_type: trade_status,
+      out_trade_no: params.get("out_trade_no").cloned().unwrap_or_default(),
+      trade_no: params.get("trade_no").cloned(),
+      state,
+      total_amount,
+      notify_id: params.get("notify_id").cloned(),
+      raw,
+    })
+  }
+}
+
+/// Convert a non-10000 response object into a [`ChannelError`].
+fn channel_error_from_value(value: &Value) -> ChannelError {
+  let code = value.get("code").and_then(Value::as_str).unwrap_or("unknown");
+  let msg = value
+    .get("msg")
+    .or_else(|| value.get("message"))
+    .and_then(Value::as_str)
+    .unwrap_or("");
+  let sub_code = value.get("sub_code").and_then(Value::as_str).map(str::to_string);
+  let sub_msg = value.get("sub_msg").and_then(Value::as_str).map(str::to_string);
+  ChannelError::new(code, msg).with_sub(sub_code, sub_msg)
+}
+
+fn shanghai_timestamp() -> String {
+  let tz = FixedOffset::east_opt(8 * 3600).expect("valid +08:00 offset");
+  Utc::now()
+    .with_timezone(&tz)
+    .format("%Y-%m-%d %H:%M:%S")
+    .to_string()
+}
+
+fn truncate(s: &str, max: usize) -> String {
+  if s.chars().count() <= max {
+    s.to_string()
+  } else {
+    let prefix: String = s.chars().take(max).collect();
+    format!("{prefix}...")
+  }
+}
+
+/// Per-request overrides: notify_url from the request replaces the config default.
+fn notify_override(config: &AlipayConfig) -> BTreeMap<String, String> {
+  let mut map = BTreeMap::new();
+  if let Some(url) = &config.notify_url {
+    map.insert("notify_url".to_string(), url.clone());
+  }
+  if let Some(url) = &config.return_url {
+    map.insert("return_url".to_string(), url.clone());
+  }
+  map
+}
+
+/// Merge channel-specific `extra` fields into a business JSON object.
+fn merge_extra(biz: &mut Value, extra: Option<&Value>) {
+  if let (Some(Value::Object(extra_map)), Value::Object(biz_map)) = (extra, biz) {
+    for (key, value) in extra_map {
+      biz_map.insert(key.clone(), value.clone());
+    }
+  }
+}
+
+/// Build the business payload shared by App / H5 / Page payments.
+fn page_biz(request: &CreatePaymentRequest, product_code: &str) -> Value {
+  let mut biz = json!({
+    "out_trade_no": request.out_trade_no,
+    "total_amount": request.amount.to_yuan_string(),
+    "subject": request.subject,
+    "product_code": product_code,
+  });
+  if let Some(body) = &request.body {
+    biz["body"] = json!(body);
+  }
+  if let Some(timeout) = &request.timeout_express {
+    biz["timeout_express"] = json!(timeout);
+  }
+  merge_extra(&mut biz, request.extra.as_ref());
+  biz
+}
+
+#[async_trait]
+impl PaymentChannel for AlipayClient {
+  fn name(&self) -> &'static str {
+    "alipay"
+  }
+
+  async fn create_payment(&self, request: &CreatePaymentRequest) -> Result<CreatePaymentResponse> {
+    if request.out_trade_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_trade_no must not be empty"));
+    }
+    if request.subject.trim().is_empty() {
+      return Err(Error::invalid_param("subject must not be empty"));
+    }
+    if request.amount.cents() <= 0 {
+      return Err(Error::invalid_param("amount must be positive"));
+    }
+
+    let mut overrides = notify_override(&self.config);
+    if let Some(url) = &request.notify_url {
+      overrides.insert("notify_url".to_string(), url.clone());
+    }
+    if let Some(url) = &request.return_url {
+      overrides.insert("return_url".to_string(), url.clone());
+    }
+
+    match &request.scene {
+      PaymentScene::Native => {
+        let mut biz = json!({
+          "out_trade_no": request.out_trade_no,
+          "total_amount": request.amount.to_yuan_string(),
+          "subject": request.subject,
+        });
+        if let Some(body) = &request.body {
+          biz["body"] = json!(body);
+        }
+        if let Some(timeout) = &request.timeout_express {
+          biz["timeout_express"] = json!(timeout);
+        }
+        merge_extra(&mut biz, request.extra.as_ref());
+        let (resp, raw) = self
+          .call::<TradePrecreateResponse>("alipay.trade.precreate", &biz, &overrides)
+          .await?;
+        let qr_code = resp.qr_code.filter(|s| !s.is_empty()).ok_or_else(|| {
+          Error::UnexpectedResponse("alipay precreate response missing qr_code".to_string())
+        })?;
+        Ok(CreatePaymentResponse {
+          out_trade_no: resp.out_trade_no.unwrap_or_else(|| request.out_trade_no.clone()),
+          payload: PaymentPayload::QrCode { code_url: qr_code },
+          raw: Some(raw),
+        })
+      }
+      PaymentScene::Jsapi { openid } => {
+        let mut biz = json!({
+          "out_trade_no": request.out_trade_no,
+          "total_amount": request.amount.to_yuan_string(),
+          "subject": request.subject,
+          "buyer_id": openid,
+        });
+        if let Some(body) = &request.body {
+          biz["body"] = json!(body);
+        }
+        if let Some(timeout) = &request.timeout_express {
+          biz["timeout_express"] = json!(timeout);
+        }
+        merge_extra(&mut biz, request.extra.as_ref());
+        let (resp, raw) = self
+          .call::<TradeCreateResponse>("alipay.trade.create", &biz, &overrides)
+          .await?;
+        let trade_no = resp.trade_no.filter(|s| !s.is_empty()).ok_or_else(|| {
+          Error::UnexpectedResponse("alipay trade.create response missing trade_no".to_string())
+        })?;
+        Ok(CreatePaymentResponse {
+          out_trade_no: resp.out_trade_no.unwrap_or_else(|| request.out_trade_no.clone()),
+          payload: PaymentPayload::SdkParams {
+            params: json!({ "trade_no": trade_no }),
+          },
+          raw: Some(raw),
+        })
+      }
+      PaymentScene::App => {
+        let biz = page_biz(request, "QUICK_MSECURITY_PAY");
+        let params = self.build_params("alipay.trade.app.pay", Some(&biz), &overrides)?;
+        let order_str = encode_url_params(&params);
+        Ok(CreatePaymentResponse {
+          out_trade_no: request.out_trade_no.clone(),
+          payload: PaymentPayload::SdkParams {
+            params: json!({ "order_str": order_str }),
+          },
+          raw: None,
+        })
+      }
+      PaymentScene::H5 => {
+        let biz = page_biz(request, "QUICK_WAP_WAY");
+        let url = self.build_redirect_url("alipay.trade.wap.pay", &biz, &overrides)?;
+        Ok(CreatePaymentResponse {
+          out_trade_no: request.out_trade_no.clone(),
+          payload: PaymentPayload::RedirectUrl { url },
+          raw: None,
+        })
+      }
+      PaymentScene::Page => {
+        let biz = page_biz(request, "FAST_INSTANT_TRADE_PAY");
+        let url = self.build_redirect_url("alipay.trade.page.pay", &biz, &overrides)?;
+        Ok(CreatePaymentResponse {
+          out_trade_no: request.out_trade_no.clone(),
+          payload: PaymentPayload::RedirectUrl { url },
+          raw: None,
+        })
+      }
+    }
+  }
+
+  async fn query_payment(&self, request: &QueryPaymentRequest) -> Result<PaymentQueryResponse> {
+    if request.out_trade_no.is_none() && request.trade_no.is_none() {
+      return Err(Error::invalid_param(
+        "out_trade_no and trade_no must not both be empty",
+      ));
+    }
+    let biz = TradeQueryBiz {
+      out_trade_no: request.out_trade_no.clone(),
+      trade_no: request.trade_no.clone(),
+    };
+    let resp = self.trade_query(&biz).await?;
+    let state = match resp.trade_status.as_deref().unwrap_or_default() {
+      "TRADE_SUCCESS" | "TRADE_FINISHED" => TradeState::Paid,
+      "WAIT_BUYER_PAY" => TradeState::Pending,
+      "TRADE_CLOSED" => TradeState::Closed,
+      other => TradeState::Unknown(other.to_string()),
+    };
+    let total_amount = resp
+      .total_amount
+      .as_deref()
+      .filter(|s| !s.is_empty())
+      .map(Amount::from_yuan_str)
+      .transpose()?;
+    let raw = serde_json::to_value(&resp)?;
+    Ok(PaymentQueryResponse {
+      out_trade_no: resp.out_trade_no.unwrap_or_default(),
+      trade_no: resp.trade_no,
+      state,
+      total_amount,
+      payer: resp.buyer_user_id.or(resp.buyer_logon_id),
+      paid_at: resp.send_pay_date,
+      raw: Some(raw),
+    })
+  }
+
+  async fn close_payment(&self, request: &ClosePaymentRequest) -> Result<()> {
+    if request.out_trade_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_trade_no must not be empty"));
+    }
+    let biz = TradeCloseBiz {
+      out_trade_no: request.out_trade_no.clone(),
+    };
+    self.trade_close(&biz).await?;
+    Ok(())
+  }
+
+  async fn refund(&self, request: &RefundRequest) -> Result<RefundResponse> {
+    if request.out_trade_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_trade_no must not be empty"));
+    }
+    if request.out_refund_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_refund_no must not be empty"));
+    }
+    if request.refund_amount.cents() <= 0 {
+      return Err(Error::invalid_param("refund_amount must be positive"));
+    }
+    let mut biz = json!({
+      "out_trade_no": request.out_trade_no,
+      "out_request_no": request.out_refund_no,
+      "refund_amount": request.refund_amount.to_yuan_string(),
+    });
+    if let Some(total) = request.total_amount {
+      biz["total_amount"] = json!(total.to_yuan_string());
+    }
+    if let Some(reason) = &request.reason {
+      biz["refund_reason"] = json!(reason);
+    }
+    merge_extra(&mut biz, request.extra.as_ref());
+    let (resp, raw) = self
+      .call::<TradeRefundResponse>("alipay.trade.refund", &biz, &BTreeMap::new())
+      .await?;
+    let refund_amount = resp
+      .refund_fee
+      .as_deref()
+      .filter(|s| !s.is_empty())
+      .map(Amount::from_yuan_str)
+      .transpose()?
+      .unwrap_or(request.refund_amount);
+    Ok(RefundResponse {
+      out_trade_no: resp.out_trade_no.unwrap_or_else(|| request.out_trade_no.clone()),
+      out_refund_no: request.out_refund_no.clone(),
+      refund_id: resp.trade_no.clone(),
+      state: RefundState::Success,
+      refund_amount,
+      raw: Some(raw),
+    })
+  }
+
+  async fn query_refund(&self, request: &QueryRefundRequest) -> Result<RefundQueryResponse> {
+    if request.out_trade_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_trade_no must not be empty"));
+    }
+    if request.out_refund_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_refund_no must not be empty"));
+    }
+    let biz = TradeRefundQueryBiz {
+      out_trade_no: request.out_trade_no.clone(),
+      out_request_no: request.out_refund_no.clone(),
+    };
+    let resp = self.trade_refund_query(&biz).await?;
+    let state = match resp.refund_status.as_deref() {
+      Some("REFUND_SUCCESS") => RefundState::Success,
+      Some(other) => RefundState::Unknown(other.to_string()),
+      None => RefundState::Processing,
+    };
+    let refund_amount = resp
+      .refund_amount
+      .as_deref()
+      .filter(|s| !s.is_empty())
+      .map(Amount::from_yuan_str)
+      .transpose()?;
+    let raw = serde_json::to_value(&resp)?;
+    Ok(RefundQueryResponse {
+      out_trade_no: resp.out_trade_no.unwrap_or_else(|| request.out_trade_no.clone()),
+      out_refund_no: resp
+        .out_request_no
+        .unwrap_or_else(|| request.out_refund_no.clone()),
+      refund_id: resp.trade_no,
+      state,
+      refund_amount,
+      raw: Some(raw),
+    })
+  }
+
+  fn verify_notify(&self, request: &NotifyRequest) -> Result<NotifyEvent> {
+    AlipayClient::verify_notify(self, request)
+  }
+}

@@ -1,0 +1,296 @@
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD as BASE64;
+use rand::thread_rng;
+use rsa::pkcs1::{DecodeRsaPrivateKey, DecodeRsaPublicKey};
+use rsa::pkcs8::{DecodePrivateKey, DecodePublicKey};
+use rsa::traits::PublicKeyParts;
+use rsa::{Oaep, Pkcs1v15Sign, RsaPrivateKey, RsaPublicKey};
+use sha1::Sha1;
+
+use super::cert::Certificate;
+use super::hash::HashAlgorithm;
+use crate::error::{Error, Result};
+
+/// Wrap bare base64 key material into a PEM document with the given label.
+///
+/// Alipay console often hands out keys as a single base64 blob without PEM
+/// armour; this helper accepts both forms.
+fn wrap_bare_base64(key: &str, label: &str) -> String {
+  let body: String = key.chars().filter(|c| !c.is_whitespace()).collect();
+  let mut out = String::with_capacity(body.len() + body.len() / 64 + label.len() + 40);
+  out.push_str("-----BEGIN ");
+  out.push_str(label);
+  out.push_str("-----\n");
+  for chunk in body.as_bytes().chunks(64) {
+    out.push_str(std::str::from_utf8(chunk).unwrap_or_default());
+    out.push('\n');
+  }
+  out.push_str("-----END ");
+  out.push_str(label);
+  out.push_str("-----\n");
+  out
+}
+
+fn parse_private_key(key: &str) -> Result<RsaPrivateKey> {
+  let trimmed = key.trim();
+  if trimmed.is_empty() {
+    return Err(Error::crypto("private key is empty"));
+  }
+  let has_pem_header = trimmed.contains("-----BEGIN");
+  if has_pem_header {
+    if let Ok(k) = RsaPrivateKey::from_pkcs8_pem(trimmed) {
+      return Ok(k);
+    }
+    if let Ok(k) = RsaPrivateKey::from_pkcs1_pem(trimmed) {
+      return Ok(k);
+    }
+  } else {
+    let pkcs8 = wrap_bare_base64(trimmed, "PRIVATE KEY");
+    if let Ok(k) = RsaPrivateKey::from_pkcs8_pem(&pkcs8) {
+      return Ok(k);
+    }
+    let pkcs1 = wrap_bare_base64(trimmed, "RSA PRIVATE KEY");
+    if let Ok(k) = RsaPrivateKey::from_pkcs1_pem(&pkcs1) {
+      return Ok(k);
+    }
+  }
+  Err(Error::crypto(
+    "failed to parse RSA private key (expected PKCS#1 or PKCS#8 PEM/DER)",
+  ))
+}
+
+fn parse_public_key(key: &str) -> Result<RsaPublicKey> {
+  let trimmed = key.trim();
+  if trimmed.is_empty() {
+    return Err(Error::crypto("public key is empty"));
+  }
+  let has_pem_header = trimmed.contains("-----BEGIN");
+  if has_pem_header {
+    if trimmed.contains("-----BEGIN CERTIFICATE-----") {
+      // WeChat Pay platform certificates are X.509 certificates; extract the
+      // embedded RSA public key.
+      let cert = Certificate::from_pem(trimmed.as_bytes())?;
+      return Ok(cert.rsa_public_key()?.key);
+    }
+    if let Ok(k) = RsaPublicKey::from_public_key_pem(trimmed) {
+      return Ok(k);
+    }
+    if let Ok(k) = RsaPublicKey::from_pkcs1_pem(trimmed) {
+      return Ok(k);
+    }
+  } else {
+    let spki = wrap_bare_base64(trimmed, "PUBLIC KEY");
+    if let Ok(k) = RsaPublicKey::from_public_key_pem(&spki) {
+      return Ok(k);
+    }
+    let pkcs1 = wrap_bare_base64(trimmed, "RSA PUBLIC KEY");
+    if let Ok(k) = RsaPublicKey::from_pkcs1_pem(&pkcs1) {
+      return Ok(k);
+    }
+  }
+  Err(Error::crypto(
+    "failed to parse RSA public key (expected SPKI or PKCS#1 PEM/DER)",
+  ))
+}
+
+fn padding(alg: HashAlgorithm) -> Pkcs1v15Sign {
+  match alg {
+    HashAlgorithm::Sha1 => Pkcs1v15Sign::new::<Sha1>(),
+    HashAlgorithm::Sha256 => Pkcs1v15Sign::new::<sha2::Sha256>(),
+  }
+}
+
+/// An RSA private key capable of signing data (RSASSA-PKCS1-v1_5).
+#[derive(Clone)]
+pub struct RsaSigner {
+  key: RsaPrivateKey,
+}
+
+impl std::fmt::Debug for RsaSigner {
+  fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    f.debug_struct("RsaSigner")
+      .field("bits", &self.key.n().bits())
+      .finish()
+  }
+}
+
+impl RsaSigner {
+  /// Parse a PKCS#1 or PKCS#8 RSA private key from PEM (or bare base64).
+  pub fn from_pem(pem: &str) -> Result<Self> {
+    Ok(Self {
+      key: parse_private_key(pem)?,
+    })
+  }
+
+  /// Modulus size in bits.
+  pub fn bits(&self) -> usize {
+    self.key.n().bits()
+  }
+
+  /// Sign `data` and return the raw signature bytes.
+  pub fn sign_bytes(&self, alg: HashAlgorithm, data: &[u8]) -> Result<Vec<u8>> {
+    let digest = alg.digest(data);
+    self
+      .key
+      .sign(padding(alg), &digest)
+      .map_err(|e| Error::crypto(format!("RSA sign failed: {e}")))
+  }
+
+  /// Sign `data` and return the standard base64 signature string.
+  pub fn sign(&self, alg: HashAlgorithm, data: &[u8]) -> Result<String> {
+    Ok(BASE64.encode(self.sign_bytes(alg, data)?))
+  }
+
+  /// Derive the corresponding public key verifier.
+  pub fn verifier(&self) -> RsaVerifier {
+    RsaVerifier {
+      key: RsaPublicKey::from(&self.key),
+    }
+  }
+
+  /// Decrypt data encrypted with RSA-OAEP (SHA-1, MGF1-SHA-1, no label).
+  ///
+  /// WeChat Pay uses this scheme for sensitive-field encryption.
+  pub fn decrypt_oaep_sha1(&self, ciphertext_b64: &str) -> Result<Vec<u8>> {
+    let ciphertext = BASE64
+      .decode(ciphertext_b64.trim())
+      .map_err(|e| Error::crypto(format!("invalid base64 ciphertext: {e}")))?;
+    self
+      .key
+      .decrypt(Oaep::new::<Sha1>(), &ciphertext)
+      .map_err(|e| Error::crypto(format!("RSA-OAEP decrypt failed: {e}")))
+  }
+}
+
+/// An RSA public key capable of verifying RSASSA-PKCS1-v1_5 signatures.
+#[derive(Clone)]
+pub struct RsaVerifier {
+  key: RsaPublicKey,
+}
+
+impl std::fmt::Debug for RsaVerifier {
+  fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    f.debug_struct("RsaVerifier")
+      .field("bits", &self.key.n().bits())
+      .finish()
+  }
+}
+
+impl RsaVerifier {
+  /// Parse an SPKI or PKCS#1 RSA public key from PEM (or bare base64).
+  pub fn from_pem(pem: &str) -> Result<Self> {
+    Ok(Self {
+      key: parse_public_key(pem)?,
+    })
+  }
+
+  /// Parse a public key from a SubjectPublicKeyInfo DER blob.
+  pub fn from_spki_der(der: &[u8]) -> Result<Self> {
+    let key = RsaPublicKey::from_public_key_der(der)
+      .map_err(|e| Error::crypto(format!("invalid SPKI public key: {e}")))?;
+    Ok(Self { key })
+  }
+
+  /// Construct a public key from raw modulus / exponent big-endian bytes.
+  pub fn from_components(modulus: &[u8], exponent: &[u8]) -> Result<Self> {
+    let n = rsa::BigUint::from_bytes_be(modulus);
+    let e = rsa::BigUint::from_bytes_be(exponent);
+    let key =
+      RsaPublicKey::new(n, e).map_err(|err| Error::crypto(format!("invalid RSA public key: {err}")))?;
+    Ok(Self { key })
+  }
+
+  /// Modulus size in bits.
+  pub fn bits(&self) -> usize {
+    self.key.n().bits()
+  }
+
+  /// Verify a raw signature over `data`.
+  pub fn verify_bytes(&self, alg: HashAlgorithm, data: &[u8], signature: &[u8]) -> Result<()> {
+    let digest = alg.digest(data);
+    self
+      .key
+      .verify(padding(alg), &digest, signature)
+      .map_err(|_| Error::signature("RSA signature mismatch"))
+  }
+
+  /// Verify a base64 encoded signature over `data`.
+  pub fn verify(&self, alg: HashAlgorithm, data: &[u8], signature_b64: &str) -> Result<()> {
+    let signature = BASE64
+      .decode(signature_b64.trim())
+      .map_err(|e| Error::signature(format!("invalid base64 signature: {e}")))?;
+    self.verify_bytes(alg, data, &signature)
+  }
+
+  /// Encrypt `plaintext` with RSA-OAEP (SHA-1, MGF1-SHA-1, no label) and return base64.
+  pub fn encrypt_oaep_sha1(&self, plaintext: &[u8]) -> Result<String> {
+    let mut rng = thread_rng();
+    let ciphertext = self
+      .key
+      .encrypt(&mut rng, Oaep::new::<Sha1>(), plaintext)
+      .map_err(|e| Error::crypto(format!("RSA-OAEP encrypt failed: {e}")))?;
+    Ok(BASE64.encode(ciphertext))
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  fn test_key() -> RsaSigner {
+    // 1024-bit key generated once for unit tests only.
+    RsaSigner::from_pem(include_str!("../../tests/fixtures/test_private.pem")).unwrap()
+  }
+
+  #[test]
+  fn sign_and_verify() {
+    let signer = test_key();
+    let verifier = signer.verifier();
+    for alg in [HashAlgorithm::Sha1, HashAlgorithm::Sha256] {
+      let sig = signer.sign(alg, b"hello rspay").unwrap();
+      verifier.verify(alg, b"hello rspay", &sig).unwrap();
+      assert!(verifier.verify(alg, b"tampered", &sig).is_err());
+    }
+  }
+
+  #[test]
+  fn accepts_bare_base64_public_key() {
+    let signer = test_key();
+    let pem = std::fs::read_to_string(concat!(
+      env!("CARGO_MANIFEST_DIR"),
+      "/tests/fixtures/test_public.pem"
+    ))
+    .unwrap();
+    let bare: String = pem
+      .lines()
+      .filter(|line| !line.starts_with("-----"))
+      .collect::<Vec<_>>()
+      .join("");
+    let verifier = RsaVerifier::from_pem(&bare).unwrap();
+    assert_eq!(verifier.bits(), signer.bits());
+  }
+
+  #[test]
+  fn oaep_roundtrip() {
+    let signer = test_key();
+    let verifier = signer.verifier();
+    let ct = verifier.encrypt_oaep_sha1(b"sensitive").unwrap();
+    assert_eq!(signer.decrypt_oaep_sha1(&ct).unwrap(), b"sensitive");
+  }
+
+  #[test]
+  fn parses_public_key_from_certificate_pem() {
+    let signer = test_key();
+    let cert_pem = std::fs::read_to_string(concat!(
+      env!("CARGO_MANIFEST_DIR"),
+      "/tests/fixtures/test_cert.pem"
+    ))
+    .unwrap();
+    let verifier = RsaVerifier::from_pem(&cert_pem).unwrap();
+    assert_eq!(verifier.bits(), signer.bits());
+    let sig = signer.sign(HashAlgorithm::Sha256, b"from cert").unwrap();
+    verifier
+      .verify(HashAlgorithm::Sha256, b"from cert", &sig)
+      .unwrap();
+  }
+}

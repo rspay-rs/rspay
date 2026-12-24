@@ -1,0 +1,31 @@
+[package]
+name = "rspay"
+description = "A Rust payment SDK comparable to go-pay/gopay — Alipay, WeChat Pay v3 and a unified channel abstraction"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+documentation.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+rspay-core.workspace = true
+rspay-alipay = { workspace = true, optional = true }
+rspay-wechat = { workspace = true, optional = true }
+
+[features]
+default = ["alipay", "wechat"]
+alipay = ["dep:rspay-alipay"]
+wechat = ["dep:rspay-wechat"]
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+serde_json.workspace = true
+chrono.workspace = true
+
+[lints]
+workspace = true

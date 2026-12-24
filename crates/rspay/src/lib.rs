@@ -1,0 +1,90 @@
+//! # rspay
+//!
+//! A Rust payment SDK comparable to [`go-pay/gopay`](https://github.com/go-pay/gopay).
+//!
+//! `rspay` is split into focused crates:
+//!
+//! | Crate | Purpose |
+//! |-------|---------|
+//! | [`rspay_core`] | Shared types, cryptography, HTTP client, [`PaymentChannel`] trait |
+//! | `rspay-alipay` | Alipay openapi v2 (RSA2, public-key and certificate modes) |
+//! | `rspay-wechat` | WeChat Pay v3 (API v3 signing, AEAD notify decryption) |
+//!
+//! This umbrella crate re-exports everything behind feature flags:
+//!
+//! ```toml
+//! [dependencies]
+//! rspay = { version = "0.1", features = ["alipay", "wechat"] }
+//! ```
+//!
+//! ## Quick start (Alipay)
+//!
+//! ```no_run
+//! use rspay::alipay::{AlipayClient, AlipayConfig};
+//! use rspay::{Amount, CreatePaymentRequest, PaymentChannel, PaymentScene};
+//!
+//! # async fn demo() -> rspay::Result<()> {
+//! let config = AlipayConfig::sandbox(
+//!   "2021000000000000",
+//!   std::fs::read_to_string("app_private_key.pem").unwrap(),
+//!   std::fs::read_to_string("alipay_public_key.pem").unwrap(),
+//! )?;
+//! let client = AlipayClient::new(config)?;
+//!
+//! let resp = client
+//!   .create_payment(
+//!     &CreatePaymentRequest::new(
+//!       "ORDER_0001",
+//!       Amount::from_yuan_str("0.01")?,
+//!       "Demo order",
+//!       PaymentScene::Native,
+//!     )
+//!     .with_notify_url("https://example.com/alipay/notify"),
+//!   )
+//!   .await?;
+//! println!("{resp:?}");
+//! # Ok(())
+//! # }
+//! ```
+//!
+//! ## Quick start (WeChat Pay v3)
+//!
+//! ```no_run
+//! use rspay::wechat::{WechatClient, WechatConfig};
+//! use rspay::{Amount, CreatePaymentRequest, PaymentChannel, PaymentScene};
+//!
+//! # async fn demo() -> rspay::Result<()> {
+//! let config = WechatConfig::new(
+//!   "1900000001",
+//!   "APPID_123456",
+//!   "MERCHANT_SERIAL_NO",
+//!   "32_BYTE_API_V3_KEY_0123456789ABCD",
+//!   std::fs::read_to_string("apiclient_key.pem").unwrap(),
+//! )?;
+//! let client = WechatClient::new(config)?;
+//!
+//! let resp = client
+//!   .create_payment(
+//!     &CreatePaymentRequest::new(
+//!       "ORDER_0001",
+//!       Amount::from_cents(1),
+//!       "Demo order",
+//!       PaymentScene::Native,
+//!     )
+//!     .with_notify_url("https://example.com/wechat/notify"),
+//!   )
+//!   .await?;
+//! println!("{resp:?}");
+//! # Ok(())
+//! # }
+//! ```
+
+#![doc(html_root_url = "https://docs.rs/rspay/0.1.0")]
+
+pub use rspay_core::*;
+
+#[cfg(feature = "alipay")]
+pub use rspay_alipay as alipay;
+
+#[cfg(feature = "wechat")]
+pub use rspay_wechat as wechat;
