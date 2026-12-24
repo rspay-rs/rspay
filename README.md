@@ -16,12 +16,16 @@ aggregation of Chinese payment channels.
     `alipay.trade.wap.pay`, `alipay.trade.page.pay`
   - `alipay.trade.query`, `alipay.trade.close`, `alipay.trade.cancel`, `alipay.trade.refund`,
     `alipay.trade.page.refund`, `alipay.trade.fastpay.refund.query`
+  - `alipay.trade.order.settle`, `alipay.trade.order.settle.query` (分账)
+  - `alipay.fund.trans.uni.transfer`, `alipay.fund.trans.common.query` (转账)
   - Synchronous response verification over the exact raw JSON response node
   - Asynchronous notification verification and parsing
 - **WeChat Pay v3 (微信支付 API v3)**
   - `WECHATPAY2-SHA256-RSA2048` request signing
   - JSAPI / 小程序、Native、H5、App 下单
   - 订单查询、关单、退款、退款查询
+  - 分账：`POST /v3/profitsharing/orders`、查询、回退、解冻、添加/删除接收方
+  - 商家转账：`POST /v3/transfer/batches`、批次查询、明细查询
   - **Platform certificate auto-download** (`GET /v3/certificates`), AES-256-GCM decryption,
     newest-certificate selection and optional 12-hour background refresh
   - Response and notification signature verification (platform certificate or WeChat Pay public key)

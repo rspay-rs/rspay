@@ -16,10 +16,12 @@ use serde_json::{Value, json};
 
 use crate::config::AlipayConfig;
 use crate::models::{
-  TradeCancelBiz, TradeCancelResponse, TradeCloseBiz, TradeCloseResponse, TradeCreateBiz,
-  TradeCreateResponse, TradeFastpayRefundQueryResponse, TradePageBiz, TradePageRefundBiz,
-  TradePageRefundResponse, TradePrecreateBiz, TradePrecreateResponse, TradeQueryBiz, TradeQueryResponse,
-  TradeRefundBiz, TradeRefundQueryBiz, TradeRefundResponse,
+  FundTransCommonQueryBiz, FundTransCommonQueryResponse, FundTransUniTransferBiz,
+  FundTransUniTransferResponse, TradeCancelBiz, TradeCancelResponse, TradeCloseBiz, TradeCloseResponse,
+  TradeCreateBiz, TradeCreateResponse, TradeFastpayRefundQueryResponse, TradeOrderSettleBiz,
+  TradeOrderSettleQueryBiz, TradeOrderSettleQueryResponse, TradeOrderSettleResponse, TradePageBiz,
+  TradePageRefundBiz, TradePageRefundResponse, TradePrecreateBiz, TradePrecreateResponse, TradeQueryBiz,
+  TradeQueryResponse, TradeRefundBiz, TradeRefundQueryBiz, TradeRefundResponse,
 };
 use crate::sign::{SignType, canonicalize, encode_url_params, sign_params};
 
@@ -205,7 +207,10 @@ impl AlipayClient {
 
   /// Call an endpoint whose response node has a predictable name derived from
   /// the method (`alipay.trade.query` -> `alipay_trade_query_response`).
-  async fn call<T: DeserializeOwned>(
+  /// Call an endpoint whose response node is named `<method>_response`
+  /// (e.g. `alipay.trade.query` -> `alipay_trade_query_response`) and
+  /// deserialize it into `T`.
+  pub async fn call<T: DeserializeOwned>(
     &self,
     method: &str,
     biz: &Value,
@@ -300,6 +305,82 @@ impl AlipayClient {
     let value = serde_json::to_value(biz)?;
     let (resp, _) = self
       .call::<TradeFastpayRefundQueryResponse>("alipay.trade.fastpay.refund.query", &value, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.trade.order.settle` — settle (split) a paid trade to one or more
+  /// receivers.
+  pub async fn trade_order_settle(&self, biz: &TradeOrderSettleBiz) -> Result<TradeOrderSettleResponse> {
+    if biz.out_request_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_request_no must not be empty"));
+    }
+    if biz.trade_no.trim().is_empty() {
+      return Err(Error::invalid_param("trade_no must not be empty"));
+    }
+    if biz.royalty_parameters.is_empty() {
+      return Err(Error::invalid_param("royalty_parameters must not be empty"));
+    }
+    let value = serde_json::to_value(biz)?;
+    let (resp, _) = self
+      .call::<TradeOrderSettleResponse>("alipay.trade.order.settle", &value, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.trade.order.settle.query` — query a settlement request.
+  pub async fn trade_order_settle_query(
+    &self,
+    biz: &TradeOrderSettleQueryBiz,
+  ) -> Result<TradeOrderSettleQueryResponse> {
+    if biz.out_request_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_request_no must not be empty"));
+    }
+    let value = serde_json::to_value(biz)?;
+    let (resp, _) = self
+      .call::<TradeOrderSettleQueryResponse>("alipay.trade.order.settle.query", &value, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.fund.trans.uni.transfer` — single transfer to an Alipay account.
+  pub async fn fund_trans_uni_transfer(
+    &self,
+    biz: &FundTransUniTransferBiz,
+  ) -> Result<FundTransUniTransferResponse> {
+    if biz.out_biz_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_biz_no must not be empty"));
+    }
+    if biz.trans_amount.trim().is_empty() {
+      return Err(Error::invalid_param("trans_amount must not be empty"));
+    }
+    if biz.product_code.trim().is_empty() {
+      return Err(Error::invalid_param("product_code must not be empty"));
+    }
+    if biz.payee_info.identity.trim().is_empty() {
+      return Err(Error::invalid_param("payee_info.identity must not be empty"));
+    }
+    let value = serde_json::to_value(biz)?;
+    let overrides = notify_override(&self.config);
+    let (resp, _) = self
+      .call::<FundTransUniTransferResponse>("alipay.fund.trans.uni.transfer", &value, &overrides)
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.fund.trans.common.query` — query a transfer order.
+  pub async fn fund_trans_common_query(
+    &self,
+    biz: &FundTransCommonQueryBiz,
+  ) -> Result<FundTransCommonQueryResponse> {
+    if biz.order_id.is_none() && biz.out_biz_no.is_none() {
+      return Err(Error::invalid_param(
+        "order_id and out_biz_no must not both be empty",
+      ));
+    }
+    let value = serde_json::to_value(biz)?;
+    let (resp, _) = self
+      .call::<FundTransCommonQueryResponse>("alipay.fund.trans.common.query", &value, &BTreeMap::new())
       .await?;
     Ok(resp)
   }

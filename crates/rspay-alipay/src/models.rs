@@ -381,3 +381,263 @@ pub struct TradeRefundQueryBiz {
   /// Merchant refund number (`out_request_no`).
   pub out_request_no: String,
 }
+
+/// One receiver entry in `alipay.trade.order.settle` (`royalty_parameters`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RoyaltyParameter {
+  /// `transfer` (分账) or `repay` (回退).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub royalty_type: Option<String>,
+  /// Payer account (usually the merchant's Alipay user id).
+  pub trans_out: String,
+  /// Payer account type, e.g. `userId`, `loginName`, `openId`.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub trans_out_type: Option<String>,
+  /// Receiver account type, e.g. `userId`, `loginName`, `openId`.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub trans_in_type: Option<String>,
+  /// Receiver account.
+  pub trans_in: String,
+  /// Amount as a yuan string.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub amount: Option<String>,
+  /// Description.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub desc: Option<String>,
+}
+
+/// Request body of `alipay.trade.order.settle`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TradeOrderSettleBiz {
+  /// Merchant settlement request number (`out_request_no`), unique per trade.
+  pub out_request_no: String,
+  /// Alipay trade number of the order to settle.
+  pub trade_no: String,
+  /// Receiver list.
+  pub royalty_parameters: Vec<RoyaltyParameter>,
+  /// Optional settlement operator id.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub operator_id: Option<String>,
+  /// Optional extended info.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub extend_info: Option<serde_json::Value>,
+}
+
+/// Response of `alipay.trade.order.settle`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TradeOrderSettleResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Alipay trade number.
+  #[serde(default)]
+  pub trade_no: Option<String>,
+  /// Alipay settlement number.
+  #[serde(default)]
+  pub settle_no: Option<String>,
+}
+
+/// One royalty detail entry returned by `alipay.trade.order.settle.query`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RoyaltyDetail {
+  /// Operation type (`transfer` / `repay`).
+  #[serde(default)]
+  pub operation_type: Option<String>,
+  /// Execution time.
+  #[serde(default)]
+  pub execute_dt: Option<String>,
+  /// Payer account.
+  #[serde(default)]
+  pub trans_out: Option<String>,
+  /// Payer account type.
+  #[serde(default)]
+  pub trans_out_type: Option<String>,
+  /// Receiver account.
+  #[serde(default)]
+  pub trans_in: Option<String>,
+  /// Receiver account type.
+  #[serde(default)]
+  pub trans_in_type: Option<String>,
+  /// Amount as a yuan string.
+  #[serde(default)]
+  pub amount: Option<String>,
+  /// Detail state, e.g. `SUCCESS` / `FAIL`.
+  #[serde(default)]
+  pub state: Option<String>,
+  /// Alipay detail id.
+  #[serde(default)]
+  pub detail_id: Option<String>,
+  /// Error code when the detail failed.
+  #[serde(default)]
+  pub error_code: Option<String>,
+  /// Error description when the detail failed.
+  #[serde(default)]
+  pub error_desc: Option<String>,
+}
+
+/// Request body of `alipay.trade.order.settle.query`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TradeOrderSettleQueryBiz {
+  /// Merchant settlement request number (`out_request_no`).
+  pub out_request_no: String,
+  /// Alipay trade number.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub trade_no: Option<String>,
+}
+
+/// Response of `alipay.trade.order.settle.query`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TradeOrderSettleQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Merchant settlement request number.
+  #[serde(default)]
+  pub out_request_no: Option<String>,
+  /// Settlement operation time.
+  #[serde(default)]
+  pub operation_dt: Option<String>,
+  /// Royalty detail list.
+  #[serde(default)]
+  pub royalty_detail_list: Vec<RoyaltyDetail>,
+}
+
+/// Payee information for `alipay.fund.trans.uni.transfer`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PayeeInfo {
+  /// Payee account (user id, login id, openid or bank card number).
+  pub identity: String,
+  /// Account type, e.g. `ALIPAY_LOGON_ID`, `ALIPAY_USER_ID`, `ALIPAY_OPEN_ID`, `BANKCARD_ACCOUNT`.
+  pub identity_type: String,
+  /// Payee real name (required for `ALIPAY_LOGON_ID`).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub name: Option<String>,
+}
+
+/// Request body of `alipay.fund.trans.uni.transfer`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FundTransUniTransferBiz {
+  /// Merchant transfer order number (`out_biz_no`).
+  pub out_biz_no: String,
+  /// Transfer amount as a yuan string.
+  pub trans_amount: String,
+  /// Product code, e.g. `TRANS_ACCOUNT_NO_PWD`.
+  pub product_code: String,
+  /// Business scene, e.g. `DIRECT_TRANSFER`.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub biz_scene: Option<String>,
+  /// Payee information.
+  pub payee_info: PayeeInfo,
+  /// Transfer title.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub order_title: Option<String>,
+  /// Transfer remark.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub remark: Option<String>,
+  /// Optional business params (e.g. `payer_show_name`).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub business_params: Option<serde_json::Value>,
+}
+
+/// Response of `alipay.fund.trans.uni.transfer`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FundTransUniTransferResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Merchant transfer order number.
+  #[serde(default)]
+  pub out_biz_no: Option<String>,
+  /// Alipay transfer order id.
+  #[serde(default)]
+  pub order_id: Option<String>,
+  /// Alipay fund order id.
+  #[serde(default)]
+  pub pay_fund_order_id: Option<String>,
+  /// Transfer status, e.g. `SUCCESS`, `FAIL`, `DEALING`.
+  #[serde(default)]
+  pub status: Option<String>,
+  /// Transfer time.
+  #[serde(default)]
+  pub trans_date: Option<String>,
+}
+
+/// Request body of `alipay.fund.trans.common.query`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FundTransCommonQueryBiz {
+  /// Product code.
+  pub product_code: String,
+  /// Business scene.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub biz_scene: Option<String>,
+  /// Alipay transfer order id.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub order_id: Option<String>,
+  /// Merchant transfer order number.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub out_biz_no: Option<String>,
+}
+
+/// Response of `alipay.fund.trans.common.query`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FundTransCommonQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Alipay transfer order id.
+  #[serde(default)]
+  pub order_id: Option<String>,
+  /// Merchant transfer order number.
+  #[serde(default)]
+  pub out_biz_no: Option<String>,
+  /// Transfer status.
+  #[serde(default)]
+  pub status: Option<String>,
+  /// Alipay fund order id.
+  #[serde(default)]
+  pub pay_fund_order_id: Option<String>,
+  /// Transfer amount.
+  #[serde(default)]
+  pub trans_amount: Option<String>,
+  /// Payment time.
+  #[serde(default)]
+  pub pay_date: Option<String>,
+  /// Failure reason.
+  #[serde(default)]
+  pub fail_reason: Option<String>,
+  /// Error code.
+  #[serde(default)]
+  pub error_code: Option<String>,
+}

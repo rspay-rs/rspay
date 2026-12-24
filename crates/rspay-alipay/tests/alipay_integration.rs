@@ -14,7 +14,9 @@ use axum::http::{HeaderMap, StatusCode};
 use axum::response::Response;
 use axum::routing::any;
 use rspay_alipay::{
-  AlipayClient, AlipayConfig, TradeCancelBiz, TradePageRefundBiz, TradePrecreateBiz, TradeQueryBiz,
+  AlipayClient, AlipayConfig, FundTransCommonQueryBiz, FundTransUniTransferBiz, PayeeInfo, RoyaltyParameter,
+  TradeCancelBiz, TradeOrderSettleBiz, TradeOrderSettleQueryBiz, TradePageRefundBiz, TradePrecreateBiz,
+  TradeQueryBiz,
 };
 use rspay_core::crypto::{Certificate, HashAlgorithm, RsaSigner, RsaVerifier, root_cert_sn};
 use rspay_core::{
@@ -456,6 +458,118 @@ async fn trade_cancel_and_page_refund() {
   assert_eq!(biz["out_request_no"], "REFUND_9");
   assert_eq!(biz["refund_amount"], "2.50");
   assert_eq!(biz["refund_reason"], "用户申请");
+}
+
+#[tokio::test]
+async fn order_settle_and_query() {
+  let settle_node = r#"{"code":"10000","msg":"Success","trade_no":"2024010122010","settle_no":"SETTLE_001"}"#;
+  let (state, captured) = public_key_mode_state(settle_node);
+  let response_node = state.response_node.clone();
+  let gateway = spawn_mock(state).await;
+  let client = client_for(&gateway);
+
+  let settle = client
+    .trade_order_settle(&TradeOrderSettleBiz {
+      out_request_no: "SETTLE_001".into(),
+      trade_no: "2024010122010".into(),
+      royalty_parameters: vec![RoyaltyParameter {
+        royalty_type: Some("transfer".into()),
+        trans_out: "2088100000000001".into(),
+        trans_out_type: Some("userId".into()),
+        trans_in_type: Some("userId".into()),
+        trans_in: "2088100000000002".into(),
+        amount: Some("0.01".into()),
+        desc: Some("分账测试".into()),
+      }],
+      operator_id: None,
+      extend_info: None,
+    })
+    .await
+    .unwrap();
+  assert_eq!(settle.settle_no.as_deref(), Some("SETTLE_001"));
+
+  *response_node.lock().unwrap() = r#"{"code":"10000","msg":"Success","out_request_no":"SETTLE_001","operation_dt":"2024-01-01 12:00:00","royalty_detail_list":[{"operation_type":"transfer","trans_out":"2088100000000001","trans_in":"2088100000000002","amount":"0.01","state":"SUCCESS","detail_id":"D1"}]}"#.to_string();
+  let query = client
+    .trade_order_settle_query(&TradeOrderSettleQueryBiz {
+      out_request_no: "SETTLE_001".into(),
+      trade_no: Some("2024010122010".into()),
+    })
+    .await
+    .unwrap();
+  assert_eq!(query.royalty_detail_list.len(), 1);
+  assert_eq!(query.royalty_detail_list[0].state.as_deref(), Some("SUCCESS"));
+  assert_eq!(query.royalty_detail_list[0].amount.as_deref(), Some("0.01"));
+
+  let captured = captured.lock().unwrap();
+  assert_eq!(
+    captured[0].get("method").map(String::as_str),
+    Some("alipay.trade.order.settle")
+  );
+  let biz: serde_json::Value = serde_json::from_str(captured[0].get("biz_content").unwrap()).unwrap();
+  assert_eq!(biz["out_request_no"], "SETTLE_001");
+  assert_eq!(biz["royalty_parameters"][0]["trans_in"], "2088100000000002");
+  assert_eq!(biz["royalty_parameters"][0]["amount"], "0.01");
+  assert_eq!(
+    captured[1].get("method").map(String::as_str),
+    Some("alipay.trade.order.settle.query")
+  );
+}
+
+#[tokio::test]
+async fn uni_transfer_and_common_query() {
+  let transfer_node = r#"{"code":"10000","msg":"Success","out_biz_no":"BIZ_001","order_id":"2024010100001","pay_fund_order_id":"PF_001","status":"SUCCESS","trans_date":"2024-01-01 12:00:00"}"#;
+  let (state, captured) = public_key_mode_state(transfer_node);
+  let response_node = state.response_node.clone();
+  let gateway = spawn_mock(state).await;
+  let client = client_for(&gateway);
+
+  let resp = client
+    .fund_trans_uni_transfer(&FundTransUniTransferBiz {
+      out_biz_no: "BIZ_001".into(),
+      trans_amount: "1.00".into(),
+      product_code: "TRANS_ACCOUNT_NO_PWD".into(),
+      biz_scene: Some("DIRECT_TRANSFER".into()),
+      payee_info: PayeeInfo {
+        identity: "user@example.com".into(),
+        identity_type: "ALIPAY_LOGON_ID".into(),
+        name: Some("张三".into()),
+      },
+      order_title: Some("提现".into()),
+      remark: None,
+      business_params: None,
+    })
+    .await
+    .unwrap();
+  assert_eq!(resp.status.as_deref(), Some("SUCCESS"));
+  assert_eq!(resp.order_id.as_deref(), Some("2024010100001"));
+
+  *response_node.lock().unwrap() = r#"{"code":"10000","msg":"Success","order_id":"2024010100001","out_biz_no":"BIZ_001","status":"SUCCESS","pay_fund_order_id":"PF_001","trans_amount":"1.00","pay_date":"2024-01-01 12:00:00"}"#.to_string();
+  let query = client
+    .fund_trans_common_query(&FundTransCommonQueryBiz {
+      product_code: "TRANS_ACCOUNT_NO_PWD".into(),
+      biz_scene: Some("DIRECT_TRANSFER".into()),
+      order_id: Some("2024010100001".into()),
+      out_biz_no: None,
+    })
+    .await
+    .unwrap();
+  assert_eq!(query.status.as_deref(), Some("SUCCESS"));
+  assert_eq!(query.trans_amount.as_deref(), Some("1.00"));
+
+  let captured = captured.lock().unwrap();
+  assert_eq!(
+    captured[0].get("method").map(String::as_str),
+    Some("alipay.fund.trans.uni.transfer")
+  );
+  let biz: serde_json::Value = serde_json::from_str(captured[0].get("biz_content").unwrap()).unwrap();
+  assert_eq!(biz["out_biz_no"], "BIZ_001");
+  assert_eq!(biz["trans_amount"], "1.00");
+  assert_eq!(biz["payee_info"]["identity"], "user@example.com");
+  assert_eq!(biz["payee_info"]["identity_type"], "ALIPAY_LOGON_ID");
+  assert_eq!(
+    captured[1].get("method").map(String::as_str),
+    Some("alipay.fund.trans.common.query")
+  );
 }
 
 fn urlencode(value: &str) -> String {

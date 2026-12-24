@@ -13,6 +13,12 @@ use serde_json::{Value, json};
 
 use crate::cert::{PlatformCertificate, decrypt_certificates_response, select_newest};
 use crate::config::WechatConfig;
+use crate::models::{
+  ProfitSharingAddReceiverRequest, ProfitSharingOrderRequest, ProfitSharingOrderResponse,
+  ProfitSharingReceiverResponse, ProfitSharingReturnRequest, ProfitSharingReturnResponse,
+  ProfitSharingUnfreezeRequest, ProfitSharingUnfreezeResponse, TransferBatchQueryResponse,
+  TransferBatchRequest, TransferBatchResponse, TransferDetailInfo,
+};
 use crate::sign::{
   NotifyResource, SignatureHeaders, app_pay_params, authorization_header, decrypt_notify_resource,
   jsapi_pay_params, verify_signature,
@@ -277,6 +283,225 @@ impl WechatClient {
 
   async fn get(&self, path: &str) -> Result<Value> {
     Ok(self.request(reqwest::Method::GET, path, None).await?.0)
+  }
+
+  // ------------------------------------------------------------------
+  // Profit sharing
+  // ------------------------------------------------------------------
+
+  /// `POST /v3/profitsharing/orders` — request profit sharing for a paid
+  /// transaction.
+  pub async fn profit_sharing_order(
+    &self,
+    request: &ProfitSharingOrderRequest,
+  ) -> Result<ProfitSharingOrderResponse> {
+    if request.transaction_id.trim().is_empty() {
+      return Err(Error::invalid_param("transaction_id must not be empty"));
+    }
+    if request.out_order_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_order_no must not be empty"));
+    }
+    if request.receivers.is_empty() {
+      return Err(Error::invalid_param("receivers must not be empty"));
+    }
+    let body = serde_json::to_value(request)?;
+    let resp = self.post("/v3/profitsharing/orders", body).await?;
+    Ok(serde_json::from_value(resp)?)
+  }
+
+  /// `GET /v3/profitsharing/orders/{out_order_no}` — query a profit-sharing
+  /// order.
+  pub async fn profit_sharing_query(
+    &self,
+    out_order_no: &str,
+    transaction_id: &str,
+  ) -> Result<ProfitSharingOrderResponse> {
+    if out_order_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_order_no must not be empty"));
+    }
+    if transaction_id.trim().is_empty() {
+      return Err(Error::invalid_param("transaction_id must not be empty"));
+    }
+    let path = format!(
+      "/v3/profitsharing/orders/{out_order_no}?transaction_id={}",
+      urlencoding_encode(transaction_id)
+    );
+    let resp = self.get(&path).await?;
+    Ok(serde_json::from_value(resp)?)
+  }
+
+  /// `POST /v3/profitsharing/return-orders` — return part of a previous
+  /// profit-sharing amount.
+  pub async fn profit_sharing_return(
+    &self,
+    request: &ProfitSharingReturnRequest,
+  ) -> Result<ProfitSharingReturnResponse> {
+    if request.order_id.trim().is_empty() {
+      return Err(Error::invalid_param("order_id must not be empty"));
+    }
+    if request.out_return_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_return_no must not be empty"));
+    }
+    if request.amount <= 0 {
+      return Err(Error::invalid_param("amount must be positive"));
+    }
+    let body = serde_json::to_value(request)?;
+    let resp = self.post("/v3/profitsharing/return-orders", body).await?;
+    Ok(serde_json::from_value(resp)?)
+  }
+
+  /// `GET /v3/profitsharing/return-orders/{out_return_no}` — query a
+  /// profit-sharing return order.
+  pub async fn profit_sharing_return_query(
+    &self,
+    out_return_no: &str,
+    out_order_no: &str,
+  ) -> Result<ProfitSharingReturnResponse> {
+    if out_return_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_return_no must not be empty"));
+    }
+    let path = format!(
+      "/v3/profitsharing/return-orders/{out_return_no}?out_order_no={}",
+      urlencoding_encode(out_order_no)
+    );
+    let resp = self.get(&path).await?;
+    Ok(serde_json::from_value(resp)?)
+  }
+
+  /// `POST /v3/profitsharing/orders/unfreeze` — unfreeze remaining funds.
+  pub async fn profit_sharing_unfreeze(
+    &self,
+    request: &ProfitSharingUnfreezeRequest,
+  ) -> Result<ProfitSharingUnfreezeResponse> {
+    if request.transaction_id.trim().is_empty() {
+      return Err(Error::invalid_param("transaction_id must not be empty"));
+    }
+    if request.out_order_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_order_no must not be empty"));
+    }
+    let body = serde_json::to_value(request)?;
+    let resp = self.post("/v3/profitsharing/orders/unfreeze", body).await?;
+    Ok(serde_json::from_value(resp)?)
+  }
+
+  /// `POST /v3/profitsharing/receivers/add` — register a profit-sharing
+  /// receiver.
+  pub async fn profit_sharing_add_receiver(
+    &self,
+    request: &ProfitSharingAddReceiverRequest,
+  ) -> Result<ProfitSharingReceiverResponse> {
+    if request.account.trim().is_empty() {
+      return Err(Error::invalid_param("account must not be empty"));
+    }
+    let body = serde_json::to_value(request)?;
+    let resp = self.post("/v3/profitsharing/receivers/add", body).await?;
+    Ok(serde_json::from_value(resp)?)
+  }
+
+  /// `POST /v3/profitsharing/receivers/delete` — remove a profit-sharing
+  /// receiver.
+  pub async fn profit_sharing_delete_receiver(
+    &self,
+    request: &ProfitSharingAddReceiverRequest,
+  ) -> Result<ProfitSharingReceiverResponse> {
+    if request.account.trim().is_empty() {
+      return Err(Error::invalid_param("account must not be empty"));
+    }
+    let body = serde_json::to_value(request)?;
+    let resp = self.post("/v3/profitsharing/receivers/delete", body).await?;
+    Ok(serde_json::from_value(resp)?)
+  }
+
+  // ------------------------------------------------------------------
+  // Merchant transfer
+  // ------------------------------------------------------------------
+
+  /// `POST /v3/transfer/batches` — initiate a merchant transfer batch.
+  ///
+  /// The batch totals must match the sum of the detail list; mismatches are
+  /// rejected locally before hitting the API.
+  pub async fn transfer_batch(&self, request: &TransferBatchRequest) -> Result<TransferBatchResponse> {
+    if request.out_batch_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_batch_no must not be empty"));
+    }
+    if request.transfer_detail_list.is_empty() {
+      return Err(Error::invalid_param("transfer_detail_list must not be empty"));
+    }
+    let sum: i64 = request
+      .transfer_detail_list
+      .iter()
+      .map(|detail| detail.transfer_amount)
+      .sum();
+    if sum != request.total_amount {
+      return Err(Error::invalid_param(format!(
+        "total_amount {} does not match detail sum {sum}",
+        request.total_amount
+      )));
+    }
+    if usize::try_from(request.total_num).ok() != Some(request.transfer_detail_list.len()) {
+      return Err(Error::invalid_param(format!(
+        "total_num {} does not match detail count {}",
+        request.total_num,
+        request.transfer_detail_list.len()
+      )));
+    }
+    let body = serde_json::to_value(request)?;
+    let resp = self.post("/v3/transfer/batches", body).await?;
+    Ok(serde_json::from_value(resp)?)
+  }
+
+  /// `GET /v3/transfer/batches/batch-id/{batch_id}` — query a batch by the
+  /// WeChat batch id.
+  pub async fn transfer_batch_query(&self, batch_id: &str) -> Result<TransferBatchQueryResponse> {
+    if batch_id.trim().is_empty() {
+      return Err(Error::invalid_param("batch_id must not be empty"));
+    }
+    let path = format!("/v3/transfer/batches/batch-id/{batch_id}?need_query_detail=false");
+    let resp = self.get(&path).await?;
+    Ok(serde_json::from_value(resp)?)
+  }
+
+  /// `GET /v3/transfer/batches/out-batch-no/{out_batch_no}` — query a batch by
+  /// the merchant batch number.
+  pub async fn transfer_batch_query_by_out_no(
+    &self,
+    out_batch_no: &str,
+  ) -> Result<TransferBatchQueryResponse> {
+    if out_batch_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_batch_no must not be empty"));
+    }
+    let path = format!("/v3/transfer/batches/out-batch-no/{out_batch_no}?need_query_detail=false");
+    let resp = self.get(&path).await?;
+    Ok(serde_json::from_value(resp)?)
+  }
+
+  /// `GET /v3/transfer/batches/batch-id/{batch_id}/details/detail-id/{detail_id}`
+  /// — query a single transfer detail by WeChat ids.
+  pub async fn transfer_detail_query(&self, batch_id: &str, detail_id: &str) -> Result<TransferDetailInfo> {
+    if batch_id.trim().is_empty() || detail_id.trim().is_empty() {
+      return Err(Error::invalid_param("batch_id and detail_id must not be empty"));
+    }
+    let path = format!("/v3/transfer/batches/batch-id/{batch_id}/details/detail-id/{detail_id}");
+    let resp = self.get(&path).await?;
+    Ok(serde_json::from_value(resp)?)
+  }
+
+  /// `GET /v3/transfer/batches/out-batch-no/{out_batch_no}/details/out-detail-no/{out_detail_no}`
+  /// — query a single transfer detail by merchant numbers.
+  pub async fn transfer_detail_query_by_out_no(
+    &self,
+    out_batch_no: &str,
+    out_detail_no: &str,
+  ) -> Result<TransferDetailInfo> {
+    if out_batch_no.trim().is_empty() || out_detail_no.trim().is_empty() {
+      return Err(Error::invalid_param(
+        "out_batch_no and out_detail_no must not be empty",
+      ));
+    }
+    let path =
+      format!("/v3/transfer/batches/out-batch-no/{out_batch_no}/details/out-detail-no/{out_detail_no}");
+    let resp = self.get(&path).await?;
+    Ok(serde_json::from_value(resp)?)
   }
 
   // ------------------------------------------------------------------

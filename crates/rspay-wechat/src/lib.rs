@@ -49,6 +49,8 @@ pub mod cert;
 mod client;
 /// Client configuration and platform key registration.
 pub mod config;
+/// Wire models for profit sharing and merchant transfer APIs.
+pub mod models;
 /// API v3 signing, verification, SDK parameter generation and notify decryption.
 pub mod sign;
 
