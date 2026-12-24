@@ -5,6 +5,8 @@ members = [
   "crates/rspay-alipay",
   "crates/rspay-wechat",
   "crates/rspay-douyin",
+  "crates/rspay-qq",
+  "crates/rspay-apple",
 ]
 resolver = "3"
 
@@ -38,6 +40,10 @@ form_urlencoded = "1.2"
 
 # crypto
 rsa = "0.9"
+hmac = "0.12"
+quick-xml = "0.42"
+p256 = { version = "0.13", features = ["ecdsa", "pkcs8", "pem"] }
+sec1 = { version = "0.7", features = ["pem", "der"] }
 sha1 = { version = "0.10", features = ["oid"] }
 sha2 = { version = "0.10", features = ["oid"] }
 md-5 = "0.10"
@@ -63,6 +69,8 @@ rspay-core = { version = "0.1.0", path = "crates/rspay-core" }
 rspay-alipay = { version = "0.1.0", path = "crates/rspay-alipay" }
 rspay-wechat = { version = "0.1.0", path = "crates/rspay-wechat" }
 rspay-douyin = { version = "0.1.0", path = "crates/rspay-douyin" }
+rspay-qq = { version = "0.1.0", path = "crates/rspay-qq" }
+rspay-apple = { version = "0.1.0", path = "crates/rspay-apple" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

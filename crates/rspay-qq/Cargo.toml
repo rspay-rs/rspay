@@ -1,0 +1,37 @@
+[package]
+name = "rspay-qq"
+description = "QQ Pay (QQ支付) channel for rspay — XML protocol, MD5/HMAC-SHA256 signing, payments, refunds, bills and red packets"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+documentation.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+rspay-core.workspace = true
+tokio.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+hmac.workspace = true
+sha2.workspace = true
+md-5.workspace = true
+hex.workspace = true
+rand.workspace = true
+base64.workspace = true
+thiserror.workspace = true
+async-trait.workspace = true
+tracing.workspace = true
+quick-xml.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+axum.workspace = true
+
+[lints]
+workspace = true

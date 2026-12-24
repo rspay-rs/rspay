@@ -43,6 +43,20 @@ aggregation of Chinese payment channels.
   - 账单申请与下载（交易 / 资金 / 分账账单）
   - 分账（申请 / 查询 / 回退 / 完结 / 剩余待分 / 接收方管理）
   - 商家转账（转账 / 商户单号查询 / 抖音单号查询）
+- **QQ Pay (QQ支付)**
+  - XML protocol with MD5 / HMAC-SHA256 signing (`k=v&...&key=API_KEY`, uppercase hex)
+  - MicroPay / UnifiedOrder (APP / JSAPI / NATIVE) / OrderQuery / CloseOrder /
+    Reverse / Refund / RefundQuery
+  - Trade bill / fund bill statements, red packets (create / query / bill download)
+  - Notification parsing, signature verification and XML acknowledgement
+  - Optional client certificate (PKCS#8 / SEC1 PEM) for refund / reverse APIs
+- **Apple App Store Server API**
+  - ES256 JWT bearer tokens (PKCS#8 or SEC1 P-256 keys)
+  - Transaction info / history (v1 & v2), subscription statuses, order lookup,
+    refund history, consumption information, notification history
+  - App Store Server Notification v2 JWS decoding with certificate-chain
+    verification against the bundled Apple Root CA - G3
+  - Legacy `verifyReceipt` endpoint
 - **Unified abstraction**
   - `PaymentChannel` trait implemented by every channel
   - Optional capability traits: `SettlementChannel` (分账 + 转账) and `BillChannel` (对账单)
@@ -61,12 +75,14 @@ aggregation of Chinese payment channels.
 | [`rspay-alipay`](crates/rspay-alipay) | Alipay openapi v2 channel |
 | [`rspay-wechat`](crates/rspay-wechat) | WeChat Pay v3 channel |
 | [`rspay-douyin`](crates/rspay-douyin) | Douyin Pay channel |
+| [`rspay-qq`](crates/rspay-qq) | QQ Pay channel (XML protocol) |
+| [`rspay-apple`](crates/rspay-apple) | Apple App Store Server API & notification channel |
 
 ## Installation
 
 ```toml
 [dependencies]
-rspay = { version = "0.1", features = ["alipay", "wechat", "douyin"] }
+rspay = { version = "0.1", features = ["alipay", "wechat", "douyin", "qq", "apple"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -79,6 +95,10 @@ rspay-alipay = "0.1"
 rspay-wechat = "0.1"
 # or
 rspay-douyin = "0.1"
+# or
+rspay-qq = "0.1"
+# or
+rspay-apple = "0.1"
 ```
 
 ## Quick start

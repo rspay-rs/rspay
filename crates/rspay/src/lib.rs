@@ -10,6 +10,8 @@
 //! | `rspay-alipay` | Alipay openapi v2 (RSA2, public-key and certificate modes) |
 //! | `rspay-wechat` | WeChat Pay v3 (API v3 signing, AEAD notify decryption) |
 //! | `rspay-douyin` | Douyin Pay (DouyinPay-RSA signing, AEAD notify decryption) |
+//! | `rspay-qq` | QQ Pay (XML protocol, MD5 / HMAC-SHA256 signing) |
+//! | `rspay-apple` | Apple App Store Server API & notification v2 verification |
 //!
 //! This umbrella crate re-exports everything behind feature flags:
 //!
@@ -128,3 +130,9 @@ pub use rspay_wechat as wechat;
 
 #[cfg(feature = "douyin")]
 pub use rspay_douyin as douyin;
+
+#[cfg(feature = "qq")]
+pub use rspay_qq as qq;
+
+#[cfg(feature = "apple")]
+pub use rspay_apple as apple;

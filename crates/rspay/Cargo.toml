@@ -17,12 +17,16 @@ rspay-core.workspace = true
 rspay-alipay = { workspace = true, optional = true }
 rspay-wechat = { workspace = true, optional = true }
 rspay-douyin = { workspace = true, optional = true }
+rspay-qq = { workspace = true, optional = true }
+rspay-apple = { workspace = true, optional = true }
 
 [features]
-default = ["alipay", "wechat", "douyin"]
+default = ["alipay", "wechat", "douyin", "qq", "apple"]
 alipay = ["dep:rspay-alipay"]
 wechat = ["dep:rspay-wechat"]
 douyin = ["dep:rspay-douyin"]
+qq = ["dep:rspay-qq"]
+apple = ["dep:rspay-apple"]
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
