@@ -20,8 +20,9 @@ use rspay_alipay::{
 };
 use rspay_core::crypto::{Certificate, HashAlgorithm, RsaSigner, RsaVerifier, root_cert_sn};
 use rspay_core::{
-  Amount, CreatePaymentRequest, NotifyRequest, PaymentChannel, PaymentPayload, PaymentScene, RefundRequest,
-  TradeState,
+  Amount, BillChannel, BillRequest, BillType, CreatePaymentRequest, NotifyRequest, PaymentChannel,
+  PaymentPayload, PaymentScene, QueryTransferRequest, RefundRequest, SettleRequest, SettleState,
+  SettlementChannel, TradeState, TransferPayee, TransferRequest, TransferState,
 };
 
 const APP_PRIVATE: &str = include_str!("fixtures/app_private.pem");
@@ -569,6 +570,118 @@ async fn uni_transfer_and_common_query() {
   assert_eq!(
     captured[1].get("method").map(String::as_str),
     Some("alipay.fund.trans.common.query")
+  );
+}
+
+#[tokio::test]
+async fn unified_settlement_transfer_and_bill_channels() {
+  // Settlement via the unified trait.
+  let settle_node = r#"{"code":"10000","msg":"Success","trade_no":"2024010122011","settle_no":"SETTLE_U1"}"#;
+  let (state, captured) = public_key_mode_state(settle_node);
+  let response_node = state.response_node.clone();
+  let gateway = spawn_mock(state).await;
+  let client = client_for(&gateway);
+
+  let settled = client
+    .settle(&SettleRequest {
+      trade_no: "2024010122011".into(),
+      out_settle_no: "SETTLE_U1".into(),
+      receivers: vec![rspay_core::SettleReceiver {
+        account_type: "userId".into(),
+        account: "2088100000000002".into(),
+        amount: Amount::from_cents(1),
+        description: Some("分账".into()),
+        name: None,
+      }],
+      description: None,
+      payer_account: Some("2088100000000001".into()),
+      unfreeze_unsplit: None,
+      extra: None,
+    })
+    .await
+    .unwrap();
+  assert_eq!(settled.out_settle_no, "SETTLE_U1");
+  assert_eq!(settled.settle_id.as_deref(), Some("SETTLE_U1"));
+  assert_eq!(settled.state, SettleState::Processing);
+
+  // Settle query.
+  *response_node.lock().unwrap() = r#"{"code":"10000","msg":"Success","out_request_no":"SETTLE_U1","operation_dt":"2024-01-01 12:00:00","royalty_detail_list":[{"operation_type":"transfer","state":"SUCCESS","amount":"0.01"}]}"#.to_string();
+  let query = client
+    .query_settle(&rspay_core::QuerySettleRequest {
+      out_settle_no: "SETTLE_U1".into(),
+      trade_no: Some("2024010122011".into()),
+    })
+    .await
+    .unwrap();
+  assert_eq!(query.state, SettleState::Finished);
+
+  // Transfer via the unified trait.
+  *response_node.lock().unwrap() =
+    r#"{"code":"10000","msg":"Success","out_biz_no":"BIZ_U1","order_id":"ORD_U1","status":"SUCCESS"}"#
+      .to_string();
+  let transfer = client
+    .transfer(&TransferRequest {
+      out_bill_no: "BIZ_U1".into(),
+      amount: Amount::from_cents(100),
+      payee: TransferPayee::AlipayAccount {
+        identity: "user@example.com".into(),
+        identity_type: "ALIPAY_LOGON_ID".into(),
+        name: Some("张三".into()),
+      },
+      description: "提现".into(),
+      notify_url: None,
+      extra: None,
+    })
+    .await
+    .unwrap();
+  assert_eq!(transfer.state, TransferState::Success);
+  assert_eq!(transfer.bill_id.as_deref(), Some("ORD_U1"));
+
+  *response_node.lock().unwrap() = r#"{"code":"10000","msg":"Success","order_id":"ORD_U1","out_biz_no":"BIZ_U1","status":"SUCCESS","trans_amount":"1.00"}"#.to_string();
+  let transfer_query = client
+    .query_transfer(&QueryTransferRequest {
+      out_bill_no: "BIZ_U1".into(),
+    })
+    .await
+    .unwrap();
+  assert_eq!(transfer_query.state, TransferState::Success);
+  assert_eq!(transfer_query.amount, Some(Amount::from_cents(100)));
+
+  // Bill application.
+  *response_node.lock().unwrap() = r#"{"code":"10000","msg":"Success","bill_download_url":"https://bill.alipay.com/download/2024-01-01.csv.gz"}"#.to_string();
+  let bill = client
+    .apply_bill(&BillRequest {
+      bill_date: "2024-01-01".into(),
+      bill_type: BillType::Trade,
+      account_type: None,
+      extra: None,
+    })
+    .await
+    .unwrap();
+  assert_eq!(
+    bill.download_url,
+    "https://bill.alipay.com/download/2024-01-01.csv.gz"
+  );
+
+  let captured = captured.lock().unwrap();
+  assert_eq!(
+    captured[0].get("method").map(String::as_str),
+    Some("alipay.trade.order.settle")
+  );
+  let biz: serde_json::Value = serde_json::from_str(captured[0].get("biz_content").unwrap()).unwrap();
+  assert_eq!(biz["royalty_parameters"][0]["trans_out"], "2088100000000001");
+  assert_eq!(biz["royalty_parameters"][0]["trans_in_type"], "userId");
+  assert_eq!(
+    captured[1].get("method").map(String::as_str),
+    Some("alipay.trade.order.settle.query")
+  );
+  assert_eq!(
+    captured[2].get("method").map(String::as_str),
+    Some("alipay.fund.trans.uni.transfer")
+  );
+  assert_eq!(
+    captured[4].get("method").map(String::as_str),
+    Some("alipay.data.dataservice.bill.downloadurl.query")
   );
 }
 

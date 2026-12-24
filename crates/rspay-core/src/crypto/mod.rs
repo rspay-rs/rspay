@@ -14,7 +14,9 @@ pub mod hash;
 /// RSA signing, verification and OAEP encryption.
 pub mod rsa;
 
-pub use aes::{aes256_gcm_decrypt, aes256_gcm_encrypt};
+pub use aes::{
+  aes256_gcm_decrypt, aes256_gcm_decrypt_any_nonce, aes256_gcm_encrypt, aes256_gcm_encrypt_any_nonce,
+};
 pub use cert::{Certificate, is_rsa_signature_oid, root_cert_sn};
 pub use hash::HashAlgorithm;
 pub use rsa::{RsaSigner, RsaVerifier};

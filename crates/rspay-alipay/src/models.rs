@@ -641,3 +641,31 @@ pub struct FundTransCommonQueryResponse {
   #[serde(default)]
   pub error_code: Option<String>,
 }
+
+/// Request body of `alipay.data.dataservice.bill.downloadurl.query`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BillDownloadUrlQueryBiz {
+  /// Bill type: `trade`, `signcustomer`, `trade_alt`.
+  pub bill_type: String,
+  /// Bill date in `yyyy-MM-dd` format.
+  pub bill_date: String,
+}
+
+/// Response of `alipay.data.dataservice.bill.downloadurl.query`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BillDownloadUrlQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Temporary download URL for the bill file.
+  #[serde(default)]
+  pub bill_download_url: Option<String>,
+}

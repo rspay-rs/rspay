@@ -18,6 +18,7 @@ aggregation of Chinese payment channels.
     `alipay.trade.page.refund`, `alipay.trade.fastpay.refund.query`
   - `alipay.trade.order.settle`, `alipay.trade.order.settle.query` (分账)
   - `alipay.fund.trans.uni.transfer`, `alipay.fund.trans.common.query` (转账)
+  - `alipay.data.dataservice.bill.downloadurl.query` (对账单下载)
   - Synchronous response verification over the exact raw JSON response node
   - Asynchronous notification verification and parsing
 - **WeChat Pay v3 (微信支付 API v3)**
@@ -25,16 +26,30 @@ aggregation of Chinese payment channels.
   - JSAPI / 小程序、Native、H5、App 下单
   - 订单查询、关单、退款、退款查询
   - 分账：`POST /v3/profitsharing/orders`、查询、回退、解冻、添加/删除接收方
-  - 商家转账：`POST /v3/transfer/batches`、批次查询、明细查询
+  - 商家转账：`POST /v3/transfer/batches` 批次 + 新版 `/v3/fund-app/mch-transfer/transfer-bills`
+    单笔转账 / 撤销 / 查询、转账电子回单
+  - 对账单：交易账单 / 资金账单 / 分账账单申请与下载
   - **Platform certificate auto-download** (`GET /v3/certificates`), AES-256-GCM decryption,
     newest-certificate selection and optional 12-hour background refresh
   - Response and notification signature verification (platform certificate or WeChat Pay public key)
   - Notification decryption with AES-256-GCM
   - Sensitive-field RSA-OAEP encryption / decryption
+- **Douyin Pay (抖音支付)**
+  - `DouyinPay-RSA` request signing, response verification with timestamp window
+  - App / JSAPI / Native / H5 下单，订单查询、关单、退款、退款查询
+  - 响应与回调验签（平台证书，按 `Douyinpay-Serial` 匹配）
+  - 回调解密（AES-256-GCM，支持任意长度 nonce）
+  - 敏感字段 RSA PKCS#1 v1.5 加解密
+  - 账单申请与下载（交易 / 资金 / 分账账单）
+  - 分账（申请 / 查询 / 回退 / 完结 / 剩余待分 / 接收方管理）
+  - 商家转账（转账 / 商户单号查询 / 抖音单号查询）
 - **Unified abstraction**
   - `PaymentChannel` trait implemented by every channel
+  - Optional capability traits: `SettlementChannel` (分账 + 转账) and `BillChannel` (对账单)
   - Shared types: `Amount` (integer cents, exact decimal parsing), `PaymentScene`,
-    `TradeState`, `RefundState`, `NotifyEvent`, `Error`
+    `TradeState`, `RefundState`, `NotifyEvent`, `Error`, `SettleRequest`, `TransferRequest`,
+    `BillRequest`
+  - Bill helpers: `decode_bill` (GZIP decompress + SHA1/SHA256/MD5 hash verification)
 - **No C toolchain needed** — uses pure-Rust `rsa`, `aes-gcm`, `x509-parser` and rustls
 
 ## Workspace layout
@@ -45,12 +60,13 @@ aggregation of Chinese payment channels.
 | [`rspay-core`](crates/rspay-core) | Shared types, cryptography, HTTP client, `PaymentChannel` trait |
 | [`rspay-alipay`](crates/rspay-alipay) | Alipay openapi v2 channel |
 | [`rspay-wechat`](crates/rspay-wechat) | WeChat Pay v3 channel |
+| [`rspay-douyin`](crates/rspay-douyin) | Douyin Pay channel |
 
 ## Installation
 
 ```toml
 [dependencies]
-rspay = { version = "0.1", features = ["alipay", "wechat"] }
+rspay = { version = "0.1", features = ["alipay", "wechat", "douyin"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -61,6 +77,8 @@ Or depend on a single channel:
 rspay-alipay = "0.1"
 # or
 rspay-wechat = "0.1"
+# or
+rspay-douyin = "0.1"
 ```
 
 ## Quick start
@@ -178,6 +196,43 @@ Alipay notifications arrive as `application/x-www-form-urlencoded`; WeChat Pay v
 notifications arrive as JSON with `Wechatpay-*` signature headers and an
 AES-256-GCM encrypted `resource`. Both are normalized into `NotifyEvent`.
 
+### Douyin Pay Native payment
+
+```rust
+use rspay::douyin::{DouyinClient, DouyinConfig};
+use rspay::{Amount, CreatePaymentRequest, PaymentChannel, PaymentScene};
+
+#[tokio::main]
+async fn main() -> rspay::Result<()> {
+  let config = DouyinConfig::new(
+    "1900000001",
+    "MERCHANT_CERT_SERIAL",
+    "0123456789ABCDEF0123456789ABCDEF",
+    std::fs::read_to_string("apiclient_key.pem").unwrap(),
+  )?
+  .app_id("dy1234567890abcdef")
+  .with_platform_key(
+    "PLATFORM_SERIAL",
+    std::fs::read_to_string("douyin_platform_cert.pem").unwrap(),
+  )?;
+  let client = DouyinClient::new(config)?;
+
+  let resp = client
+    .create_payment(
+      &CreatePaymentRequest::new(
+        "ORDER_0001",
+        Amount::from_cents(1),
+        "Demo order",
+        PaymentScene::Native,
+      )
+      .with_notify_url("https://example.com/douyin/notify"),
+    )
+    .await?;
+  println!("{resp:?}");
+  Ok(())
+}
+```
+
 ### Unified channel
 
 ```rust
@@ -193,6 +248,52 @@ async fn pay(channel: Arc<dyn PaymentChannel>) -> rspay::Result<()> {
   );
   let resp = channel.create_payment(&req).await?;
   println!("[{}] {:?}", channel.name(), resp.payload);
+  Ok(())
+}
+```
+
+### Unified settlement, transfer and bills
+
+```rust
+use rspay::{
+  Amount, BillChannel, BillRequest, BillType, SettleRequest, SettleReceiver, SettlementChannel,
+  TransferPayee, TransferRequest,
+};
+
+async fn payout(channel: &dyn SettlementChannel) -> rspay::Result<()> {
+  let settled = channel
+    .settle(&SettleRequest {
+      trade_no: "4200000001".into(),
+      out_settle_no: "SETTLE_001".into(),
+      receivers: vec![SettleReceiver {
+        account_type: "MERCHANT_ID".into(),
+        account: "1900000109".into(),
+        amount: Amount::from_cents(10),
+        description: Some("分账".into()),
+        name: None,
+      }],
+      description: None,
+      payer_account: None,
+      unfreeze_unsplit: Some(false),
+      extra: None,
+    })
+    .await?;
+  println!("settle state = {:?}", settled.state);
+  Ok(())
+}
+
+async fn bill(channel: &dyn BillChannel) -> rspay::Result<()> {
+  let resp = channel
+    .apply_bill(&BillRequest {
+      bill_date: "2024-01-01".into(),
+      bill_type: BillType::Trade,
+      account_type: None,
+      extra: None,
+    })
+    .await?;
+  let raw = channel.download_bill(&resp.download_url).await?;
+  let plain = rspay::decode_bill(&raw, resp.hash_type.as_deref(), resp.hash_value.as_deref())?;
+  println!("bill bytes = {}", plain.len());
   Ok(())
 }
 ```

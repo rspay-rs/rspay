@@ -4,20 +4,25 @@ use async_trait::async_trait;
 use chrono::Utc;
 use rand::Rng;
 use rspay_core::{
-  Amount, ChannelError, ClosePaymentRequest, CreatePaymentRequest, CreatePaymentResponse, Error, HttpClient,
-  HttpRequest, NotifyEvent, NotifyRequest, PaymentChannel, PaymentPayload, PaymentQueryResponse,
-  PaymentScene, QueryPaymentRequest, QueryRefundRequest, RefundQueryResponse, RefundRequest, RefundResponse,
-  RefundState, Result, TradeState,
+  Amount, BillChannel, BillRequest, BillResponse, BillType, ChannelError, ClosePaymentRequest,
+  CreatePaymentRequest, CreatePaymentResponse, Error, HttpClient, HttpRequest, NotifyEvent, NotifyRequest,
+  PaymentChannel, PaymentPayload, PaymentQueryResponse, PaymentScene, QueryPaymentRequest,
+  QueryRefundRequest, QuerySettleRequest, QueryTransferRequest, RefundQueryResponse, RefundRequest,
+  RefundResponse, RefundState, Result, SettleQueryResponse, SettleRequest, SettleResponse, SettleState,
+  SettlementChannel, TradeState, TransferPayee, TransferQueryResponse, TransferRequest, TransferResponse,
+  TransferState,
 };
 use serde_json::{Value, json};
 
 use crate::cert::{PlatformCertificate, decrypt_certificates_response, select_newest};
 use crate::config::WechatConfig;
 use crate::models::{
-  ProfitSharingAddReceiverRequest, ProfitSharingOrderRequest, ProfitSharingOrderResponse,
-  ProfitSharingReceiverResponse, ProfitSharingReturnRequest, ProfitSharingReturnResponse,
-  ProfitSharingUnfreezeRequest, ProfitSharingUnfreezeResponse, TransferBatchQueryResponse,
-  TransferBatchRequest, TransferBatchResponse, TransferDetailInfo,
+  BillDownloadResponse, BillQuery, ProfitSharingAddReceiverRequest, ProfitSharingOrderRequest,
+  ProfitSharingOrderResponse, ProfitSharingReceiver, ProfitSharingReceiverResponse,
+  ProfitSharingReturnRequest, ProfitSharingReturnResponse, ProfitSharingUnfreezeRequest,
+  ProfitSharingUnfreezeResponse, TransferBatchQueryResponse, TransferBatchRequest, TransferBatchResponse,
+  TransferBillCancelResponse, TransferBillQueryResponse, TransferBillRequest, TransferBillResponse,
+  TransferDetailInfo, TransferDetailReceiptRequest, TransferReceiptRequest, TransferReceiptResponse,
 };
 use crate::sign::{
   NotifyResource, SignatureHeaders, app_pay_params, authorization_header, decrypt_notify_resource,
@@ -167,6 +172,62 @@ impl WechatClient {
       self.verify_signed_message(&headers, &text)?;
     }
     Ok((parsed, headers, text))
+  }
+
+  /// Send a signed request expecting a raw (possibly binary) response body.
+  async fn request_bytes(
+    &self,
+    method: reqwest::Method,
+    path_with_query: &str,
+    verify: bool,
+  ) -> Result<(u16, SignatureHeaders, Vec<u8>)> {
+    let timestamp = Utc::now().timestamp();
+    let nonce = random_nonce();
+    let authorization = authorization_header(
+      &self.config.signer,
+      &self.config.mch_id,
+      &self.config.serial_no,
+      method.as_str(),
+      path_with_query,
+      "",
+      timestamp,
+      &nonce,
+    )?;
+    let url = format!("{}{}", self.config.base_url, path_with_query);
+    let req = HttpRequest {
+      method,
+      url,
+      headers: vec![
+        ("Authorization".to_string(), authorization),
+        ("Accept".to_string(), "*/*".to_string()),
+        (
+          "User-Agent".to_string(),
+          format!("rspay/{}", env!("CARGO_PKG_VERSION")),
+        ),
+      ],
+      body: None,
+    };
+    let response = self.http.send(req).await?;
+    let headers = SignatureHeaders::from_lookup(|name| {
+      response
+        .headers
+        .get(name)
+        .and_then(|value| value.to_str().ok())
+        .map(str::to_string)
+    });
+    if !response.is_success() {
+      let text = response.text();
+      return Err(Error::UnexpectedResponse(format!(
+        "wechat request returned HTTP {}: {}",
+        response.status,
+        truncate(&text, 512)
+      )));
+    }
+    if verify {
+      let text = String::from_utf8_lossy(&response.body).into_owned();
+      self.verify_signed_message(&headers, &text)?;
+    }
+    Ok((response.status, headers, response.body))
   }
 
   fn verify_signed_message(&self, headers: &SignatureHeaders, body: &str) -> Result<()> {
@@ -500,6 +561,170 @@ impl WechatClient {
     }
     let path =
       format!("/v3/transfer/batches/out-batch-no/{out_batch_no}/details/out-detail-no/{out_detail_no}");
+    let resp = self.get(&path).await?;
+    Ok(serde_json::from_value(resp)?)
+  }
+
+  // ------------------------------------------------------------------
+  // Bills (对账单)
+  // ------------------------------------------------------------------
+
+  /// `GET /v3/bill/tradebill` — apply for a trade bill.
+  pub async fn trade_bill(&self, query: &BillQuery) -> Result<BillDownloadResponse> {
+    let path = format!("/v3/bill/tradebill{}", query_string(query));
+    let resp = self.get(&path).await?;
+    Ok(serde_json::from_value(resp)?)
+  }
+
+  /// `GET /v3/bill/fundflowbill` — apply for a fund flow bill.
+  pub async fn fund_flow_bill(&self, query: &BillQuery) -> Result<BillDownloadResponse> {
+    let path = format!("/v3/bill/fundflowbill{}", query_string(query));
+    let resp = self.get(&path).await?;
+    Ok(serde_json::from_value(resp)?)
+  }
+
+  /// `GET /v3/profitsharing/bills` — apply for a profit-sharing bill.
+  pub async fn profit_sharing_bill(&self, query: &BillQuery) -> Result<BillDownloadResponse> {
+    let path = format!("/v3/profitsharing/bills{}", query_string(query));
+    let resp = self.get(&path).await?;
+    Ok(serde_json::from_value(resp)?)
+  }
+
+  /// Download a bill / receipt file from a WeChat signed download URL.
+  ///
+  /// WeChat requires the download request itself to be signed with the
+  /// merchant key; only the path and query of `download_url` are signed.
+  pub async fn download_bill(&self, download_url: &str) -> Result<Vec<u8>> {
+    if download_url.trim().is_empty() {
+      return Err(Error::invalid_param("download_url must not be empty"));
+    }
+    let parsed = reqwest::Url::parse(download_url)
+      .map_err(|e| Error::invalid_param(format!("invalid download url: {e}")))?;
+    let mut path_and_query = parsed.path().to_string();
+    if let Some(query) = parsed.query() {
+      path_and_query.push('?');
+      path_and_query.push_str(query);
+    }
+    let (_, _, body) = self
+      .request_bytes(reqwest::Method::GET, &path_and_query, true)
+      .await?;
+    Ok(body)
+  }
+
+  // ------------------------------------------------------------------
+  // Merchant transfer bills (新版商家转账)
+  // ------------------------------------------------------------------
+
+  /// `POST /v3/fund-app/mch-transfer/transfer-bills` — initiate a single
+  /// merchant transfer.
+  pub async fn transfer_bill(&self, request: &TransferBillRequest) -> Result<TransferBillResponse> {
+    if request.out_bill_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_bill_no must not be empty"));
+    }
+    if request.openid.trim().is_empty() {
+      return Err(Error::invalid_param("openid must not be empty"));
+    }
+    if request.transfer_amount <= 0 {
+      return Err(Error::invalid_param("transfer_amount must be positive"));
+    }
+    let body = serde_json::to_value(request)?;
+    let resp = self
+      .post("/v3/fund-app/mch-transfer/transfer-bills", body)
+      .await?;
+    Ok(serde_json::from_value(resp)?)
+  }
+
+  /// `POST /v3/fund-app/mch-transfer/transfer-bills/out-bill-no/{out_bill_no}/cancel`
+  /// — cancel a transfer bill.
+  pub async fn transfer_bill_cancel(&self, out_bill_no: &str) -> Result<TransferBillCancelResponse> {
+    if out_bill_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_bill_no must not be empty"));
+    }
+    let path = format!("/v3/fund-app/mch-transfer/transfer-bills/out-bill-no/{out_bill_no}/cancel");
+    let resp = self.post(&path, json!({})).await?;
+    Ok(serde_json::from_value(resp)?)
+  }
+
+  /// `GET /v3/fund-app/mch-transfer/transfer-bills/out-bill-no/{out_bill_no}`
+  /// — query a transfer bill by merchant bill number.
+  pub async fn transfer_bill_query(&self, out_bill_no: &str) -> Result<TransferBillQueryResponse> {
+    if out_bill_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_bill_no must not be empty"));
+    }
+    let path = format!("/v3/fund-app/mch-transfer/transfer-bills/out-bill-no/{out_bill_no}");
+    let resp = self.get(&path).await?;
+    Ok(serde_json::from_value(resp)?)
+  }
+
+  /// `GET /v3/fund-app/mch-transfer/transfer-bills/transfer-bill-no/{transfer_bill_no}`
+  /// — query a transfer bill by WeChat bill number.
+  pub async fn transfer_bill_query_by_no(&self, transfer_bill_no: &str) -> Result<TransferBillQueryResponse> {
+    if transfer_bill_no.trim().is_empty() {
+      return Err(Error::invalid_param("transfer_bill_no must not be empty"));
+    }
+    let path = format!("/v3/fund-app/mch-transfer/transfer-bills/transfer-bill-no/{transfer_bill_no}");
+    let resp = self.get(&path).await?;
+    Ok(serde_json::from_value(resp)?)
+  }
+
+  // ------------------------------------------------------------------
+  // Transfer electronic receipts (转账电子回单)
+  // ------------------------------------------------------------------
+
+  /// `POST /v3/transfer/bill-receipt` — apply for a batch transfer receipt.
+  pub async fn transfer_receipt(&self, out_batch_no: &str) -> Result<TransferReceiptResponse> {
+    if out_batch_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_batch_no must not be empty"));
+    }
+    let body = serde_json::to_value(TransferReceiptRequest {
+      out_batch_no: out_batch_no.to_string(),
+    })?;
+    let resp = self.post("/v3/transfer/bill-receipt", body).await?;
+    Ok(serde_json::from_value(resp)?)
+  }
+
+  /// `GET /v3/transfer/bill-receipt/{out_batch_no}` — query a batch receipt.
+  pub async fn transfer_receipt_query(&self, out_batch_no: &str) -> Result<TransferReceiptResponse> {
+    if out_batch_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_batch_no must not be empty"));
+    }
+    let path = format!("/v3/transfer/bill-receipt/{out_batch_no}");
+    let resp = self.get(&path).await?;
+    Ok(serde_json::from_value(resp)?)
+  }
+
+  /// `POST /v3/transfer-detail/electronic-receipts` — apply for a detail
+  /// transfer receipt.
+  pub async fn transfer_detail_receipt(
+    &self,
+    request: &TransferDetailReceiptRequest,
+  ) -> Result<TransferReceiptResponse> {
+    if request.out_batch_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_batch_no must not be empty"));
+    }
+    let body = serde_json::to_value(request)?;
+    let resp = self.post("/v3/transfer-detail/electronic-receipts", body).await?;
+    Ok(serde_json::from_value(resp)?)
+  }
+
+  /// `GET /v3/transfer-detail/electronic-receipts` — query a detail receipt
+  /// application result.
+  pub async fn transfer_detail_receipt_query(
+    &self,
+    request: &TransferDetailReceiptRequest,
+  ) -> Result<TransferReceiptResponse> {
+    let mut parts = vec![format!(
+      "accept_type={}",
+      urlencoding_encode(&request.accept_type)
+    )];
+    parts.push(format!(
+      "out_batch_no={}",
+      urlencoding_encode(&request.out_batch_no)
+    ));
+    if let Some(out_detail_no) = &request.out_detail_no {
+      parts.push(format!("out_detail_no={}", urlencoding_encode(out_detail_no)));
+    }
+    let path = format!("/v3/transfer-detail/electronic-receipts?{}", parts.join("&"));
     let resp = self.get(&path).await?;
     Ok(serde_json::from_value(resp)?)
   }
@@ -1008,4 +1233,205 @@ fn urlencoding_encode(value: &str) -> String {
     }
   }
   out
+}
+
+/// Encode the optional query fields of [`BillQuery`] into `?a=b&c=d` (empty
+/// string when all fields are absent).
+fn query_string(query: &BillQuery) -> String {
+  let mut parts: Vec<String> = Vec::new();
+  if let Some(bill_date) = &query.bill_date {
+    parts.push(format!("bill_date={}", urlencoding_encode(bill_date)));
+  }
+  if let Some(bill_type) = &query.bill_type {
+    parts.push(format!("bill_type={}", urlencoding_encode(bill_type)));
+  }
+  if let Some(tar_type) = &query.tar_type {
+    parts.push(format!("tar_type={}", urlencoding_encode(tar_type)));
+  }
+  if let Some(account_type) = &query.account_type {
+    parts.push(format!("account_type={}", urlencoding_encode(account_type)));
+  }
+  if parts.is_empty() {
+    String::new()
+  } else {
+    format!("?{}", parts.join("&"))
+  }
+}
+
+/// Map a WeChat transfer state string to the unified [`TransferState`].
+fn map_transfer_state(state: &str) -> TransferState {
+  match state {
+    "ACCEPTED" => TransferState::Accepted,
+    "TRANSFERING" | "PROCESSING" => TransferState::Processing,
+    "SUCCESS" => TransferState::Success,
+    "FAIL" | "CANCELLED" | "CANCELING" => TransferState::Failed,
+    other => TransferState::Unknown(other.to_string()),
+  }
+}
+
+/// Map a WeChat profit-sharing state to the unified [`SettleState`].
+fn map_settle_state(state: &str) -> SettleState {
+  match state {
+    "FINISHED" => SettleState::Finished,
+    "PROCESSING" => SettleState::Processing,
+    "CLOSED" | "FAIL" => SettleState::Failed,
+    other => SettleState::Unknown(other.to_string()),
+  }
+}
+
+#[async_trait]
+impl SettlementChannel for WechatClient {
+  fn name(&self) -> &'static str {
+    "wechat"
+  }
+
+  async fn settle(&self, request: &SettleRequest) -> Result<SettleResponse> {
+    if request.trade_no.trim().is_empty() {
+      return Err(Error::invalid_param("trade_no must not be empty"));
+    }
+    if request.out_settle_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_settle_no must not be empty"));
+    }
+    if request.receivers.is_empty() {
+      return Err(Error::invalid_param("receivers must not be empty"));
+    }
+    let receivers = request
+      .receivers
+      .iter()
+      .map(|receiver| ProfitSharingReceiver {
+        receiver_type: receiver.account_type.clone(),
+        account: receiver.account.clone(),
+        amount: receiver.amount.cents(),
+        description: receiver.description.clone().unwrap_or_default(),
+      })
+      .collect();
+    let order = ProfitSharingOrderRequest {
+      appid: self.config.app_id.clone(),
+      transaction_id: request.trade_no.clone(),
+      out_order_no: request.out_settle_no.clone(),
+      receivers,
+      unfreeze_unsplit: request.unfreeze_unsplit,
+    };
+    let resp = self.profit_sharing_order(&order).await?;
+    Ok(SettleResponse {
+      out_settle_no: resp.out_order_no.clone(),
+      settle_id: Some(resp.order_id.clone()),
+      state: map_settle_state(&resp.state),
+      raw: serde_json::to_value(&resp).ok(),
+    })
+  }
+
+  async fn query_settle(&self, request: &QuerySettleRequest) -> Result<SettleQueryResponse> {
+    let trade_no = request
+      .trade_no
+      .clone()
+      .ok_or_else(|| Error::invalid_param("trade_no is required for wechat profit-sharing queries"))?;
+    let resp = self
+      .profit_sharing_query(&request.out_settle_no, &trade_no)
+      .await?;
+    Ok(SettleQueryResponse {
+      out_settle_no: resp.out_order_no.clone(),
+      settle_id: Some(resp.order_id.clone()),
+      state: map_settle_state(&resp.state),
+      raw: serde_json::to_value(&resp).ok(),
+    })
+  }
+
+  async fn transfer(&self, request: &TransferRequest) -> Result<TransferResponse> {
+    if request.out_bill_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_bill_no must not be empty"));
+    }
+    if request.amount.cents() <= 0 {
+      return Err(Error::invalid_param("amount must be positive"));
+    }
+    let notify_url = request
+      .notify_url
+      .clone()
+      .or_else(|| self.config.notify_url.clone())
+      .ok_or_else(|| Error::invalid_param("notify_url is required for wechat transfers"))?;
+    let (openid, user_name) = match &request.payee {
+      TransferPayee::OpenId { openid, name } => (openid.clone(), name.clone()),
+      _ => {
+        return Err(Error::invalid_param(
+          "wechat transfers require a TransferPayee::OpenId payee",
+        ));
+      }
+    };
+    let bill = TransferBillRequest {
+      appid: self.config.app_id.clone(),
+      out_bill_no: request.out_bill_no.clone(),
+      transfer_scene_id: "1000".to_string(),
+      openid,
+      transfer_amount: request.amount.cents(),
+      transfer_remark: request.description.clone(),
+      notify_url,
+      user_name,
+      transfer_scene_report_infos: None,
+    };
+    let resp = self.transfer_bill(&bill).await?;
+    Ok(TransferResponse {
+      out_bill_no: resp.out_bill_no.clone(),
+      bill_id: Some(resp.transfer_bill_no.clone()),
+      state: map_transfer_state(&resp.state),
+      raw: serde_json::to_value(&resp).ok(),
+    })
+  }
+
+  async fn query_transfer(&self, request: &QueryTransferRequest) -> Result<TransferQueryResponse> {
+    if request.out_bill_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_bill_no must not be empty"));
+    }
+    let resp = self.transfer_bill_query(&request.out_bill_no).await?;
+    Ok(TransferQueryResponse {
+      out_bill_no: resp.out_bill_no.clone(),
+      bill_id: Some(resp.transfer_bill_no.clone()),
+      state: map_transfer_state(&resp.state),
+      amount: Some(Amount::from_cents(resp.transfer_amount)),
+      raw: serde_json::to_value(&resp).ok(),
+    })
+  }
+}
+
+#[async_trait]
+impl BillChannel for WechatClient {
+  fn name(&self) -> &'static str {
+    "wechat"
+  }
+
+  async fn apply_bill(&self, request: &BillRequest) -> Result<BillResponse> {
+    if request.bill_date.trim().is_empty() {
+      return Err(Error::invalid_param("bill_date must not be empty"));
+    }
+    let query = BillQuery {
+      bill_date: Some(request.bill_date.clone()),
+      bill_type: None,
+      tar_type: Some("GZIP".to_string()),
+      account_type: request.account_type.clone(),
+    };
+    let resp = match &request.bill_type {
+      BillType::Trade => self.trade_bill(&query).await?,
+      BillType::FundFlow => self.fund_flow_bill(&query).await?,
+      BillType::ProfitShare => self.profit_sharing_bill(&query).await?,
+      BillType::Other(other) => {
+        return Err(Error::invalid_param(format!(
+          "unsupported wechat bill type: {other} (use trade, fund_flow or profit_share)"
+        )));
+      }
+    };
+    if resp.download_url.is_empty() {
+      return Err(Error::UnexpectedResponse(
+        "wechat bill response missing download_url".to_string(),
+      ));
+    }
+    Ok(BillResponse {
+      download_url: resp.download_url.clone(),
+      hash_type: (!resp.hash_type.is_empty()).then(|| resp.hash_type.clone()),
+      hash_value: (!resp.hash_value.is_empty()).then(|| resp.hash_value.clone()),
+      raw: serde_json::to_value(&resp).ok(),
+    })
+  }
+
+  async fn download_bill(&self, download_url: &str) -> Result<Vec<u8>> {
+    WechatClient::download_bill(self, download_url).await
+  }
 }

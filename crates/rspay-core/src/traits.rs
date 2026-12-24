@@ -4,9 +4,10 @@ use async_trait::async_trait;
 
 use crate::error::Result;
 use crate::types::{
-  ClosePaymentRequest, CreatePaymentRequest, CreatePaymentResponse, NotifyEvent, NotifyRequest,
-  PaymentQueryResponse, QueryPaymentRequest, QueryRefundRequest, RefundQueryResponse, RefundRequest,
-  RefundResponse,
+  BillRequest, BillResponse, ClosePaymentRequest, CreatePaymentRequest, CreatePaymentResponse, NotifyEvent,
+  NotifyRequest, PaymentQueryResponse, QueryPaymentRequest, QueryRefundRequest, QuerySettleRequest,
+  QueryTransferRequest, RefundQueryResponse, RefundRequest, RefundResponse, SettleQueryResponse,
+  SettleRequest, SettleResponse, TransferQueryResponse, TransferRequest, TransferResponse,
 };
 
 /// A payment channel implementing the common payment lifecycle.
@@ -37,4 +38,46 @@ pub trait PaymentChannel: Send + Sync {
   /// Verify an incoming asynchronous notification and translate it into a
   /// unified [`NotifyEvent`].
   fn verify_notify(&self, request: &NotifyRequest) -> Result<NotifyEvent>;
+}
+
+/// Optional capability: settlement (profit sharing / 分账) and merchant transfer
+/// (转账).
+///
+/// Channels implement this trait when they support splitting a paid order to
+/// receivers and/or paying out money. Use `Arc<dyn SettlementChannel>` behind a
+/// capability check (`as_settlement()`) or bind directly when the concrete
+/// channel is known to support it.
+#[async_trait]
+pub trait SettlementChannel: Send + Sync {
+  /// Stable channel name.
+  fn name(&self) -> &'static str;
+
+  /// Settle (split) a paid transaction to one or more receivers.
+  async fn settle(&self, request: &SettleRequest) -> Result<SettleResponse>;
+
+  /// Query a settlement request.
+  async fn query_settle(&self, request: &QuerySettleRequest) -> Result<SettleQueryResponse>;
+
+  /// Transfer money to a payee.
+  async fn transfer(&self, request: &TransferRequest) -> Result<TransferResponse>;
+
+  /// Query a transfer order.
+  async fn query_transfer(&self, request: &QueryTransferRequest) -> Result<TransferQueryResponse>;
+}
+
+/// Optional capability: daily bill (对账单) download.
+#[async_trait]
+pub trait BillChannel: Send + Sync {
+  /// Stable channel name.
+  fn name(&self) -> &'static str;
+
+  /// Apply for a daily bill and return its temporary download URL.
+  async fn apply_bill(&self, request: &BillRequest) -> Result<BillResponse>;
+
+  /// Download the bill file from the URL returned by [`Self::apply_bill`].
+  ///
+  /// The returned bytes are the raw file content (still GZIP-compressed when
+  /// the channel returned a `.gz` file); use [`crate::bill::decode_bill`] to
+  /// decompress and verify.
+  async fn download_bill(&self, download_url: &str) -> Result<Vec<u8>>;
 }

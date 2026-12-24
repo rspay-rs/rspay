@@ -366,3 +366,215 @@ pub struct TransferBatchQueryResponse {
   #[serde(default)]
   pub transfer_detail_list: Vec<TransferDetailInfo>,
 }
+
+// ============================================================================
+// Bill (对账单) models
+// ============================================================================
+
+/// Request to apply for a daily bill (`GET /v3/bill/tradebill` etc.).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BillQuery {
+  /// Bill date in `YYYY-MM-DD` format (defaults to yesterday when omitted).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub bill_date: Option<String>,
+  /// Bill type, e.g. `ALL`, `SUCCESS`, `REFUND`.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub bill_type: Option<String>,
+  /// Tar type, e.g. `GZIP`.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub tar_type: Option<String>,
+  /// Account type for fund flow bills (`ALL`, `Basic`, `Operation`).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub account_type: Option<String>,
+}
+
+/// Response of the bill application APIs.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BillDownloadResponse {
+  /// Hash algorithm, e.g. `SHA1`.
+  #[serde(default)]
+  pub hash_type: String,
+  /// Hash value of the decompressed bill file.
+  #[serde(default)]
+  pub hash_value: String,
+  /// Temporary download URL.
+  #[serde(default)]
+  pub download_url: String,
+}
+
+// ============================================================================
+// Merchant transfer bills (新版商家转账 /v3/fund-app/mch-transfer/...)
+// ============================================================================
+
+/// Request body of `POST /v3/fund-app/mch-transfer/transfer-bills`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TransferBillRequest {
+  /// Merchant appid.
+  pub appid: String,
+  /// Merchant transfer bill number.
+  pub out_bill_no: String,
+  /// Transfer scene id, e.g. `1000`.
+  pub transfer_scene_id: String,
+  /// Receiver openid.
+  pub openid: String,
+  /// Transfer amount in cents.
+  pub transfer_amount: i64,
+  /// Transfer remark.
+  pub transfer_remark: String,
+  /// Asynchronous notification URL.
+  pub notify_url: String,
+  /// Receiver name, encrypted with the WeChat Pay public key when required.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub user_name: Option<String>,
+  /// Scene report info list.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub transfer_scene_report_infos: Option<Vec<TransferSceneReportInfo>>,
+}
+
+/// Scene report info entry for transfer bills.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TransferSceneReportInfo {
+  /// Info type.
+  pub info_type: String,
+  /// Info content.
+  pub info_content: String,
+}
+
+/// Response of `POST /v3/fund-app/mch-transfer/transfer-bills`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TransferBillResponse {
+  /// Merchant transfer bill number.
+  #[serde(default)]
+  pub out_bill_no: String,
+  /// WeChat transfer bill number.
+  #[serde(default)]
+  pub transfer_bill_no: String,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: String,
+  /// State: `ACCEPTED`, `TRANSFERING`, `SUCCESS`, `FAIL`.
+  #[serde(default)]
+  pub state: String,
+  /// Failure reason.
+  #[serde(default)]
+  pub fail_reason: Option<String>,
+  /// Package info for the mini-program confirmation page.
+  #[serde(default)]
+  pub package_info: Option<String>,
+}
+
+/// Response of `POST /v3/fund-app/mch-transfer/transfer-bills/out-bill-no/{out_bill_no}/cancel`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TransferBillCancelResponse {
+  /// Merchant transfer bill number.
+  #[serde(default)]
+  pub out_bill_no: String,
+  /// WeChat transfer bill number.
+  #[serde(default)]
+  pub transfer_bill_no: String,
+  /// State.
+  #[serde(default)]
+  pub state: String,
+  /// Update time.
+  #[serde(default)]
+  pub update_time: String,
+}
+
+/// Response of the transfer bill query APIs.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TransferBillQueryResponse {
+  /// Merchant id.
+  #[serde(default, rename = "mch_id")]
+  pub mch_id: String,
+  /// Merchant transfer bill number.
+  #[serde(default)]
+  pub out_bill_no: String,
+  /// WeChat transfer bill number.
+  #[serde(default)]
+  pub transfer_bill_no: String,
+  /// Appid.
+  #[serde(default)]
+  pub appid: String,
+  /// State: `ACCEPTED`, `TRANSFERING`, `SUCCESS`, `FAIL`, `CANCELING`, `CANCELLED`.
+  #[serde(default)]
+  pub state: String,
+  /// Transfer amount in cents.
+  #[serde(default)]
+  pub transfer_amount: i64,
+  /// Transfer remark.
+  #[serde(default)]
+  pub transfer_remark: String,
+  /// Failure reason.
+  #[serde(default)]
+  pub fail_reason: Option<String>,
+  /// Receiver openid.
+  #[serde(default)]
+  pub openid: String,
+  /// Receiver name (encrypted).
+  #[serde(default)]
+  pub user_name: Option<String>,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: Option<String>,
+  /// Update time.
+  #[serde(default)]
+  pub update_time: Option<String>,
+}
+
+// ============================================================================
+// Transfer electronic receipts (转账电子回单)
+// ============================================================================
+
+/// Request body of `POST /v3/transfer/bill-receipt` (batch receipt).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TransferReceiptRequest {
+  /// Merchant batch number.
+  pub out_batch_no: String,
+}
+
+/// Request body of `POST /v3/transfer-detail/electronic-receipts` (detail receipt).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TransferDetailReceiptRequest {
+  /// Receipt acceptance type, e.g. `BATCH` or `DETAIL`.
+  pub accept_type: String,
+  /// Merchant batch number.
+  pub out_batch_no: String,
+  /// Merchant detail number.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub out_detail_no: Option<String>,
+}
+
+/// Response of the transfer electronic receipt APIs.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TransferReceiptResponse {
+  /// Receipt acceptance type (detail receipts only).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub accept_type: Option<String>,
+  /// Merchant batch number.
+  #[serde(default)]
+  pub out_batch_no: String,
+  /// Merchant detail number (detail receipts only).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub out_detail_no: Option<String>,
+  /// Receipt application number.
+  #[serde(default)]
+  pub signature_no: String,
+  /// `ACCEPTED` or `FINISHED`.
+  #[serde(default)]
+  pub signature_status: String,
+  /// Hash algorithm.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub hash_type: Option<String>,
+  /// Hash value.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub hash_value: Option<String>,
+  /// Receipt download URL (present when finished).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub download_url: Option<String>,
+  /// Creation time.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub create_time: Option<String>,
+  /// Update time.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub update_time: Option<String>,
+}

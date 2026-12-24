@@ -14,6 +14,8 @@
 
 #![doc(html_root_url = "https://docs.rs/rspay-core/0.1.0")]
 
+/// Bill file helpers: GZIP decompression and hash verification.
+pub mod bill;
 /// Cryptographic primitives shared by payment channels.
 pub mod crypto;
 /// Unified error and channel error types.
@@ -27,12 +29,16 @@ pub mod traits;
 /// Channel-agnostic request / response types.
 pub mod types;
 
+pub use bill::{decode_bill, ungzip, verify_bill_hash};
 pub use error::{ChannelError, Error, Result};
 pub use http::{HttpClient, HttpRequest, HttpResponse};
 pub use money::Amount;
-pub use traits::PaymentChannel;
+pub use traits::{BillChannel, PaymentChannel, SettlementChannel};
 pub use types::{
-  ClosePaymentRequest, CreatePaymentRequest, CreatePaymentResponse, NotifyEvent, NotifyRequest,
-  PaymentPayload, PaymentQueryResponse, PaymentScene, QueryPaymentRequest, QueryRefundRequest,
-  RefundQueryResponse, RefundRequest, RefundResponse, RefundState, TradeState,
+  BillRequest, BillResponse, BillType, ClosePaymentRequest, CreatePaymentRequest, CreatePaymentResponse,
+  NotifyEvent, NotifyRequest, PaymentPayload, PaymentQueryResponse, PaymentScene, QueryPaymentRequest,
+  QueryRefundRequest, QuerySettleRequest, QueryTransferRequest, RefundQueryResponse, RefundRequest,
+  RefundResponse, RefundState, SettleQueryResponse, SettleReceiver, SettleRequest, SettleResponse,
+  SettleState, TradeState, TransferPayee, TransferQueryResponse, TransferRequest, TransferResponse,
+  TransferState,
 };

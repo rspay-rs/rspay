@@ -5,10 +5,13 @@ use std::collections::BTreeMap;
 use async_trait::async_trait;
 use chrono::{FixedOffset, Utc};
 use rspay_core::{
-  Amount, ChannelError, ClosePaymentRequest, CreatePaymentRequest, CreatePaymentResponse, Error, HttpClient,
-  HttpRequest, NotifyEvent, NotifyRequest, PaymentChannel, PaymentPayload, PaymentQueryResponse,
-  PaymentScene, QueryPaymentRequest, QueryRefundRequest, RefundQueryResponse, RefundRequest, RefundResponse,
-  RefundState, Result, TradeState,
+  Amount, BillChannel, BillRequest, BillResponse, BillType, ChannelError, ClosePaymentRequest,
+  CreatePaymentRequest, CreatePaymentResponse, Error, HttpClient, HttpRequest, NotifyEvent, NotifyRequest,
+  PaymentChannel, PaymentPayload, PaymentQueryResponse, PaymentScene, QueryPaymentRequest,
+  QueryRefundRequest, QuerySettleRequest, QueryTransferRequest, RefundQueryResponse, RefundRequest,
+  RefundResponse, RefundState, Result, SettleQueryResponse, SettleReceiver, SettleRequest, SettleResponse,
+  SettleState, SettlementChannel, TradeState, TransferPayee, TransferQueryResponse, TransferRequest,
+  TransferResponse, TransferState,
 };
 use serde::de::DeserializeOwned;
 use serde_json::value::RawValue;
@@ -16,12 +19,13 @@ use serde_json::{Value, json};
 
 use crate::config::AlipayConfig;
 use crate::models::{
-  FundTransCommonQueryBiz, FundTransCommonQueryResponse, FundTransUniTransferBiz,
-  FundTransUniTransferResponse, TradeCancelBiz, TradeCancelResponse, TradeCloseBiz, TradeCloseResponse,
-  TradeCreateBiz, TradeCreateResponse, TradeFastpayRefundQueryResponse, TradeOrderSettleBiz,
-  TradeOrderSettleQueryBiz, TradeOrderSettleQueryResponse, TradeOrderSettleResponse, TradePageBiz,
-  TradePageRefundBiz, TradePageRefundResponse, TradePrecreateBiz, TradePrecreateResponse, TradeQueryBiz,
-  TradeQueryResponse, TradeRefundBiz, TradeRefundQueryBiz, TradeRefundResponse,
+  BillDownloadUrlQueryBiz, BillDownloadUrlQueryResponse, FundTransCommonQueryBiz,
+  FundTransCommonQueryResponse, FundTransUniTransferBiz, FundTransUniTransferResponse, PayeeInfo,
+  RoyaltyParameter, TradeCancelBiz, TradeCancelResponse, TradeCloseBiz, TradeCloseResponse, TradeCreateBiz,
+  TradeCreateResponse, TradeFastpayRefundQueryResponse, TradeOrderSettleBiz, TradeOrderSettleQueryBiz,
+  TradeOrderSettleQueryResponse, TradeOrderSettleResponse, TradePageBiz, TradePageRefundBiz,
+  TradePageRefundResponse, TradePrecreateBiz, TradePrecreateResponse, TradeQueryBiz, TradeQueryResponse,
+  TradeRefundBiz, TradeRefundQueryBiz, TradeRefundResponse,
 };
 use crate::sign::{SignType, canonicalize, encode_url_params, sign_params};
 
@@ -427,10 +431,50 @@ impl AlipayClient {
     Ok(format!("{}{separator}{query}", self.config.gateway))
   }
 
+  /// `alipay.data.dataservice.bill.downloadurl.query` — apply for a daily bill
+  /// and return its temporary download URL.
+  pub async fn bill_download_url_query(
+    &self,
+    biz: &BillDownloadUrlQueryBiz,
+  ) -> Result<BillDownloadUrlQueryResponse> {
+    if biz.bill_type.trim().is_empty() {
+      return Err(Error::invalid_param("bill_type must not be empty"));
+    }
+    if biz.bill_date.trim().is_empty() {
+      return Err(Error::invalid_param("bill_date must not be empty"));
+    }
+    let value = serde_json::to_value(biz)?;
+    let (resp, _) = self
+      .call::<BillDownloadUrlQueryResponse>(
+        "alipay.data.dataservice.bill.downloadurl.query",
+        &value,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// Download a bill file from the URL returned by [`Self::bill_download_url_query`].
+  ///
+  /// Alipay bill URLs are pre-signed and must be fetched without request signing.
+  pub async fn download_bill(&self, download_url: &str) -> Result<Vec<u8>> {
+    if download_url.trim().is_empty() {
+      return Err(Error::invalid_param("download_url must not be empty"));
+    }
+    let request = HttpRequest::get(download_url).header("accept", "*/*");
+    let response = self.http.send(request).await?;
+    if !response.is_success() {
+      return Err(Error::UnexpectedResponse(format!(
+        "alipay bill download returned HTTP {}",
+        response.status
+      )));
+    }
+    Ok(response.body)
+  }
+
   // ------------------------------------------------------------------
   // Notify handling
   // ------------------------------------------------------------------
-
   /// Verify an asynchronous notification body (form-urlencoded) and return
   /// the decoded parameters.
   ///
@@ -797,5 +841,237 @@ impl PaymentChannel for AlipayClient {
 
   fn verify_notify(&self, request: &NotifyRequest) -> Result<NotifyEvent> {
     AlipayClient::verify_notify(self, request)
+  }
+}
+
+/// Map an Alipay `out_request_no` settlement query to the unified response.
+fn alipay_settle_state(detail_states: &[Option<String>]) -> SettleState {
+  if detail_states.is_empty() {
+    return SettleState::Processing;
+  }
+  if detail_states.iter().any(|s| s.as_deref() == Some("FAIL")) {
+    return SettleState::Failed;
+  }
+  if detail_states.iter().all(|s| s.as_deref() == Some("SUCCESS")) {
+    return SettleState::Finished;
+  }
+  SettleState::Processing
+}
+
+#[async_trait]
+impl SettlementChannel for AlipayClient {
+  fn name(&self) -> &'static str {
+    "alipay"
+  }
+
+  async fn settle(&self, request: &SettleRequest) -> Result<SettleResponse> {
+    if request.trade_no.trim().is_empty() {
+      return Err(Error::invalid_param("trade_no must not be empty"));
+    }
+    if request.out_settle_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_settle_no must not be empty"));
+    }
+    if request.receivers.is_empty() {
+      return Err(Error::invalid_param("receivers must not be empty"));
+    }
+    let payer = request
+      .payer_account
+      .clone()
+      .ok_or_else(|| Error::invalid_param("payer_account is required for alipay settlements"))?;
+    let royalty_parameters = request
+      .receivers
+      .iter()
+      .map(|receiver: &SettleReceiver| RoyaltyParameter {
+        royalty_type: Some("transfer".to_string()),
+        trans_out: payer.clone(),
+        trans_out_type: Some("userId".to_string()),
+        trans_in_type: Some(receiver.account_type.clone()),
+        trans_in: receiver.account.clone(),
+        amount: Some(receiver.amount.to_yuan_string()),
+        desc: receiver.description.clone(),
+      })
+      .collect();
+    let mut biz = TradeOrderSettleBiz {
+      out_request_no: request.out_settle_no.clone(),
+      trade_no: request.trade_no.clone(),
+      royalty_parameters,
+      operator_id: None,
+      extend_info: None,
+    };
+    if let Some(extra) = &request.extra {
+      if let Some(operator_id) = extra.get("operator_id").and_then(Value::as_str) {
+        biz.operator_id = Some(operator_id.to_string());
+      }
+      biz.extend_info = Some(extra.clone());
+    }
+    let resp = self.trade_order_settle(&biz).await?;
+    Ok(SettleResponse {
+      out_settle_no: request.out_settle_no.clone(),
+      settle_id: resp.settle_no.clone().or_else(|| resp.trade_no.clone()),
+      state: SettleState::Processing,
+      raw: serde_json::to_value(&resp).ok(),
+    })
+  }
+
+  async fn query_settle(&self, request: &QuerySettleRequest) -> Result<SettleQueryResponse> {
+    if request.out_settle_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_settle_no must not be empty"));
+    }
+    let resp = self
+      .trade_order_settle_query(&TradeOrderSettleQueryBiz {
+        out_request_no: request.out_settle_no.clone(),
+        trade_no: request.trade_no.clone(),
+      })
+      .await?;
+    let states: Vec<Option<String>> = resp
+      .royalty_detail_list
+      .iter()
+      .map(|detail| detail.state.clone())
+      .collect();
+    Ok(SettleQueryResponse {
+      out_settle_no: resp
+        .out_request_no
+        .clone()
+        .unwrap_or_else(|| request.out_settle_no.clone()),
+      settle_id: None,
+      state: alipay_settle_state(&states),
+      raw: serde_json::to_value(&resp).ok(),
+    })
+  }
+
+  async fn transfer(&self, request: &TransferRequest) -> Result<TransferResponse> {
+    if request.out_bill_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_bill_no must not be empty"));
+    }
+    if request.amount.cents() <= 0 {
+      return Err(Error::invalid_param("amount must be positive"));
+    }
+    let payee_info = match &request.payee {
+      TransferPayee::AlipayAccount {
+        identity,
+        identity_type,
+        name,
+      } => PayeeInfo {
+        identity: identity.clone(),
+        identity_type: identity_type.clone(),
+        name: name.clone(),
+      },
+      TransferPayee::OpenId { openid, name } => PayeeInfo {
+        identity: openid.clone(),
+        identity_type: "ALIPAY_OPEN_ID".to_string(),
+        name: name.clone(),
+      },
+      TransferPayee::BankCard { .. } => {
+        return Err(Error::invalid_param(
+          "alipay.fund.trans.uni.transfer requires an Alipay account; use BankCard transfer APIs instead",
+        ));
+      }
+    };
+    let biz = FundTransUniTransferBiz {
+      out_biz_no: request.out_bill_no.clone(),
+      trans_amount: request.amount.to_yuan_string(),
+      product_code: "TRANS_ACCOUNT_NO_PWD".to_string(),
+      biz_scene: Some("DIRECT_TRANSFER".to_string()),
+      payee_info,
+      order_title: Some(request.description.clone()),
+      remark: None,
+      business_params: request.extra.clone(),
+    };
+    let resp = self.fund_trans_uni_transfer(&biz).await?;
+    let state = match resp.status.as_deref() {
+      Some("SUCCESS") => TransferState::Success,
+      Some("FAIL") => TransferState::Failed,
+      Some("DEALING" | "PROCESSING") => TransferState::Processing,
+      Some(other) => TransferState::Unknown(other.to_string()),
+      None => TransferState::Accepted,
+    };
+    Ok(TransferResponse {
+      out_bill_no: resp
+        .out_biz_no
+        .clone()
+        .unwrap_or_else(|| request.out_bill_no.clone()),
+      bill_id: resp.order_id.clone(),
+      state,
+      raw: serde_json::to_value(&resp).ok(),
+    })
+  }
+
+  async fn query_transfer(&self, request: &QueryTransferRequest) -> Result<TransferQueryResponse> {
+    if request.out_bill_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_bill_no must not be empty"));
+    }
+    let resp = self
+      .fund_trans_common_query(&FundTransCommonQueryBiz {
+        product_code: "TRANS_ACCOUNT_NO_PWD".to_string(),
+        biz_scene: Some("DIRECT_TRANSFER".to_string()),
+        order_id: None,
+        out_biz_no: Some(request.out_bill_no.clone()),
+      })
+      .await?;
+    let state = match resp.status.as_deref() {
+      Some("SUCCESS") => TransferState::Success,
+      Some("FAIL") => TransferState::Failed,
+      Some("DEALING" | "PROCESSING") => TransferState::Processing,
+      Some(other) => TransferState::Unknown(other.to_string()),
+      None => TransferState::Accepted,
+    };
+    let amount = resp
+      .trans_amount
+      .as_deref()
+      .filter(|s| !s.is_empty())
+      .map(Amount::from_yuan_str)
+      .transpose()?;
+    Ok(TransferQueryResponse {
+      out_bill_no: resp
+        .out_biz_no
+        .clone()
+        .unwrap_or_else(|| request.out_bill_no.clone()),
+      bill_id: resp.order_id.clone(),
+      state,
+      amount,
+      raw: serde_json::to_value(&resp).ok(),
+    })
+  }
+}
+
+#[async_trait]
+impl BillChannel for AlipayClient {
+  fn name(&self) -> &'static str {
+    "alipay"
+  }
+
+  async fn apply_bill(&self, request: &BillRequest) -> Result<BillResponse> {
+    if request.bill_date.trim().is_empty() {
+      return Err(Error::invalid_param("bill_date must not be empty"));
+    }
+    let bill_type = match &request.bill_type {
+      BillType::Trade => "trade",
+      BillType::FundFlow => "signcustomer",
+      BillType::ProfitShare => "trade_alt",
+      BillType::Other(other) => other.as_str(),
+    };
+    let resp = self
+      .bill_download_url_query(&BillDownloadUrlQueryBiz {
+        bill_type: bill_type.to_string(),
+        bill_date: request.bill_date.clone(),
+      })
+      .await?;
+    let download_url = resp
+      .bill_download_url
+      .clone()
+      .filter(|s| !s.is_empty())
+      .ok_or_else(|| {
+        Error::UnexpectedResponse("alipay bill response missing bill_download_url".to_string())
+      })?;
+    Ok(BillResponse {
+      download_url,
+      hash_type: None,
+      hash_value: None,
+      raw: serde_json::to_value(&resp).ok(),
+    })
+  }
+
+  async fn download_bill(&self, download_url: &str) -> Result<Vec<u8>> {
+    AlipayClient::download_bill(self, download_url).await
   }
 }

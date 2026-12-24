@@ -9,6 +9,7 @@
 //! | [`rspay_core`] | Shared types, cryptography, HTTP client, [`PaymentChannel`] trait |
 //! | `rspay-alipay` | Alipay openapi v2 (RSA2, public-key and certificate modes) |
 //! | `rspay-wechat` | WeChat Pay v3 (API v3 signing, AEAD notify decryption) |
+//! | `rspay-douyin` | Douyin Pay (DouyinPay-RSA signing, AEAD notify decryption) |
 //!
 //! This umbrella crate re-exports everything behind feature flags:
 //!
@@ -78,6 +79,42 @@
 //! # Ok(())
 //! # }
 //! ```
+//!
+//! ## Quick start (Douyin Pay)
+//!
+//! ```no_run
+//! use rspay::douyin::{DouyinClient, DouyinConfig};
+//! use rspay::{Amount, CreatePaymentRequest, PaymentChannel, PaymentScene};
+//!
+//! # async fn demo() -> rspay::Result<()> {
+//! let config = DouyinConfig::new(
+//!   "1900000001",
+//!   "MERCHANT_CERT_SERIAL",
+//!   "0123456789ABCDEF0123456789ABCDEF",
+//!   std::fs::read_to_string("apiclient_key.pem").unwrap(),
+//! )?
+//! .app_id("dy1234567890abcdef")
+//! .with_platform_key(
+//!   "PLATFORM_SERIAL",
+//!   std::fs::read_to_string("douyin_platform_cert.pem").unwrap(),
+//! )?;
+//! let client = DouyinClient::new(config)?;
+//!
+//! let resp = client
+//!   .create_payment(
+//!     &CreatePaymentRequest::new(
+//!       "ORDER_0001",
+//!       Amount::from_cents(1),
+//!       "Demo order",
+//!       PaymentScene::Native,
+//!     )
+//!     .with_notify_url("https://example.com/douyin/notify"),
+//!   )
+//!   .await?;
+//! println!("{resp:?}");
+//! # Ok(())
+//! # }
+//! ```
 
 #![doc(html_root_url = "https://docs.rs/rspay/0.1.0")]
 
@@ -88,3 +125,6 @@ pub use rspay_alipay as alipay;
 
 #[cfg(feature = "wechat")]
 pub use rspay_wechat as wechat;
+
+#[cfg(feature = "douyin")]
+pub use rspay_douyin as douyin;

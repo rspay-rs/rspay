@@ -9,8 +9,11 @@ use axum::extract::State;
 use axum::http::{HeaderMap, Method, StatusCode, Uri};
 use axum::response::Response;
 use axum::routing::any;
-use rspay_core::Amount;
 use rspay_core::crypto::{HashAlgorithm, RsaSigner, RsaVerifier};
+use rspay_core::{
+  Amount, BillChannel, BillRequest, BillType, QueryTransferRequest, SettleRequest, SettleState,
+  SettlementChannel, TransferPayee, TransferRequest, TransferState,
+};
 use rspay_wechat::models::{
   ProfitSharingAddReceiverRequest, ProfitSharingOrderRequest, ProfitSharingReceiver,
   ProfitSharingReturnRequest, ProfitSharingUnfreezeRequest, TransferBatchRequest, TransferDetailInput,
@@ -361,4 +364,106 @@ async fn transfer_batch_validates_totals_locally() {
   let err = client.transfer_batch(&request).await.unwrap_err();
   assert!(matches!(err, rspay_core::Error::InvalidParam(_)), "got {err:?}");
   assert!(captured.lock().unwrap().is_empty(), "no HTTP call should be made");
+}
+
+#[tokio::test]
+async fn unified_settlement_transfer_and_bill_channels() {
+  let (state, captured, body) = setup(
+    r#"{"sub_mchid":"1900000109","transaction_id":"4200000001","out_order_no":"PS_U1","order_id":"3008","state":"PROCESSING","receivers":[]}"#,
+  );
+  let base = spawn_mock(state).await;
+  let client = client_for(&base);
+
+  // Unified settle
+  let settled = client
+    .settle(&SettleRequest {
+      trade_no: "4200000001".into(),
+      out_settle_no: "PS_U1".into(),
+      receivers: vec![rspay_core::SettleReceiver {
+        account_type: "MERCHANT_ID".into(),
+        account: "1900000109".into(),
+        amount: Amount::from_cents(10),
+        description: Some("分账".into()),
+        name: None,
+      }],
+      description: None,
+      payer_account: None,
+      unfreeze_unsplit: Some(false),
+      extra: None,
+    })
+    .await
+    .unwrap();
+  assert_eq!(settled.out_settle_no, "PS_U1");
+  assert_eq!(settled.settle_id.as_deref(), Some("3008"));
+  assert_eq!(settled.state, SettleState::Processing);
+
+  // Unified settle query
+  *body.lock().unwrap() = r#"{"transaction_id":"4200000001","out_order_no":"PS_U1","order_id":"3008","state":"FINISHED","receivers":[]}"#.to_string();
+  let query = client
+    .query_settle(&rspay_core::QuerySettleRequest {
+      out_settle_no: "PS_U1".into(),
+      trade_no: Some("4200000001".into()),
+    })
+    .await
+    .unwrap();
+  assert_eq!(query.state, SettleState::Finished);
+
+  // Unified transfer (new transfer-bills API)
+  *body.lock().unwrap() = r#"{"out_bill_no":"BILL_U1","transfer_bill_no":"TB_U1","create_time":"2024-01-01T12:00:00+08:00","state":"ACCEPTED"}"#.to_string();
+  let transfer = client
+    .transfer(&TransferRequest {
+      out_bill_no: "BILL_U1".into(),
+      amount: Amount::from_cents(100),
+      payee: TransferPayee::OpenId {
+        openid: "oUpF8uMuAJO_M2pxb1Q9zNjWeS6o".into(),
+        name: None,
+      },
+      description: "提现".into(),
+      notify_url: Some("https://merchant.example.com/wechat/notify".into()),
+      extra: None,
+    })
+    .await
+    .unwrap();
+  assert_eq!(transfer.state, TransferState::Accepted);
+  assert_eq!(transfer.bill_id.as_deref(), Some("TB_U1"));
+
+  *body.lock().unwrap() = r#"{"mch_id":"1900000001","out_bill_no":"BILL_U1","transfer_bill_no":"TB_U1","appid":"wx1234567890abcdef","state":"SUCCESS","transfer_amount":100,"transfer_remark":"提现","openid":"oUpF8uMuAJO_M2pxb1Q9zNjWeS6o"}"#.to_string();
+  let transfer_query = client
+    .query_transfer(&QueryTransferRequest {
+      out_bill_no: "BILL_U1".into(),
+    })
+    .await
+    .unwrap();
+  assert_eq!(transfer_query.state, TransferState::Success);
+  assert_eq!(transfer_query.amount, Some(Amount::from_cents(100)));
+
+  // Bill application
+  *body.lock().unwrap() = r#"{"hash_type":"SHA1","hash_value":"deadbeef","download_url":"https://api.mch.weixin.qq.com/v3/billdownload/file?token=abc"}"#.to_string();
+  let bill = client
+    .apply_bill(&BillRequest {
+      bill_date: "2024-01-01".into(),
+      bill_type: BillType::Trade,
+      account_type: None,
+      extra: None,
+    })
+    .await
+    .unwrap();
+  assert_eq!(bill.hash_type.as_deref(), Some("SHA1"));
+  assert!(bill.download_url.contains("token=abc"));
+
+  let captured = captured.lock().unwrap();
+  assert_eq!(captured[0].path, "/v3/profitsharing/orders");
+  assert_eq!(
+    captured[1].path,
+    "/v3/profitsharing/orders/PS_U1?transaction_id=4200000001"
+  );
+  assert_eq!(captured[2].path, "/v3/fund-app/mch-transfer/transfer-bills");
+  assert_eq!(
+    captured[3].path,
+    "/v3/fund-app/mch-transfer/transfer-bills/out-bill-no/BILL_U1"
+  );
+  assert_eq!(
+    captured[4].path,
+    "/v3/bill/tradebill?bill_date=2024-01-01&tar_type=GZIP"
+  );
 }

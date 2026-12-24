@@ -360,3 +360,260 @@ pub struct NotifyEvent {
   /// Raw decrypted notification payload.
   pub raw: serde_json::Value,
 }
+
+// ============================================================================
+// Unified settlement (profit sharing / 分账) types
+// ============================================================================
+
+/// A receiver in a settlement (profit-sharing) request.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SettleReceiver {
+  /// Receiver account type, e.g. `MERCHANT_ID`, `PERSONAL_OPENID`, `userId`.
+  pub account_type: String,
+  /// Receiver account id.
+  pub account: String,
+  /// Amount to settle to this receiver.
+  pub amount: Amount,
+  /// Settlement description.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub description: Option<String>,
+  /// Receiver real name (required by some channels; may need encryption).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub name: Option<String>,
+}
+
+/// Request to settle (split) a paid transaction.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SettleRequest {
+  /// Channel transaction id of the paid order.
+  pub trade_no: String,
+  /// Merchant settlement number, unique per transaction.
+  pub out_settle_no: String,
+  /// Receivers.
+  pub receivers: Vec<SettleReceiver>,
+  /// Settlement description.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub description: Option<String>,
+  /// Payer account (Alipay `trans_out`); required by Alipay.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub payer_account: Option<String>,
+  /// Whether to unfreeze the remaining amount after settlement.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub unfreeze_unsplit: Option<bool>,
+  /// Channel-specific extra fields.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub extra: Option<serde_json::Value>,
+}
+
+/// Unified settlement state across channels.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SettleState {
+  /// Settlement accepted / processing.
+  Processing,
+  /// Settlement finished.
+  Finished,
+  /// Settlement failed.
+  Failed,
+  /// Channel returned a state that has no unified mapping.
+  Unknown(String),
+}
+
+/// Response to [`SettleRequest`].
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SettleResponse {
+  /// Merchant settlement number.
+  pub out_settle_no: String,
+  /// Channel settlement id.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub settle_id: Option<String>,
+  /// Unified settlement state.
+  pub state: SettleState,
+  /// Raw channel response for advanced use.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub raw: Option<serde_json::Value>,
+}
+
+/// Request to query a settlement.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct QuerySettleRequest {
+  /// Merchant settlement number.
+  pub out_settle_no: String,
+  /// Channel transaction id (required by some channels).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub trade_no: Option<String>,
+}
+
+/// Response to [`QuerySettleRequest`].
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SettleQueryResponse {
+  /// Merchant settlement number.
+  pub out_settle_no: String,
+  /// Channel settlement id.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub settle_id: Option<String>,
+  /// Unified settlement state.
+  pub state: SettleState,
+  /// Raw channel response for advanced use.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub raw: Option<serde_json::Value>,
+}
+
+// ============================================================================
+// Unified transfer (payout / 转账) types
+// ============================================================================
+
+/// Payee of a transfer.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum TransferPayee {
+  /// A payee identified by an openid under the merchant's app.
+  OpenId {
+    /// Payee openid.
+    openid: String,
+    /// Payee real name (may need channel-specific encryption).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    name: Option<String>,
+  },
+  /// An Alipay account identified by login id, user id or openid.
+  AlipayAccount {
+    /// Account identity, e.g. login id, user id or openid.
+    identity: String,
+    /// Identity type, e.g. `ALIPAY_LOGON_ID`, `ALIPAY_USER_ID`, `ALIPAY_OPEN_ID`.
+    identity_type: String,
+    /// Payee real name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    name: Option<String>,
+  },
+  /// A bank card account.
+  BankCard {
+    /// Card number.
+    card_no: String,
+    /// Card holder name.
+    name: String,
+  },
+}
+
+/// Request to transfer money to a payee.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TransferRequest {
+  /// Merchant transfer order number.
+  pub out_bill_no: String,
+  /// Amount to transfer.
+  pub amount: Amount,
+  /// Payee.
+  pub payee: TransferPayee,
+  /// Transfer description / remark.
+  pub description: String,
+  /// Asynchronous notification URL.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub notify_url: Option<String>,
+  /// Channel-specific extra fields.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub extra: Option<serde_json::Value>,
+}
+
+/// Unified transfer state across channels.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TransferState {
+  /// Transfer accepted.
+  Accepted,
+  /// Transfer in progress.
+  Processing,
+  /// Transfer succeeded.
+  Success,
+  /// Transfer failed.
+  Failed,
+  /// Channel returned a state that has no unified mapping.
+  Unknown(String),
+}
+
+/// Response to [`TransferRequest`].
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TransferResponse {
+  /// Merchant transfer order number.
+  pub out_bill_no: String,
+  /// Channel transfer order id.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub bill_id: Option<String>,
+  /// Unified transfer state.
+  pub state: TransferState,
+  /// Raw channel response for advanced use.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub raw: Option<serde_json::Value>,
+}
+
+/// Request to query a transfer.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct QueryTransferRequest {
+  /// Merchant transfer order number.
+  pub out_bill_no: String,
+}
+
+/// Response to [`QueryTransferRequest`].
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TransferQueryResponse {
+  /// Merchant transfer order number.
+  pub out_bill_no: String,
+  /// Channel transfer order id.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub bill_id: Option<String>,
+  /// Unified transfer state.
+  pub state: TransferState,
+  /// Transfer amount, if reported by the channel.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub amount: Option<Amount>,
+  /// Raw channel response for advanced use.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub raw: Option<serde_json::Value>,
+}
+
+// ============================================================================
+// Unified bill (对账单) types
+// ============================================================================
+
+/// Bill type to apply for.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum BillType {
+  /// Trade bill.
+  Trade,
+  /// Fund flow bill.
+  FundFlow,
+  /// Profit sharing bill.
+  ProfitShare,
+  /// Channel-specific bill type.
+  Other(String),
+}
+
+/// Request to apply for a daily bill.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BillRequest {
+  /// Bill date in `YYYY-MM-DD` format.
+  pub bill_date: String,
+  /// Bill type.
+  pub bill_type: BillType,
+  /// Optional account type (`ALL`, `Basic`, `Operation`, ...).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub account_type: Option<String>,
+  /// Channel-specific extra parameters.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub extra: Option<serde_json::Value>,
+}
+
+/// Response to [`BillRequest`].
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BillResponse {
+  /// Temporary download URL for the bill file.
+  pub download_url: String,
+  /// Hash algorithm of the decompressed bill file, e.g. `SHA1`.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub hash_type: Option<String>,
+  /// Hash value of the decompressed bill file.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub hash_value: Option<String>,
+  /// Raw channel response for advanced use.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub raw: Option<serde_json::Value>,
+}

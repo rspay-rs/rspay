@@ -4,7 +4,7 @@ use rand::thread_rng;
 use rsa::pkcs1::{DecodeRsaPrivateKey, DecodeRsaPublicKey};
 use rsa::pkcs8::{DecodePrivateKey, DecodePublicKey};
 use rsa::traits::PublicKeyParts;
-use rsa::{Oaep, Pkcs1v15Sign, RsaPrivateKey, RsaPublicKey};
+use rsa::{Oaep, Pkcs1v15Encrypt, Pkcs1v15Sign, RsaPrivateKey, RsaPublicKey};
 use sha1::Sha1;
 
 use super::cert::Certificate;
@@ -160,6 +160,19 @@ impl RsaSigner {
       .decrypt(Oaep::new::<Sha1>(), &ciphertext)
       .map_err(|e| Error::crypto(format!("RSA-OAEP decrypt failed: {e}")))
   }
+
+  /// Decrypt data encrypted with RSAES-PKCS1-v1_5.
+  ///
+  /// Douyin Pay uses this scheme for sensitive-field encryption.
+  pub fn decrypt_pkcs1v15(&self, ciphertext_b64: &str) -> Result<Vec<u8>> {
+    let ciphertext = BASE64
+      .decode(ciphertext_b64.trim())
+      .map_err(|e| Error::crypto(format!("invalid base64 ciphertext: {e}")))?;
+    self
+      .key
+      .decrypt(Pkcs1v15Encrypt, &ciphertext)
+      .map_err(|e| Error::crypto(format!("RSA PKCS#1 v1.5 decrypt failed: {e}")))
+  }
 }
 
 /// An RSA public key capable of verifying RSASSA-PKCS1-v1_5 signatures.
@@ -231,6 +244,18 @@ impl RsaVerifier {
       .map_err(|e| Error::crypto(format!("RSA-OAEP encrypt failed: {e}")))?;
     Ok(BASE64.encode(ciphertext))
   }
+
+  /// Encrypt `plaintext` with RSAES-PKCS1-v1_5 and return base64.
+  ///
+  /// Douyin Pay uses this scheme for sensitive-field encryption.
+  pub fn encrypt_pkcs1v15(&self, plaintext: &[u8]) -> Result<String> {
+    let mut rng = thread_rng();
+    let ciphertext = self
+      .key
+      .encrypt(&mut rng, Pkcs1v15Encrypt, plaintext)
+      .map_err(|e| Error::crypto(format!("RSA PKCS#1 v1.5 encrypt failed: {e}")))?;
+    Ok(BASE64.encode(ciphertext))
+  }
 }
 
 #[cfg(test)]
@@ -276,6 +301,14 @@ mod tests {
     let verifier = signer.verifier();
     let ct = verifier.encrypt_oaep_sha1(b"sensitive").unwrap();
     assert_eq!(signer.decrypt_oaep_sha1(&ct).unwrap(), b"sensitive");
+  }
+
+  #[test]
+  fn pkcs1v15_roundtrip() {
+    let signer = test_key();
+    let verifier = signer.verifier();
+    let ct = verifier.encrypt_pkcs1v15(b"sensitive pkcs1").unwrap();
+    assert_eq!(signer.decrypt_pkcs1v15(&ct).unwrap(), b"sensitive pkcs1");
   }
 
   #[test]
