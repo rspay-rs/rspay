@@ -13,6 +13,10 @@
 //! | `rspay-qq` | QQ Pay (XML protocol, MD5 / HMAC-SHA256 signing) |
 //! | `rspay-apple` | Apple App Store Server API & notification v2 verification |
 //! | `rspay-paypal` | PayPal REST API (OAuth2, Orders v2, Payments v2, Payouts, Webhooks) |
+//! | `rspay-lakala` | Lakala (拉卡拉) — SHA-256 signing, QR/H5/JSAPI orders |
+//! | `rspay-allinpay` | Allinpay (通联支付) — RSA signing, unified/scan/native pay |
+//! | `rspay-saobei` | Saobei (扫呗) — MD5 signing, mini program/barcode pay |
+//! | `rspay-cmbpay` | CMB (招商银行) — SM2/SM3/SM4 signing, aggregated payment |
 //!
 //! This umbrella crate re-exports everything behind feature flags:
 //!
@@ -140,3 +144,15 @@ pub use rspay_apple as apple;
 
 #[cfg(feature = "paypal")]
 pub use rspay_paypal as paypal;
+
+#[cfg(feature = "lakala")]
+pub use rspay_lakala as lakala;
+
+#[cfg(feature = "allinpay")]
+pub use rspay_allinpay as allinpay;
+
+#[cfg(feature = "saobei")]
+pub use rspay_saobei as saobei;
+
+#[cfg(feature = "cmbpay")]
+pub use rspay_cmbpay as cmbpay;

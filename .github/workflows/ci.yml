@@ -43,6 +43,6 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Check each channel feature independently
         run: |
-          for feature in alipay wechat douyin qq apple paypal; do
+          for feature in alipay wechat douyin qq apple paypal lakala allinpay saobei cmbpay; do
             cargo check -p rspay --no-default-features --features "$feature"
           done

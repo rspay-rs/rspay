@@ -8,6 +8,10 @@ members = [
   "crates/rspay-qq",
   "crates/rspay-apple",
   "crates/rspay-paypal",
+  "crates/rspay-lakala",
+  "crates/rspay-allinpay",
+  "crates/rspay-saobei",
+  "crates/rspay-cmbpay",
 ]
 resolver = "3"
 
@@ -44,6 +48,9 @@ rsa = "0.9"
 hmac = "0.12"
 quick-xml = "0.42"
 p256 = { version = "0.13", features = ["ecdsa", "pkcs8", "pem"] }
+sm2 = "0.13"
+sm3 = "0.4"
+sm4 = "0.5"
 sec1 = { version = "0.7", features = ["pem", "der"] }
 sha1 = { version = "0.10", features = ["oid"] }
 sha2 = { version = "0.10", features = ["oid"] }
@@ -73,6 +80,10 @@ rspay-douyin = { version = "0.1.0", path = "crates/rspay-douyin" }
 rspay-qq = { version = "0.1.0", path = "crates/rspay-qq" }
 rspay-apple = { version = "0.1.0", path = "crates/rspay-apple" }
 rspay-paypal = { version = "0.1.0", path = "crates/rspay-paypal" }
+rspay-lakala = { version = "0.1.0", path = "crates/rspay-lakala" }
+rspay-allinpay = { version = "0.1.0", path = "crates/rspay-allinpay" }
+rspay-saobei = { version = "0.1.0", path = "crates/rspay-saobei" }
+rspay-cmbpay = { version = "0.1.0", path = "crates/rspay-cmbpay" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

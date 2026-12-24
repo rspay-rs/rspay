@@ -65,6 +65,25 @@ aggregation of Chinese payment channels.
   - Webhooks: create / list / show / update / delete, event lookup and
     signature verification via `verify-webhook-signature`
   - `PaymentChannel` implementation (create/query/refund/notify async verification)
+- **Lakala (拉卡拉)**
+  - SHA-256 signing (`{partner_code}&{time}&{nonce_str}&{credential_code}`)
+  - QR code / Native / H5 / JSAPI / mini program orders
+  - Order status, close, refund, refund query
+  - Exchange rate, encryption key, order list, transaction list, settlements, coupons
+  - Notification verification and parsing
+- **Allinpay (通联支付)**
+  - RSA-SHA1 signing with `cusid` / `appid` / `signtype` / `version` / `randomstr`
+  - Unified pay, scan pay, native pay, native close
+  - Query, query confirm, refund, cancel, close
+  - Notification verification and parsing
+- **Saobei (扫呗)**
+  - MD5 signing with `access_token`
+  - Mini program pay, barcode pay, query, refund, refund query
+  - Notification verification and parsing
+- **CMB (招商银行) aggregated payment**
+  - SM2/SM3 signing, SM4-ECB sensitive-field encryption and SM2 digital envelope
+  - QR code apply, WeChat unified order, barcode pay, order query, refund, close
+  - Notification verification, parsing and signed acknowledgement
 - **Unified abstraction**
   - `PaymentChannel` trait implemented by every channel
   - Optional capability traits: `SettlementChannel` (分账 + 转账) and `BillChannel` (对账单)
@@ -86,12 +105,16 @@ aggregation of Chinese payment channels.
 | [`rspay-qq`](crates/rspay-qq) | QQ Pay channel (XML protocol) |
 | [`rspay-apple`](crates/rspay-apple) | Apple App Store Server API & notification channel |
 | [`rspay-paypal`](crates/rspay-paypal) | PayPal REST API channel |
+| [`rspay-lakala`](crates/rspay-lakala) | Lakala (拉卡拉) channel |
+| [`rspay-allinpay`](crates/rspay-allinpay) | Allinpay (通联支付) channel |
+| [`rspay-saobei`](crates/rspay-saobei) | Saobei (扫呗) channel |
+| [`rspay-cmbpay`](crates/rspay-cmbpay) | CMB (招商银行) aggregated payment channel |
 
 ## Installation
 
 ```toml
 [dependencies]
-rspay = { version = "0.1", features = ["alipay", "wechat", "douyin", "qq", "apple", "paypal"] }
+rspay = { version = "0.1", features = ["alipay", "wechat", "douyin", "qq", "apple", "paypal", "lakala", "allinpay", "saobei", "cmbpay"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -110,6 +133,14 @@ rspay-qq = "0.1"
 rspay-apple = "0.1"
 # or
 rspay-paypal = "0.1"
+# or
+rspay-lakala = "0.1"
+# or
+rspay-allinpay = "0.1"
+# or
+rspay-saobei = "0.1"
+# or
+rspay-cmbpay = "0.1"
 ```
 
 ## Quick start
