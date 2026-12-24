@@ -12,6 +12,7 @@
 //! | `rspay-douyin` | Douyin Pay (DouyinPay-RSA signing, AEAD notify decryption) |
 //! | `rspay-qq` | QQ Pay (XML protocol, MD5 / HMAC-SHA256 signing) |
 //! | `rspay-apple` | Apple App Store Server API & notification v2 verification |
+//! | `rspay-paypal` | PayPal REST API (OAuth2, Orders v2, Payments v2, Payouts, Webhooks) |
 //!
 //! This umbrella crate re-exports everything behind feature flags:
 //!
@@ -136,3 +137,6 @@ pub use rspay_qq as qq;
 
 #[cfg(feature = "apple")]
 pub use rspay_apple as apple;
+
+#[cfg(feature = "paypal")]
+pub use rspay_paypal as paypal;

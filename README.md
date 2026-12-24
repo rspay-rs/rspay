@@ -57,6 +57,14 @@ aggregation of Chinese payment channels.
   - App Store Server Notification v2 JWS decoding with certificate-chain
     verification against the bundled Apple Root CA - G3
   - Legacy `verifyReceipt` endpoint
+- **PayPal REST API**
+  - OAuth2 client-credentials token with automatic refresh
+  - Orders v2: create / detail / JSON Patch update / authorize / capture / confirm
+  - Payments v2: authorization, capture, refund details and refund creation
+  - Payouts: batch payout, batch/item details, cancel unclaimed item
+  - Webhooks: create / list / show / update / delete, event lookup and
+    signature verification via `verify-webhook-signature`
+  - `PaymentChannel` implementation (create/query/refund/notify async verification)
 - **Unified abstraction**
   - `PaymentChannel` trait implemented by every channel
   - Optional capability traits: `SettlementChannel` (分账 + 转账) and `BillChannel` (对账单)
@@ -77,12 +85,13 @@ aggregation of Chinese payment channels.
 | [`rspay-douyin`](crates/rspay-douyin) | Douyin Pay channel |
 | [`rspay-qq`](crates/rspay-qq) | QQ Pay channel (XML protocol) |
 | [`rspay-apple`](crates/rspay-apple) | Apple App Store Server API & notification channel |
+| [`rspay-paypal`](crates/rspay-paypal) | PayPal REST API channel |
 
 ## Installation
 
 ```toml
 [dependencies]
-rspay = { version = "0.1", features = ["alipay", "wechat", "douyin", "qq", "apple"] }
+rspay = { version = "0.1", features = ["alipay", "wechat", "douyin", "qq", "apple", "paypal"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -99,6 +108,8 @@ rspay-douyin = "0.1"
 rspay-qq = "0.1"
 # or
 rspay-apple = "0.1"
+# or
+rspay-paypal = "0.1"
 ```
 
 ## Quick start

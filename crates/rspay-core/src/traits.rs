@@ -38,6 +38,15 @@ pub trait PaymentChannel: Send + Sync {
   /// Verify an incoming asynchronous notification and translate it into a
   /// unified [`NotifyEvent`].
   fn verify_notify(&self, request: &NotifyRequest) -> Result<NotifyEvent>;
+
+  /// Async variant of [`Self::verify_notify`] for channels whose signature
+  /// verification requires a network call (e.g. PayPal's
+  /// `verify-webhook-signature` API).
+  ///
+  /// The default implementation delegates to [`Self::verify_notify`].
+  async fn verify_notify_async(&self, request: &NotifyRequest) -> Result<NotifyEvent> {
+    self.verify_notify(request)
+  }
 }
 
 /// Optional capability: settlement (profit sharing / 分账) and merchant transfer
