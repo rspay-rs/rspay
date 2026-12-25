@@ -272,6 +272,10 @@ rspay-saobei = "0.2"
 # or
 rspay-cmbpay = "0.2"
 # or
+rspay-jdpay = "0.2"
+# or
+rspay-meituan = "0.2"
+# or
 rspay-notify = "0.2"
 ```
 
@@ -702,6 +706,33 @@ RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 
 MSRV is Rust 1.88 (edition 2024). Each crate has its own README and can be packaged
 independently; see [CHANGELOG.md](CHANGELOG.md) for the release history.
+
+### Releasing
+
+Crates must be published in dependency order (crates.io validates that every
+dependency version already exists). From the repository root:
+
+```bash
+cargo publish -p rspay-core
+cargo publish -p rspay-alipay
+cargo publish -p rspay-wechat
+cargo publish -p rspay-douyin
+cargo publish -p rspay-qq
+cargo publish -p rspay-apple
+cargo publish -p rspay-paypal
+cargo publish -p rspay-lakala
+cargo publish -p rspay-allinpay
+cargo publish -p rspay-saobei
+cargo publish -p rspay-cmbpay
+cargo publish -p rspay-jdpay
+cargo publish -p rspay-meituan
+cargo publish -p rspay-notify
+cargo publish -p rspay
+```
+
+New crates are rate-limited by crates.io, so wait a few seconds between publishes
+when publishing a batch. Then push the `vX.Y.Z` tag and create the GitHub release
+with the matching CHANGELOG section.
 
 ## License
 

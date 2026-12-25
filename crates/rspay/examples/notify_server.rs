@@ -12,13 +12,15 @@
 //! cargo run --example notify_server
 //! # POST /notify/alipay, /notify/wechat, /notify/douyin, /notify/cmbpay,
 //! #      /notify/lakala, /notify/qq
+//! # or one shared callback URL for every channel:
+//! # POST /notify/any
 //! ```
 
 use std::sync::Arc;
 
 use desirable::Router;
 use rspay::notify::NotifyRouter;
-use rspay::notify::desirable_handler::notify_router;
+use rspay::notify::desirable_handler::{notify_any_router, notify_router};
 use rspay::{NotifyEvent, NotifyRequest, PaymentChannel};
 
 fn register(notify: &mut NotifyRouter, name: &'static str, channel: Option<Arc<dyn PaymentChannel>>) {
@@ -211,9 +213,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
       .with_retry(rspay::notify::RetryPolicy::new(3)),
   );
   let mut app = Router::new();
-  app.merge(notify_router("/notify", notify));
+  // POST /notify/alipay, /notify/wechat, ... (channel chosen by path)
+  app.merge(notify_router("/notify", Arc::clone(&notify)));
+  // POST /notify/any (shared callback URL; every channel is tried in turn)
+  app.merge(notify_any_router("/notify/any", notify));
 
-  println!("listening on http://127.0.0.1:8080/notify/:channel");
+  println!("listening on http://127.0.0.1:8080/notify/:channel or /notify/any");
   let runtime = tokio::runtime::Runtime::new()?;
   runtime.block_on(desirable::new("127.0.0.1:8080").run(app))?;
   Ok(())
