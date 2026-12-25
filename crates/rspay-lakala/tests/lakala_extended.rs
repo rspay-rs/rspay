@@ -6,7 +6,7 @@ use std::sync::{Arc, Mutex};
 use desirable::http::StatusCode;
 use desirable::test::TestServer;
 use desirable::{Request, Response, Router};
-use rspay_core::Error;
+use rspay_core::{BillChannel, BillRequest, BillType, Error};
 use rspay_lakala::sign;
 use rspay_lakala::{LakalaClient, LakalaConfig};
 
@@ -460,4 +460,118 @@ async fn error_response_maps_to_channel_error() {
   let channel = err.as_channel_error().expect("expected channel error");
   assert_eq!(channel.code, "FAIL");
   assert_eq!(channel.message, "invalid channel");
+}
+
+#[tokio::test]
+async fn bill_channel_apply_and_download() {
+  let (state, captured, response) = setup(
+    r#"{"return_code":"SUCCESS","result_code":"SUCCESS","data":[{"order_id":"LK_1","partner_order_id":"ORDER_1","total_fee":100}],"pagination":{"page":1,"limit":100,"totalCount":1,"totalPages":1},"analysis":{"order_count":1,"total_fee":100,"real_fee":100}}"#,
+  );
+  let base = spawn_mock(state).await;
+  let client = client_for(&base);
+
+  let bill = client
+    .apply_bill(&BillRequest {
+      bill_date: "2024-01-01".into(),
+      bill_type: BillType::Trade,
+      account_type: None,
+      extra: None,
+    })
+    .await
+    .unwrap();
+  assert!(bill.download_url.starts_with("data:application/json;base64,"));
+  let decoded = client.download_bill(&bill.download_url).await.unwrap();
+  let value: serde_json::Value = serde_json::from_slice(&decoded).unwrap();
+  assert_eq!(value["data"][0]["order_id"], "LK_1");
+  assert_eq!(bill.raw.as_ref().unwrap()["analysis"]["order_count"], 1);
+
+  *response.lock().unwrap() = r#"{"return_code":"SUCCESS","result_code":"SUCCESS","transaction_count":1,"order_count":1,"refund_count":0,"transactions":[{"order_id":"LK_1","partner_order_id":"ORDER_1","total_amount":100,"type":"PAY"}]}"#.to_string();
+  let fund_bill = client
+    .apply_bill(&BillRequest {
+      bill_date: "2024-01-01".into(),
+      bill_type: BillType::FundFlow,
+      account_type: None,
+      extra: None,
+    })
+    .await
+    .unwrap();
+  let decoded = client.download_bill(&fund_bill.download_url).await.unwrap();
+  let value: serde_json::Value = serde_json::from_slice(&decoded).unwrap();
+  assert_eq!(value["transactions"][0]["type"], "PAY");
+
+  *response.lock().unwrap() = r#"{"return_code":"SUCCESS","result_code":"SUCCESS","settle_from":"2024-01-01","settle_to":"2024-01-02","transaction_count":1,"total_credit":100,"total_debit":0,"transactions":[]}"#.to_string();
+  let settle_bill = client
+    .apply_bill(&BillRequest {
+      bill_date: "2024-01-01".into(),
+      bill_type: BillType::ProfitShare,
+      account_type: None,
+      extra: None,
+    })
+    .await
+    .unwrap();
+  let decoded = client.download_bill(&settle_bill.download_url).await.unwrap();
+  let value: serde_json::Value = serde_json::from_slice(&decoded).unwrap();
+  assert_eq!(value["settle_from"], "2024-01-01");
+
+  {
+    let captured = captured.lock().unwrap();
+    assert_eq!(captured.len(), 3);
+    assert_eq!(captured[0].path, "/api/v1.0/gateway/partners/PARTNER123/orders");
+    assert_eq!(
+      captured[0].query.get("date").map(String::as_str),
+      Some("2024-01-01")
+    );
+    assert_eq!(
+      captured[0].query.get("status").map(String::as_str),
+      Some("SUCCESS")
+    );
+    assert_eq!(captured[0].query.get("page").map(String::as_str), Some("1"));
+    assert_eq!(captured[0].query.get("limit").map(String::as_str), Some("100"));
+    assert_eq!(
+      captured[1].path,
+      "/api/v1.0/gateway/partners/PARTNER123/transactions"
+    );
+    assert_eq!(
+      captured[1].query.get("date").map(String::as_str),
+      Some("2024-01-01")
+    );
+    assert_eq!(
+      captured[2].path,
+      "/api/v1.0/gateway/partners/PARTNER123/settlements"
+    );
+    assert_eq!(
+      captured[2].query.get("date").map(String::as_str),
+      Some("2024-01-01")
+    );
+  }
+
+  // Validation and unsupported types.
+  assert!(
+    client
+      .apply_bill(&BillRequest {
+        bill_date: String::new(),
+        bill_type: BillType::Trade,
+        account_type: None,
+        extra: None,
+      })
+      .await
+      .is_err()
+  );
+  assert!(
+    client
+      .apply_bill(&BillRequest {
+        bill_date: "2024-01-01".into(),
+        bill_type: BillType::Other("custom".into()),
+        account_type: None,
+        extra: None,
+      })
+      .await
+      .is_err()
+  );
+  assert!(
+    client
+      .download_bill("https://example.com/not-a-data-url")
+      .await
+      .is_err()
+  );
 }

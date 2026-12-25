@@ -7,8 +7,8 @@ use desirable::http::StatusCode;
 use desirable::test::TestServer;
 use desirable::{Request, Response, Router};
 use rspay_core::{
-  Amount, CreatePaymentRequest, NotifyRequest, PaymentChannel, PaymentPayload, PaymentScene,
-  QueryPaymentRequest, RefundRequest, RefundState, TradeState,
+  Amount, BillChannel, BillRequest, BillType, CreatePaymentRequest, NotifyRequest, PaymentChannel,
+  PaymentPayload, PaymentScene, QueryPaymentRequest, RefundRequest, RefundState, TradeState,
 };
 use rspay_qq::sign::{SignType, sign_params};
 use rspay_qq::xml::{parse_xml, to_xml};
@@ -360,4 +360,80 @@ async fn bill_requests_validate_required_fields() {
   let mut fields = BTreeMap::new();
   fields.insert("acc_type".to_string(), "CASH".to_string());
   assert!(client.acc_roll(fields).await.is_err());
+}
+
+#[tokio::test]
+async fn bill_channel_apply_and_download() {
+  let (state, captured, response) = setup(&[("data", "order_id,total_fee\nQQ_ORDER_1,100\n")]);
+  let base = spawn_mock(state).await;
+  let client = client_for(&base);
+
+  let bill = client
+    .apply_bill(&BillRequest {
+      bill_date: "2024-01-01".into(),
+      bill_type: BillType::Trade,
+      account_type: None,
+      extra: None,
+    })
+    .await
+    .unwrap();
+  assert!(bill.download_url.starts_with("data:text/csv;base64,"));
+  let decoded = client.download_bill(&bill.download_url).await.unwrap();
+  assert_eq!(
+    String::from_utf8(decoded).unwrap(),
+    "order_id,total_fee\nQQ_ORDER_1,100\n"
+  );
+
+  response
+    .lock()
+    .unwrap()
+    .insert("data".into(), "order_id,amount\nQQ_ORDER_1,100\n".into());
+  let fund_bill = client
+    .apply_bill(&BillRequest {
+      bill_date: "2024-01-01".into(),
+      bill_type: BillType::FundFlow,
+      account_type: None,
+      extra: None,
+    })
+    .await
+    .unwrap();
+  let decoded = client.download_bill(&fund_bill.download_url).await.unwrap();
+  assert_eq!(
+    String::from_utf8(decoded).unwrap(),
+    "order_id,amount\nQQ_ORDER_1,100\n"
+  );
+
+  {
+    let captured = captured.lock().unwrap();
+    assert_eq!(captured.len(), 2);
+    assert_eq!(
+      captured[0].get("bill_date").map(String::as_str),
+      Some("2024-01-01")
+    );
+    assert_eq!(captured[0].get("bill_type").map(String::as_str), Some("ALL"));
+    assert_eq!(
+      captured[1].get("bill_date").map(String::as_str),
+      Some("2024-01-01")
+    );
+    assert_eq!(captured[1].get("acc_type").map(String::as_str), Some("CASH"));
+  }
+
+  // Validation.
+  assert!(
+    client
+      .apply_bill(&BillRequest {
+        bill_date: String::new(),
+        bill_type: BillType::Trade,
+        account_type: None,
+        extra: None,
+      })
+      .await
+      .is_err()
+  );
+  assert!(
+    client
+      .download_bill("https://example.com/bill.csv")
+      .await
+      .is_err()
+  );
 }

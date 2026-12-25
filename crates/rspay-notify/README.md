@@ -19,6 +19,21 @@ acknowledgement via `PaymentChannel::notify_ack` / `notify_failure_ack`.
 - Built-in [desirable](https://crates.io/crates/desirable) integration
   (`desirable_handler::{notify_router, notify_handler}`)
 
+## Supported channels
+
+Any `PaymentChannel` can be registered; the end-to-end tests in
+`tests/notify_channels.rs` exercise these channels through the same router:
+
+| Channel name | Verification | Success acknowledgement |
+|--------------|--------------|------------------------|
+| `alipay` | RSA2 form/JSON signature | `text/plain` `success` |
+| `wechat` | API v3 signature + AES-256-GCM resource | JSON `{"code":"SUCCESS"}` |
+| `wechat_v2` | XML MD5/HMAC signature | XML `<return_code>SUCCESS</return_code>` |
+| `douyin` | DouyinPay-RSA signature + AES-256-GCM resource | JSON `{"code":"SUCCESS"}` |
+| `cmbpay` | SM2/SM3 signature over JSON body | SM2-signed JSON acknowledgement |
+| `lakala` | SHA-256 query signature | `text/plain` `success` |
+| `qq` | XML MD5/HMAC signature | XML `<return_code>SUCCESS</return_code>` |
+
 ## Example
 
 ```rust,no_run

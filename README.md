@@ -194,6 +194,11 @@ aggregation of Chinese payment channels.
   - Verification, handler error handling and channel acknowledgement in one call
   - `handle_any` fallback for providers sharing a single callback URL
   - Built-in desirable integration (`notify_router("/notify", router)`, `notify_handler`)
+  - End-to-end tests cover Alipay v2/v3, WeChat v3/v2, Douyin, CMB (signed ack), Lakala and QQ
+- **Capability trait coverage**
+  - `PaymentChannel`: every channel client
+  - `SettlementChannel`: Alipay v2/v3, WeChat v3/v2, Douyin
+  - `BillChannel`: Alipay v2/v3, WeChat v3/v2, Douyin, CMB, Lakala, QQ
 - **No C toolchain needed** — uses pure-Rust `rsa`, `aes-gcm`, `x509-parser` and rustls
 
 ## Workspace layout

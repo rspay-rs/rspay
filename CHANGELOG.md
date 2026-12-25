@@ -357,6 +357,16 @@ adheres to [Semantic Versioning](https://semver.org/).
     `data_bill_download_url_query` alias
   - Alipay v3: `trade_fast_pay_refund_query` / `data_bill_download_url_query` aliases,
     `mobile_phone_number_decryption` (AES-CBC, `AlipayConfig::aes_key`)
+- **Cross-channel notification and bill coverage**
+  - `rspay-notify` integration tests wiring Alipay v2/v3, WeChat v3, WeChat v2, Douyin,
+    CMB (signed acknowledgement verified with the merchant key), Lakala and QQ through
+    the same `NotifyRouter`, including `handle_any`, `channel_from_path` and the desirable
+    router forwarding signed headers
+  - `BillChannel` tests for Lakala (`Trade` / `FundFlow` / `ProfitShare` data URLs) and
+    QQ (`Trade` / `FundFlow` CSV statements), alongside existing Alipay, WeChat, Douyin
+    and CMB coverage
+  - `notify_server` example (desirable HTTP service registering all channels from the
+    environment) and `unified_channel` example extended with `BillChannel`
 
 ## [0.1.0] - 2026-12-25
 

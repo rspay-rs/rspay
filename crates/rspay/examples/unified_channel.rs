@@ -1,4 +1,5 @@
-//! Use multiple payment channels behind the unified `PaymentChannel` trait.
+//! Use multiple payment channels behind the unified `PaymentChannel` trait and
+//! the optional `BillChannel` / `SettlementChannel` capabilities.
 //!
 //! ```bash
 //! cargo run --example unified_channel
@@ -8,7 +9,7 @@ use std::sync::Arc;
 
 use rspay::alipay::{AlipayClient, AlipayConfig};
 use rspay::wechat::{WechatClient, WechatConfig};
-use rspay::{Amount, CreatePaymentRequest, PaymentChannel, PaymentScene};
+use rspay::{Amount, BillChannel, BillRequest, BillType, CreatePaymentRequest, PaymentChannel, PaymentScene};
 
 async fn pay_with(channel: Arc<dyn PaymentChannel>, request: &CreatePaymentRequest) {
   match channel.create_payment(request).await {
@@ -66,5 +67,37 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("[wechat] skipped: WECHAT_* environment variables not set");
   }
 
+  // `BillChannel` works the same way across channels: Alipay, WeChat v3,
+  // WeChat v2, Douyin, CMB, Lakala and QQ all implement it.
+  if let (Ok(app_id), Ok(private_key), Ok(public_key)) = (
+    std::env::var("ALIPAY_APP_ID"),
+    std::env::var("ALIPAY_PRIVATE_KEY_PATH"),
+    std::env::var("ALIPAY_PUBLIC_KEY_PATH"),
+  ) {
+    let config = AlipayConfig::new(
+      app_id,
+      std::fs::read_to_string(private_key)?,
+      std::fs::read_to_string(public_key)?,
+    )?;
+    let channel: Arc<dyn BillChannel> = Arc::new(AlipayClient::new(config)?);
+    bill_with(channel, "2024-01-01").await;
+  }
+
   Ok(())
+}
+
+async fn bill_with(channel: Arc<dyn BillChannel>, bill_date: &str) {
+  let request = BillRequest {
+    bill_date: bill_date.into(),
+    bill_type: BillType::Trade,
+    account_type: None,
+    extra: None,
+  };
+  match channel.apply_bill(&request).await {
+    Ok(resp) => match channel.download_bill(&resp.download_url).await {
+      Ok(raw) => println!("[{}] bill bytes = {}", channel.name(), raw.len()),
+      Err(err) => println!("[{}] bill download failed: {err}", channel.name()),
+    },
+    Err(err) => println!("[{}] bill apply failed: {err}", channel.name()),
+  }
 }

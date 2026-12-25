@@ -48,6 +48,7 @@ notify = ["dep:rspay-notify"]
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 serde_json.workspace = true
 chrono.workspace = true
+desirable.workspace = true
 
 [lints]
 workspace = true
