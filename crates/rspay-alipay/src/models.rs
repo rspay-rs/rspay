@@ -9771,3 +9771,185 @@ pub struct DataDataserviceAdDataQueryResponse {
   #[serde(default)]
   pub data_list: Vec<AdDataDetail>,
 }
+
+/// One fund channel entry in an Alipay asynchronous notification
+/// (`fund_bill_list` JSON element).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct NotifyFundBill {
+  /// Amount from this channel.
+  #[serde(default)]
+  pub amount: String,
+  /// Fund channel, e.g. `ALIPAYACCOUNT`, `BANKCARD`.
+  #[serde(default, alias = "fundChannel", alias = "fund_channel")]
+  pub fund_channel: String,
+}
+
+/// Contribution breakdown entry in a notification voucher detail.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct NotifyContributeDetail {
+  /// Contribution type.
+  #[serde(default, alias = "contributeType", alias = "contribute_type")]
+  pub contribute_type: String,
+  /// Contribution amount.
+  #[serde(default, alias = "contributeAmount", alias = "contribute_amount")]
+  pub contribute_amount: String,
+}
+
+/// Voucher detail entry in an Alipay asynchronous notification
+/// (`voucher_detail_list` JSON element).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct NotifyVoucherDetail {
+  /// Voucher id.
+  #[serde(default, alias = "voucherId", alias = "voucher_id")]
+  pub voucher_id: String,
+  /// Template id.
+  #[serde(default, alias = "templateId")]
+  pub template_id: String,
+  /// Voucher name.
+  #[serde(default)]
+  pub name: String,
+  /// Voucher type.
+  #[serde(default, rename = "type")]
+  pub voucher_type: String,
+  /// Voucher amount.
+  #[serde(default)]
+  pub amount: String,
+  /// Merchant contribution.
+  #[serde(default, alias = "merchantContribute", alias = "merchant_contribute")]
+  pub merchant_contribute: String,
+  /// Other contribution.
+  #[serde(default, alias = "otherContribute", alias = "other_contribute")]
+  pub other_contribute: String,
+  /// Other contribution detail.
+  #[serde(default, alias = "otherContributeDetail", alias = "other_contribute_detail")]
+  pub other_contribute_detail: Vec<NotifyContributeDetail>,
+  /// Memo.
+  #[serde(default)]
+  pub memo: String,
+  /// Voucher id (`id`).
+  #[serde(default)]
+  pub id: String,
+  /// Purchase buyer contribution.
+  #[serde(default)]
+  pub purchase_buyer_contribute: String,
+  /// Purchase merchant contribution.
+  #[serde(default)]
+  pub purchase_merchant_contribute: String,
+  /// Purchase Ant contribution.
+  #[serde(default)]
+  pub purchase_ant_contribute: String,
+}
+
+/// Typed Alipay asynchronous notification (`ParseNotifyResult` parity).
+///
+/// All fields are optional because Alipay adds fields over time; unknown
+/// fields remain available via the raw parameter map returned by
+/// [`crate::AlipayClient::verify_notify_params`].
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AlipayNotify {
+  /// Notification time.
+  #[serde(default)]
+  pub notify_time: String,
+  /// Notification type.
+  #[serde(default)]
+  pub notify_type: String,
+  /// Notification id.
+  #[serde(default)]
+  pub notify_id: String,
+  /// App id.
+  #[serde(default)]
+  pub app_id: String,
+  /// Charset.
+  #[serde(default)]
+  pub charset: String,
+  /// Version.
+  #[serde(default)]
+  pub version: String,
+  /// Sign type.
+  #[serde(default)]
+  pub sign_type: String,
+  /// Signature.
+  #[serde(default)]
+  pub sign: String,
+  /// Authorized app id.
+  #[serde(default)]
+  pub auth_app_id: String,
+  /// Alipay trade number.
+  #[serde(default)]
+  pub trade_no: String,
+  /// Merchant order number.
+  #[serde(default)]
+  pub out_trade_no: String,
+  /// Merchant out biz number.
+  #[serde(default)]
+  pub out_biz_no: String,
+  /// Buyer user id.
+  #[serde(default)]
+  pub buyer_id: String,
+  /// Buyer login id.
+  #[serde(default)]
+  pub buyer_logon_id: String,
+  /// Seller id.
+  #[serde(default)]
+  pub seller_id: String,
+  /// Seller email.
+  #[serde(default)]
+  pub seller_email: String,
+  /// Trade status.
+  #[serde(default)]
+  pub trade_status: String,
+  /// Total amount.
+  #[serde(default)]
+  pub total_amount: String,
+  /// Receipt amount.
+  #[serde(default)]
+  pub receipt_amount: String,
+  /// Invoice amount.
+  #[serde(default)]
+  pub invoice_amount: String,
+  /// Buyer-paid amount.
+  #[serde(default)]
+  pub buyer_pay_amount: String,
+  /// Point amount.
+  #[serde(default)]
+  pub point_amount: String,
+  /// Refund fee.
+  #[serde(default)]
+  pub refund_fee: String,
+  /// Subject.
+  #[serde(default)]
+  pub subject: String,
+  /// Body.
+  #[serde(default)]
+  pub body: String,
+  /// Creation time.
+  #[serde(default)]
+  pub gmt_create: String,
+  /// Payment time.
+  #[serde(default)]
+  pub gmt_payment: String,
+  /// Refund time.
+  #[serde(default)]
+  pub gmt_refund: String,
+  /// Close time.
+  #[serde(default)]
+  pub gmt_close: String,
+  /// Fund channel breakdown.
+  #[serde(default)]
+  pub fund_bill_list: Vec<NotifyFundBill>,
+  /// Passback params.
+  #[serde(default)]
+  pub passback_params: String,
+  /// Voucher detail list.
+  #[serde(default)]
+  pub voucher_detail_list: Vec<NotifyVoucherDetail>,
+  /// Method (page pay return_url).
+  #[serde(default)]
+  pub method: String,
+  /// Timestamp (page pay return_url).
+  #[serde(default)]
+  pub timestamp: String,
+  /// Raw url-decoded parameters.
+  #[serde(skip)]
+  pub raw: std::collections::BTreeMap<String, String>,
+}

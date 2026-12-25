@@ -10,6 +10,8 @@ Alipay (支付宝) channel for rspay, covering openapi v2 and OpenAPI v3.
 
 - RSA2 / RSA request signing, PKCS#1 and PKCS#8 keys, bare base64 keys
 - Public-key mode and public-key certificate mode (`app_cert_sn`, `alipay_root_cert_sn`)
+- Asynchronous notification verification and typed parsing: `parse_notify` -> `AlipayNotify`
+  (`fund_bill_list` / `voucher_detail_list` expanded, raw params preserved)
 - v2: `alipay.trade.precreate`, `alipay.trade.create`, `alipay.trade.app.pay`,
   `alipay.trade.wap.pay`, `alipay.trade.page.pay`
 - v2: `alipay.trade.query`, `alipay.trade.close`, `alipay.trade.cancel`, `alipay.trade.refund`,

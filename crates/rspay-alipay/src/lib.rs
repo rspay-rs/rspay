@@ -3,6 +3,7 @@
 //! Alipay (支付宝) channel for rspay, covering openapi v2 and OpenAPI v3:
 //!
 //! - RSA2 / RSA request signing (public-key mode and public-key certificate mode)
+//! - Asynchronous notification verification and typed parsing (`parse_notify` -> `AlipayNotify`)
 //! - `alipay.trade.precreate`, `alipay.trade.create`, `alipay.trade.app.pay`,
 //!   `alipay.trade.wap.pay`, `alipay.trade.page.pay`
 //! - `alipay.trade.pay` (条码支付), `alipay.trade.order.pay`, `alipay.trade.orderinfo.sync`

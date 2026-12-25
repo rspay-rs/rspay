@@ -11,6 +11,11 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Alipay (`rspay-alipay`)**
+  - Typed notification parsing: `AlipayNotify`, `NotifyFundBill`, `NotifyVoucherDetail`,
+    `NotifyContributeDetail`; `AlipayClient::parse_notify` and `AlipayV3Client::parse_notify`
+    verify the signature, expand `fund_bill_list` / `voucher_detail_list` JSON strings and
+    keep every url-decoded parameter in `raw` (gopay `ParseNotifyResult` parity)
 - **WeChat Pay v3 (`rspay-wechat`)**
   - Typed notification decryption: `WechatNotify` envelope, `WechatNotify::decrypt_to<T>` and
     `decrypt_notify_resource_to<T>`, plus payload models `DecryptPayResult`,

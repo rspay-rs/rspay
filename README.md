@@ -44,7 +44,8 @@ aggregation of Chinese payment channels.
     订单咨询 / 花呗结算 / 网商订单 / 还款账单（`alipay.trade.advance.consult`、
     `alipay.pcredit.huabei.auth.settle.apply`、`mybank.payment.trade.order.create`、`alipay.trade.repaybill.query`）
   - Synchronous response verification over the exact raw JSON response node
-  - Asynchronous notification verification and parsing
+  - Asynchronous notification verification and parsing: `parse_notify` returns typed
+    `AlipayNotify` (expanding `fund_bill_list` / `voucher_detail_list`) with `raw` fields
   - **OpenAPI v3** (`AlipayV3Client`): `ALIPAY-SHA256withRSA` Authorization header signing,
     `alipay-timestamp` / `alipay-nonce` / `alipay-signature` response verification,
     `/v3/alipay/trade/*` (pay / precreate / create / query / close / cancel / refund /

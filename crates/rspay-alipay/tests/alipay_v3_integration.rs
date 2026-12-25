@@ -887,6 +887,57 @@ async fn generic_execute_supports_other_methods() {
   assert!(client.execute("TRACE", "/v3/x", &query, None).await.is_err());
 }
 
+#[tokio::test]
+async fn parse_notify_returns_typed_fields() {
+  let config = AlipayConfig::new("2021000000000001", APP_PRIVATE, ALIPAY_PUBLIC).unwrap();
+  let client = AlipayV3Client::new(config).unwrap();
+
+  let mut params: BTreeMap<String, String> = BTreeMap::new();
+  params.insert("notify_time".into(), "2024-01-01 12:00:00".into());
+  params.insert("notify_type".into(), "trade_status_sync".into());
+  params.insert("notify_id".into(), "2024010100000003".into());
+  params.insert("app_id".into(), "2021000000000001".into());
+  params.insert("charset".into(), "utf-8".into());
+  params.insert("version".into(), "1.0".into());
+  params.insert("sign_type".into(), "RSA2".into());
+  params.insert("trade_no".into(), "2024010122003".into());
+  params.insert("out_trade_no".into(), "ORDER_V3_TYPED".into());
+  params.insert("trade_status".into(), "TRADE_SUCCESS".into());
+  params.insert("total_amount".into(), "12.34".into());
+  params.insert(
+    "fund_bill_list".into(),
+    r#"[{"amount":"12.34","fundChannel":"ALIPAYACCOUNT"}]"#.into(),
+  );
+
+  let signer = RsaSigner::from_pem(ALIPAY_PRIVATE).unwrap();
+  let mut sign_content = params.clone();
+  sign_content.remove("sign_type");
+  let sign = signer
+    .sign(
+      HashAlgorithm::Sha256,
+      rspay_alipay::canonicalize(&sign_content).as_bytes(),
+    )
+    .unwrap();
+  params.insert("sign".into(), sign);
+
+  let body = params
+    .iter()
+    .map(|(k, v)| format!("{}={}", urlencode(k), urlencode(v)))
+    .collect::<Vec<_>>()
+    .join("&");
+  let notify = client.parse_notify(body.as_bytes()).unwrap();
+  assert_eq!(notify.out_trade_no, "ORDER_V3_TYPED");
+  assert_eq!(notify.trade_status, "TRADE_SUCCESS");
+  assert_eq!(notify.total_amount, "12.34");
+  assert_eq!(notify.fund_bill_list.len(), 1);
+  assert_eq!(notify.fund_bill_list[0].fund_channel, "ALIPAYACCOUNT");
+  assert_eq!(
+    notify.raw.get("notify_id").map(String::as_str),
+    Some("2024010100000003")
+  );
+  assert!(client.parse_notify(b"bad=body").is_err());
+}
+
 fn urlencode(input: &str) -> String {
   form_urlencoded::byte_serialize(input.as_bytes()).collect()
 }

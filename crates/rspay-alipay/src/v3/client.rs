@@ -22,7 +22,7 @@ use crate::client::{
   notify_override, page_biz, truncate, validate_json_fields, verify_notify_params_with, verify_notify_with,
 };
 use crate::config::AlipayConfig;
-use crate::models::TradePageBiz;
+use crate::models::{AlipayNotify, TradePageBiz};
 use crate::v3::models::{
   AdAgentreportdataQueryResponse, AdConsumehistoryQueryResponse, AdConversionUploadResponse,
   AdPromotepageBatchqueryResponse, AdPromotepageDownloadResponse, AdReportdataQueryResponse,
@@ -2984,6 +2984,12 @@ impl AlipayV3Client {
   /// the decoded parameters.
   pub fn verify_notify_params(&self, body: &[u8]) -> Result<BTreeMap<String, String>> {
     verify_notify_params_with(&self.config, body)
+  }
+
+  /// Verify a notification and parse it into the typed [`AlipayNotify`]
+  /// (gopay `ParseNotifyResult` parity).
+  pub fn parse_notify(&self, body: &[u8]) -> Result<AlipayNotify> {
+    crate::client::parse_notify_with(&self.config, body)
   }
 
   /// Verify a notification and translate it into a unified [`NotifyEvent`].

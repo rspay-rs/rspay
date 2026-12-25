@@ -678,6 +678,85 @@ async fn unified_settlement_transfer_and_bill_channels() {
   );
 }
 
+#[tokio::test]
+async fn parse_notify_returns_typed_fields_and_expanded_lists() {
+  let config = AlipayConfig::new("2021000000000001", APP_PRIVATE, ALIPAY_PUBLIC).unwrap();
+  let client = AlipayClient::new(config).unwrap();
+
+  let fund_bill_list =
+    r#"[{"amount":"88.00","fundChannel":"ALIPAYACCOUNT"},{"amount":"11.90","fundChannel":"BANKCARD"}]"#;
+  let voucher_detail_list = r#"[{"voucherId":"V1","templateId":"T1","name":"voucher","type":"ALIPAY_CASH","amount":"5.00","merchantContribute":"3.00","otherContribute":"2.00","otherContributeDetail":[{"contributeType":"POINT","contributeAmount":"2.00"}],"memo":"memo","id":"V1","purchase_buyer_contribute":"1.00","purchase_merchant_contribute":"1.00","purchase_ant_contribute":"0.00"}]"#;
+  let mut params: BTreeMap<String, String> = BTreeMap::new();
+  params.insert("notify_time".into(), "2024-01-01 12:00:00".into());
+  params.insert("notify_type".into(), "trade_status_sync".into());
+  params.insert("notify_id".into(), "2024010100000002".into());
+  params.insert("app_id".into(), "2021000000000001".into());
+  params.insert("charset".into(), "utf-8".into());
+  params.insert("version".into(), "1.0".into());
+  params.insert("sign_type".into(), "RSA2".into());
+  params.insert("auth_app_id".into(), "2021000000000002".into());
+  params.insert("trade_no".into(), "2024010122002".into());
+  params.insert("out_trade_no".into(), "ORDER_TYPED".into());
+  params.insert("buyer_id".into(), "2088102146225135".into());
+  params.insert("buyer_logon_id".into(), "buyer***@example.com".into());
+  params.insert("seller_id".into(), "2088102146225136".into());
+  params.insert("trade_status".into(), "TRADE_SUCCESS".into());
+  params.insert("total_amount".into(), "99.90".into());
+  params.insert("receipt_amount".into(), "99.90".into());
+  params.insert("buyer_pay_amount".into(), "94.90".into());
+  params.insert("point_amount".into(), "0.00".into());
+  params.insert("invoice_amount".into(), "0.00".into());
+  params.insert("gmt_create".into(), "2024-01-01 11:59:00".into());
+  params.insert("gmt_payment".into(), "2024-01-01 12:00:00".into());
+  params.insert("subject".into(), "demo".into());
+  params.insert("passback_params".into(), "passback".into());
+  params.insert("fund_bill_list".into(), fund_bill_list.into());
+  params.insert("voucher_detail_list".into(), voucher_detail_list.into());
+  params.insert("custom_field".into(), "custom".into());
+
+  let signer = RsaSigner::from_pem(ALIPAY_PRIVATE).unwrap();
+  let mut sign_content = params.clone();
+  sign_content.remove("sign_type");
+  let sign = signer
+    .sign(
+      HashAlgorithm::Sha256,
+      rspay_alipay::canonicalize(&sign_content).as_bytes(),
+    )
+    .unwrap();
+  params.insert("sign".into(), sign);
+
+  let body = params
+    .iter()
+    .map(|(k, v)| format!("{}={}", urlencode(k), urlencode(v)))
+    .collect::<Vec<_>>()
+    .join("&");
+  let notify = client.parse_notify(body.as_bytes()).unwrap();
+  assert_eq!(notify.notify_id, "2024010100000002");
+  assert_eq!(notify.auth_app_id, "2021000000000002");
+  assert_eq!(notify.out_trade_no, "ORDER_TYPED");
+  assert_eq!(notify.trade_no, "2024010122002");
+  assert_eq!(notify.trade_status, "TRADE_SUCCESS");
+  assert_eq!(notify.total_amount, "99.90");
+  assert_eq!(notify.buyer_logon_id, "buyer***@example.com");
+  assert_eq!(notify.fund_bill_list.len(), 2);
+  assert_eq!(notify.fund_bill_list[0].fund_channel, "ALIPAYACCOUNT");
+  assert_eq!(notify.fund_bill_list[0].amount, "88.00");
+  assert_eq!(notify.fund_bill_list[1].fund_channel, "BANKCARD");
+  assert_eq!(notify.voucher_detail_list.len(), 1);
+  let voucher = &notify.voucher_detail_list[0];
+  assert_eq!(voucher.voucher_id, "V1");
+  assert_eq!(voucher.template_id, "T1");
+  assert_eq!(voucher.voucher_type, "ALIPAY_CASH");
+  assert_eq!(voucher.merchant_contribute, "3.00");
+  assert_eq!(voucher.other_contribute_detail.len(), 1);
+  assert_eq!(voucher.other_contribute_detail[0].contribute_type, "POINT");
+  assert_eq!(notify.raw.get("custom_field").map(String::as_str), Some("custom"));
+
+  // Tampered body fails signature verification.
+  let tampered = body.replace("99.90", "0.01");
+  assert!(client.parse_notify(tampered.as_bytes()).is_err());
+}
+
 fn urlencode(value: &str) -> String {
   let mut out = String::new();
   for byte in value.bytes() {

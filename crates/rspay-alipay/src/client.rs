@@ -19,20 +19,20 @@ use serde_json::{Value, json};
 
 use crate::config::AlipayConfig;
 use crate::models::{
-  AcquireCustomsBiz, AcquireCustomsQueryBiz, AlipayUploadFile, AntMerchantExpandIndirectImageUploadResponse,
-  AntMerchantExpandMccQueryResponse, AntMerchantExpandShopReceiptAccountSaveResponse,
-  AntMerchantOrderQueryResponse, AntMerchantShopCloseResponse, AntMerchantShopConsultResponse,
-  AntMerchantShopCreateResponse, AntMerchantShopModifyResponse, AntMerchantShopPageQueryResponse,
-  AntMerchantShopQueryResponse, BillDownloadUrlQueryBiz, BillDownloadUrlQueryResponse,
-  CommerceAirCallcenterTradeApplyResponse, CommerceBenefitApplyResponse, CommerceBenefitVerifyResponse,
-  CommerceTransportNfccardSendResponse, DataBillAccountLogQueryResponse, DataBillBalanceQueryResponse,
-  DataBillEreceiptApplyResponse, DataBillEreceiptQueryResponse, DataDataserviceAdDataQueryResponse,
-  DataServiceAdConversionUploadResponse, DataServiceAdPromotepageBatchqueryResponse,
-  DataServiceAdPromotepageDownloadResponse, DataServiceAdReportdataQueryResponse,
-  DataServiceXlightTaskQueryResponse, FaceCertifyInitializeResponse, FaceCertifyQueryResponse,
-  FaceCertifyVerifyResponse, FaceCheckInitializeResponse, FaceCheckQueryResponse, FaceSourceCertifyResponse,
-  FaceVerificationInitializeResponse, FaceVerificationQueryResponse, FundAccountQueryBiz,
-  FundAccountQueryResponse, FundAuthOperationCancelBiz, FundAuthOperationCancelResponse,
+  AcquireCustomsBiz, AcquireCustomsQueryBiz, AlipayNotify, AlipayUploadFile,
+  AntMerchantExpandIndirectImageUploadResponse, AntMerchantExpandMccQueryResponse,
+  AntMerchantExpandShopReceiptAccountSaveResponse, AntMerchantOrderQueryResponse,
+  AntMerchantShopCloseResponse, AntMerchantShopConsultResponse, AntMerchantShopCreateResponse,
+  AntMerchantShopModifyResponse, AntMerchantShopPageQueryResponse, AntMerchantShopQueryResponse,
+  BillDownloadUrlQueryBiz, BillDownloadUrlQueryResponse, CommerceAirCallcenterTradeApplyResponse,
+  CommerceBenefitApplyResponse, CommerceBenefitVerifyResponse, CommerceTransportNfccardSendResponse,
+  DataBillAccountLogQueryResponse, DataBillBalanceQueryResponse, DataBillEreceiptApplyResponse,
+  DataBillEreceiptQueryResponse, DataDataserviceAdDataQueryResponse, DataServiceAdConversionUploadResponse,
+  DataServiceAdPromotepageBatchqueryResponse, DataServiceAdPromotepageDownloadResponse,
+  DataServiceAdReportdataQueryResponse, DataServiceXlightTaskQueryResponse, FaceCertifyInitializeResponse,
+  FaceCertifyQueryResponse, FaceCertifyVerifyResponse, FaceCheckInitializeResponse, FaceCheckQueryResponse,
+  FaceSourceCertifyResponse, FaceVerificationInitializeResponse, FaceVerificationQueryResponse,
+  FundAccountQueryBiz, FundAccountQueryResponse, FundAuthOperationCancelBiz, FundAuthOperationCancelResponse,
   FundAuthOperationDetailQueryBiz, FundAuthOperationDetailQueryResponse, FundAuthOrderFreezeBiz,
   FundAuthOrderFreezeResponse, FundAuthOrderUnfreezeBiz, FundAuthOrderUnfreezeResponse,
   FundAuthOrderVoucherCreateBiz, FundAuthOrderVoucherCreateResponse, FundBatchCloseResponse,
@@ -4579,6 +4579,15 @@ impl AlipayClient {
     verify_notify_params_with(&self.config, body)
   }
 
+  /// Verify a notification and parse it into the typed [`AlipayNotify`]
+  /// (gopay `ParseNotifyResult` parity).
+  ///
+  /// `fund_bill_list` and `voucher_detail_list` JSON strings are expanded into
+  /// typed vectors; every url-decoded parameter is kept in `raw`.
+  pub fn parse_notify(&self, body: &[u8]) -> Result<AlipayNotify> {
+    parse_notify_with(&self.config, body)
+  }
+
   /// Verify a notification and translate it into a unified [`NotifyEvent`].
   pub fn verify_notify(&self, request: &NotifyRequest) -> Result<NotifyEvent> {
     verify_notify_with(&self.config, request)
@@ -4689,6 +4698,25 @@ pub(crate) fn verify_notify_params_with(
     .verifier
     .verify(sign_type.hash(), content.as_bytes(), &sign)?;
   Ok(params)
+}
+
+/// Verify a notification and parse it into the typed [`AlipayNotify`].
+pub(crate) fn parse_notify_with(config: &AlipayConfig, body: &[u8]) -> Result<AlipayNotify> {
+  let params = verify_notify_params_with(config, body)?;
+  // JSON-string list fields are decoded separately so the scalar map can be
+  // deserialized directly into `AlipayNotify`.
+  let mut scalars = params.clone();
+  let fund_bill_list = scalars.remove("fund_bill_list").unwrap_or_default();
+  let voucher_detail_list = scalars.remove("voucher_detail_list").unwrap_or_default();
+  let mut notify: AlipayNotify = serde_json::from_value(serde_json::to_value(&scalars)?)?;
+  if !fund_bill_list.is_empty() {
+    notify.fund_bill_list = serde_json::from_str(&fund_bill_list)?;
+  }
+  if !voucher_detail_list.is_empty() {
+    notify.voucher_detail_list = serde_json::from_str(&voucher_detail_list)?;
+  }
+  notify.raw = params;
+  Ok(notify)
 }
 
 /// Verify a notification and translate it into a unified [`NotifyEvent`].
