@@ -11,6 +11,9 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **PayPal (`rspay-paypal`)**
+  - `PaypalClient::verify_webhook_notify` verifies a webhook and returns the decoded typed
+    `WebhookEvent` (reused by `PaymentChannel::verify_notify_async`)
 - **Apple App Store Server API (`rspay-apple`)**
   - `NotificationV2Request`, `NotificationV2Payload::decode_transaction_info` /
     `decode_renewal_info` / `is_purchase_or_renewal` / `is_refund_or_revoke`, and

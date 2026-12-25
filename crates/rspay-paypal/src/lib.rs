@@ -13,8 +13,9 @@
 //! - Payment Tokens v3 (vault): setup tokens and payment tokens
 //! - Orders v2 tracking: add tracking number and update/cancel a tracker
 //! - Invoicing v2: invoices, payments, refunds, templates and QR code generation
-//! - Webhooks: create / list / show / update / delete, event lookup and
-//!   signature verification through PayPal's verify-webhook-signature API
+//! - Webhooks: create / list / show / update / delete, event lookup,
+//!   signature verification through PayPal's verify-webhook-signature API and
+//!   typed `verify_webhook_notify` -> `WebhookEvent`
 
 #![doc(html_root_url = "https://docs.rs/rspay-paypal/0.2.0")]
 

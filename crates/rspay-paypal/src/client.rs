@@ -596,6 +596,28 @@ impl PaypalClient {
     Ok(serde_json::from_value(value)?)
   }
 
+  /// Verify a webhook notification from raw [`NotifyRequest`] parts and parse
+  /// it into a typed [`WebhookEvent`].
+  ///
+  /// This is the typed counterpart of [`PaymentChannel::verify_notify_async`]:
+  /// it verifies the signature through PayPal's
+  /// `POST /v1/notifications/verify-webhook-signature` API (using
+  /// [`PaypalConfig::webhook_id`]) and returns the decoded event.
+  pub async fn verify_webhook_notify(&self, request: &NotifyRequest) -> Result<WebhookEvent> {
+    let event_value: Value = serde_json::from_slice(&request.body)?;
+    let headers = WebhookHeaders::from_notify(request);
+    let verified = self
+      .verify_webhook_signature(None, &headers, &event_value)
+      .await?;
+    if verified.verification_status != "SUCCESS" {
+      return Err(Error::signature(format!(
+        "PayPal webhook verification failed: {}",
+        verified.verification_status
+      )));
+    }
+    Ok(serde_json::from_value(event_value)?)
+  }
+
   /// Verify a webhook event signature through PayPal's
   /// `POST /v1/notifications/verify-webhook-signature` API.
   ///
@@ -995,18 +1017,7 @@ impl PaymentChannel for PaypalClient {
   }
 
   async fn verify_notify_async(&self, request: &NotifyRequest) -> Result<NotifyEvent> {
-    let event_value: Value = serde_json::from_slice(&request.body)?;
-    let headers = WebhookHeaders::from_notify(request);
-    let verified = self
-      .verify_webhook_signature(None, &headers, &event_value)
-      .await?;
-    if verified.verification_status != "SUCCESS" {
-      return Err(Error::signature(format!(
-        "PayPal webhook verification failed: {}",
-        verified.verification_status
-      )));
-    }
-    let event: WebhookEvent = serde_json::from_value(event_value)?;
+    let event = self.verify_webhook_notify(request).await?;
     let (out_trade_no, trade_no, amount, state) = match event.event_type.as_str() {
       "CHECKOUT.ORDER.APPROVED" | "CHECKOUT.ORDER.COMPLETED" => {
         let out_trade_no = event

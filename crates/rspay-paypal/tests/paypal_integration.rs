@@ -310,6 +310,69 @@ async fn webhook_signature_verification_and_event_mapping() {
 }
 
 #[tokio::test]
+async fn verify_webhook_notify_returns_typed_event() {
+  let (state, _captured, _responses) = setup(vec![
+    (200, TOKEN_RESPONSE),
+    (200, r#"{"verification_status":"SUCCESS"}"#),
+  ]);
+  let base = spawn_mock(state).await;
+  let client = client_for(&base).await;
+
+  let event = serde_json::json!({
+    "id": "WH-EVT-TYPED",
+    "create_time": "2024-01-01T12:00:00Z",
+    "resource_type": "capture",
+    "event_type": "PAYMENT.CAPTURE.COMPLETED",
+    "summary": "Payment completed",
+    "resource": {
+      "id": "CAPTURE-TYPED",
+      "status": "COMPLETED",
+      "invoice_id": "ORDER_TYPED",
+      "amount": { "currency_code": "USD", "value": "12.34" }
+    }
+  });
+  let body = serde_json::to_vec(&event).unwrap();
+  let mut headers = std::collections::HashMap::new();
+  headers.insert("PAYPAL-AUTH-ALGO".to_string(), "SHA256withRSA".to_string());
+  headers.insert(
+    "PAYPAL-CERT-URL".to_string(),
+    "https://api.paypal.com/cert".to_string(),
+  );
+  headers.insert("PAYPAL-TRANSMISSION-ID".to_string(), "tx-typed".to_string());
+  headers.insert("PAYPAL-TRANSMISSION-SIG".to_string(), "sig".to_string());
+  headers.insert(
+    "PAYPAL-TRANSMISSION-TIME".to_string(),
+    "2024-01-01T12:00:00Z".to_string(),
+  );
+  let request = NotifyRequest::new(headers, body);
+
+  let typed = client.verify_webhook_notify(&request).await.unwrap();
+  assert_eq!(typed.id, "WH-EVT-TYPED");
+  assert_eq!(typed.event_type, "PAYMENT.CAPTURE.COMPLETED");
+  assert_eq!(typed.resource_type, "capture");
+  assert_eq!(typed.summary, "Payment completed");
+  assert_eq!(typed.resource["id"], "CAPTURE-TYPED");
+  assert_eq!(typed.resource["amount"]["value"], "12.34");
+
+  // Failed verification is rejected before returning a typed event.
+  let (state, _captured, _responses) = setup(vec![
+    (200, TOKEN_RESPONSE),
+    (200, r#"{"verification_status":"FAILURE"}"#),
+  ]);
+  let base = spawn_mock(state).await;
+  let client = client_for(&base).await;
+  let event = serde_json::json!({"id":"E2","event_type":"PAYMENT.CAPTURE.COMPLETED","resource":{}});
+  let request = NotifyRequest::new(
+    std::collections::HashMap::default(),
+    serde_json::to_vec(&event).unwrap(),
+  );
+  assert!(matches!(
+    client.verify_webhook_notify(&request).await,
+    Err(rspay_core::Error::Signature(_))
+  ));
+}
+
+#[tokio::test]
 async fn failed_webhook_verification_is_rejected() {
   let (state, _captured, _responses) = setup(vec![
     (200, TOKEN_RESPONSE),

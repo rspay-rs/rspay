@@ -152,6 +152,7 @@ aggregation of Chinese payment channels.
   - Invoicing v2: invoices, payments, refunds, templates and QR code generation
   - Webhooks: create / list / show / update / delete, event lookup and
     signature verification via `verify-webhook-signature`
+  - Typed webhook notifications: `verify_webhook_notify` returns the decoded `WebhookEvent`
   - `PaymentChannel` implementation (create/query/refund/notify async verification)
 - **Lakala (拉卡拉)**
   - SHA-256 signing (`{partner_code}&{time}&{nonce_str}&{credential_code}`)

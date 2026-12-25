@@ -21,6 +21,7 @@ PayPal REST API channel for rspay.
 - Invoicing v2: invoices, payments, refunds, templates and QR code generation
 - Webhooks: create / list / show / update / delete, event lookup and
   signature verification through PayPal's `verify-webhook-signature` API
+- Typed webhook notifications: `verify_webhook_notify` returns the decoded `WebhookEvent`
 - `PaymentChannel` implementation (create / query / refund / notify async verification)
 
 ## Example
