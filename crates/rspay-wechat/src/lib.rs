@@ -13,6 +13,7 @@
 //! - 委托代扣（预签约、协议查询 / 解约、预约扣费创建 / 查询、受理扣款）
 //! - 电商收付通（二级商户进件、分账、补差、退款、余额 / 来账、提现）
 //! - 支付分（商户预授权、授权查询 / 解除、服务订单创建 / 查询 / 取消 / 修改 / 完结 / 催收 / 同步、创单结单合并）
+//! - 消费者投诉（通知回调地址管理、投诉列表 / 详情 / 协商历史、回复 / 完结 / 更新退款审批 / 即时服务、图片上传下载）
 //! - 微信平台证书自动下载、解密、选择与定时刷新（`GET /v3/certificates`）
 //! - 响应与回调验签（微信平台证书 / 微信支付公钥）
 //! - 回调解密（AES-256-GCM）
@@ -68,6 +69,8 @@ pub mod cert;
 mod client;
 /// Combine and partner (service-provider) payment APIs.
 mod combine;
+/// Consumer complaint (消费者投诉) APIs.
+mod complaint;
 /// Client configuration and platform key registration.
 pub mod config;
 /// Ecommerce (电商收付通) APIs.
@@ -88,8 +91,13 @@ pub use client::WechatClient;
 pub use config::{PROD_BASE_URL, WechatConfig};
 pub use models::{
   CombineAmount, CombinePayerInfo, CombineQueryResponse, CombineSubOrderInfo, CombineSubOrderRequest,
-  CombineTransactionRequest, EcommerceAccountValidation, EcommerceApplyRequest, EcommerceApplyResponse,
-  EcommerceApplyStatusResponse, EcommerceAuditDetail, EcommerceBalanceResponse,
+  CombineTransactionRequest, ComplaintAdditionalInfo, ComplaintCompleteRequest, ComplaintDetailResponse,
+  ComplaintImmediateServiceRequest, ComplaintImmediateServiceResponse, ComplaintItem, ComplaintListResponse,
+  ComplaintMedia, ComplaintMediaUploadResponse, ComplaintNegotiationHistoryItem,
+  ComplaintNegotiationHistoryResponse, ComplaintNotifyUrlResponse, ComplaintOrderInfo,
+  ComplaintResponseRequest, ComplaintReturnAddressInfo, ComplaintServiceOrderInfo, ComplaintSharePowerInfo,
+  ComplaintUpdateRefundProgressRequest, EcommerceAccountValidation, EcommerceApplyRequest,
+  EcommerceApplyResponse, EcommerceApplyStatusResponse, EcommerceAuditDetail, EcommerceBalanceResponse,
   EcommerceBalanceWithdrawRequest, EcommerceIncomeRecord, EcommerceIncomeRecordResponse,
   EcommercePlatformWithdrawStatusResponse, EcommerceProfitShareFinishRequest,
   EcommerceProfitShareFinishResponse, EcommerceProfitShareRequest, EcommerceProfitShareResponse,

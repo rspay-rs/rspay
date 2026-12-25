@@ -85,6 +85,16 @@ adheres to [Semantic Versioning](https://semver.org/).
     `score_order_modify`, `score_order_complete`, `score_order_pay`,
     `score_order_sync`
   - Pay-score models re-exported from the crate root
+- **WeChat Pay v3 consumer complaints (`rspay-wechat`)**
+  - Notification callback URL: `complaint_notify_url_create`,
+    `complaint_notify_url_query`, `complaint_notify_url_update`,
+    `complaint_notify_url_delete`
+  - Complaints: `complaint_list`, `complaint_detail`,
+    `complaint_negotiation_history`, `complaint_response`,
+    `complaint_complete`, `complaint_update_refund_progress`,
+    `complaint_response_immediate_service`
+  - Images: `complaint_upload_image`, `complaint_image`
+  - Complaint models re-exported from the crate root
 
 ## [0.1.0] - 2026-12-25
 

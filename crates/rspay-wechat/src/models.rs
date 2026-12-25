@@ -2395,3 +2395,361 @@ pub struct ScoreOrderSyncRequest {
   #[serde(flatten)]
   pub extra: std::collections::BTreeMap<String, serde_json::Value>,
 }
+
+// ============================================================================
+// Consumer complaint (消费者投诉) models
+// ============================================================================
+
+/// Order info attached to a complaint.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ComplaintOrderInfo {
+  /// WeChat transaction id.
+  #[serde(default)]
+  pub transaction_id: String,
+  /// Merchant order number.
+  #[serde(default)]
+  pub out_trade_no: String,
+  /// Order amount in cents.
+  #[serde(default)]
+  pub amount: i64,
+}
+
+/// Service order info attached to a complaint.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ComplaintServiceOrderInfo {
+  /// WeChat service order id.
+  #[serde(default)]
+  pub order_id: String,
+  /// Merchant service order number.
+  #[serde(default)]
+  pub out_order_no: String,
+  /// Service order state.
+  #[serde(default)]
+  pub state: String,
+}
+
+/// Complaint media (evidence) entry.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ComplaintMedia {
+  /// Media type (image / video).
+  #[serde(default)]
+  pub media_type: String,
+  /// Media URLs.
+  #[serde(default)]
+  pub media_url: Vec<String>,
+}
+
+/// Return address info for shared power bank complaints.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ComplaintReturnAddressInfo {
+  /// Whether the user returned the item to the same machine.
+  #[serde(default)]
+  pub is_returned_to_same_machine: bool,
+}
+
+/// Share power info for shared power bank complaints.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ComplaintSharePowerInfo {
+  /// Return time.
+  #[serde(default)]
+  pub return_time: String,
+  /// Return address info.
+  #[serde(default)]
+  pub return_address_info: Option<ComplaintReturnAddressInfo>,
+}
+
+/// Additional info of a complaint.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ComplaintAdditionalInfo {
+  /// Info type (`SHARE_POWER_TYPE`).
+  #[serde(default, rename = "type")]
+  pub info_type: String,
+  /// Share power info.
+  #[serde(default)]
+  pub share_power_info: Option<ComplaintSharePowerInfo>,
+}
+
+/// One complaint in a complaint list.
+#[allow(clippy::struct_excessive_bools)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ComplaintItem {
+  /// Complaint id.
+  #[serde(default)]
+  pub complaint_id: String,
+  /// Complaint time (RFC 3339).
+  #[serde(default)]
+  pub complaint_time: String,
+  /// Complaint description.
+  #[serde(default)]
+  pub complaint_detail: String,
+  /// `PENDING`, `PROCESSING` or `PROCESSED`.
+  #[serde(default)]
+  pub complaint_state: String,
+  /// Payer phone (encrypted).
+  #[serde(default)]
+  pub payer_phone: String,
+  /// Related order info.
+  #[serde(default)]
+  pub complaint_order_info: Vec<ComplaintOrderInfo>,
+  /// Related service order info.
+  #[serde(default)]
+  pub service_order_info: Vec<ComplaintServiceOrderInfo>,
+  /// Whether all orders under the complaint are fully refunded.
+  #[serde(default)]
+  pub complaint_full_refunded: bool,
+  /// Whether there is an unanswered user message.
+  #[serde(default)]
+  pub incoming_user_response: bool,
+  /// User complaint count.
+  #[serde(default)]
+  pub user_complaint_times: i64,
+  /// Complaint media list.
+  #[serde(default)]
+  pub complaint_media_list: Vec<ComplaintMedia>,
+  /// Problem description.
+  #[serde(default)]
+  pub problem_description: String,
+  /// Problem type.
+  #[serde(default)]
+  pub problem_type: String,
+  /// Requested refund amount in cents.
+  #[serde(default)]
+  pub apply_refund_amount: i64,
+  /// User tags.
+  #[serde(default)]
+  pub user_tag_list: Vec<String>,
+  /// Additional info.
+  #[serde(default)]
+  pub additional_info: Option<ComplaintAdditionalInfo>,
+  /// Whether the complaint is in platform assistance.
+  #[serde(default)]
+  pub in_platform_service: bool,
+  /// Whether an immediate response is required.
+  #[serde(default)]
+  pub need_immediate_service: bool,
+}
+
+/// Response of `GET /v3/merchant-service/complaints-v2`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ComplaintListResponse {
+  /// Complaint items.
+  #[serde(default)]
+  pub data: Vec<ComplaintItem>,
+  /// Page size.
+  #[serde(default)]
+  pub limit: i64,
+  /// Offset.
+  #[serde(default)]
+  pub offset: i64,
+  /// Total count (returned when `offset == 0`).
+  #[serde(default)]
+  pub total_count: i64,
+}
+
+/// Response of `GET /v3/merchant-service/complaints-v2/{complaint_id}`.
+#[allow(clippy::struct_excessive_bools)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ComplaintDetailResponse {
+  /// Complaint id.
+  #[serde(default)]
+  pub complaint_id: String,
+  /// Complaint time (RFC 3339).
+  #[serde(default)]
+  pub complaint_time: String,
+  /// Complaint description.
+  #[serde(default)]
+  pub complaint_detail: String,
+  /// Complained merchant id.
+  #[serde(default, rename = "complainted_mchid")]
+  pub complained_mchid: String,
+  /// `PENDING`, `PROCESSING` or `PROCESSED`.
+  #[serde(default)]
+  pub complaint_state: String,
+  /// Payer phone (encrypted).
+  #[serde(default)]
+  pub payer_phone: String,
+  /// Payer openid.
+  #[serde(default)]
+  pub payer_openid: String,
+  /// Related order info.
+  #[serde(default)]
+  pub complaint_order_info: Vec<ComplaintOrderInfo>,
+  /// Complaint media list.
+  #[serde(default)]
+  pub complaint_media_list: Vec<ComplaintMedia>,
+  /// Related service order info.
+  #[serde(default)]
+  pub service_order_info: Vec<ComplaintServiceOrderInfo>,
+  /// Whether all orders under the complaint are fully refunded.
+  #[serde(default)]
+  pub complaint_full_refunded: bool,
+  /// Whether there is an unanswered user message.
+  #[serde(default)]
+  pub incoming_user_response: bool,
+  /// User complaint count.
+  #[serde(default)]
+  pub user_complaint_times: i64,
+  /// Problem description.
+  #[serde(default)]
+  pub problem_description: String,
+  /// Problem type.
+  #[serde(default)]
+  pub problem_type: String,
+  /// Requested refund amount in cents.
+  #[serde(default)]
+  pub apply_refund_amount: i64,
+  /// User tags.
+  #[serde(default)]
+  pub user_tag_list: Vec<String>,
+  /// Additional info.
+  #[serde(default)]
+  pub additional_info: Option<ComplaintAdditionalInfo>,
+  /// Whether the complaint is in platform assistance.
+  #[serde(default)]
+  pub in_platform_service: bool,
+  /// Whether an immediate response is required.
+  #[serde(default)]
+  pub need_immediate_service: bool,
+}
+
+/// One negotiation history record.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ComplaintNegotiationHistoryItem {
+  /// Complaint media list.
+  #[serde(default)]
+  pub complaint_media_list: Option<ComplaintMedia>,
+  /// Operation log id.
+  #[serde(default)]
+  pub log_id: String,
+  /// Operator.
+  #[serde(default)]
+  pub operator: String,
+  /// Operation time.
+  #[serde(default)]
+  pub operate_time: String,
+  /// Operation type.
+  #[serde(default)]
+  pub operate_type: String,
+  /// Operation details.
+  #[serde(default)]
+  pub operate_details: String,
+  /// Image URLs.
+  #[serde(default)]
+  pub image_list: Vec<String>,
+}
+
+/// Response of `GET /v3/merchant-service/complaints-v2/{complaint_id}/negotiation-historys`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ComplaintNegotiationHistoryResponse {
+  /// History items.
+  #[serde(default)]
+  pub data: Vec<ComplaintNegotiationHistoryItem>,
+  /// Page size.
+  #[serde(default)]
+  pub limit: i64,
+  /// Offset.
+  #[serde(default)]
+  pub offset: i64,
+  /// Total count.
+  #[serde(default)]
+  pub total_count: i64,
+}
+
+/// Response of the complaint notification callback URL APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ComplaintNotifyUrlResponse {
+  /// Merchant id.
+  #[serde(default)]
+  pub mchid: String,
+  /// Callback URL.
+  #[serde(default)]
+  pub url: String,
+}
+
+/// Request body of `POST /v3/merchant-service/complaints-v2/{complaint_id}/response`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ComplaintResponseRequest {
+  /// Complained merchant id.
+  #[serde(rename = "complainted_mchid")]
+  pub complained_mchid: String,
+  /// Response content (max 500 chars).
+  pub response_content: String,
+  /// Response images (media ids).
+  #[serde(default, skip_serializing_if = "Vec::is_empty")]
+  pub response_images: Vec<String>,
+  /// Whether the user should be contacted via phone.
+  #[serde(default)]
+  pub customer_pending: bool,
+  /// Response type (`MINI_PROGRAM` / ...).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub response_type: Option<String>,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+/// Request body of `POST /v3/merchant-service/complaints-v2/{complaint_id}/complete`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ComplaintCompleteRequest {
+  /// Complained merchant id.
+  #[serde(rename = "complainted_mchid")]
+  pub complained_mchid: String,
+  /// Complete type (`REFUND` / `NOT_REFUND` / ...).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub complete_type: Option<String>,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+/// Request body of `POST /v3/merchant-service/complaints-v2/{complaint_id}/update-refund-progress`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ComplaintUpdateRefundProgressRequest {
+  /// Action: `APPROVE` or `REJECT`.
+  pub action: String,
+  /// Reject reason (required when `action == REJECT`).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub reject_reason: Option<String>,
+  /// Refund amount in cents (required when `action == APPROVE`).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub refund_amount: Option<i64>,
+  /// Refund description.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub launch_refund_reason: Option<String>,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+/// Request body of `POST /v3/merchant-service/complaints-v2/{complaint_id}/response-immediate-service`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ComplaintImmediateServiceRequest {
+  /// Complained merchant id.
+  #[serde(rename = "complainted_mchid")]
+  pub complained_mchid: String,
+  /// Message blocks (raw JSON; TEXT / IMAGE / LINK / FAQ_LIST / BUTTON ...).
+  pub message: serde_json::Value,
+  /// Message sender identity (`MCH` / `SERVICE_PROVIDER`).
+  pub message_sender_identity: String,
+  /// Idempotent id.
+  pub idempotent_id: String,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+/// Response of `POST /v3/merchant-service/complaints-v2/{complaint_id}/response-immediate-service`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ComplaintImmediateServiceResponse {
+  /// Operation log id.
+  #[serde(default)]
+  pub log_id: String,
+}
+
+/// Response of `POST /v3/merchant-service/images/upload`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ComplaintMediaUploadResponse {
+  /// Media id.
+  #[serde(default)]
+  pub media_id: String,
+}

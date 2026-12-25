@@ -355,6 +355,109 @@ impl WechatClient {
     Ok(())
   }
 
+  /// Send a signed PUT request and parse the JSON response.
+  pub(crate) async fn put(&self, path: &str, body: Value) -> Result<Value> {
+    Ok(self.request(reqwest::Method::PUT, path, Some(body)).await?.0)
+  }
+
+  /// Send a signed DELETE request expecting `204 No Content`.
+  pub(crate) async fn delete_no_content(&self, path: &str) -> Result<()> {
+    let response = self.send_raw(reqwest::Method::DELETE, path, None).await?;
+    if !response.is_success() {
+      let text = response.text();
+      let parsed: Value = serde_json::from_str(&text).unwrap_or_else(|_| json!({}));
+      let code = parsed.get("code").and_then(Value::as_str).unwrap_or("unknown");
+      let message = parsed.get("message").and_then(Value::as_str).unwrap_or("");
+      return Err(Error::Channel(ChannelError::new(code, message)));
+    }
+    Ok(())
+  }
+
+  /// Send a signed GET request and return the raw response (without parsing
+  /// or verifying the body), used for binary / image downloads.
+  pub(crate) async fn get_raw(&self, path: &str) -> Result<HttpResponse> {
+    self.send_raw(reqwest::Method::GET, path, None).await
+  }
+
+  /// Send a signed multipart/form-data POST with a `meta` JSON part and a
+  /// `file` binary part (used by complaint image upload).
+  pub(crate) async fn post_multipart(
+    &self,
+    path: &str,
+    meta: &Value,
+    file_name: &str,
+    content_type: &str,
+    file_bytes: &[u8],
+  ) -> Result<Value> {
+    let boundary = format!("rspay{}", random_nonce());
+    let mut body = Vec::new();
+    body.extend_from_slice(format!("--{boundary}\r\n").as_bytes());
+    body.extend_from_slice(b"Content-Disposition: form-data; name=\"meta\"\r\n");
+    body.extend_from_slice(b"Content-Type: application/json\r\n\r\n");
+    body.extend_from_slice(serde_json::to_string(meta)?.as_bytes());
+    body.extend_from_slice(b"\r\n");
+    body.extend_from_slice(format!("--{boundary}\r\n").as_bytes());
+    body.extend_from_slice(
+      format!("Content-Disposition: form-data; name=\"file\"; filename=\"{file_name}\"\r\n").as_bytes(),
+    );
+    body.extend_from_slice(format!("Content-Type: {content_type}\r\n\r\n").as_bytes());
+    body.extend_from_slice(file_bytes);
+    body.extend_from_slice(b"\r\n");
+    body.extend_from_slice(format!("--{boundary}--\r\n").as_bytes());
+
+    let timestamp = Utc::now().timestamp();
+    let nonce = random_nonce();
+    let content_type = format!("multipart/form-data; boundary={boundary}");
+    let body_text = String::from_utf8_lossy(&body).into_owned();
+    let authorization = authorization_header(
+      &self.config.signer,
+      &self.config.mch_id,
+      &self.config.serial_no,
+      "POST",
+      path,
+      &body_text,
+      timestamp,
+      &nonce,
+    )?;
+    let req = HttpRequest {
+      method: reqwest::Method::POST,
+      url: format!("{}{}", self.config.base_url, path),
+      headers: vec![
+        ("Authorization".to_string(), authorization),
+        ("Accept".to_string(), "application/json".to_string()),
+        ("Content-Type".to_string(), content_type),
+        (
+          "User-Agent".to_string(),
+          format!("rspay/{}", env!("CARGO_PKG_VERSION")),
+        ),
+      ],
+      body: Some(body),
+    };
+    let response = self.http.send(req).await?;
+    let headers = SignatureHeaders::from_lookup(|name| {
+      response
+        .headers
+        .get(name)
+        .and_then(|value| value.to_str().ok())
+        .map(str::to_string)
+    });
+    let text = response.text();
+    if !response.is_success() {
+      let parsed: Value = serde_json::from_str(&text).unwrap_or_else(|_| json!({}));
+      let code = parsed.get("code").and_then(Value::as_str).unwrap_or("unknown");
+      let message = parsed.get("message").and_then(Value::as_str).unwrap_or("");
+      return Err(Error::Channel(ChannelError::new(code, message)));
+    }
+    if self.config.verify_response {
+      self.verify_signed_message(&headers, &text)?;
+    }
+    if text.trim().is_empty() {
+      Ok(json!({}))
+    } else {
+      Ok(serde_json::from_str(&text)?)
+    }
+  }
+
   /// Send a signed request and return the raw response (without verifying or
   /// parsing the body).
   async fn send_raw(

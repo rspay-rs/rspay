@@ -42,6 +42,8 @@ aggregation of Chinese payment channels.
     补差（请求 / 回退 / 取消）、退款（申请 / 查询 / 垫付回补）、余额与来账查询、余额提现 / 平台预约提现
   - v3: 支付分：商户预授权、授权查询 / 解除（协议号 / openid）、服务订单创建 / 查询 / 取消 / 修改 / 完结 /
     催收 / 同步、创单结单合并
+  - v3: 消费者投诉：通知回调地址管理、投诉列表 / 详情 / 协商历史、回复 / 完结 / 更新退款审批 / 即时服务、
+    反馈图片上传下载
   - v3: **Platform certificate auto-download** (`GET /v3/certificates`), AES-256-GCM decryption,
     newest-certificate selection and optional 12-hour background refresh
   - v3: Response and notification signature verification (platform certificate or WeChat Pay public key)
