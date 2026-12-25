@@ -42,6 +42,14 @@ Alipay (支付宝) channel for rspay, covering openapi v2 and OpenAPI v3.
   `alipay.fund.auth.order.freeze` / `voucher.create` / `unfreeze`,
   `alipay.fund.auth.operation.detail.query` / `cancel` (资金授权 / 预授权),
   `alipay.data.dataservice.bill.downloadurl.query` (对账单)
+- v2: 人脸核身 / 活体检测（`datadigital.fincloud.generalsaas.face.*`）、OCR（`datadigital.fincloud.generalsaas.ocr.*`）、
+  刷脸支付（`zoloz.authentication.smilepay.initialize`、`zoloz.authentication.customer.ftoken.query`）
+- v2: 数据与广告（`alipay.data.bill.balance.query` / `accountlog.query` / `ereceipt.apply` / `ereceipt.query`、
+  `alipay.data.dataservice.ad.*`、`alipay.data.dataservice.xlight.task.query`）、特殊费率申请
+  （`alipay.open.fee.adjust.apply`，multipart）
+- v2: 风控与投诉（`alipay.security.risk.complaint.*`、`alipay.security.risk.marketing.*` /
+  `industry.*` / `content.sync.detect`）、commerce（`alipay.commerce.*`）、蚂蚁店铺（`ant.merchant.expand.*`）、
+  口碑（`koubei.trade.*`）、棋盘密云（`alipay.merchant.qipan.*` / `alipay.marketing.qipan.*`）
 - Synchronous response verification over the exact raw JSON response node
 - Asynchronous notification verification and parsing
 - **OpenAPI v3** (`v3::AlipayV3Client`): `ALIPAY-SHA256withRSA` Authorization header signing,

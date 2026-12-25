@@ -39,6 +39,23 @@
 //!   `user.queryvoucher`, `alipay.marketing.activity.delivery.create` / `query` / `stop` /
 //!   `changed` (活动查询与推广计划)
 //! - `alipay.acquire.customs`, `alipay.overseas.acquire.customs.query` (旧版 MAPI 报关 / 报关查询)
+//! - `datadigital.fincloud.generalsaas.face.*` (人脸核身初始化 / 查询 / H5 认证 / 纯服务端核身 / 活体检测),
+//!   `datadigital.fincloud.generalsaas.ocr.*` (服务端 / App / 通用 OCR),
+//!   `zoloz.authentication.smilepay.initialize`, `zoloz.authentication.customer.ftoken.query` (刷脸支付)
+//! - `alipay.data.bill.balance.query` / `accountlog.query` / `ereceipt.apply` / `ereceipt.query` (余额 / 账务明细 / 电子回单),
+//!   `alipay.data.dataservice.ad.conversion.upload` / `reportdata.query` / `promotepage.batchquery` /
+//!   `promotepage.download`, `alipay.data.dataservice.xlight.task.query` (广告投放 / 推广页 / 任务广告),
+//!   `alipay.open.fee.adjust.apply` (特殊费率申请, multipart)
+//! - `alipay.security.risk.complaint.process.finish` / `file.upload` / `info.query` / `info.batchquery`
+//!   (消费者投诉), `alipay.security.risk.marketing.awarding.query` / `marketing.purchase.query` /
+//!   `industry.scalper.query` / `industry.farming.query` / `industry.nsf.query` / `content.sync.detect` (风险识别)
+//! - `alipay.commerce.transport.nfccard.send`, `alipay.commerce.air.callcenter.trade.apply`,
+//!   `alipay.commerce.operation.gamemarketing.benefit.apply` / `verify` (commerce),
+//!   `ant.merchant.expand.shop.create` / `modify` / `consult` / `query` / `page.query` / `close`,
+//!   `ant.merchant.expand.order.query`, `ant.merchant.expand.indirect.image.upload`,
+//!   `ant.merchant.expand.mcc.query`, `ant.merchant.expand.shop.receiptaccount.save` (蚂蚁店铺),
+//!   `koubei.trade.order.*` / `itemorder.*` / `ticket.ticketcode.*` (口碑),
+//!   `alipay.merchant.qipan.*` / `alipay.marketing.qipan.*` (棋盘密云人群 / 标签 / 分析)
 //! - `alipay.fund.account.query` (账户查询), `alipay.fund.trans.payee.bind.query`
 //! - `alipay.fund.auth.order.freeze` / `voucher.create` / `unfreeze`,
 //!   `alipay.fund.auth.operation.detail.query` / `cancel` (资金授权 / 预授权)

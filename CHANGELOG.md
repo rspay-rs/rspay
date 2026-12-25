@@ -113,6 +113,36 @@ adheres to [Semantic Versioning](https://semver.org/).
     `trade_settle_confirm`, `trade_order_onsettle_query`,
     `trade_royalty_rate_query`, `security_customer_risk_send`,
     `pay_app_marketing_consult`, `merchant_item_file_upload`
+  - Face / OCR / smilepay: `face_verification_initialize` / `query`,
+    `face_certify_initialize` / `verify` / `query`, `face_source_certify`,
+    `face_check_initialize` / `query`, `ocr_server_detect`,
+    `ocr_mobile_initialize`, `ocr_common_detect`,
+    `zoloz_authentication_smilepay_initialize`,
+    `zoloz_authentication_customer_ftoken_query`
+  - Data & ad: `data_bill_balance_query`, `data_bill_account_log_query`,
+    `data_bill_ereceipt_apply` / `query`, `data_service_ad_conversion_upload`,
+    `data_service_ad_reportdata_query`,
+    `data_service_ad_promotepage_batchquery` / `download`,
+    `data_service_xlight_task_query`, `open_fee_adjust_apply` (multipart)
+  - Risk: `security_risk_complaint_process_finish` / `file_upload` / `info_query`
+    / `info_batchquery`, `security_risk_marketing_awarding_query` /
+    `marketing_purchase_query`, `security_risk_industry_scalper_query` /
+    `farming_query` / `nsf_query`, `security_risk_content_sync_detect`
+  - Commerce / ant merchant / koubei / qipan: `commerce_transport_nfccard_send`,
+    `commerce_air_callcenter_trade_apply`, `commerce_benefit_apply` / `verify`,
+    `ant_merchant_shop_modify` / `create` / `consult` / `query` / `page_query` /
+    `close`, `ant_merchant_order_query`,
+    `ant_merchant_expand_indirect_image_upload`, `ant_merchant_expand_mcc_query`,
+    `ant_merchant_expand_shop_receipt_account_save`,
+    `koubei_trade_order_aggregate_consult` / `precreate` / `consult`,
+    `koubei_trade_itemorder_buy` / `refund` / `query`,
+    `koubei_trade_ticket_ticketcode_send` / `delay` / `query` / `cancel`,
+    `merchant_qipan_crowd_create` / `crowd_user_add` / `crowd_user_delete`,
+    `marketing_qipan_tag_base_batch_query` / `tag_query` /
+    `crowd_operation_create` / `crowd_tag_query` / `crowd_with_tag_create` /
+    `crowd_with_tag_query` / `crowd_batch_query` / `crowd_query` /
+    `crowd_modify` / `board_query` / `insight_query` / `behavior_query` /
+    `trend_query` / `insight_city_query`
   - Request/response models for all of the above
 - **WeChat Pay v3 ecommerce (`rspay-wechat`)**
   - Sub-merchant applyment: `ecommerce_apply`, `ecommerce_apply_status_by_id`,

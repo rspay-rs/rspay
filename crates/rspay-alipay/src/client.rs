@@ -19,7 +19,18 @@ use serde_json::{Value, json};
 
 use crate::config::AlipayConfig;
 use crate::models::{
-  AcquireCustomsBiz, AcquireCustomsQueryBiz, BillDownloadUrlQueryBiz, BillDownloadUrlQueryResponse,
+  AcquireCustomsBiz, AcquireCustomsQueryBiz, AlipayUploadFile, AntMerchantExpandIndirectImageUploadResponse,
+  AntMerchantExpandMccQueryResponse, AntMerchantExpandShopReceiptAccountSaveResponse,
+  AntMerchantOrderQueryResponse, AntMerchantShopCloseResponse, AntMerchantShopConsultResponse,
+  AntMerchantShopCreateResponse, AntMerchantShopModifyResponse, AntMerchantShopPageQueryResponse,
+  AntMerchantShopQueryResponse, BillDownloadUrlQueryBiz, BillDownloadUrlQueryResponse,
+  CommerceAirCallcenterTradeApplyResponse, CommerceBenefitApplyResponse, CommerceBenefitVerifyResponse,
+  CommerceTransportNfccardSendResponse, DataBillAccountLogQueryResponse, DataBillBalanceQueryResponse,
+  DataBillEreceiptApplyResponse, DataBillEreceiptQueryResponse, DataServiceAdConversionUploadResponse,
+  DataServiceAdPromotepageBatchqueryResponse, DataServiceAdPromotepageDownloadResponse,
+  DataServiceAdReportdataQueryResponse, DataServiceXlightTaskQueryResponse, FaceCertifyInitializeResponse,
+  FaceCertifyQueryResponse, FaceCertifyVerifyResponse, FaceCheckInitializeResponse, FaceCheckQueryResponse,
+  FaceSourceCertifyResponse, FaceVerificationInitializeResponse, FaceVerificationQueryResponse,
   FundAccountQueryBiz, FundAccountQueryResponse, FundAuthOperationCancelBiz, FundAuthOperationCancelResponse,
   FundAuthOperationDetailQueryBiz, FundAuthOperationDetailQueryResponse, FundAuthOrderFreezeBiz,
   FundAuthOrderFreezeResponse, FundAuthOrderUnfreezeBiz, FundAuthOrderUnfreezeResponse,
@@ -28,28 +39,46 @@ use crate::models::{
   FundTransPayeeBindQueryBiz, FundTransPayeeBindQueryResponse, FundTransRefundBiz, FundTransRefundResponse,
   FundTransUniTransferBiz, FundTransUniTransferResponse, IndustryInvoiceApplyCreateResponse,
   IndustryInvoiceApplyQueryResponse, IndustryInvoiceApplyRetryResponse, IndustryInvoiceCompanyQueryResponse,
-  MarketingActivityBatchQueryResponse, MarketingActivityConsultResponse,
-  MarketingActivityDeliveryCreateResponse, MarketingActivityDeliveryQueryResponse,
-  MarketingActivityDeliveryStopResponse, MarketingActivityOrderVoucherAppendResponse,
-  MarketingActivityOrderVoucherCodeCountResponse, MarketingActivityOrderVoucherCodeDepositResponse,
-  MarketingActivityOrderVoucherCreateResponse, MarketingActivityOrderVoucherModifyResponse,
-  MarketingActivityOrderVoucherQueryResponse, MarketingActivityOrderVoucherRefundResponse,
-  MarketingActivityOrderVoucherStopResponse, MarketingActivityOrderVoucherUseResponse,
-  MarketingActivityQueryAppBatchQueryResponse, MarketingActivityQueryGoodsBatchQueryResponse,
-  MarketingActivityQueryMerchantBatchQueryResponse, MarketingActivityQueryResponse,
-  MarketingActivityQueryShopBatchQueryResponse, MarketingActivityQueryUserBatchQueryVoucherResponse,
-  MarketingActivityQueryUserQueryVoucherResponse, MarketingActivityVoucherCreateResponse,
-  MarketingActivityVoucherModifyResponse, MarketingActivityVoucherPublishResponse,
-  MarketingActivityVoucherQueryResponse, MarketingActivityVoucherStopResponse,
-  MarketingCampaignCashCreateResponse, MarketingCampaignCashDetailQueryResponse,
-  MarketingCampaignCashListQueryResponse, MarketingCampaignCashStatusModifyResponse,
-  MarketingCampaignCashTriggerResponse, MarketingCampaignOrderVoucherConsultResponse,
-  MarketingCardDeleteResponse, MarketingCardQueryResponse, MarketingCardTemplateQueryResponse,
-  MarketingCardTemplateResponse, MarketingCardUpdateResponse, MarketingMaterialImageUploadResponse,
-  MemberDataIsvCreateResponse, MerchantItemFileUploadResponse, OpenAppQrcodeCreateResponse,
-  OpenAuthTokenAppInviteCreateResponse, OpenAuthTokenAppQueryResponse, OpenAuthTokenAppResponse,
+  KoubeiTradeItemorderBuyResponse, KoubeiTradeItemorderQueryResponse, KoubeiTradeItemorderRefundResponse,
+  KoubeiTradeOrderAggregateConsultResponse, KoubeiTradeOrderConsultResponse,
+  KoubeiTradeOrderPrecreateResponse, KoubeiTradeTicketTicketcodeCancelResponse,
+  KoubeiTradeTicketTicketcodeDelayResponse, KoubeiTradeTicketTicketcodeQueryResponse,
+  KoubeiTradeTicketTicketcodeSendResponse, MarketingActivityBatchQueryResponse,
+  MarketingActivityConsultResponse, MarketingActivityDeliveryCreateResponse,
+  MarketingActivityDeliveryQueryResponse, MarketingActivityDeliveryStopResponse,
+  MarketingActivityOrderVoucherAppendResponse, MarketingActivityOrderVoucherCodeCountResponse,
+  MarketingActivityOrderVoucherCodeDepositResponse, MarketingActivityOrderVoucherCreateResponse,
+  MarketingActivityOrderVoucherModifyResponse, MarketingActivityOrderVoucherQueryResponse,
+  MarketingActivityOrderVoucherRefundResponse, MarketingActivityOrderVoucherStopResponse,
+  MarketingActivityOrderVoucherUseResponse, MarketingActivityQueryAppBatchQueryResponse,
+  MarketingActivityQueryGoodsBatchQueryResponse, MarketingActivityQueryMerchantBatchQueryResponse,
+  MarketingActivityQueryResponse, MarketingActivityQueryShopBatchQueryResponse,
+  MarketingActivityQueryUserBatchQueryVoucherResponse, MarketingActivityQueryUserQueryVoucherResponse,
+  MarketingActivityVoucherCreateResponse, MarketingActivityVoucherModifyResponse,
+  MarketingActivityVoucherPublishResponse, MarketingActivityVoucherQueryResponse,
+  MarketingActivityVoucherStopResponse, MarketingCampaignCashCreateResponse,
+  MarketingCampaignCashDetailQueryResponse, MarketingCampaignCashListQueryResponse,
+  MarketingCampaignCashStatusModifyResponse, MarketingCampaignCashTriggerResponse,
+  MarketingCampaignOrderVoucherConsultResponse, MarketingCardDeleteResponse, MarketingCardQueryResponse,
+  MarketingCardTemplateQueryResponse, MarketingCardTemplateResponse, MarketingCardUpdateResponse,
+  MarketingMaterialImageUploadResponse, MarketingQipanBehaviorQueryResponse,
+  MarketingQipanBoardQueryResponse, MarketingQipanCrowdBatchQueryResponse, MarketingQipanCrowdModifyResponse,
+  MarketingQipanCrowdOperationCreateResponse, MarketingQipanCrowdQueryResponse,
+  MarketingQipanCrowdTagQueryResponse, MarketingQipanCrowdWithTagCreateResponse,
+  MarketingQipanCrowdWithTagQueryResponse, MarketingQipanInsightCityQueryResponse,
+  MarketingQipanInsightQueryResponse, MarketingQipanTagBaseBatchQueryResponse,
+  MarketingQipanTagQueryResponse, MarketingQipanTrendQueryResponse, MemberDataIsvCreateResponse,
+  MerchantItemFileUploadResponse, MerchantQipanCrowdCreateResponse, MerchantQipanCrowdUserAddResponse,
+  MerchantQipanCrowdUserDeleteResponse, OcrCommonDetectResponse, OcrMobileInitializeResponse,
+  OcrServerDetectResponse, OpenAppQrcodeCreateResponse, OpenAuthTokenAppInviteCreateResponse,
+  OpenAuthTokenAppQueryResponse, OpenAuthTokenAppResponse, OpenFeeAdjustApplyResponse,
   PayAppMarketingConsultResponse, PayeeInfo, PublicCertDownloadResponse, RoyaltyParameter,
-  SecurityCustomerRiskSendResponse, SystemOauthTokenResponse, TradeCancelBiz, TradeCancelResponse,
+  SecurityCustomerRiskSendResponse, SecurityRiskComplaintFileUploadResponse,
+  SecurityRiskComplaintInfoBatchqueryResponse, SecurityRiskComplaintInfoQueryResponse,
+  SecurityRiskComplaintProcessFinishResponse, SecurityRiskContentSyncDetectResponse,
+  SecurityRiskIndustryFarmingQueryResponse, SecurityRiskIndustryNsfQueryResponse,
+  SecurityRiskIndustryScalperQueryResponse, SecurityRiskMarketingAwardingQueryResponse,
+  SecurityRiskMarketingPurchaseQueryResponse, SystemOauthTokenResponse, TradeCancelBiz, TradeCancelResponse,
   TradeCloseBiz, TradeCloseResponse, TradeCreateBiz, TradeCreateResponse, TradeCustomerCreateResponse,
   TradeCustomsDeclareBiz, TradeCustomsDeclareResponse, TradeFastpayRefundQueryResponse,
   TradeOrderInfoSyncBiz, TradeOrderInfoSyncResponse, TradeOrderOnSettleQueryResponse, TradeOrderPayBiz,
@@ -80,7 +109,8 @@ use crate::models::{
   ZhimaCustomerJobworthAuthPreConsultResponse, ZhimaCustomerJobworthAuthQueryResponse,
   ZhimaCustomerJobworthSceneUseResponse, ZhimaMerchantZmgoCumulateQueryResponse,
   ZhimaMerchantZmgoCumulateSyncResponse, ZhimaMerchantZmgoTemplateCreateResponse,
-  ZhimaMerchantZmgoTemplateQueryResponse,
+  ZhimaMerchantZmgoTemplateQueryResponse, ZolozAuthenticationCustomerFtokenQueryResponse,
+  ZolozAuthenticationSmilepayInitializeResponse,
 };
 use crate::sign::{SignType, canonicalize, encode_url_params, sign_params};
 
@@ -2964,6 +2994,1232 @@ impl AlipayClient {
   }
 
   // ------------------------------------------------------------------
+  // Face verification / certification / liveness (人脸核身 / 活体检测)
+  // ------------------------------------------------------------------
+
+  /// `datadigital.fincloud.generalsaas.face.verification.initialize` — initialize
+  /// face verification.
+  pub async fn face_verification_initialize(&self, biz: Value) -> Result<FaceVerificationInitializeResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "outer_order_no",
+        "biz_code",
+        "identity_type",
+        "cert_type",
+        "cert_name",
+        "cert_no",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<FaceVerificationInitializeResponse>(
+        "datadigital.fincloud.generalsaas.face.verification.initialize",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `datadigital.fincloud.generalsaas.face.verification.query` — query face
+  /// verification result.
+  pub async fn face_verification_query(&self, biz: Value) -> Result<FaceVerificationQueryResponse> {
+    validate_json_fields(&biz, &["certify_id"])?;
+    let (resp, _) = self
+      .call::<FaceVerificationQueryResponse>(
+        "datadigital.fincloud.generalsaas.face.verification.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `datadigital.fincloud.generalsaas.face.certify.initialize` — initialize
+  /// H5 face certification.
+  pub async fn face_certify_initialize(&self, biz: Value) -> Result<FaceCertifyInitializeResponse> {
+    validate_json_fields(&biz, &["outer_order_no", "identity_param", "merchant_config"])?;
+    let (resp, _) = self
+      .call::<FaceCertifyInitializeResponse>(
+        "datadigital.fincloud.generalsaas.face.certify.initialize",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `datadigital.fincloud.generalsaas.face.certify.verify` — start H5 face
+  /// certification.
+  pub async fn face_certify_verify(&self, biz: Value) -> Result<FaceCertifyVerifyResponse> {
+    validate_json_fields(&biz, &["certify_id"])?;
+    let (resp, _) = self
+      .call::<FaceCertifyVerifyResponse>(
+        "datadigital.fincloud.generalsaas.face.certify.verify",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `datadigital.fincloud.generalsaas.face.certify.query` — query H5 face
+  /// certification record.
+  pub async fn face_certify_query(&self, biz: Value) -> Result<FaceCertifyQueryResponse> {
+    validate_json_fields(&biz, &["certify_id"])?;
+    let (resp, _) = self
+      .call::<FaceCertifyQueryResponse>(
+        "datadigital.fincloud.generalsaas.face.certify.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `datadigital.fincloud.generalsaas.face.source.certify` — server-side face
+  /// certification.
+  pub async fn face_source_certify(&self, biz: Value) -> Result<FaceSourceCertifyResponse> {
+    validate_json_fields(&biz, &["outer_biz_no", "cert_type", "cert_no", "cert_name"])?;
+    let (resp, _) = self
+      .call::<FaceSourceCertifyResponse>(
+        "datadigital.fincloud.generalsaas.face.source.certify",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `datadigital.fincloud.generalsaas.face.check.initialize` — initialize
+  /// liveness detection.
+  pub async fn face_check_initialize(&self, biz: Value) -> Result<FaceCheckInitializeResponse> {
+    validate_json_fields(&biz, &["outer_order_no", "biz_code"])?;
+    let (resp, _) = self
+      .call::<FaceCheckInitializeResponse>(
+        "datadigital.fincloud.generalsaas.face.check.initialize",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `datadigital.fincloud.generalsaas.face.check.query` — query liveness
+  /// detection result.
+  pub async fn face_check_query(&self, biz: Value) -> Result<FaceCheckQueryResponse> {
+    validate_json_fields(&biz, &["certify_id"])?;
+    let (resp, _) = self
+      .call::<FaceCheckQueryResponse>(
+        "datadigital.fincloud.generalsaas.face.check.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  // ------------------------------------------------------------------
+  // OCR (文字识别)
+  // ------------------------------------------------------------------
+
+  /// `datadigital.fincloud.generalsaas.ocr.server.detect` — server-side OCR.
+  pub async fn ocr_server_detect(&self, biz: Value) -> Result<OcrServerDetectResponse> {
+    validate_json_fields(&biz, &["ocr_type", "outer_order_no"])?;
+    let (resp, _) = self
+      .call::<OcrServerDetectResponse>(
+        "datadigital.fincloud.generalsaas.ocr.server.detect",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `datadigital.fincloud.generalsaas.ocr.mobile.initialize` — initialize
+  /// App-side OCR.
+  pub async fn ocr_mobile_initialize(&self, biz: Value) -> Result<OcrMobileInitializeResponse> {
+    validate_json_fields(&biz, &["outer_order_no", "biz_code"])?;
+    let (resp, _) = self
+      .call::<OcrMobileInitializeResponse>(
+        "datadigital.fincloud.generalsaas.ocr.mobile.initialize",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `datadigital.fincloud.generalsaas.ocr.common.detect` — general OCR.
+  pub async fn ocr_common_detect(&self, biz: Value) -> Result<OcrCommonDetectResponse> {
+    validate_json_fields(&biz, &["ocr_type", "outer_order_no", "file_content"])?;
+    let (resp, _) = self
+      .call::<OcrCommonDetectResponse>(
+        "datadigital.fincloud.generalsaas.ocr.common.detect",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  // ------------------------------------------------------------------
+  // Smilepay (刷脸支付)
+  // ------------------------------------------------------------------
+
+  /// `zoloz.authentication.smilepay.initialize` — initialize smile-to-pay.
+  pub async fn zoloz_authentication_smilepay_initialize(
+    &self,
+    biz: Value,
+  ) -> Result<ZolozAuthenticationSmilepayInitializeResponse> {
+    let (resp, _) = self
+      .call::<ZolozAuthenticationSmilepayInitializeResponse>(
+        "zoloz.authentication.smilepay.initialize",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zoloz.authentication.customer.ftoken.query` — query smile-to-pay result.
+  pub async fn zoloz_authentication_customer_ftoken_query(
+    &self,
+    biz: Value,
+  ) -> Result<ZolozAuthenticationCustomerFtokenQueryResponse> {
+    validate_json_fields(&biz, &["ftoken", "biz_type"])?;
+    let (resp, _) = self
+      .call::<ZolozAuthenticationCustomerFtokenQueryResponse>(
+        "zoloz.authentication.customer.ftoken.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  // ------------------------------------------------------------------
+  // Data: balance, account logs & e-receipts (数据 / 余额 / 账务明细 / 电子回单)
+  // ------------------------------------------------------------------
+
+  /// `alipay.data.bill.balance.query` — query the merchant account balance.
+  pub async fn data_bill_balance_query(&self, biz: Value) -> Result<DataBillBalanceQueryResponse> {
+    let (resp, _) = self
+      .call::<DataBillBalanceQueryResponse>("alipay.data.bill.balance.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.data.bill.accountlog.query` — query merchant account log entries.
+  pub async fn data_bill_account_log_query(&self, biz: Value) -> Result<DataBillAccountLogQueryResponse> {
+    let (resp, _) = self
+      .call::<DataBillAccountLogQueryResponse>("alipay.data.bill.accountlog.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.data.bill.ereceipt.apply` — apply for an electronic receipt.
+  pub async fn data_bill_ereceipt_apply(&self, biz: Value) -> Result<DataBillEreceiptApplyResponse> {
+    validate_json_fields(&biz, &["type", "key"])?;
+    let (resp, _) = self
+      .call::<DataBillEreceiptApplyResponse>("alipay.data.bill.ereceipt.apply", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.data.bill.ereceipt.query` — query an electronic receipt.
+  pub async fn data_bill_ereceipt_query(&self, biz: Value) -> Result<DataBillEreceiptQueryResponse> {
+    validate_json_fields(&biz, &["file_id"])?;
+    let (resp, _) = self
+      .call::<DataBillEreceiptQueryResponse>("alipay.data.bill.ereceipt.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  // ------------------------------------------------------------------
+  // Ad (广告投放 / 转化 / 推广页 / 任务广告)
+  // ------------------------------------------------------------------
+
+  /// `alipay.data.dataservice.ad.conversion.upload` — upload ad conversion
+  /// data.
+  pub async fn data_service_ad_conversion_upload(
+    &self,
+    biz: Value,
+  ) -> Result<DataServiceAdConversionUploadResponse> {
+    validate_json_fields(&biz, &["biz_token", "conversion_data_list"])?;
+    let (resp, _) = self
+      .call::<DataServiceAdConversionUploadResponse>(
+        "alipay.data.dataservice.ad.conversion.upload",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.data.dataservice.ad.reportdata.query` — query ad delivery data.
+  pub async fn data_service_ad_reportdata_query(
+    &self,
+    biz: Value,
+  ) -> Result<DataServiceAdReportdataQueryResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "biz_token",
+        "alipay_pid",
+        "query_type",
+        "ad_level",
+        "start_date",
+        "end_date",
+        "principal_tag",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<DataServiceAdReportdataQueryResponse>(
+        "alipay.data.dataservice.ad.reportdata.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.data.dataservice.ad.promotepage.batchquery` — list self-built
+  /// promote pages.
+  pub async fn data_service_ad_promotepage_batchquery(
+    &self,
+    biz: Value,
+  ) -> Result<DataServiceAdPromotepageBatchqueryResponse> {
+    validate_json_fields(&biz, &["biz_token", "principal_tag", "page_no", "page_size"])?;
+    let (resp, _) = self
+      .call::<DataServiceAdPromotepageBatchqueryResponse>(
+        "alipay.data.dataservice.ad.promotepage.batchquery",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.data.dataservice.ad.promotepage.download` — download promote page
+  /// lead data.
+  pub async fn data_service_ad_promotepage_download(
+    &self,
+    biz: Value,
+  ) -> Result<DataServiceAdPromotepageDownloadResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "start_date",
+        "end_date",
+        "page_no",
+        "page_size",
+        "biz_token",
+        "principal_tag",
+        "promote_page_id",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<DataServiceAdPromotepageDownloadResponse>(
+        "alipay.data.dataservice.ad.promotepage.download",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.data.dataservice.xlight.task.query` — query task ad completion
+  /// status.
+  pub async fn data_service_xlight_task_query(
+    &self,
+    biz: Value,
+  ) -> Result<DataServiceXlightTaskQueryResponse> {
+    validate_json_fields(&biz, &["biz_id"])?;
+    let (resp, _) = self
+      .call::<DataServiceXlightTaskQueryResponse>(
+        "alipay.data.dataservice.xlight.task.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  // ------------------------------------------------------------------
+  // Special fee rate (特殊费率申请)
+  // ------------------------------------------------------------------
+
+  /// `alipay.open.fee.adjust.apply` — apply for a special fee rate.
+  ///
+  /// Non-file fields are signed as top-level parameters and sent in the query
+  /// string; file parts (e.g. `attachment`, `cert_pic`) are sent as
+  /// `multipart/form-data`.
+  pub async fn open_fee_adjust_apply(
+    &self,
+    fields: &BTreeMap<String, String>,
+    files: &[AlipayUploadFile],
+  ) -> Result<OpenFeeAdjustApplyResponse> {
+    for key in ["account", "product_code", "application_fee"] {
+      if fields.get(key).is_none_or(|value| value.trim().is_empty()) {
+        return Err(Error::invalid_param(format!("{key} must not be empty")));
+      }
+    }
+    let value = self
+      .upload_v2_multipart("alipay.open.fee.adjust.apply", fields, files)
+      .await?;
+    Ok(serde_json::from_value(value)?)
+  }
+
+  // ------------------------------------------------------------------
+  // Risk: consumer complaints & risk recognition (风控 / 投诉)
+  // ------------------------------------------------------------------
+
+  /// `alipay.security.risk.complaint.process.finish` — finish processing
+  /// consumer complaints.
+  pub async fn security_risk_complaint_process_finish(
+    &self,
+    biz: Value,
+  ) -> Result<SecurityRiskComplaintProcessFinishResponse> {
+    validate_json_fields(&biz, &["id_list", "process_code"])?;
+    let (resp, _) = self
+      .call::<SecurityRiskComplaintProcessFinishResponse>(
+        "alipay.security.risk.complaint.process.finish",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.security.risk.complaint.file.upload` — upload a complaint
+  /// attachment image.
+  pub async fn security_risk_complaint_file_upload(
+    &self,
+    file_name: &str,
+    file_content: &[u8],
+  ) -> Result<SecurityRiskComplaintFileUploadResponse> {
+    if file_name.trim().is_empty() {
+      return Err(Error::invalid_param("file_name must not be empty"));
+    }
+    if file_content.is_empty() {
+      return Err(Error::invalid_param("file_content must not be empty"));
+    }
+    let files = [AlipayUploadFile::new(
+      "file_content",
+      file_name,
+      file_content.to_vec(),
+    )];
+    let value = self
+      .upload_v2_multipart(
+        "alipay.security.risk.complaint.file.upload",
+        &BTreeMap::new(),
+        &files,
+      )
+      .await?;
+    Ok(serde_json::from_value(value)?)
+  }
+
+  /// `alipay.security.risk.complaint.info.query` — query consumer complaint
+  /// details.
+  pub async fn security_risk_complaint_info_query(
+    &self,
+    biz: Value,
+  ) -> Result<SecurityRiskComplaintInfoQueryResponse> {
+    validate_json_fields(&biz, &["complaint_ids"])?;
+    let (resp, _) = self
+      .call::<SecurityRiskComplaintInfoQueryResponse>(
+        "alipay.security.risk.complaint.info.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.security.risk.complaint.info.batchquery` — list consumer
+  /// complaints.
+  pub async fn security_risk_complaint_info_batchquery(
+    &self,
+    biz: Value,
+  ) -> Result<SecurityRiskComplaintInfoBatchqueryResponse> {
+    let (resp, _) = self
+      .call::<SecurityRiskComplaintInfoBatchqueryResponse>(
+        "alipay.security.risk.complaint.info.batchquery",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.security.risk.marketing.awarding.query` — marketing risk check
+  /// for awarding.
+  pub async fn security_risk_marketing_awarding_query(
+    &self,
+    biz: Value,
+  ) -> Result<SecurityRiskMarketingAwardingQueryResponse> {
+    validate_risk_query_fields(&biz)?;
+    let (resp, _) = self
+      .call::<SecurityRiskMarketingAwardingQueryResponse>(
+        "alipay.security.risk.marketing.awarding.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.security.risk.marketing.purchase.query` — marketing risk check
+  /// for panic buying.
+  pub async fn security_risk_marketing_purchase_query(
+    &self,
+    biz: Value,
+  ) -> Result<SecurityRiskMarketingPurchaseQueryResponse> {
+    validate_risk_query_fields(&biz)?;
+    let (resp, _) = self
+      .call::<SecurityRiskMarketingPurchaseQueryResponse>(
+        "alipay.security.risk.marketing.purchase.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.security.risk.industry.scalper.query` — industry risk check for
+  /// scalpers.
+  pub async fn security_risk_industry_scalper_query(
+    &self,
+    biz: Value,
+  ) -> Result<SecurityRiskIndustryScalperQueryResponse> {
+    validate_risk_query_fields(&biz)?;
+    let (resp, _) = self
+      .call::<SecurityRiskIndustryScalperQueryResponse>(
+        "alipay.security.risk.industry.scalper.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.security.risk.industry.farming.query` — industry risk check for
+  /// brushing/farming.
+  pub async fn security_risk_industry_farming_query(
+    &self,
+    biz: Value,
+  ) -> Result<SecurityRiskIndustryFarmingQueryResponse> {
+    validate_risk_query_fields(&biz)?;
+    let (resp, _) = self
+      .call::<SecurityRiskIndustryFarmingQueryResponse>(
+        "alipay.security.risk.industry.farming.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.security.risk.industry.nsf.query` — industry risk check for
+  /// pay-after-use defaults.
+  pub async fn security_risk_industry_nsf_query(
+    &self,
+    biz: Value,
+  ) -> Result<SecurityRiskIndustryNsfQueryResponse> {
+    validate_risk_query_fields(&biz)?;
+    let (resp, _) = self
+      .call::<SecurityRiskIndustryNsfQueryResponse>(
+        "alipay.security.risk.industry.nsf.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.security.risk.content.sync.detect` — synchronous content risk
+  /// detection.
+  pub async fn security_risk_content_sync_detect(
+    &self,
+    biz: Value,
+  ) -> Result<SecurityRiskContentSyncDetectResponse> {
+    validate_json_fields(
+      &biz,
+      &["request_id", "products", "channel", "content_type", "data_list"],
+    )?;
+    let (resp, _) = self
+      .call::<SecurityRiskContentSyncDetectResponse>(
+        "alipay.security.risk.content.sync.detect",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  // ------------------------------------------------------------------
+  // Commerce (交通 NFC / 航司电话订票 / 游戏营销权益)
+  // ------------------------------------------------------------------
+
+  /// `alipay.commerce.transport.nfccard.send` — sync an NFC card record.
+  pub async fn commerce_transport_nfccard_send(
+    &self,
+    biz: Value,
+  ) -> Result<CommerceTransportNfccardSendResponse> {
+    validate_json_fields(&biz, &["issue_org_no", "card_no", "card_status"])?;
+    let (resp, _) = self
+      .call::<CommerceTransportNfccardSendResponse>(
+        "alipay.commerce.transport.nfccard.send",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.commerce.air.callcenter.trade.apply` — apply for an airline
+  /// call-center trade.
+  pub async fn commerce_air_callcenter_trade_apply(
+    &self,
+    biz: Value,
+  ) -> Result<CommerceAirCallcenterTradeApplyResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "scene_code",
+        "op_code",
+        "channel",
+        "target_id",
+        "target_id_type",
+        "trade_apply_params",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<CommerceAirCallcenterTradeApplyResponse>(
+        "alipay.commerce.air.callcenter.trade.apply",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.commerce.operation.gamemarketing.benefit.apply` — apply for a
+  /// game-marketing benefit.
+  pub async fn commerce_benefit_apply(&self, biz: Value) -> Result<CommerceBenefitApplyResponse> {
+    validate_json_fields(&biz, &["activity_code", "trade_no", "user_account", "platform"])?;
+    let (resp, _) = self
+      .call::<CommerceBenefitApplyResponse>(
+        "alipay.commerce.operation.gamemarketing.benefit.apply",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.commerce.operation.gamemarketing.benefit.verify` — verify a
+  /// game-marketing benefit.
+  pub async fn commerce_benefit_verify(&self, biz: Value) -> Result<CommerceBenefitVerifyResponse> {
+    validate_json_fields(
+      &biz,
+      &["activity_code", "voucher_code", "user_account", "trade_no"],
+    )?;
+    let (resp, _) = self
+      .call::<CommerceBenefitVerifyResponse>(
+        "alipay.commerce.operation.gamemarketing.benefit.verify",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  // ------------------------------------------------------------------
+  // Ant merchant shop (蚂蚁店铺)
+  // ------------------------------------------------------------------
+
+  /// `ant.merchant.expand.shop.modify` — modify an Ant merchant shop.
+  pub async fn ant_merchant_shop_modify(&self, biz: Value) -> Result<AntMerchantShopModifyResponse> {
+    let (resp, _) = self
+      .call::<AntMerchantShopModifyResponse>("ant.merchant.expand.shop.modify", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `ant.merchant.expand.shop.create` — create an Ant merchant shop.
+  pub async fn ant_merchant_shop_create(&self, biz: Value) -> Result<AntMerchantShopCreateResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "business_address",
+        "shop_category",
+        "store_id",
+        "shop_type",
+        "ip_role_id",
+        "shop_name",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<AntMerchantShopCreateResponse>("ant.merchant.expand.shop.create", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `ant.merchant.expand.shop.consult` — consult before creating an Ant
+  /// merchant shop.
+  pub async fn ant_merchant_shop_consult(&self, biz: Value) -> Result<AntMerchantShopConsultResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "business_address",
+        "shop_category",
+        "store_id",
+        "shop_type",
+        "ip_role_id",
+        "shop_name",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<AntMerchantShopConsultResponse>("ant.merchant.expand.shop.consult", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `ant.merchant.expand.order.query` — query a merchant applyment order.
+  pub async fn ant_merchant_order_query(&self, biz: Value) -> Result<AntMerchantOrderQueryResponse> {
+    validate_json_fields(&biz, &["order_id"])?;
+    let (resp, _) = self
+      .call::<AntMerchantOrderQueryResponse>("ant.merchant.expand.order.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `ant.merchant.expand.shop.query` — query an Ant merchant shop.
+  pub async fn ant_merchant_shop_query(&self, biz: Value) -> Result<AntMerchantShopQueryResponse> {
+    let (resp, _) = self
+      .call::<AntMerchantShopQueryResponse>("ant.merchant.expand.shop.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `ant.merchant.expand.shop.page.query` — page through Ant merchant shops.
+  pub async fn ant_merchant_shop_page_query(&self, biz: Value) -> Result<AntMerchantShopPageQueryResponse> {
+    validate_json_fields(&biz, &["ip_role_id", "page_num", "page_size"])?;
+    let (resp, _) = self
+      .call::<AntMerchantShopPageQueryResponse>("ant.merchant.expand.shop.page.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `ant.merchant.expand.shop.close` — close an Ant merchant shop.
+  pub async fn ant_merchant_shop_close(&self, biz: Value) -> Result<AntMerchantShopCloseResponse> {
+    let (resp, _) = self
+      .call::<AntMerchantShopCloseResponse>("ant.merchant.expand.shop.close", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `ant.merchant.expand.indirect.image.upload` — upload an indirect merchant
+  /// image.
+  pub async fn ant_merchant_expand_indirect_image_upload(
+    &self,
+    image_type: &str,
+    file_name: &str,
+    image_content: &[u8],
+  ) -> Result<AntMerchantExpandIndirectImageUploadResponse> {
+    if image_type.trim().is_empty() {
+      return Err(Error::invalid_param("image_type must not be empty"));
+    }
+    if file_name.trim().is_empty() {
+      return Err(Error::invalid_param("file_name must not be empty"));
+    }
+    if image_content.is_empty() {
+      return Err(Error::invalid_param("image_content must not be empty"));
+    }
+    let mut fields = BTreeMap::new();
+    fields.insert("image_type".to_string(), image_type.to_string());
+    let files = [AlipayUploadFile::new(
+      "image_content",
+      file_name,
+      image_content.to_vec(),
+    )];
+    let value = self
+      .upload_v2_multipart("ant.merchant.expand.indirect.image.upload", &fields, &files)
+      .await?;
+    Ok(serde_json::from_value(value)?)
+  }
+
+  /// `ant.merchant.expand.mcc.query` — query MCC information.
+  pub async fn ant_merchant_expand_mcc_query(&self, biz: Value) -> Result<AntMerchantExpandMccQueryResponse> {
+    let (resp, _) = self
+      .call::<AntMerchantExpandMccQueryResponse>("ant.merchant.expand.mcc.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `ant.merchant.expand.shop.receiptaccount.save` — add a receipt account to
+  /// a shop.
+  pub async fn ant_merchant_expand_shop_receipt_account_save(
+    &self,
+    biz: Value,
+  ) -> Result<AntMerchantExpandShopReceiptAccountSaveResponse> {
+    validate_json_fields(&biz, &["shop_id", "receipt_account_id"])?;
+    let (resp, _) = self
+      .call::<AntMerchantExpandShopReceiptAccountSaveResponse>(
+        "ant.merchant.expand.shop.receiptaccount.save",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  // ------------------------------------------------------------------
+  // Koubei (口碑) trade & ticket codes
+  // ------------------------------------------------------------------
+
+  /// `koubei.trade.order.aggregate.consult` — aggregate order consult.
+  pub async fn koubei_trade_order_aggregate_consult(
+    &self,
+    biz: Value,
+  ) -> Result<KoubeiTradeOrderAggregateConsultResponse> {
+    validate_json_fields(&biz, &["shop_id", "total_amount"])?;
+    let (resp, _) = self
+      .call::<KoubeiTradeOrderAggregateConsultResponse>(
+        "koubei.trade.order.aggregate.consult",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `koubei.trade.order.precreate` — precreate a koubei order.
+  pub async fn koubei_trade_order_precreate(&self, biz: Value) -> Result<KoubeiTradeOrderPrecreateResponse> {
+    validate_json_fields(&biz, &["request_id", "biz_type"])?;
+    let (resp, _) = self
+      .call::<KoubeiTradeOrderPrecreateResponse>("koubei.trade.order.precreate", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `koubei.trade.itemorder.buy` — buy koubei items.
+  pub async fn koubei_trade_itemorder_buy(&self, biz: Value) -> Result<KoubeiTradeItemorderBuyResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "out_order_no",
+        "subject",
+        "biz_product",
+        "biz_scene",
+        "shop_id",
+        "buyer_id",
+        "total_amount",
+        "item_order_details",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<KoubeiTradeItemorderBuyResponse>("koubei.trade.itemorder.buy", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `koubei.trade.order.consult` — consult a koubei order.
+  pub async fn koubei_trade_order_consult(&self, biz: Value) -> Result<KoubeiTradeOrderConsultResponse> {
+    validate_json_fields(&biz, &["request_id", "user_id", "total_amount", "shop_id"])?;
+    let (resp, _) = self
+      .call::<KoubeiTradeOrderConsultResponse>("koubei.trade.order.consult", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `koubei.trade.itemorder.refund` — refund a koubei item order.
+  pub async fn koubei_trade_itemorder_refund(
+    &self,
+    biz: Value,
+  ) -> Result<KoubeiTradeItemorderRefundResponse> {
+    validate_json_fields(&biz, &["order_no", "out_request_no", "refund_infos"])?;
+    let (resp, _) = self
+      .call::<KoubeiTradeItemorderRefundResponse>("koubei.trade.itemorder.refund", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `koubei.trade.itemorder.query` — query a koubei item order.
+  pub async fn koubei_trade_itemorder_query(&self, biz: Value) -> Result<KoubeiTradeItemorderQueryResponse> {
+    validate_json_fields(&biz, &["order_no"])?;
+    let (resp, _) = self
+      .call::<KoubeiTradeItemorderQueryResponse>("koubei.trade.itemorder.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `koubei.trade.ticket.ticketcode.send` — callback after ticket code send.
+  pub async fn koubei_trade_ticket_ticketcode_send(
+    &self,
+    biz: Value,
+  ) -> Result<KoubeiTradeTicketTicketcodeSendResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "request_id",
+        "isv_ma_list",
+        "send_order_no",
+        "send_token",
+        "order_no",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<KoubeiTradeTicketTicketcodeSendResponse>(
+        "koubei.trade.ticket.ticketcode.send",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `koubei.trade.ticket.ticketcode.delay` — extend a ticket code's validity.
+  pub async fn koubei_trade_ticket_ticketcode_delay(
+    &self,
+    biz: Value,
+  ) -> Result<KoubeiTradeTicketTicketcodeDelayResponse> {
+    validate_json_fields(
+      &biz,
+      &["request_id", "end_date", "ticket_code", "code_type", "order_no"],
+    )?;
+    let (resp, _) = self
+      .call::<KoubeiTradeTicketTicketcodeDelayResponse>(
+        "koubei.trade.ticket.ticketcode.delay",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `koubei.trade.ticket.ticketcode.query` — query a ticket code.
+  pub async fn koubei_trade_ticket_ticketcode_query(
+    &self,
+    biz: Value,
+  ) -> Result<KoubeiTradeTicketTicketcodeQueryResponse> {
+    validate_json_fields(&biz, &["ticket_code", "shop_id"])?;
+    let (resp, _) = self
+      .call::<KoubeiTradeTicketTicketcodeQueryResponse>(
+        "koubei.trade.ticket.ticketcode.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `koubei.trade.ticket.ticketcode.cancel` — cancel a ticket code redemption.
+  pub async fn koubei_trade_ticket_ticketcode_cancel(
+    &self,
+    biz: Value,
+  ) -> Result<KoubeiTradeTicketTicketcodeCancelResponse> {
+    validate_json_fields(&biz, &["request_id", "request_biz_no", "ticket_code"])?;
+    let (resp, _) = self
+      .call::<KoubeiTradeTicketTicketcodeCancelResponse>(
+        "koubei.trade.ticket.ticketcode.cancel",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  // ------------------------------------------------------------------
+  // Qipan (棋盘密云: crowds, tags & analysis)
+  // ------------------------------------------------------------------
+
+  /// `alipay.merchant.qipan.crowd.create` — create a crowd from a user list.
+  pub async fn merchant_qipan_crowd_create(&self, biz: Value) -> Result<MerchantQipanCrowdCreateResponse> {
+    validate_json_fields(&biz, &["crowd_name", "external_crowd_code", "user_list"])?;
+    let (resp, _) = self
+      .call::<MerchantQipanCrowdCreateResponse>("alipay.merchant.qipan.crowd.create", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.merchant.qipan.crowduser.add` — add users to a crowd.
+  pub async fn merchant_qipan_crowd_user_add(&self, biz: Value) -> Result<MerchantQipanCrowdUserAddResponse> {
+    validate_json_fields(&biz, &["crowd_code", "user_list"])?;
+    let (resp, _) = self
+      .call::<MerchantQipanCrowdUserAddResponse>(
+        "alipay.merchant.qipan.crowduser.add",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.merchant.qipan.crowduser.delete` — remove users from a crowd.
+  pub async fn merchant_qipan_crowd_user_delete(
+    &self,
+    biz: Value,
+  ) -> Result<MerchantQipanCrowdUserDeleteResponse> {
+    validate_json_fields(&biz, &["crowd_code", "user_list"])?;
+    let (resp, _) = self
+      .call::<MerchantQipanCrowdUserDeleteResponse>(
+        "alipay.merchant.qipan.crowduser.delete",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.qipan.tagbase.batchquery` — list base crowd tags.
+  pub async fn marketing_qipan_tag_base_batch_query(
+    &self,
+  ) -> Result<MarketingQipanTagBaseBatchQueryResponse> {
+    let (value, _) = self
+      .execute(
+        "alipay.marketing.qipan.tagbase.batchquery",
+        None,
+        &BTreeMap::new(),
+        "alipay_marketing_qipan_tagbase_batchquery_response",
+      )
+      .await?;
+    Ok(serde_json::from_value(value)?)
+  }
+
+  /// `alipay.marketing.qipan.tag.query` — query tag selection values.
+  pub async fn marketing_qipan_tag_query(&self, biz: Value) -> Result<MarketingQipanTagQueryResponse> {
+    validate_json_fields(&biz, &["tag_code"])?;
+    let (resp, _) = self
+      .call::<MarketingQipanTagQueryResponse>("alipay.marketing.qipan.tag.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.qipan.crowdoperation.create` — create a crowd by
+  /// operation pool.
+  pub async fn marketing_qipan_crowd_operation_create(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingQipanCrowdOperationCreateResponse> {
+    validate_json_fields(&biz, &["crowd_name", "operation_pool_list"])?;
+    let (resp, _) = self
+      .call::<MarketingQipanCrowdOperationCreateResponse>(
+        "alipay.marketing.qipan.crowdoperation.create",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.qipan.crowdtag.query` — list crowd selection tags.
+  pub async fn marketing_qipan_crowd_tag_query(&self) -> Result<MarketingQipanCrowdTagQueryResponse> {
+    let (value, _) = self
+      .execute(
+        "alipay.marketing.qipan.crowdtag.query",
+        None,
+        &BTreeMap::new(),
+        "alipay_marketing_qipan_crowdtag_query_response",
+      )
+      .await?;
+    Ok(serde_json::from_value(value)?)
+  }
+
+  /// `alipay.marketing.qipan.crowdwithtag.create` — create a crowd from tags.
+  pub async fn marketing_qipan_crowd_with_tag_create(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingQipanCrowdWithTagCreateResponse> {
+    validate_json_fields(&biz, &["crowd_name", "apply_channel_list", "select_tag_list"])?;
+    let (resp, _) = self
+      .call::<MarketingQipanCrowdWithTagCreateResponse>(
+        "alipay.marketing.qipan.crowdwithtag.create",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.qipan.crowdwithtag.query` — estimate a tag-based crowd
+  /// size.
+  pub async fn marketing_qipan_crowd_with_tag_query(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingQipanCrowdWithTagQueryResponse> {
+    validate_json_fields(&biz, &["crowd_id"])?;
+    let (resp, _) = self
+      .call::<MarketingQipanCrowdWithTagQueryResponse>(
+        "alipay.marketing.qipan.crowdwithtag.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.merchant.qipan.crowd.batchquery` — list crowds.
+  pub async fn marketing_qipan_crowd_batch_query(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingQipanCrowdBatchQueryResponse> {
+    let (resp, _) = self
+      .call::<MarketingQipanCrowdBatchQueryResponse>(
+        "alipay.merchant.qipan.crowd.batchquery",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.merchant.qipan.crowd.query` — query crowd details.
+  pub async fn marketing_qipan_crowd_query(&self, biz: Value) -> Result<MarketingQipanCrowdQueryResponse> {
+    let (resp, _) = self
+      .call::<MarketingQipanCrowdQueryResponse>("alipay.merchant.qipan.crowd.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.merchant.qipan.crowd.modify` — modify a crowd.
+  pub async fn marketing_qipan_crowd_modify(&self, biz: Value) -> Result<MarketingQipanCrowdModifyResponse> {
+    validate_json_fields(&biz, &["crowd_code"])?;
+    let (resp, _) = self
+      .call::<MarketingQipanCrowdModifyResponse>("alipay.merchant.qipan.crowd.modify", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.merchant.qipan.board.query` — query board analysis.
+  pub async fn marketing_qipan_board_query(&self, biz: Value) -> Result<MarketingQipanBoardQueryResponse> {
+    validate_json_fields(&biz, &["scene_code"])?;
+    let (resp, _) = self
+      .call::<MarketingQipanBoardQueryResponse>("alipay.merchant.qipan.board.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.merchant.qipan.insight.query` — query portrait analysis.
+  pub async fn marketing_qipan_insight_query(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingQipanInsightQueryResponse> {
+    let (resp, _) = self
+      .call::<MarketingQipanInsightQueryResponse>(
+        "alipay.merchant.qipan.insight.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.merchant.qipan.behavior.query` — query behavior analysis.
+  pub async fn marketing_qipan_behavior_query(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingQipanBehaviorQueryResponse> {
+    validate_json_fields(&biz, &["scene_code", "request_params"])?;
+    let (resp, _) = self
+      .call::<MarketingQipanBehaviorQueryResponse>(
+        "alipay.merchant.qipan.behavior.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.merchant.qipan.trend.query` — query trend analysis.
+  pub async fn marketing_qipan_trend_query(&self, biz: Value) -> Result<MarketingQipanTrendQueryResponse> {
+    validate_json_fields(&biz, &["index_key", "request_params"])?;
+    let (resp, _) = self
+      .call::<MarketingQipanTrendQueryResponse>("alipay.merchant.qipan.trend.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.merchant.qipan.insightcity.query` — query city of residence
+  /// analysis.
+  pub async fn marketing_qipan_insight_city_query(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingQipanInsightCityQueryResponse> {
+    let (resp, _) = self
+      .call::<MarketingQipanInsightCityQueryResponse>(
+        "alipay.merchant.qipan.insightcity.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// Upload a file through an openapi v2 multipart endpoint.
+  ///
+  /// Non-file fields and the public gateway parameters are signed as top-level
+  /// parameters and sent in the query string; the multipart body carries the
+  /// text fields and the binary file parts.
+  async fn upload_v2_multipart(
+    &self,
+    method: &str,
+    fields: &BTreeMap<String, String>,
+    files: &[AlipayUploadFile],
+  ) -> Result<Value> {
+    let params = build_v2_params(&self.config, method, None, fields)?;
+    let boundary = format!("rspay{}", random_nonce());
+    let mut body = Vec::new();
+    for (key, value) in fields {
+      body.extend_from_slice(format!("--{boundary}\r\n").as_bytes());
+      body.extend_from_slice(format!("Content-Disposition: form-data; name=\"{key}\"\r\n\r\n").as_bytes());
+      body.extend_from_slice(value.as_bytes());
+      body.extend_from_slice(b"\r\n");
+    }
+    for file in files {
+      body.extend_from_slice(format!("--{boundary}\r\n").as_bytes());
+      body.extend_from_slice(
+        format!(
+          "Content-Disposition: form-data; name=\"{}\"; filename=\"{}\"\r\n",
+          file.field, file.file_name
+        )
+        .as_bytes(),
+      );
+      body.extend_from_slice(b"Content-Type: application/octet-stream\r\n\r\n");
+      body.extend_from_slice(&file.content);
+      body.extend_from_slice(b"\r\n");
+    }
+    body.extend_from_slice(format!("--{boundary}--\r\n").as_bytes());
+
+    let separator = if self.config.gateway.contains('?') {
+      '&'
+    } else {
+      '?'
+    };
+    let url = format!("{}{separator}{}", self.config.gateway, encode_url_params(&params));
+    let request = HttpRequest::post(url)
+      .header(
+        "content-type",
+        format!("multipart/form-data; boundary={boundary}"),
+      )
+      .header("accept", "application/json")
+      .body(body);
+    let response = self.http.send(request).await?;
+    if !response.is_success() {
+      return Err(Error::UnexpectedResponse(format!(
+        "alipay gateway returned HTTP {}: {}",
+        response.status,
+        truncate(&response.text(), 512)
+      )));
+    }
+    let text = response.text();
+    let response_key = format!("{}_response", method.replace('.', "_"));
+    self.parse_response(&text, &response_key)
+  }
+
+  // ------------------------------------------------------------------
   // Notify handling
   // ------------------------------------------------------------------
   /// Verify an asynchronous notification body (form-urlencoded) and return
@@ -3152,6 +4408,21 @@ pub(crate) fn json_str(value: &Value, key: &str) -> Option<String> {
     .map(str::trim)
     .filter(|s| !s.is_empty())
     .map(str::to_string)
+}
+
+fn validate_risk_query_fields(biz: &Value) -> Result<()> {
+  validate_json_fields(
+    biz,
+    &[
+      "role",
+      "risk_type",
+      "service",
+      "merchant_scene",
+      "scene",
+      "business_code",
+      "channel",
+    ],
+  )
 }
 
 pub(crate) fn validate_json_fields(body: &Value, required: &[&str]) -> Result<()> {

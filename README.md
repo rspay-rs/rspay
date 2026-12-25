@@ -32,7 +32,13 @@ aggregation of Chinese payment channels.
   - v2: ISV 应用授权 / 分账关系 / 结算 / 风控（`alipay.open.auth.token.app*`、`alipay.open.app.alipaycert.download`、
     `alipay.trade.royalty.relation.*`、`alipay.trade.settle.confirm`、`alipay.trade.royalty.rate.query`、
     `alipay.security.risk.customerrisk.send`、`alipay.pay.app.marketing.consult`）
-  - v2: `alipay.data.dataservice.bill.downloadurl.query` (对账单下载)
+  - v2: `alipay.data.dataservice.bill.downloadurl.query` (对账单下载)、余额 / 账务明细 / 电子回单
+    （`alipay.data.bill.*`）、广告投放与推广页（`alipay.data.dataservice.ad.*` / `xlight.task.query`）、
+    特殊费率申请（`alipay.open.fee.adjust.apply`，multipart）
+  - v2: 人脸核身 / 活体检测（`datadigital.fincloud.generalsaas.face.*`）、OCR（`...ocr.*`）、刷脸支付
+    （`zoloz.authentication.*`）、消费者投诉与风险识别（`alipay.security.risk.*`）、commerce
+    （`alipay.commerce.*`）、蚂蚁店铺（`ant.merchant.expand.*`）、口碑（`koubei.trade.*`）、
+    棋盘密云（`alipay.merchant.qipan.*` / `alipay.marketing.qipan.*`）
   - Synchronous response verification over the exact raw JSON response node
   - Asynchronous notification verification and parsing
   - **OpenAPI v3** (`AlipayV3Client`): `ALIPAY-SHA256withRSA` Authorization header signing,
