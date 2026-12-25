@@ -6,7 +6,8 @@
 //! - App Store Server API: transaction info/history, subscription statuses,
 //!   order lookup, refund history, consumption information, notification history
 //! - App Store Server Notification v2 JWS decoding with certificate chain
-//!   verification against the bundled Apple Root CA - G3
+//!   verification against the bundled Apple Root CA - G3; typed notification
+//!   request / payload helpers and notification type / subtype constants
 //! - Legacy `verifyReceipt` endpoint
 
 #![doc(html_root_url = "https://docs.rs/rspay-apple/0.2.0")]
@@ -29,9 +30,9 @@ pub use jwt::{
 pub use models::{
   AppleEnvironment, AppleError, ConsumptionRequest, LastTransactionItem, LookUpOrderIdResponse,
   NotificationData, NotificationHistoryItem, NotificationHistoryResponse, NotificationV2Payload,
-  RefundHistoryResponse, RenewalInfo, SubscriptionGroupItem, SubscriptionStatusesResponse,
-  TransactionHistoryResponse, TransactionInfo, TransactionInfoResponse, VerifyReceiptRequest,
-  VerifyReceiptResponse,
+  NotificationV2Request, RefundHistoryResponse, RenewalInfo, SubscriptionGroupItem,
+  SubscriptionStatusesResponse, TransactionHistoryResponse, TransactionInfo, TransactionInfoResponse,
+  VerifyReceiptRequest, VerifyReceiptResponse, notification_subtypes, notification_types,
 };
 
 #[cfg(doctest)]

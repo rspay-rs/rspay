@@ -311,3 +311,78 @@ fn signed_transaction_with_untrusted_chain_is_rejected() {
   let err = decode_signed_transaction(&jws).unwrap_err();
   assert!(matches!(err, Error::Signature(_)), "got {err:?}");
 }
+
+#[test]
+fn decode_real_apple_notification_v2_vector() {
+  let body = include_str!("fixtures/notification_v2.json");
+  let value: serde_json::Value = serde_json::from_str(body).unwrap();
+  let signed_payload = value["signedPayload"].as_str().unwrap();
+  let payload = rspay_apple::decode_signed_payload(signed_payload).unwrap();
+  assert_eq!(payload.notification_type, "DID_RENEW");
+  assert_eq!(payload.notification_uuid, "469bf30e-7715-4f9f-aae3-a7bfc12aea77");
+  let data = payload.data.as_ref().unwrap();
+  assert_eq!(data.bundle_id, "com.audaos.audarecorder");
+  assert_eq!(data.environment, "Sandbox");
+  let tx = rspay_apple::decode_signed_transaction(&data.signed_transaction_info).unwrap();
+  assert_eq!(tx.transaction_id, "2000000004047119");
+  assert_eq!(tx.original_transaction_id, "2000000000842607");
+  assert_eq!(tx.product_id, "com.audaos.audarecorder.vip.m2");
+  assert_eq!(tx.purchase_date, 1_646_387_016_000);
+  let renewal = rspay_apple::decode_signed_renewal_info(&data.signed_renewal_info).unwrap();
+  assert_eq!(renewal.original_transaction_id, "2000000000842607");
+  assert_eq!(renewal.auto_renew_product_id, "com.audaos.audarecorder.vip.m2");
+  assert_eq!(renewal.auto_renew_status, 1);
+}
+
+#[test]
+fn notification_v2_payload_helpers_and_constants() {
+  let body = include_str!("fixtures/notification_v2.json");
+  let req: rspay_apple::NotificationV2Request = serde_json::from_str(body).unwrap();
+  assert_ne!(req.signed_payload, "");
+  let payload = rspay_apple::decode_signed_payload(&req.signed_payload).unwrap();
+  assert_eq!(
+    payload.notification_type,
+    rspay_apple::notification_types::DID_RENEW
+  );
+  assert_eq!(payload.subtype, "");
+  assert!(payload.is_purchase_or_renewal());
+  assert!(!payload.is_refund_or_revoke());
+
+  let tx = payload.decode_transaction_info().unwrap();
+  assert_eq!(tx.product_id, "com.audaos.audarecorder.vip.m2");
+  let renewal = payload.decode_renewal_info().unwrap();
+  assert_eq!(renewal.auto_renew_status, 1);
+
+  // Missing data / signed fields are rejected with InvalidParam.
+  let empty = rspay_apple::NotificationV2Payload::default();
+  assert!(matches!(
+    empty.decode_transaction_info(),
+    Err(Error::InvalidParam(_))
+  ));
+  assert!(matches!(empty.decode_renewal_info(), Err(Error::InvalidParam(_))));
+
+  // Refund / revoke classification and subtype constants.
+  let refund = rspay_apple::NotificationV2Payload {
+    notification_type: rspay_apple::notification_types::REFUND.into(),
+    subtype: rspay_apple::notification_subtypes::VOLUNTARY.into(),
+    ..Default::default()
+  };
+  assert!(refund.is_refund_or_revoke());
+  assert!(!refund.is_purchase_or_renewal());
+  let revoke = rspay_apple::NotificationV2Payload {
+    notification_type: rspay_apple::notification_types::REVOKE.into(),
+    ..Default::default()
+  };
+  assert!(revoke.is_refund_or_revoke());
+  let subscribed = rspay_apple::NotificationV2Payload {
+    notification_type: rspay_apple::notification_types::SUBSCRIBED.into(),
+    subtype: rspay_apple::notification_subtypes::INITIAL_BUY.into(),
+    ..Default::default()
+  };
+  assert!(subscribed.is_purchase_or_renewal());
+  let one_time = rspay_apple::NotificationV2Payload {
+    notification_type: rspay_apple::notification_types::ONE_TIME_CHARGE.into(),
+    ..Default::default()
+  };
+  assert!(one_time.is_purchase_or_renewal());
+}

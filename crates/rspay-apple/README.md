@@ -12,7 +12,10 @@ Apple App Store Server API & notification channel for rspay.
 - Transaction info / history (v1 & v2), subscription statuses, order lookup,
   refund history, consumption information, notification history
 - App Store Server Notification v2 JWS decoding with certificate-chain
-  verification against the bundled Apple Root CA - G3
+  verification against the bundled Apple Root CA - G3: `NotificationV2Request`,
+  `NotificationV2Payload::decode_transaction_info` / `decode_renewal_info`,
+  `is_purchase_or_renewal` / `is_refund_or_revoke`, and `notification_types` /
+  `notification_subtypes` constants
 - Legacy `verifyReceipt` endpoint
 
 ## Example

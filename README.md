@@ -136,7 +136,9 @@ aggregation of Chinese payment channels.
   - Transaction info / history (v1 & v2), subscription statuses, order lookup,
     refund history, consumption information, notification history
   - App Store Server Notification v2 JWS decoding with certificate-chain
-    verification against the bundled Apple Root CA - G3
+    verification against the bundled Apple Root CA - G3; typed `NotificationV2Request`,
+    `NotificationV2Payload::decode_transaction_info` / `decode_renewal_info` and
+    notification type / subtype constants
   - Legacy `verifyReceipt` endpoint
 - **PayPal REST API**
   - OAuth2 client-credentials token with automatic refresh

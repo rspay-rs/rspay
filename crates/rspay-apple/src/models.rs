@@ -4,6 +4,9 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::client::{decode_signed_renewal_info, decode_signed_transaction};
+use rspay_core::{Error, Result};
+
 /// Apple API error payload (`errorCode` / `errorMessage`).
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct AppleError {
@@ -170,6 +173,78 @@ pub struct SendAttemptItem {
   pub send_attempt_result: String,
 }
 
+/// Notification type constants (App Store Server Notifications V2).
+pub mod notification_types {
+  /// `CONSUMPTION_REQUEST`
+  pub const CONSUMPTION_REQUEST: &str = "CONSUMPTION_REQUEST";
+  /// `DID_CHANGE_RENEWAL_PREF`
+  pub const DID_CHANGE_RENEWAL_PREF: &str = "DID_CHANGE_RENEWAL_PREF";
+  /// `DID_CHANGE_RENEWAL_STATUS`
+  pub const DID_CHANGE_RENEWAL_STATUS: &str = "DID_CHANGE_RENEWAL_STATUS";
+  /// `DID_FAIL_TO_RENEW`
+  pub const DID_FAIL_TO_RENEW: &str = "DID_FAIL_TO_RENEW";
+  /// `DID_RENEW`
+  pub const DID_RENEW: &str = "DID_RENEW";
+  /// `EXPIRED`
+  pub const EXPIRED: &str = "EXPIRED";
+  /// `GRACE_PERIOD_EXPIRED`
+  pub const GRACE_PERIOD_EXPIRED: &str = "GRACE_PERIOD_EXPIRED";
+  /// `OFFER_REDEEMED`
+  pub const OFFER_REDEEMED: &str = "OFFER_REDEEMED";
+  /// `PRICE_INCREASE`
+  pub const PRICE_INCREASE: &str = "PRICE_INCREASE";
+  /// `REFUND`
+  pub const REFUND: &str = "REFUND";
+  /// `REFUND_DECLINED`
+  pub const REFUND_DECLINED: &str = "REFUND_DECLINED";
+  /// `RENEWAL_EXTENDED`
+  pub const RENEWAL_EXTENDED: &str = "RENEWAL_EXTENDED";
+  /// `REVOKE`
+  pub const REVOKE: &str = "REVOKE";
+  /// `SUBSCRIBED`
+  pub const SUBSCRIBED: &str = "SUBSCRIBED";
+  /// `ONE_TIME_CHARGE`
+  pub const ONE_TIME_CHARGE: &str = "ONE_TIME_CHARGE";
+}
+
+/// Notification subtype constants (App Store Server Notifications V2).
+pub mod notification_subtypes {
+  /// `INITIAL_BUY`
+  pub const INITIAL_BUY: &str = "INITIAL_BUY";
+  /// `RESUBSCRIBE`
+  pub const RESUBSCRIBE: &str = "RESUBSCRIBE";
+  /// `DOWNGRADE`
+  pub const DOWNGRADE: &str = "DOWNGRADE";
+  /// `UPGRADE`
+  pub const UPGRADE: &str = "UPGRADE";
+  /// `AUTO_RENEW_ENABLED`
+  pub const AUTO_RENEW_ENABLED: &str = "AUTO_RENEW_ENABLED";
+  /// `AUTO_RENEW_DISABLED`
+  pub const AUTO_RENEW_DISABLED: &str = "AUTO_RENEW_DISABLED";
+  /// `VOLUNTARY`
+  pub const VOLUNTARY: &str = "VOLUNTARY";
+  /// `BILLING_RETRY`
+  pub const BILLING_RETRY: &str = "BILLING_RETRY";
+  /// `PRICE_INCREASE`
+  pub const PRICE_INCREASE: &str = "PRICE_INCREASE";
+  /// `GRACE_PERIOD`
+  pub const GRACE_PERIOD: &str = "GRACE_PERIOD";
+  /// `BILLING_RECOVERY`
+  pub const BILLING_RECOVERY: &str = "BILLING_RECOVERY";
+  /// `PENDING`
+  pub const PENDING: &str = "PENDING";
+  /// `ACCEPTED`
+  pub const ACCEPTED: &str = "ACCEPTED";
+}
+
+/// Request body of App Store Server Notifications V2 (`{"signedPayload":"..."}`).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct NotificationV2Request {
+  /// JWS signed notification payload.
+  #[serde(default, rename = "signedPayload")]
+  pub signed_payload: String,
+}
+
 /// Decoded App Store Server Notification v2 payload.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct NotificationV2Payload {
@@ -188,6 +263,56 @@ pub struct NotificationV2Payload {
   /// Notification data.
   #[serde(default)]
   pub data: Option<NotificationData>,
+}
+
+impl NotificationV2Payload {
+  /// Decode the nested `signedTransactionInfo` JWS (verifies the certificate
+  /// chain against Apple Root CA - G3).
+  ///
+  /// Mirrors gopay's `NotificationV2Payload.DecodeTransactionInfo`.
+  pub fn decode_transaction_info(&self) -> Result<TransactionInfo> {
+    let data = self
+      .data
+      .as_ref()
+      .ok_or_else(|| Error::invalid_param("notification data is nil"))?;
+    if data.signed_transaction_info.is_empty() {
+      return Err(Error::invalid_param("data.signedTransactionInfo is empty"));
+    }
+    decode_signed_transaction(&data.signed_transaction_info)
+  }
+
+  /// Decode the nested `signedRenewalInfo` JWS (verifies the certificate chain
+  /// against Apple Root CA - G3).
+  ///
+  /// Mirrors gopay's `NotificationV2Payload.DecodeRenewalInfo`.
+  pub fn decode_renewal_info(&self) -> Result<RenewalInfo> {
+    let data = self
+      .data
+      .as_ref()
+      .ok_or_else(|| Error::invalid_param("notification data is nil"))?;
+    if data.signed_renewal_info.is_empty() {
+      return Err(Error::invalid_param("data.signedRenewalInfo is empty"));
+    }
+    decode_signed_renewal_info(&data.signed_renewal_info)
+  }
+
+  /// Returns true when this notification reports a successful purchase or
+  /// renewal (`SUBSCRIBED`, `DID_RENEW` or `ONE_TIME_CHARGE`).
+  pub fn is_purchase_or_renewal(&self) -> bool {
+    matches!(
+      self.notification_type.as_str(),
+      notification_types::SUBSCRIBED | notification_types::DID_RENEW | notification_types::ONE_TIME_CHARGE
+    )
+  }
+
+  /// Returns true when this notification is a refund or revocation
+  /// (`REFUND` or `REVOKE`).
+  pub fn is_refund_or_revoke(&self) -> bool {
+    matches!(
+      self.notification_type.as_str(),
+      notification_types::REFUND | notification_types::REVOKE
+    )
+  }
 }
 
 /// Data section of a v2 notification.

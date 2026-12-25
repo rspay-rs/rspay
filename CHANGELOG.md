@@ -11,6 +11,12 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Apple App Store Server API (`rspay-apple`)**
+  - `NotificationV2Request`, `NotificationV2Payload::decode_transaction_info` /
+    `decode_renewal_info` / `is_purchase_or_renewal` / `is_refund_or_revoke`, and
+    `notification_types` / `notification_subtypes` constants (gopay `DecodeTransactionInfo` /
+    `DecodeRenewalInfo` parity)
+  - Test vector decoded from a real Apple-signed notification V2 payload
 - **Allinpay (`rspay-allinpay`) & Saobei (`rspay-saobei`)**
   - Typed notification parsing: `AllinpayNotify` / `SaobeiNotify` models and
     `parse_notify_data` on `AllinpayClient` / `SaobeiClient` (verifies the signature and keeps
