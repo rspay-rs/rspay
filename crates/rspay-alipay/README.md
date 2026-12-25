@@ -84,6 +84,16 @@ Alipay (支付宝) channel for rspay, covering openapi v2 and OpenAPI v3.
   `ocr_mobile_initialize`、`zmgo_*`、`ad_*`、`xlight_task_query`、`product_landinginfo_*`、
   `ant_merchant_shop_*`、`ant_merchant_order_query`、`ant_merchant_expand_*`、`open_mini_*`、
   `merchant_qipan_*`、`marketing_qipan_*`
+- **OpenAPI v3 补充**：电子回单（`data_bill_ereceipt_apply` / `query`）、刷脸支付
+  （`zoloz_authentication_smilepay_initialize` / `customer_ftoken_query`）、芝麻先享后付
+  （`zhima_credit_pay_after_use_agreement_query` / `agreement_transfer` / `credit_biz_order` /
+  `credit_biz_order_query` / `credit_biz_order_finish`）、ISV 应用授权与 AES（`open_auth_token_app` /
+  `query`、`open_auth_app_aes_get` / `set`）、小程序二维码与基础信息 / 类目 / 收藏引导
+  （`open_mini_qrcode_bind` / `query` / `unbind`、`open_mini_baseinfo_query` / `modify` / `name_check`、
+  `open_mini_category_query`、`open_mini_tips_delivery_create` / `modify` / `query` / `batch_query`、
+  `open_mini_tips_statistic_query`）、资金转账与记账本（`fund_trans_pay`、`fund_trans_toaccount_transfer`、
+  `fund_trans_order_query`、`fund_trans_payee_bind_query`、`fund_accountbook_create` / `query` /
+  `notify_subscribe` / `notify_unsubscribe` / `notify_query`）
 
 ## Example
 

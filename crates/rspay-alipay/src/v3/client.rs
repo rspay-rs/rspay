@@ -30,13 +30,17 @@ use crate::v3::models::{
   AntMerchantExpandShopReceiptAccountSaveResponse, AntMerchantOrderQueryResponse,
   AntMerchantShopCloseResponse, AntMerchantShopCreateResponse, AntMerchantShopModifyResponse,
   AntMerchantShopPageQueryResponse, AntMerchantShopQueryResponse, BankCardCheckResponse,
-  BillDownloadUrlQueryRequest, BillDownloadUrlQueryResponse, ErrorResponse, FaceCertifyInitializeResponse,
-  FaceCertifyQueryResponse, FaceCertifyVerifyResponse, FaceCheckInitializeResponse, FaceCheckQueryResponse,
-  FaceSourceCertifyResponse, FaceVerificationInitializeResponse, FaceVerificationQueryResponse,
-  FundAccountQueryResponse, FundAuthOperationDetailQueryResponse, FundAuthOrderFreezeResponse,
-  FundAuthOrderUnfreezeResponse, FundAuthOrderVoucherCreateResponse, FundQuotaQueryResponse,
-  FundTransCommonQueryRequest, FundTransCommonQueryResponse, FundTransMultistepQueryResponse,
-  FundTransMultistepTransferResponse, FundTransRefundResponse, FundTransUniTransferRequest,
+  BillDownloadUrlQueryRequest, BillDownloadUrlQueryResponse, DataBillEreceiptApplyResponse,
+  DataBillEreceiptQueryResponse, ErrorResponse, FaceCertifyInitializeResponse, FaceCertifyQueryResponse,
+  FaceCertifyVerifyResponse, FaceCheckInitializeResponse, FaceCheckQueryResponse, FaceSourceCertifyResponse,
+  FaceVerificationInitializeResponse, FaceVerificationQueryResponse, FundAccountQueryResponse,
+  FundAccountbookCreateResponse, FundAccountbookNotifyQueryResponse, FundAccountbookNotifySubscribeResponse,
+  FundAccountbookNotifyUnsubscribeResponse, FundAccountbookQueryResponse,
+  FundAuthOperationDetailQueryResponse, FundAuthOrderFreezeResponse, FundAuthOrderUnfreezeResponse,
+  FundAuthOrderVoucherCreateResponse, FundQuotaQueryResponse, FundTransCommonQueryRequest,
+  FundTransCommonQueryResponse, FundTransMultistepQueryResponse, FundTransMultistepTransferResponse,
+  FundTransOrderQueryResponse, FundTransPayResponse, FundTransPayeeBindQueryResponse,
+  FundTransRefundResponse, FundTransToaccountTransferResponse, FundTransUniTransferRequest,
   FundTransUniTransferResponse, IDCardTwoMetaCheckResponse, MarketingActivityBatchQueryResponse,
   MarketingActivityConsultResponse, MarketingActivityDeliveryCreateResponse,
   MarketingActivityDeliveryQueryResponse, MarketingActivityDeliveryStopResponse,
@@ -60,12 +64,18 @@ use crate::v3::models::{
   MerchantQipanCrowdUserDeleteResponse, MerchantQipanGreyBlackCrowdCreateResponse,
   MerchantQipanGreyBlackCrowdUserAddResponse, MerchantQipanGreyBlackCrowdUserDeleteResponse,
   MobileThreeMetaDetailCheckResponse, MobileThreeMetaSimpleCheckResponse, OcrMobileInitializeResponse,
-  OcrServerDetectResponse, OfflineMaterialImageUploadResponse, OpenMiniExperienceCancelResponse,
-  OpenMiniExperienceCreateResponse, OpenMiniExperienceQueryResponse, OpenMiniTemplateUsageQueryResponse,
-  OpenMiniVersionAuditApplyResponse, OpenMiniVersionAuditedCancelResponse, OpenMiniVersionBuildQueryResponse,
-  OpenMiniVersionDeleteResponse, OpenMiniVersionDetailQueryResponse, OpenMiniVersionGrayCancelResponse,
-  OpenMiniVersionGrayOnlineResponse, OpenMiniVersionListQueryResponse, OpenMiniVersionOfflineResponse,
-  OpenMiniVersionOnlineResponse, OpenMiniVersionRollbackResponse, OpenMiniVersionUploadResponse, PayeeInfo,
+  OcrServerDetectResponse, OfflineMaterialImageUploadResponse, OpenAuthAppAesGetResponse,
+  OpenAuthAppAesSetResponse, OpenAuthTokenAppQueryResponse, OpenAuthTokenAppResponse,
+  OpenMiniBaseinfoModifyResponse, OpenMiniBaseinfoNameCheckResponse, OpenMiniBaseinfoQueryResponse,
+  OpenMiniCategoryQueryResponse, OpenMiniExperienceCancelResponse, OpenMiniExperienceCreateResponse,
+  OpenMiniExperienceQueryResponse, OpenMiniQrcodeBindResponse, OpenMiniQrcodeQueryResponse,
+  OpenMiniQrcodeUnbindResponse, OpenMiniTemplateUsageQueryResponse, OpenMiniTipsDeliveryBatchqueryResponse,
+  OpenMiniTipsDeliveryCreateResponse, OpenMiniTipsDeliveryModifyResponse, OpenMiniTipsDeliveryQueryResponse,
+  OpenMiniTipsStatisticQueryResponse, OpenMiniVersionAuditApplyResponse,
+  OpenMiniVersionAuditedCancelResponse, OpenMiniVersionBuildQueryResponse, OpenMiniVersionDeleteResponse,
+  OpenMiniVersionDetailQueryResponse, OpenMiniVersionGrayCancelResponse, OpenMiniVersionGrayOnlineResponse,
+  OpenMiniVersionListQueryResponse, OpenMiniVersionOfflineResponse, OpenMiniVersionOnlineResponse,
+  OpenMiniVersionRollbackResponse, OpenMiniVersionUploadResponse, PayeeInfo,
   ProductLandinginfoCreateOrModifyResponse, ProductLandinginfoQueryResponse, RoyaltyParameter,
   SystemOauthTokenResponse, TradeCancelRequest, TradeCancelResponse, TradeCloseRequest, TradeCloseResponse,
   TradeCreateRequest, TradeCreateResponse, TradeFastPayRefundQueryRequest, TradeFastPayRefundQueryResponse,
@@ -76,9 +86,12 @@ use crate::v3::models::{
   TradeRoyaltyRateQueryResponse, UserAgreementQueryResponse, UserAgreementUnsignResponse,
   UserAuthRelationshipQueryResponse, UserCertifyOpenInitializeResponse, UserCertifyOpenQueryResponse,
   UserDelOauthDetailQueryResponse, UserInfoShareResponse, XlightTaskQueryResponse,
-  ZmGoAgreementQueryResponse, ZmGoAgreementUnsignResponse, ZmGoCumulateQueryResponse,
-  ZmGoCumulateSyncResponse, ZmGoPreorderCreateResponse, ZmGoSettleApplyResponse, ZmGoSettleRefundResponse,
-  ZmGoTemplateCreateResponse, ZmGoTemplateQueryResponse,
+  ZhimaCreditPayAfterUseAgreementQueryResponse, ZhimaCreditPayAfterUseAgreementTransferResponse,
+  ZhimaCreditPayAfterUseCreditBizOrderFinishResponse, ZhimaCreditPayAfterUseCreditBizOrderQueryResponse,
+  ZhimaCreditPayAfterUseCreditBizOrderResponse, ZmGoAgreementQueryResponse, ZmGoAgreementUnsignResponse,
+  ZmGoCumulateQueryResponse, ZmGoCumulateSyncResponse, ZmGoPreorderCreateResponse, ZmGoSettleApplyResponse,
+  ZmGoSettleRefundResponse, ZmGoTemplateCreateResponse, ZmGoTemplateQueryResponse,
+  ZolozAuthenticationCustomerFtokenQueryResponse, ZolozAuthenticationSmilepayInitializeResponse,
 };
 use crate::v3::sign::{
   Authorization, HEADER_APP_AUTH_TOKEN, HEADER_AUTHORIZATION, HEADER_NONCE, HEADER_REQUEST_ID,
@@ -356,6 +369,76 @@ pub const PATH_MERCHANT_QIPAN_GREYBLACK_CROWD_USER_ADD: &str =
 /// `POST /v3/alipay/merchant/qipan/greyblackcrowduser/delete`
 pub const PATH_MERCHANT_QIPAN_GREYBLACK_CROWD_USER_DELETE: &str =
   "/v3/alipay/merchant/qipan/greyblackcrowduser/delete";
+
+/// `POST /v3/alipay/data/bill/ereceipt/apply`
+pub const PATH_DATA_BILL_ERECEIPT_APPLY: &str = "/v3/alipay/data/bill/ereceipt/apply";
+/// `GET /v3/alipay/data/bill/ereceipt/query`
+pub const PATH_DATA_BILL_ERECEIPT_QUERY: &str = "/v3/alipay/data/bill/ereceipt/query";
+/// `POST /v3/zoloz/authentication/smilepay/initialize`
+pub const PATH_ZOLOZ_SMILEPAY_INITIALIZE: &str = "/v3/zoloz/authentication/smilepay/initialize";
+/// `POST /v3/zoloz/authentication/customer/ftoken/query`
+pub const PATH_ZOLOZ_CUSTOMER_FTOKEN_QUERY: &str = "/v3/zoloz/authentication/customer/ftoken/query";
+/// `GET /v3/zhima/credit/payafteruse/creditagreement/query`
+pub const PATH_ZHIMA_PAYAFTERUSE_AGREEMENT_QUERY: &str = "/v3/zhima/credit/payafteruse/creditagreement/query";
+/// `POST /v3/zhima/credit/payafteruse/creditagreement/transfer`
+pub const PATH_ZHIMA_PAYAFTERUSE_AGREEMENT_TRANSFER: &str =
+  "/v3/zhima/credit/payafteruse/creditagreement/transfer";
+/// `POST /v3/zhima/credit/payafteruse/creditbizorder/order`
+pub const PATH_ZHIMA_PAYAFTERUSE_ORDER: &str = "/v3/zhima/credit/payafteruse/creditbizorder/order";
+/// `GET /v3/zhima/credit/payafteruse/creditbizorder/query`
+pub const PATH_ZHIMA_PAYAFTERUSE_ORDER_QUERY: &str = "/v3/zhima/credit/payafteruse/creditbizorder/query";
+/// `POST /v3/zhima/credit/payafteruse/creditbizorder/finish`
+pub const PATH_ZHIMA_PAYAFTERUSE_ORDER_FINISH: &str = "/v3/zhima/credit/payafteruse/creditbizorder/finish";
+/// `POST /v3/alipay/open/auth/token/app`
+pub const PATH_OPEN_AUTH_TOKEN_APP: &str = "/v3/alipay/open/auth/token/app";
+/// `GET /v3/alipay/open/auth/token/app/query`
+pub const PATH_OPEN_AUTH_TOKEN_APP_QUERY: &str = "/v3/alipay/open/auth/token/app/query";
+/// `GET /v3/alipay/open/auth/app/aes/get`
+pub const PATH_OPEN_AUTH_APP_AES_GET: &str = "/v3/alipay/open/auth/app/aes/get";
+/// `POST /v3/alipay/open/auth/app/aes/set`
+pub const PATH_OPEN_AUTH_APP_AES_SET: &str = "/v3/alipay/open/auth/app/aes/set";
+/// `POST /v3/alipay/open/mini/qrcode/bind`
+pub const PATH_MINI_QRCODE_BIND: &str = "/v3/alipay/open/mini/qrcode/bind";
+/// `GET /v3/alipay/open/mini/qrcode/query`
+pub const PATH_MINI_QRCODE_QUERY: &str = "/v3/alipay/open/mini/qrcode/query";
+/// `POST /v3/alipay/open/mini/qrcode/unbind`
+pub const PATH_MINI_QRCODE_UNBIND: &str = "/v3/alipay/open/mini/qrcode/unbind";
+/// `GET /v3/alipay/open/mini/baseinfo/query`
+pub const PATH_MINI_BASEINFO_QUERY: &str = "/v3/alipay/open/mini/baseinfo/query";
+/// `POST /v3/alipay/open/mini/baseinfo/modify`
+pub const PATH_MINI_BASEINFO_MODIFY: &str = "/v3/alipay/open/mini/baseinfo/modify";
+/// `GET /v3/alipay/open/mini/baseinfo/name/check`
+pub const PATH_MINI_BASEINFO_NAME_CHECK: &str = "/v3/alipay/open/mini/baseinfo/name/check";
+/// `GET /v3/alipay/open/mini/category/query`
+pub const PATH_MINI_CATEGORY_QUERY: &str = "/v3/alipay/open/mini/category/query";
+/// `POST /v3/alipay/open/mini/tips/delivery/create`
+pub const PATH_MINI_TIPS_DELIVERY_CREATE: &str = "/v3/alipay/open/mini/tips/delivery/create";
+/// `POST /v3/alipay/open/mini/tips/delivery/modify`
+pub const PATH_MINI_TIPS_DELIVERY_MODIFY: &str = "/v3/alipay/open/mini/tips/delivery/modify";
+/// `GET /v3/alipay/open/mini/tips/delivery/query`
+pub const PATH_MINI_TIPS_DELIVERY_QUERY: &str = "/v3/alipay/open/mini/tips/delivery/query";
+/// `POST /v3/alipay/open/mini/tips/delivery/batchquery`
+pub const PATH_MINI_TIPS_DELIVERY_BATCH_QUERY: &str = "/v3/alipay/open/mini/tips/delivery/batchquery";
+/// `GET /v3/alipay/open/mini/tips/statistic/query`
+pub const PATH_MINI_TIPS_STATISTIC_QUERY: &str = "/v3/alipay/open/mini/tips/statistic/query";
+/// `POST /v3/alipay/fund/trans/pay`
+pub const PATH_FUND_TRANS_PAY: &str = "/v3/alipay/fund/trans/pay";
+/// `POST /v3/alipay/fund/trans/toaccount/transfer`
+pub const PATH_FUND_TRANS_TOACCOUNT_TRANSFER: &str = "/v3/alipay/fund/trans/toaccount/transfer";
+/// `GET /v3/alipay/fund/trans/order/query`
+pub const PATH_FUND_TRANS_ORDER_QUERY: &str = "/v3/alipay/fund/trans/order/query";
+/// `GET /v3/alipay/fund/trans/payee/bind/query`
+pub const PATH_FUND_TRANS_PAYEE_BIND_QUERY: &str = "/v3/alipay/fund/trans/payee/bind/query";
+/// `POST /v3/alipay/fund/accountbook/create`
+pub const PATH_FUND_ACCOUNTBOOK_CREATE: &str = "/v3/alipay/fund/accountbook/create";
+/// `GET /v3/alipay/fund/accountbook/query`
+pub const PATH_FUND_ACCOUNTBOOK_QUERY: &str = "/v3/alipay/fund/accountbook/query";
+/// `POST /v3/alipay/fund/accountbook/notify/subscribe`
+pub const PATH_FUND_ACCOUNTBOOK_NOTIFY_SUBSCRIBE: &str = "/v3/alipay/fund/accountbook/notify/subscribe";
+/// `POST /v3/alipay/fund/accountbook/notify/unsubscribe`
+pub const PATH_FUND_ACCOUNTBOOK_NOTIFY_UNSUBSCRIBE: &str = "/v3/alipay/fund/accountbook/notify/unsubscribe";
+/// `GET /v3/alipay/fund/accountbook/notify/query`
+pub const PATH_FUND_ACCOUNTBOOK_NOTIFY_QUERY: &str = "/v3/alipay/fund/accountbook/notify/query";
 
 /// Alipay OpenAPI v3 client.
 ///
@@ -2482,6 +2565,342 @@ impl AlipayV3Client {
     self
       .post_json(PATH_MERCHANT_QIPAN_GREYBLACK_CROWD_USER_DELETE, &biz)
       .await
+  }
+
+  // ------------------------------------------------------------------
+  // Business APIs — data bill e-receipt, Zoloz smile-to-pay (v3)
+  // ------------------------------------------------------------------
+
+  /// `POST /v3/alipay/data/bill/ereceipt/apply` — apply for an electronic
+  /// receipt.
+  pub async fn data_bill_ereceipt_apply(&self, biz: Value) -> Result<DataBillEreceiptApplyResponse> {
+    validate_json_fields(&biz, &["type", "key"])?;
+    self.post_json(PATH_DATA_BILL_ERECEIPT_APPLY, &biz).await
+  }
+
+  /// `GET /v3/alipay/data/bill/ereceipt/query` — query an electronic receipt.
+  pub async fn data_bill_ereceipt_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<DataBillEreceiptQueryResponse> {
+    require_query_field(query, "file_id")?;
+    self.get_query(PATH_DATA_BILL_ERECEIPT_QUERY, query).await
+  }
+
+  /// `POST /v3/zoloz/authentication/smilepay/initialize` — initialize
+  /// smile-to-pay.
+  pub async fn zoloz_authentication_smilepay_initialize(
+    &self,
+    biz: Value,
+  ) -> Result<ZolozAuthenticationSmilepayInitializeResponse> {
+    self.post_json(PATH_ZOLOZ_SMILEPAY_INITIALIZE, &biz).await
+  }
+
+  /// `POST /v3/zoloz/authentication/customer/ftoken/query` — query
+  /// smile-to-pay result.
+  pub async fn zoloz_authentication_customer_ftoken_query(
+    &self,
+    biz: Value,
+  ) -> Result<ZolozAuthenticationCustomerFtokenQueryResponse> {
+    validate_json_fields(&biz, &["ftoken", "biz_type"])?;
+    self.post_json(PATH_ZOLOZ_CUSTOMER_FTOKEN_QUERY, &biz).await
+  }
+
+  // ------------------------------------------------------------------
+  // Business APIs — Zhima pay-after-use (v3 芝麻先享后付)
+  // ------------------------------------------------------------------
+
+  /// `GET /v3/zhima/credit/payafteruse/creditagreement/query` — query a
+  /// pay-after-use credit agreement.
+  pub async fn zhima_credit_pay_after_use_agreement_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<ZhimaCreditPayAfterUseAgreementQueryResponse> {
+    require_any_query_field(query, &["out_agreement_no", "credit_agreement_id"])?;
+    self
+      .get_query(PATH_ZHIMA_PAYAFTERUSE_AGREEMENT_QUERY, query)
+      .await
+  }
+
+  /// `POST /v3/zhima/credit/payafteruse/creditagreement/transfer` — transfer a
+  /// pay-after-use credit agreement.
+  pub async fn zhima_credit_pay_after_use_agreement_transfer(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaCreditPayAfterUseAgreementTransferResponse> {
+    self
+      .post_json(PATH_ZHIMA_PAYAFTERUSE_AGREEMENT_TRANSFER, &biz)
+      .await
+  }
+
+  /// `POST /v3/zhima/credit/payafteruse/creditbizorder/order` — create a
+  /// pay-after-use credit order.
+  pub async fn zhima_credit_pay_after_use_credit_biz_order(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaCreditPayAfterUseCreditBizOrderResponse> {
+    validate_json_fields(&biz, &["out_order_no", "order_amount", "subject"])?;
+    self.post_json(PATH_ZHIMA_PAYAFTERUSE_ORDER, &biz).await
+  }
+
+  /// `GET /v3/zhima/credit/payafteruse/creditbizorder/query` — query a
+  /// pay-after-use credit order.
+  pub async fn zhima_credit_pay_after_use_credit_biz_order_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<ZhimaCreditPayAfterUseCreditBizOrderQueryResponse> {
+    require_any_query_field(query, &["credit_biz_order_id", "out_order_no"])?;
+    self.get_query(PATH_ZHIMA_PAYAFTERUSE_ORDER_QUERY, query).await
+  }
+
+  /// `POST /v3/zhima/credit/payafteruse/creditbizorder/finish` — finish a
+  /// pay-after-use credit order.
+  pub async fn zhima_credit_pay_after_use_credit_biz_order_finish(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaCreditPayAfterUseCreditBizOrderFinishResponse> {
+    validate_json_fields(&biz, &["credit_biz_order_id", "is_fulfilled", "out_request_no"])?;
+    self.post_json(PATH_ZHIMA_PAYAFTERUSE_ORDER_FINISH, &biz).await
+  }
+
+  // ------------------------------------------------------------------
+  // Business APIs — third-party app auth & AES (v3 ISV 应用授权 / AES)
+  // ------------------------------------------------------------------
+
+  /// `POST /v3/alipay/open/auth/token/app` — exchange an authorization code
+  /// or refresh token for an app auth token.
+  pub async fn open_auth_token_app(&self, biz: Value) -> Result<OpenAuthTokenAppResponse> {
+    validate_json_fields(&biz, &["grant_type"])?;
+    if json_str(&biz, "code").is_none() && json_str(&biz, "refresh_token").is_none() {
+      return Err(Error::invalid_param(
+        "code and refresh_token are not allowed to be null at the same time",
+      ));
+    }
+    self.post_json(PATH_OPEN_AUTH_TOKEN_APP, &biz).await
+  }
+
+  /// `GET /v3/alipay/open/auth/token/app/query` — query the authorization info
+  /// of an app auth token.
+  pub async fn open_auth_token_app_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<OpenAuthTokenAppQueryResponse> {
+    require_query_field(query, "app_auth_token")?;
+    self.get_query(PATH_OPEN_AUTH_TOKEN_APP_QUERY, query).await
+  }
+
+  /// `GET /v3/alipay/open/auth/app/aes/get` — get the app AES key.
+  pub async fn open_auth_app_aes_get(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<OpenAuthAppAesGetResponse> {
+    require_query_field(query, "merchant_app_id")?;
+    self.get_query(PATH_OPEN_AUTH_APP_AES_GET, query).await
+  }
+
+  /// `POST /v3/alipay/open/auth/app/aes/set` — set the app AES key.
+  pub async fn open_auth_app_aes_set(&self, biz: Value) -> Result<OpenAuthAppAesSetResponse> {
+    validate_json_fields(&biz, &["merchant_app_id"])?;
+    self.post_json(PATH_OPEN_AUTH_APP_AES_SET, &biz).await
+  }
+
+  // ------------------------------------------------------------------
+  // Business APIs — mini app qrcode / baseinfo / category / tips (v3 小程序)
+  // ------------------------------------------------------------------
+
+  /// `POST /v3/alipay/open/mini/qrcode/bind` — bind a normal QR code route.
+  pub async fn open_mini_qrcode_bind(&self, biz: Value) -> Result<OpenMiniQrcodeBindResponse> {
+    validate_json_fields(&biz, &["route_url", "route_pattern"])?;
+    self.post_json(PATH_MINI_QRCODE_BIND, &biz).await
+  }
+
+  /// `GET /v3/alipay/open/mini/qrcode/query` — list bound QR code routes.
+  pub async fn open_mini_qrcode_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<OpenMiniQrcodeQueryResponse> {
+    self.get_query(PATH_MINI_QRCODE_QUERY, query).await
+  }
+
+  /// `POST /v3/alipay/open/mini/qrcode/unbind` — unbind a QR code route.
+  pub async fn open_mini_qrcode_unbind(&self, biz: Value) -> Result<OpenMiniQrcodeUnbindResponse> {
+    validate_json_fields(&biz, &["route_url"])?;
+    self.post_json(PATH_MINI_QRCODE_UNBIND, &biz).await
+  }
+
+  /// `GET /v3/alipay/open/mini/baseinfo/query` — query mini app base info.
+  pub async fn open_mini_baseinfo_query(&self) -> Result<OpenMiniBaseinfoQueryResponse> {
+    self.get_query(PATH_MINI_BASEINFO_QUERY, &BTreeMap::new()).await
+  }
+
+  /// `POST /v3/alipay/open/mini/baseinfo/modify` — modify mini app base info.
+  pub async fn open_mini_baseinfo_modify(&self, biz: Value) -> Result<OpenMiniBaseinfoModifyResponse> {
+    self.post_json(PATH_MINI_BASEINFO_MODIFY, &biz).await
+  }
+
+  /// `GET /v3/alipay/open/mini/baseinfo/name/check` — check whether a mini app
+  /// name is available.
+  pub async fn open_mini_baseinfo_name_check(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<OpenMiniBaseinfoNameCheckResponse> {
+    require_query_field(query, "app_name")?;
+    self.get_query(PATH_MINI_BASEINFO_NAME_CHECK, query).await
+  }
+
+  /// `GET /v3/alipay/open/mini/category/query` — list mini app categories.
+  pub async fn open_mini_category_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<OpenMiniCategoryQueryResponse> {
+    self.get_query(PATH_MINI_CATEGORY_QUERY, query).await
+  }
+
+  /// `POST /v3/alipay/open/mini/tips/delivery/create` — create a tips
+  /// (favorite guide) delivery.
+  pub async fn open_mini_tips_delivery_create(
+    &self,
+    biz: Value,
+  ) -> Result<OpenMiniTipsDeliveryCreateResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "delivery_content",
+        "delivery_name",
+        "end_time",
+        "match_type",
+        "match_url",
+        "start_time",
+      ],
+    )?;
+    self.post_json(PATH_MINI_TIPS_DELIVERY_CREATE, &biz).await
+  }
+
+  /// `POST /v3/alipay/open/mini/tips/delivery/modify` — modify a tips delivery.
+  pub async fn open_mini_tips_delivery_modify(
+    &self,
+    biz: Value,
+  ) -> Result<OpenMiniTipsDeliveryModifyResponse> {
+    validate_json_fields(&biz, &["delivery_id", "operate_type"])?;
+    self.post_json(PATH_MINI_TIPS_DELIVERY_MODIFY, &biz).await
+  }
+
+  /// `GET /v3/alipay/open/mini/tips/delivery/query` — query a tips delivery.
+  pub async fn open_mini_tips_delivery_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<OpenMiniTipsDeliveryQueryResponse> {
+    require_query_field(query, "delivery_id")?;
+    self.get_query(PATH_MINI_TIPS_DELIVERY_QUERY, query).await
+  }
+
+  /// `POST /v3/alipay/open/mini/tips/delivery/batchquery` — list tips
+  /// deliveries.
+  pub async fn open_mini_tips_delivery_batch_query(
+    &self,
+    biz: Value,
+  ) -> Result<OpenMiniTipsDeliveryBatchqueryResponse> {
+    self.post_json(PATH_MINI_TIPS_DELIVERY_BATCH_QUERY, &biz).await
+  }
+
+  /// `GET /v3/alipay/open/mini/tips/statistic/query` — query tips delivery
+  /// statistics.
+  pub async fn open_mini_tips_statistic_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<OpenMiniTipsStatisticQueryResponse> {
+    for key in ["query_type", "start_date", "end_date"] {
+      require_query_field(query, key)?;
+    }
+    self.get_query(PATH_MINI_TIPS_STATISTIC_QUERY, query).await
+  }
+
+  // ------------------------------------------------------------------
+  // Business APIs — fund trans pay / toaccount / order query & account book (v3)
+  // ------------------------------------------------------------------
+
+  /// `POST /v3/alipay/fund/trans/pay` — pay a transfer order.
+  pub async fn fund_trans_pay(&self, biz: Value) -> Result<FundTransPayResponse> {
+    validate_json_fields(&biz, &["out_biz_no", "trans_amount", "product_code", "biz_scene"])?;
+    self.post_json(PATH_FUND_TRANS_PAY, &biz).await
+  }
+
+  /// `POST /v3/alipay/fund/trans/toaccount/transfer` — legacy single transfer
+  /// to an Alipay account.
+  pub async fn fund_trans_toaccount_transfer(
+    &self,
+    biz: Value,
+  ) -> Result<FundTransToaccountTransferResponse> {
+    validate_json_fields(&biz, &["out_biz_no", "payee_account", "payee_type", "amount"])?;
+    self.post_json(PATH_FUND_TRANS_TOACCOUNT_TRANSFER, &biz).await
+  }
+
+  /// `GET /v3/alipay/fund/trans/order/query` — query a transfer order (legacy).
+  pub async fn fund_trans_order_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<FundTransOrderQueryResponse> {
+    require_any_query_field(query, &["out_biz_no", "order_id"])?;
+    self.get_query(PATH_FUND_TRANS_ORDER_QUERY, query).await
+  }
+
+  /// `GET /v3/alipay/fund/trans/payee/bind/query` — query whether a payee is
+  /// bound.
+  pub async fn fund_trans_payee_bind_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<FundTransPayeeBindQueryResponse> {
+    require_query_field(query, "identity")?;
+    require_query_field(query, "identity_type")?;
+    self.get_query(PATH_FUND_TRANS_PAYEE_BIND_QUERY, query).await
+  }
+
+  /// `POST /v3/alipay/fund/accountbook/create` — create a fund account book.
+  pub async fn fund_accountbook_create(&self, biz: Value) -> Result<FundAccountbookCreateResponse> {
+    validate_json_fields(&biz, &["scene_code", "merchant_user_id"])?;
+    self.post_json(PATH_FUND_ACCOUNTBOOK_CREATE, &biz).await
+  }
+
+  /// `GET /v3/alipay/fund/accountbook/query` — query a fund account book.
+  pub async fn fund_accountbook_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<FundAccountbookQueryResponse> {
+    require_any_query_field(query, &["account_book_id", "merchant_user_id"])?;
+    self.get_query(PATH_FUND_ACCOUNTBOOK_QUERY, query).await
+  }
+
+  /// `POST /v3/alipay/fund/accountbook/notify/subscribe` — subscribe to account
+  /// book notifications.
+  pub async fn fund_accountbook_notify_subscribe(
+    &self,
+    biz: Value,
+  ) -> Result<FundAccountbookNotifySubscribeResponse> {
+    validate_json_fields(&biz, &["account_book_id", "product_code", "biz_scene"])?;
+    self.post_json(PATH_FUND_ACCOUNTBOOK_NOTIFY_SUBSCRIBE, &biz).await
+  }
+
+  /// `POST /v3/alipay/fund/accountbook/notify/unsubscribe` — unsubscribe from
+  /// account book notifications.
+  pub async fn fund_accountbook_notify_unsubscribe(
+    &self,
+    biz: Value,
+  ) -> Result<FundAccountbookNotifyUnsubscribeResponse> {
+    validate_json_fields(&biz, &["account_book_id", "product_code", "biz_scene"])?;
+    self
+      .post_json(PATH_FUND_ACCOUNTBOOK_NOTIFY_UNSUBSCRIBE, &biz)
+      .await
+  }
+
+  /// `GET /v3/alipay/fund/accountbook/notify/query` — query account book
+  /// notification subscription.
+  pub async fn fund_accountbook_notify_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<FundAccountbookNotifyQueryResponse> {
+    require_query_field(query, "product_code")?;
+    require_query_field(query, "biz_scene")?;
+    self.get_query(PATH_FUND_ACCOUNTBOOK_NOTIFY_QUERY, query).await
   }
 
   // ------------------------------------------------------------------

@@ -1888,3 +1888,586 @@ async fn v3_member_fund_face_ad_mini_qipan_validation() {
 
   assert!(captured.lock().unwrap().is_empty());
 }
+
+#[tokio::test]
+async fn v3_ereceipt_zoloz_and_zhima_payafteruse() {
+  let (state, captured) = state_for(&[
+    r#"{"file_id":"FILE_1"}"#,
+    r#"{"status":"SUCCESS","download_url":"https://bill.example.com/FILE_1.pdf","error_message":""}"#,
+    r#"{"ret_code_sub":"SUCCESS","ret_message_sub":"ok","zim_id":"ZIM_1","zim_init_client_data":"CLIENT_DATA"}"#,
+    r#"{"uid":"2088100000000001","open_id":"OPEN_1","uid_tel_pair_list":[{"user_id":"2088100000000001","open_id":"OPEN_1"}],"age_check_result":"ADULT","cert_no":"110101199001011234","cert_name":"张三","face_id":"FACE_1"}"#,
+    r#"{"agreement_status":"NORMAL","alipay_user_id":"2088100000000001","biz_time":"2024-01-01 00:00:00","credit_agreement_id":"AGREE_1","ext_info":"{}","open_id":"OPEN_1","out_agreement_no":"OUT_AGREE_1"}"#,
+    r#"{"credit_agreement_id":"AGREE_1","deduct_agreement_no":"DEDUCT_1","out_agreement_no":"OUT_AGREE_2"}"#,
+    r#"{"credit_biz_order_id":"CBO_1","out_order_no":"OUT_1"}"#,
+    r#"{"create_time":"2024-01-01 00:00:00","credit_agreement_id":"AGREE_1","credit_biz_order_id":"CBO_1","order_status":"INIT","product_code":"PAY_AFTER_USE","total_amount":"100.00","total_credit_pay_amount":"100.00","trade_no":"2024010122001","zm_service_id":"SVC_1"}"#,
+    r#"{"credit_biz_order_id":"CBO_1","order_status":"FINISHED","out_request_no":"REQ_1"}"#,
+  ]);
+  let base = spawn_mock(state).await;
+  let client = client_for(&base);
+
+  let apply = client
+    .data_bill_ereceipt_apply(serde_json::json!({
+      "type": "TRADE",
+      "key": "2024010122001"
+    }))
+    .await
+    .unwrap();
+  assert_eq!(apply.file_id.as_deref(), Some("FILE_1"));
+
+  let ereceipt = client
+    .data_bill_ereceipt_query(&query(&[("file_id", "FILE_1")]))
+    .await
+    .unwrap();
+  assert_eq!(ereceipt.status.as_deref(), Some("SUCCESS"));
+  assert_eq!(
+    ereceipt.download_url.as_deref(),
+    Some("https://bill.example.com/FILE_1.pdf")
+  );
+
+  let smile = client
+    .zoloz_authentication_smilepay_initialize(serde_json::json!({
+      "biz_id": "BIZ_1",
+      "scene": "pay"
+    }))
+    .await
+    .unwrap();
+  assert_eq!(smile.zim_id.as_deref(), Some("ZIM_1"));
+  assert_eq!(smile.zim_init_client_data.as_deref(), Some("CLIENT_DATA"));
+
+  let ftoken = client
+    .zoloz_authentication_customer_ftoken_query(serde_json::json!({
+      "ftoken": "FTOKEN_1",
+      "biz_type": "PAY"
+    }))
+    .await
+    .unwrap();
+  assert_eq!(ftoken.uid.as_deref(), Some("2088100000000001"));
+  assert_eq!(ftoken.uid_tel_pair_list.len(), 1);
+  assert_eq!(ftoken.face_id.as_deref(), Some("FACE_1"));
+
+  let agreement = client
+    .zhima_credit_pay_after_use_agreement_query(&query(&[("credit_agreement_id", "AGREE_1")]))
+    .await
+    .unwrap();
+  assert_eq!(agreement.agreement_status.as_deref(), Some("NORMAL"));
+  assert_eq!(agreement.out_agreement_no.as_deref(), Some("OUT_AGREE_1"));
+
+  let transfer = client
+    .zhima_credit_pay_after_use_agreement_transfer(serde_json::json!({
+      "credit_agreement_id": "AGREE_1",
+      "out_agreement_no": "OUT_AGREE_2",
+      "operation_type": "TRANSFER"
+    }))
+    .await
+    .unwrap();
+  assert_eq!(transfer.deduct_agreement_no.as_deref(), Some("DEDUCT_1"));
+
+  let order = client
+    .zhima_credit_pay_after_use_credit_biz_order(serde_json::json!({
+      "out_order_no": "OUT_1",
+      "order_amount": "100.00",
+      "subject": "先享后付订单",
+      "credit_agreement_id": "AGREE_1"
+    }))
+    .await
+    .unwrap();
+  assert_eq!(order.credit_biz_order_id.as_deref(), Some("CBO_1"));
+
+  let order_query = client
+    .zhima_credit_pay_after_use_credit_biz_order_query(&query(&[("credit_biz_order_id", "CBO_1")]))
+    .await
+    .unwrap();
+  assert_eq!(order_query.order_status.as_deref(), Some("INIT"));
+  assert_eq!(order_query.total_credit_pay_amount.as_deref(), Some("100.00"));
+
+  let finish = client
+    .zhima_credit_pay_after_use_credit_biz_order_finish(serde_json::json!({
+      "credit_biz_order_id": "CBO_1",
+      "is_fulfilled": "true",
+      "out_request_no": "REQ_1"
+    }))
+    .await
+    .unwrap();
+  assert_eq!(finish.order_status.as_deref(), Some("FINISHED"));
+
+  let captured = captured.lock().unwrap();
+  let seen: Vec<(&str, &str)> = captured
+    .iter()
+    .map(|c| (c.method.as_str(), c.path_and_query.as_str()))
+    .collect();
+  assert_eq!(
+    seen,
+    vec![
+      ("POST", "/v3/alipay/data/bill/ereceipt/apply"),
+      ("GET", "/v3/alipay/data/bill/ereceipt/query?file_id=FILE_1"),
+      ("POST", "/v3/zoloz/authentication/smilepay/initialize"),
+      ("POST", "/v3/zoloz/authentication/customer/ftoken/query"),
+      (
+        "GET",
+        "/v3/zhima/credit/payafteruse/creditagreement/query?credit_agreement_id=AGREE_1"
+      ),
+      ("POST", "/v3/zhima/credit/payafteruse/creditagreement/transfer"),
+      ("POST", "/v3/zhima/credit/payafteruse/creditbizorder/order"),
+      (
+        "GET",
+        "/v3/zhima/credit/payafteruse/creditbizorder/query?credit_biz_order_id=CBO_1"
+      ),
+      ("POST", "/v3/zhima/credit/payafteruse/creditbizorder/finish"),
+    ]
+  );
+}
+
+#[tokio::test]
+async fn v3_app_auth_aes_mini_qrcode_baseinfo_and_tips() {
+  let (state, captured) = state_for(&[
+    r#"{"app_auth_token":"APP_TOKEN_1","app_refresh_token":"REFRESH_1","auth_app_id":"2021000000000002","expires_in":"31536000","re_expires_in":"31536000","user_id":"2088100000000001","tokens":[{"app_auth_token":"APP_TOKEN_1","app_refresh_token":"REFRESH_1","auth_app_id":"2021000000000002","expires_in":"31536000","re_expires_in":"31536000","user_id":"2088100000000001"}]}"#,
+    r#"{"auth_app_id":"2021000000000002","auth_end":"2025-01-01 00:00:00","auth_methods":["alipay.trade.query"],"auth_start":"2024-01-01 00:00:00","expires_in":31536000,"is_by_app_auth":true,"status":"valid","user_id":"2088100000000001"}"#,
+    r#"{"aes_key":"AES_KEY_1"}"#,
+    r#"{"aes_key":"AES_KEY_2"}"#,
+    r#"{"route_group":"GROUP_1"}"#,
+    r#"{"qr_code_route_groups":[{"mode":"PAGE","route_group":"GROUP_1","route_url":"https://example.com/qr"}],"total_items":1}"#,
+    r"{}",
+    r#"{"app_desc":"描述","app_english_name":"Demo","app_logo":"https://img.example.com/logo.png","app_name":"小程序A","app_slogan":"口号","category_names":"工具","package_names":["com.example.app"],"registration_limit_release":true,"safe_domains":["example.com"],"service_email":"a@example.com","service_phone":"13800000000"}"#,
+    r"{}",
+    r#"{"check_code":"PASS","check_memo":""}"#,
+    r#"{"category_list":[{"category_id":"C1","category_name":"工具","has_child":true,"need_license":false,"need_out_door_pic":false,"need_special_license":false,"parent_category_id":"0"}],"mini_category_list":[{"category_id":"C2","category_name":"效率工具","has_child":false,"need_license":true,"need_out_door_pic":true,"need_special_license":true,"parent_category_id":"C1"}]}"#,
+    r#"{"delivery_id":"DELIVERY_1"}"#,
+    r"{}",
+    r#"{"delivery_content":"收藏小程序","delivery_id":"DELIVERY_1","delivery_name":"收藏引导","end_time":"2024-02-01 00:00:00","fail_reason":"","match_type":"ALL","match_url":"","start_time":"2024-01-01 00:00:00","status":"RUNNING"}"#,
+    r#"{"tips_delivery_list":[{"delivery_content":"收藏小程序","delivery_id":"DELIVERY_1","delivery_name":"收藏引导","end_time":"2024-02-01 00:00:00","fail_reason":"","match_type":"ALL","match_url":"","start_time":"2024-01-01 00:00:00","status":"RUNNING"}],"total_pages":1,"total_size":1}"#,
+    r#"{"app_collect_cnt":10,"app_uv":100,"delivery_content":"收藏小程序","delivery_id":"DELIVERY_1","tips_collect_rate":"0.1","tips_collect_uv":10,"tips_expo_uv":100,"total_app_collect_cnt":20,"total_app_uv":200,"total_tips_collect_rate":"0.1","total_tips_collect_uv":20,"total_tips_expo_uv":200}"#,
+  ]);
+  let base = spawn_mock(state).await;
+  let client = client_for(&base);
+
+  let token = client
+    .open_auth_token_app(serde_json::json!({
+      "grant_type": "authorization_code",
+      "code": "AUTH_CODE_1"
+    }))
+    .await
+    .unwrap();
+  assert_eq!(token.app_auth_token.as_deref(), Some("APP_TOKEN_1"));
+  assert_eq!(token.tokens[0].auth_app_id, "2021000000000002");
+
+  let token_query = client
+    .open_auth_token_app_query(&query(&[("app_auth_token", "APP_TOKEN_1")]))
+    .await
+    .unwrap();
+  assert_eq!(token_query.status.as_deref(), Some("valid"));
+  assert_eq!(token_query.auth_methods.len(), 1);
+  assert!(token_query.is_by_app_auth);
+
+  let aes_get = client
+    .open_auth_app_aes_get(&query(&[("merchant_app_id", "2021000000000002")]))
+    .await
+    .unwrap();
+  assert_eq!(aes_get.aes_key.as_deref(), Some("AES_KEY_1"));
+
+  let aes_set = client
+    .open_auth_app_aes_set(serde_json::json!({ "merchant_app_id": "2021000000000002" }))
+    .await
+    .unwrap();
+  assert_eq!(aes_set.aes_key.as_deref(), Some("AES_KEY_2"));
+
+  let bind = client
+    .open_mini_qrcode_bind(serde_json::json!({
+      "route_url": "https://example.com/qr",
+      "route_pattern": "https://example.com/qr/*",
+      "mode": "PAGE"
+    }))
+    .await
+    .unwrap();
+  assert_eq!(bind.route_group.as_deref(), Some("GROUP_1"));
+
+  let qr = client
+    .open_mini_qrcode_query(&query(&[("page_no", "1"), ("page_size", "10")]))
+    .await
+    .unwrap();
+  assert_eq!(qr.total_items, 1);
+  assert_eq!(qr.qr_code_route_groups[0].route_group, "GROUP_1");
+
+  client
+    .open_mini_qrcode_unbind(serde_json::json!({ "route_url": "https://example.com/qr" }))
+    .await
+    .unwrap();
+
+  let baseinfo = client.open_mini_baseinfo_query().await.unwrap();
+  assert_eq!(baseinfo.app_name.as_deref(), Some("小程序A"));
+  assert_eq!(baseinfo.safe_domains, vec!["example.com".to_string()]);
+
+  client
+    .open_mini_baseinfo_modify(serde_json::json!({
+      "app_name": "小程序A",
+      "app_desc": "描述"
+    }))
+    .await
+    .unwrap();
+
+  let name = client
+    .open_mini_baseinfo_name_check(&query(&[("app_name", "小程序A")]))
+    .await
+    .unwrap();
+  assert_eq!(name.check_code.as_deref(), Some("PASS"));
+
+  let categories = client
+    .open_mini_category_query(&query(&[("is_filter", "true")]))
+    .await
+    .unwrap();
+  assert_eq!(categories.category_list[0].category_id, "C1");
+  assert!(categories.category_list[0].has_child);
+  assert_eq!(categories.mini_category_list[0].parent_category_id, "C1");
+
+  let delivery = client
+    .open_mini_tips_delivery_create(serde_json::json!({
+      "delivery_content": "收藏小程序",
+      "delivery_name": "收藏引导",
+      "end_time": "2024-02-01 00:00:00",
+      "match_type": "ALL",
+      "match_url": "pages/index",
+      "start_time": "2024-01-01 00:00:00"
+    }))
+    .await
+    .unwrap();
+  assert_eq!(delivery.delivery_id.as_deref(), Some("DELIVERY_1"));
+
+  client
+    .open_mini_tips_delivery_modify(serde_json::json!({
+      "delivery_id": "DELIVERY_1",
+      "operate_type": "PAUSE"
+    }))
+    .await
+    .unwrap();
+
+  let delivery_query = client
+    .open_mini_tips_delivery_query(&query(&[("delivery_id", "DELIVERY_1")]))
+    .await
+    .unwrap();
+  assert_eq!(delivery_query.status.as_deref(), Some("RUNNING"));
+
+  let batch = client
+    .open_mini_tips_delivery_batch_query(serde_json::json!({
+      "page_number": "1",
+      "page_size": "10"
+    }))
+    .await
+    .unwrap();
+  assert_eq!(batch.total_size, 1);
+  assert_eq!(batch.tips_delivery_list[0].delivery_id, "DELIVERY_1");
+
+  let stats = client
+    .open_mini_tips_statistic_query(&query(&[
+      ("delivery_id", "DELIVERY_1"),
+      ("end_date", "2024-01-31"),
+      ("query_type", "app"),
+      ("start_date", "2024-01-01"),
+    ]))
+    .await
+    .unwrap();
+  assert_eq!(stats.app_collect_cnt, 10);
+  assert_eq!(stats.tips_collect_rate.as_deref(), Some("0.1"));
+  assert_eq!(stats.total_tips_expo_uv, 200);
+
+  let captured = captured.lock().unwrap();
+  let seen: Vec<(&str, &str)> = captured
+    .iter()
+    .map(|c| (c.method.as_str(), c.path_and_query.as_str()))
+    .collect();
+  assert_eq!(
+    seen,
+    vec![
+      ("POST", "/v3/alipay/open/auth/token/app"),
+      (
+        "GET",
+        "/v3/alipay/open/auth/token/app/query?app_auth_token=APP_TOKEN_1"
+      ),
+      (
+        "GET",
+        "/v3/alipay/open/auth/app/aes/get?merchant_app_id=2021000000000002"
+      ),
+      ("POST", "/v3/alipay/open/auth/app/aes/set"),
+      ("POST", "/v3/alipay/open/mini/qrcode/bind"),
+      ("GET", "/v3/alipay/open/mini/qrcode/query?page_no=1&page_size=10"),
+      ("POST", "/v3/alipay/open/mini/qrcode/unbind"),
+      ("GET", "/v3/alipay/open/mini/baseinfo/query"),
+      ("POST", "/v3/alipay/open/mini/baseinfo/modify"),
+      (
+        "GET",
+        "/v3/alipay/open/mini/baseinfo/name/check?app_name=%E5%B0%8F%E7%A8%8B%E5%BA%8FA"
+      ),
+      ("GET", "/v3/alipay/open/mini/category/query?is_filter=true"),
+      ("POST", "/v3/alipay/open/mini/tips/delivery/create"),
+      ("POST", "/v3/alipay/open/mini/tips/delivery/modify"),
+      (
+        "GET",
+        "/v3/alipay/open/mini/tips/delivery/query?delivery_id=DELIVERY_1"
+      ),
+      ("POST", "/v3/alipay/open/mini/tips/delivery/batchquery"),
+      (
+        "GET",
+        "/v3/alipay/open/mini/tips/statistic/query?delivery_id=DELIVERY_1&end_date=2024-01-31&query_type=app&start_date=2024-01-01"
+      ),
+    ]
+  );
+}
+
+#[tokio::test]
+async fn v3_fund_trans_and_accountbook() {
+  let (state, captured) = state_for(&[
+    r#"{"order_id":"ORDER_1","out_biz_no":"OUT_1","pay_fund_order_id":"FUND_1","status":"SUCCESS","trans_pay_time":"2024-01-01 00:00:00"}"#,
+    r#"{"order_id":"ORDER_2","out_biz_no":"OUT_2","pay_date":"2024-01-01 00:00:00"}"#,
+    r#"{"arrival_time_end":"2024-01-01 00:00:00","error_code":"","fail_reason":"","order_fee":"0.00","order_id":"ORDER_1","out_biz_no":"OUT_1","pay_date":"2024-01-01 00:00:00","status":"SUCCESS"}"#,
+    r#"{"bind":"true"}"#,
+    r#"{"account_book_id":"BOOK_1","ext_card_info":{"bank_acc_name":"张三","card_no":"6222","status":"NORMAL"}}"#,
+    r#"{"account_book_id":"BOOK_1","auth_info":{"agreement_no":"AGREE_1","alipay_logon_id":"a@alipay.com"},"available_amount":"900.00","ext_card_info":{"card_no":"6222"}}"#,
+    r"{}",
+    r"{}",
+    r#"{"account_book_id":"BOOK_1","code":"10000","msg":"Success","subscribe_status":"SUBSCRIBED"}"#,
+  ]);
+  let base = spawn_mock(state).await;
+  let client = client_for(&base);
+
+  let pay = client
+    .fund_trans_pay(serde_json::json!({
+      "out_biz_no": "OUT_1",
+      "trans_amount": "100.00",
+      "product_code": "TRANS_ACCOUNT_NO_PWD",
+      "biz_scene": "DIRECT_TRANSFER",
+      "order_title": "转账"
+    }))
+    .await
+    .unwrap();
+  assert_eq!(pay.order_id.as_deref(), Some("ORDER_1"));
+  assert_eq!(pay.pay_fund_order_id.as_deref(), Some("FUND_1"));
+  assert_eq!(pay.status.as_deref(), Some("SUCCESS"));
+
+  let toaccount = client
+    .fund_trans_toaccount_transfer(serde_json::json!({
+      "out_biz_no": "OUT_2",
+      "payee_account": "a@alipay.com",
+      "payee_type": "ALIPAY_LOGONID",
+      "amount": "100.00"
+    }))
+    .await
+    .unwrap();
+  assert_eq!(toaccount.order_id.as_deref(), Some("ORDER_2"));
+
+  let order_query = client
+    .fund_trans_order_query(&query(&[("out_biz_no", "OUT_1")]))
+    .await
+    .unwrap();
+  assert_eq!(order_query.status.as_deref(), Some("SUCCESS"));
+
+  let bind = client
+    .fund_trans_payee_bind_query(&query(&[
+      ("identity", "a@alipay.com"),
+      ("identity_type", "ALIPAY_LOGON_ID"),
+    ]))
+    .await
+    .unwrap();
+  assert_eq!(bind.bind.as_deref(), Some("true"));
+
+  let created = client
+    .fund_accountbook_create(serde_json::json!({
+      "scene_code": "BANKCARD",
+      "merchant_user_id": "2088100000000002",
+      "merchant_user_type": "ALIPAY_USER_ID"
+    }))
+    .await
+    .unwrap();
+  assert_eq!(created.account_book_id.as_deref(), Some("BOOK_1"));
+  assert_eq!(created.ext_card_info.as_ref().unwrap()["bank_acc_name"], "张三");
+
+  let book = client
+    .fund_accountbook_query(&query(&[("account_book_id", "BOOK_1")]))
+    .await
+    .unwrap();
+  assert_eq!(book.available_amount.as_deref(), Some("900.00"));
+  assert_eq!(book.auth_info.as_ref().unwrap()["agreement_no"], "AGREE_1");
+
+  client
+    .fund_accountbook_notify_subscribe(serde_json::json!({
+      "account_book_id": "BOOK_1",
+      "product_code": "ACCOUNT_BOOK",
+      "biz_scene": "TRANSFER"
+    }))
+    .await
+    .unwrap();
+
+  client
+    .fund_accountbook_notify_unsubscribe(serde_json::json!({
+      "account_book_id": "BOOK_1",
+      "product_code": "ACCOUNT_BOOK",
+      "biz_scene": "TRANSFER"
+    }))
+    .await
+    .unwrap();
+
+  let notify = client
+    .fund_accountbook_notify_query(&query(&[
+      ("biz_scene", "TRANSFER"),
+      ("product_code", "ACCOUNT_BOOK"),
+    ]))
+    .await
+    .unwrap();
+  assert_eq!(notify.subscribe_status.as_deref(), Some("SUBSCRIBED"));
+
+  let captured = captured.lock().unwrap();
+  let seen: Vec<(&str, &str)> = captured
+    .iter()
+    .map(|c| (c.method.as_str(), c.path_and_query.as_str()))
+    .collect();
+  assert_eq!(
+    seen,
+    vec![
+      ("POST", "/v3/alipay/fund/trans/pay"),
+      ("POST", "/v3/alipay/fund/trans/toaccount/transfer"),
+      ("GET", "/v3/alipay/fund/trans/order/query?out_biz_no=OUT_1"),
+      (
+        "GET",
+        "/v3/alipay/fund/trans/payee/bind/query?identity=a%40alipay.com&identity_type=ALIPAY_LOGON_ID"
+      ),
+      ("POST", "/v3/alipay/fund/accountbook/create"),
+      ("GET", "/v3/alipay/fund/accountbook/query?account_book_id=BOOK_1"),
+      ("POST", "/v3/alipay/fund/accountbook/notify/subscribe"),
+      ("POST", "/v3/alipay/fund/accountbook/notify/unsubscribe"),
+      (
+        "GET",
+        "/v3/alipay/fund/accountbook/notify/query?biz_scene=TRANSFER&product_code=ACCOUNT_BOOK"
+      ),
+    ]
+  );
+}
+
+#[tokio::test]
+async fn v3_remaining_validation() {
+  let (state, captured) = state_for(&["{}"]);
+  let base = spawn_mock(state).await;
+  let client = client_for(&base);
+
+  assert!(
+    client
+      .data_bill_ereceipt_apply(serde_json::json!({ "type": "TRADE" }))
+      .await
+      .is_err()
+  );
+  assert!(client.data_bill_ereceipt_query(&query(&[])).await.is_err());
+  assert!(
+    client
+      .zoloz_authentication_customer_ftoken_query(serde_json::json!({ "ftoken": "F" }))
+      .await
+      .is_err()
+  );
+  assert!(
+    client
+      .zhima_credit_pay_after_use_agreement_query(&query(&[]))
+      .await
+      .is_err()
+  );
+  assert!(
+    client
+      .zhima_credit_pay_after_use_credit_biz_order(serde_json::json!({ "out_order_no": "O1" }))
+      .await
+      .is_err()
+  );
+  assert!(
+    client
+      .zhima_credit_pay_after_use_credit_biz_order_query(&query(&[]))
+      .await
+      .is_err()
+  );
+  assert!(
+    client
+      .zhima_credit_pay_after_use_credit_biz_order_finish(serde_json::json!({ "credit_biz_order_id": "C1" }))
+      .await
+      .is_err()
+  );
+  assert!(client.open_auth_token_app(serde_json::json!({})).await.is_err());
+  assert!(
+    client
+      .open_auth_token_app(serde_json::json!({ "grant_type": "authorization_code" }))
+      .await
+      .is_err()
+  );
+  assert!(client.open_auth_token_app_query(&query(&[])).await.is_err());
+  assert!(client.open_auth_app_aes_get(&query(&[])).await.is_err());
+  assert!(client.open_auth_app_aes_set(serde_json::json!({})).await.is_err());
+  assert!(
+    client
+      .open_mini_qrcode_bind(serde_json::json!({ "route_url": "https://a.com" }))
+      .await
+      .is_err()
+  );
+  assert!(
+    client
+      .open_mini_qrcode_unbind(serde_json::json!({}))
+      .await
+      .is_err()
+  );
+  assert!(client.open_mini_baseinfo_name_check(&query(&[])).await.is_err());
+  assert!(
+    client
+      .open_mini_tips_delivery_create(serde_json::json!({ "delivery_name": "收藏引导" }))
+      .await
+      .is_err()
+  );
+  assert!(
+    client
+      .open_mini_tips_delivery_modify(serde_json::json!({ "delivery_id": "D1" }))
+      .await
+      .is_err()
+  );
+  assert!(client.open_mini_tips_delivery_query(&query(&[])).await.is_err());
+  assert!(
+    client
+      .open_mini_tips_statistic_query(&query(&[("query_type", "app")]))
+      .await
+      .is_err()
+  );
+  assert!(
+    client
+      .fund_trans_pay(serde_json::json!({ "out_biz_no": "O1" }))
+      .await
+      .is_err()
+  );
+  assert!(
+    client
+      .fund_trans_toaccount_transfer(serde_json::json!({ "out_biz_no": "O1" }))
+      .await
+      .is_err()
+  );
+  assert!(client.fund_trans_order_query(&query(&[])).await.is_err());
+  assert!(
+    client
+      .fund_trans_payee_bind_query(&query(&[("identity", "a@alipay.com")]))
+      .await
+      .is_err()
+  );
+  assert!(
+    client
+      .fund_accountbook_create(serde_json::json!({ "scene_code": "BANKCARD" }))
+      .await
+      .is_err()
+  );
+  assert!(client.fund_accountbook_query(&query(&[])).await.is_err());
+  assert!(
+    client
+      .fund_accountbook_notify_subscribe(serde_json::json!({ "account_book_id": "B1" }))
+      .await
+      .is_err()
+  );
+  assert!(
+    client
+      .fund_accountbook_notify_unsubscribe(serde_json::json!({ "account_book_id": "B1" }))
+      .await
+      .is_err()
+  );
+  assert!(
+    client
+      .fund_accountbook_notify_query(&query(&[("product_code", "P1")]))
+      .await
+      .is_err()
+  );
+
+  assert!(captured.lock().unwrap().is_empty());
+}

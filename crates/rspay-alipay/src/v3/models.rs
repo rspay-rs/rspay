@@ -4487,3 +4487,677 @@ pub struct MerchantQipanGreyBlackCrowdUserAddResponse {}
 /// Response of `POST /v3/alipay/merchant/qipan/greyblackcrowduser/delete`.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct MerchantQipanGreyBlackCrowdUserDeleteResponse {}
+
+// ============================================================================
+// Data bill e-receipt (v3 电子回单) models
+// ============================================================================
+
+/// Response of `POST /v3/alipay/data/bill/ereceipt/apply`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DataBillEreceiptApplyResponse {
+  /// File id.
+  #[serde(default)]
+  pub file_id: Option<String>,
+}
+
+/// Response of `GET /v3/alipay/data/bill/ereceipt/query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DataBillEreceiptQueryResponse {
+  /// Status.
+  #[serde(default)]
+  pub status: Option<String>,
+  /// Download URL.
+  #[serde(default)]
+  pub download_url: Option<String>,
+  /// Error message.
+  #[serde(default)]
+  pub error_message: Option<String>,
+}
+
+// ============================================================================
+// Zoloz smile-to-pay (v3 刷脸支付) models
+// ============================================================================
+
+/// Response of `POST /v3/zoloz/authentication/smilepay/initialize`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZolozAuthenticationSmilepayInitializeResponse {
+  /// Sub return code.
+  #[serde(default)]
+  pub ret_code_sub: Option<String>,
+  /// Sub return message.
+  #[serde(default)]
+  pub ret_message_sub: Option<String>,
+  /// Zim id.
+  #[serde(default)]
+  pub zim_id: Option<String>,
+  /// Zim init client data.
+  #[serde(default)]
+  pub zim_init_client_data: Option<String>,
+}
+
+/// One user/tel pair in a smile-to-pay ftoken query response.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UidTelPair {
+  /// User id.
+  #[serde(default)]
+  pub user_id: String,
+  /// Open id.
+  #[serde(default)]
+  pub open_id: String,
+}
+
+/// Response of `POST /v3/zoloz/authentication/customer/ftoken/query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZolozAuthenticationCustomerFtokenQueryResponse {
+  /// Uid.
+  #[serde(default)]
+  pub uid: Option<String>,
+  /// Open id.
+  #[serde(default)]
+  pub open_id: Option<String>,
+  /// Uid/tel pair list.
+  #[serde(default)]
+  pub uid_tel_pair_list: Vec<UidTelPair>,
+  /// Age check result.
+  #[serde(default)]
+  pub age_check_result: Option<String>,
+  /// Cert no.
+  #[serde(default)]
+  pub cert_no: Option<String>,
+  /// Cert name.
+  #[serde(default)]
+  pub cert_name: Option<String>,
+  /// Face id.
+  #[serde(default)]
+  pub face_id: Option<String>,
+}
+
+// ============================================================================
+// Zhima pay-after-use (v3 芝麻先享后付) models
+// ============================================================================
+
+/// Response of `GET /v3/zhima/credit/payafteruse/creditagreement/query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCreditPayAfterUseAgreementQueryResponse {
+  /// Agreement status.
+  #[serde(default)]
+  pub agreement_status: Option<String>,
+  /// Alipay user id.
+  #[serde(default)]
+  pub alipay_user_id: Option<String>,
+  /// Biz time.
+  #[serde(default)]
+  pub biz_time: Option<String>,
+  /// Credit agreement id.
+  #[serde(default)]
+  pub credit_agreement_id: Option<String>,
+  /// Ext info.
+  #[serde(default)]
+  pub ext_info: Option<String>,
+  /// Open id.
+  #[serde(default)]
+  pub open_id: Option<String>,
+  /// Out agreement no.
+  #[serde(default)]
+  pub out_agreement_no: Option<String>,
+}
+
+/// Response of `POST /v3/zhima/credit/payafteruse/creditagreement/transfer`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCreditPayAfterUseAgreementTransferResponse {
+  /// Credit agreement id.
+  #[serde(default)]
+  pub credit_agreement_id: Option<String>,
+  /// Deduct agreement no.
+  #[serde(default)]
+  pub deduct_agreement_no: Option<String>,
+  /// Out agreement no.
+  #[serde(default)]
+  pub out_agreement_no: Option<String>,
+}
+
+/// Response of `POST /v3/zhima/credit/payafteruse/creditbizorder/order`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCreditPayAfterUseCreditBizOrderResponse {
+  /// Credit biz order id.
+  #[serde(default)]
+  pub credit_biz_order_id: Option<String>,
+  /// Out order no.
+  #[serde(default)]
+  pub out_order_no: Option<String>,
+}
+
+/// Response of `GET /v3/zhima/credit/payafteruse/creditbizorder/query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCreditPayAfterUseCreditBizOrderQueryResponse {
+  /// Create time.
+  #[serde(default)]
+  pub create_time: Option<String>,
+  /// Credit agreement id.
+  #[serde(default)]
+  pub credit_agreement_id: Option<String>,
+  /// Credit biz order id.
+  #[serde(default)]
+  pub credit_biz_order_id: Option<String>,
+  /// Order status.
+  #[serde(default)]
+  pub order_status: Option<String>,
+  /// Product code.
+  #[serde(default)]
+  pub product_code: Option<String>,
+  /// Total amount.
+  #[serde(default)]
+  pub total_amount: Option<String>,
+  /// Total credit pay amount.
+  #[serde(default)]
+  pub total_credit_pay_amount: Option<String>,
+  /// Trade no.
+  #[serde(default)]
+  pub trade_no: Option<String>,
+  /// Zm service id.
+  #[serde(default)]
+  pub zm_service_id: Option<String>,
+}
+
+/// Response of `POST /v3/zhima/credit/payafteruse/creditbizorder/finish`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCreditPayAfterUseCreditBizOrderFinishResponse {
+  /// Credit biz order id.
+  #[serde(default)]
+  pub credit_biz_order_id: Option<String>,
+  /// Order status.
+  #[serde(default)]
+  pub order_status: Option<String>,
+  /// Out request no.
+  #[serde(default)]
+  pub out_request_no: Option<String>,
+}
+
+// ============================================================================
+// Third-party app auth & AES (v3 ISV 应用授权 / AES) models
+// ============================================================================
+
+/// One token entry returned by `alipay.open.auth.token.app`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AppAuthToken {
+  /// App auth token.
+  #[serde(default)]
+  pub app_auth_token: String,
+  /// App refresh token.
+  #[serde(default)]
+  pub app_refresh_token: String,
+  /// Auth app id.
+  #[serde(default)]
+  pub auth_app_id: String,
+  /// Expires in.
+  #[serde(default)]
+  pub expires_in: String,
+  /// Re-expires in.
+  #[serde(default)]
+  pub re_expires_in: String,
+  /// User id.
+  #[serde(default)]
+  pub user_id: String,
+}
+
+/// Response of `POST /v3/alipay/open/auth/token/app`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenAuthTokenAppResponse {
+  /// App auth token.
+  #[serde(default)]
+  pub app_auth_token: Option<String>,
+  /// App refresh token.
+  #[serde(default)]
+  pub app_refresh_token: Option<String>,
+  /// Auth app id.
+  #[serde(default)]
+  pub auth_app_id: Option<String>,
+  /// Expires in.
+  #[serde(default)]
+  pub expires_in: Option<String>,
+  /// Re-expires in.
+  #[serde(default)]
+  pub re_expires_in: Option<String>,
+  /// Tokens.
+  #[serde(default)]
+  pub tokens: Vec<AppAuthToken>,
+  /// User id.
+  #[serde(default)]
+  pub user_id: Option<String>,
+}
+
+/// Response of `GET /v3/alipay/open/auth/token/app/query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenAuthTokenAppQueryResponse {
+  /// Auth app id.
+  #[serde(default)]
+  pub auth_app_id: Option<String>,
+  /// Auth end.
+  #[serde(default)]
+  pub auth_end: Option<String>,
+  /// Auth methods.
+  #[serde(default)]
+  pub auth_methods: Vec<String>,
+  /// Auth start.
+  #[serde(default)]
+  pub auth_start: Option<String>,
+  /// Expires in.
+  #[serde(default)]
+  pub expires_in: Option<i64>,
+  /// Whether by app auth.
+  #[serde(default)]
+  pub is_by_app_auth: bool,
+  /// Status.
+  #[serde(default)]
+  pub status: Option<String>,
+  /// User id.
+  #[serde(default)]
+  pub user_id: Option<String>,
+}
+
+/// Response of `GET /v3/alipay/open/auth/app/aes/get`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenAuthAppAesGetResponse {
+  /// AES key.
+  #[serde(default)]
+  pub aes_key: Option<String>,
+}
+
+/// Response of `POST /v3/alipay/open/auth/app/aes/set`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenAuthAppAesSetResponse {
+  /// AES key.
+  #[serde(default)]
+  pub aes_key: Option<String>,
+}
+
+// ============================================================================
+// Mini app qrcode / baseinfo / tips / category (v3 小程序二维码 / 基础信息 / 收藏引导) models
+// ============================================================================
+
+/// Response of `POST /v3/alipay/open/mini/qrcode/bind`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenMiniQrcodeBindResponse {
+  /// Route group.
+  #[serde(default)]
+  pub route_group: Option<String>,
+}
+
+/// One QR code route group.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct QrCodeRouteGroup {
+  /// Mode.
+  #[serde(default)]
+  pub mode: String,
+  /// Route group.
+  #[serde(default)]
+  pub route_group: String,
+  /// Route URL.
+  #[serde(default)]
+  pub route_url: String,
+}
+
+/// Response of `GET /v3/alipay/open/mini/qrcode/query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenMiniQrcodeQueryResponse {
+  /// QR code route groups.
+  #[serde(default)]
+  pub qr_code_route_groups: Vec<QrCodeRouteGroup>,
+  /// Total items.
+  #[serde(default)]
+  pub total_items: i64,
+}
+
+/// Response of `POST /v3/alipay/open/mini/qrcode/unbind`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenMiniQrcodeUnbindResponse {}
+
+/// Response of `GET /v3/alipay/open/mini/baseinfo/query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenMiniBaseinfoQueryResponse {
+  /// App description.
+  #[serde(default)]
+  pub app_desc: Option<String>,
+  /// App english name.
+  #[serde(default)]
+  pub app_english_name: Option<String>,
+  /// App logo.
+  #[serde(default)]
+  pub app_logo: Option<String>,
+  /// App name.
+  #[serde(default)]
+  pub app_name: Option<String>,
+  /// App slogan.
+  #[serde(default)]
+  pub app_slogan: Option<String>,
+  /// Category names.
+  #[serde(default)]
+  pub category_names: Option<String>,
+  /// Package names.
+  #[serde(default)]
+  pub package_names: Vec<String>,
+  /// Registration limit release.
+  #[serde(default)]
+  pub registration_limit_release: bool,
+  /// Safe domains.
+  #[serde(default)]
+  pub safe_domains: Vec<String>,
+  /// Service email.
+  #[serde(default)]
+  pub service_email: Option<String>,
+  /// Service phone.
+  #[serde(default)]
+  pub service_phone: Option<String>,
+}
+
+/// Response of `POST /v3/alipay/open/mini/baseinfo/modify`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenMiniBaseinfoModifyResponse {}
+
+/// Response of `GET /v3/alipay/open/mini/baseinfo/name/check`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenMiniBaseinfoNameCheckResponse {
+  /// Check code.
+  #[serde(default)]
+  pub check_code: Option<String>,
+  /// Check memo.
+  #[serde(default)]
+  pub check_memo: Option<String>,
+}
+
+/// One mini app category.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[allow(clippy::struct_excessive_bools)]
+pub struct MiniAppCategory {
+  /// Category id.
+  #[serde(default)]
+  pub category_id: String,
+  /// Category name.
+  #[serde(default)]
+  pub category_name: String,
+  /// Has child.
+  #[serde(default)]
+  pub has_child: bool,
+  /// Need license.
+  #[serde(default)]
+  pub need_license: bool,
+  /// Need outdoor picture.
+  #[serde(default)]
+  pub need_out_door_pic: bool,
+  /// Need special license.
+  #[serde(default)]
+  pub need_special_license: bool,
+  /// Parent category id.
+  #[serde(default)]
+  pub parent_category_id: String,
+}
+
+/// Response of `GET /v3/alipay/open/mini/category/query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenMiniCategoryQueryResponse {
+  /// Category list.
+  #[serde(default)]
+  pub category_list: Vec<MiniAppCategory>,
+  /// Mini category list.
+  #[serde(default)]
+  pub mini_category_list: Vec<MiniAppCategory>,
+}
+
+/// Response of `POST /v3/alipay/open/mini/tips/delivery/create`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenMiniTipsDeliveryCreateResponse {
+  /// Delivery id.
+  #[serde(default)]
+  pub delivery_id: Option<String>,
+}
+
+/// Response of `POST /v3/alipay/open/mini/tips/delivery/modify`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenMiniTipsDeliveryModifyResponse {}
+
+/// One tips delivery entry.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TipsDelivery {
+  /// Delivery content.
+  #[serde(default)]
+  pub delivery_content: String,
+  /// Delivery id.
+  #[serde(default)]
+  pub delivery_id: String,
+  /// Delivery name.
+  #[serde(default)]
+  pub delivery_name: String,
+  /// End time.
+  #[serde(default)]
+  pub end_time: String,
+  /// Fail reason.
+  #[serde(default)]
+  pub fail_reason: String,
+  /// Match type.
+  #[serde(default)]
+  pub match_type: String,
+  /// Match URL.
+  #[serde(default)]
+  pub match_url: String,
+  /// Start time.
+  #[serde(default)]
+  pub start_time: String,
+  /// Status.
+  #[serde(default)]
+  pub status: String,
+}
+
+/// Response of `GET /v3/alipay/open/mini/tips/delivery/query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenMiniTipsDeliveryQueryResponse {
+  /// Delivery content.
+  #[serde(default)]
+  pub delivery_content: Option<String>,
+  /// Delivery id.
+  #[serde(default)]
+  pub delivery_id: Option<String>,
+  /// Delivery name.
+  #[serde(default)]
+  pub delivery_name: Option<String>,
+  /// End time.
+  #[serde(default)]
+  pub end_time: Option<String>,
+  /// Fail reason.
+  #[serde(default)]
+  pub fail_reason: Option<String>,
+  /// Match type.
+  #[serde(default)]
+  pub match_type: Option<String>,
+  /// Match URL.
+  #[serde(default)]
+  pub match_url: Option<String>,
+  /// Start time.
+  #[serde(default)]
+  pub start_time: Option<String>,
+  /// Status.
+  #[serde(default)]
+  pub status: Option<String>,
+}
+
+/// Response of `POST /v3/alipay/open/mini/tips/delivery/batchquery`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenMiniTipsDeliveryBatchqueryResponse {
+  /// Tips delivery list.
+  #[serde(default)]
+  pub tips_delivery_list: Vec<TipsDelivery>,
+  /// Total pages.
+  #[serde(default)]
+  pub total_pages: i64,
+  /// Total size.
+  #[serde(default)]
+  pub total_size: i64,
+}
+
+/// Response of `GET /v3/alipay/open/mini/tips/statistic/query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenMiniTipsStatisticQueryResponse {
+  /// App collect count.
+  #[serde(default)]
+  pub app_collect_cnt: i64,
+  /// App UV.
+  #[serde(default)]
+  pub app_uv: i64,
+  /// Delivery content.
+  #[serde(default)]
+  pub delivery_content: Option<String>,
+  /// Delivery id.
+  #[serde(default)]
+  pub delivery_id: Option<String>,
+  /// Tips collect rate.
+  #[serde(default)]
+  pub tips_collect_rate: Option<String>,
+  /// Tips collect UV.
+  #[serde(default)]
+  pub tips_collect_uv: i64,
+  /// Tips exposure UV.
+  #[serde(default)]
+  pub tips_expo_uv: i64,
+  /// Total app collect count.
+  #[serde(default)]
+  pub total_app_collect_cnt: i64,
+  /// Total app UV.
+  #[serde(default)]
+  pub total_app_uv: i64,
+  /// Total tips collect rate.
+  #[serde(default)]
+  pub total_tips_collect_rate: Option<String>,
+  /// Total tips collect UV.
+  #[serde(default)]
+  pub total_tips_collect_uv: i64,
+  /// Total tips exposure UV.
+  #[serde(default)]
+  pub total_tips_expo_uv: i64,
+}
+
+// ============================================================================
+// Fund trans pay / toaccount / order query / payee bind & account book (v3 资金转账 / 记账本) models
+// ============================================================================
+
+/// Response of `POST /v3/alipay/fund/trans/pay`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundTransPayResponse {
+  /// Order id.
+  #[serde(default)]
+  pub order_id: Option<String>,
+  /// Out biz no.
+  #[serde(default)]
+  pub out_biz_no: Option<String>,
+  /// Pay fund order id.
+  #[serde(default)]
+  pub pay_fund_order_id: Option<String>,
+  /// Status.
+  #[serde(default)]
+  pub status: Option<String>,
+  /// Trans pay time.
+  #[serde(default)]
+  pub trans_pay_time: Option<String>,
+}
+
+/// Response of `POST /v3/alipay/fund/trans/toaccount/transfer`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundTransToaccountTransferResponse {
+  /// Order id.
+  #[serde(default)]
+  pub order_id: Option<String>,
+  /// Out biz no.
+  #[serde(default)]
+  pub out_biz_no: Option<String>,
+  /// Pay date.
+  #[serde(default)]
+  pub pay_date: Option<String>,
+}
+
+/// Response of `GET /v3/alipay/fund/trans/order/query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundTransOrderQueryResponse {
+  /// Arrival time end.
+  #[serde(default)]
+  pub arrival_time_end: Option<String>,
+  /// Error code.
+  #[serde(default)]
+  pub error_code: Option<String>,
+  /// Fail reason.
+  #[serde(default)]
+  pub fail_reason: Option<String>,
+  /// Order fee.
+  #[serde(default)]
+  pub order_fee: Option<String>,
+  /// Order id.
+  #[serde(default)]
+  pub order_id: Option<String>,
+  /// Out biz no.
+  #[serde(default)]
+  pub out_biz_no: Option<String>,
+  /// Pay date.
+  #[serde(default)]
+  pub pay_date: Option<String>,
+  /// Status.
+  #[serde(default)]
+  pub status: Option<String>,
+}
+
+/// Response of `GET /v3/alipay/fund/trans/payee/bind/query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundTransPayeeBindQueryResponse {
+  /// Bind flag.
+  #[serde(default)]
+  pub bind: Option<String>,
+}
+
+/// Response of `POST /v3/alipay/fund/accountbook/create`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundAccountbookCreateResponse {
+  /// Account book id.
+  #[serde(default)]
+  pub account_book_id: Option<String>,
+  /// Ext card info (raw JSON).
+  #[serde(default)]
+  pub ext_card_info: Option<Value>,
+}
+
+/// Response of `GET /v3/alipay/fund/accountbook/query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundAccountbookQueryResponse {
+  /// Account book id.
+  #[serde(default)]
+  pub account_book_id: Option<String>,
+  /// Auth info (raw JSON).
+  #[serde(default)]
+  pub auth_info: Option<Value>,
+  /// Available amount.
+  #[serde(default)]
+  pub available_amount: Option<String>,
+  /// Ext card info (raw JSON).
+  #[serde(default)]
+  pub ext_card_info: Option<Value>,
+}
+
+/// Response of `POST /v3/alipay/fund/accountbook/notify/subscribe`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundAccountbookNotifySubscribeResponse {}
+
+/// Response of `POST /v3/alipay/fund/accountbook/notify/unsubscribe`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundAccountbookNotifyUnsubscribeResponse {}
+
+/// Response of `GET /v3/alipay/fund/accountbook/notify/query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundAccountbookNotifyQueryResponse {
+  /// Account book id.
+  #[serde(default)]
+  pub account_book_id: Option<String>,
+  /// Code.
+  #[serde(default)]
+  pub code: Option<String>,
+  /// Message.
+  #[serde(default)]
+  pub msg: Option<String>,
+  /// Subscribe status.
+  #[serde(default)]
+  pub subscribe_status: Option<String>,
+}

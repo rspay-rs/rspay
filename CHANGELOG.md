@@ -186,6 +186,18 @@ adheres to [Semantic Versioning](https://semver.org/).
     `fund_auth_order_app_freeze`, `trade_advance_consult`,
     `pcredit_huabei_auth_settle_apply`, `data_dataservice_ad_data_query`,
     `payment_trade_order_create`, `trade_repaybill_query`
+  - OpenAPI v3 remaining: `data_bill_ereceipt_apply` / `query`,
+    `zoloz_authentication_smilepay_initialize` / `customer_ftoken_query`,
+    `zhima_credit_pay_after_use_agreement_query` / `agreement_transfer` /
+    `credit_biz_order` / `credit_biz_order_query` / `credit_biz_order_finish`,
+    `open_auth_token_app` / `query`, `open_auth_app_aes_get` / `set`,
+    `open_mini_qrcode_bind` / `query` / `unbind`,
+    `open_mini_baseinfo_query` / `modify` / `name_check`,
+    `open_mini_category_query`, `open_mini_tips_delivery_create` / `modify` /
+    `query` / `batch_query`, `open_mini_tips_statistic_query`,
+    `fund_trans_pay` / `toaccount_transfer` / `order_query` / `payee_bind_query`,
+    `fund_accountbook_create` / `query` / `notify_subscribe` /
+    `notify_unsubscribe` / `notify_query`
   - Request/response models for all of the above
 - **WeChat Pay v3 ecommerce (`rspay-wechat`)**
   - Sub-merchant applyment: `ecommerce_apply`, `ecommerce_apply_status_by_id`,

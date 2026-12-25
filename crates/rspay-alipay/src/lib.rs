@@ -91,8 +91,14 @@
 //!   `/v3/zhima/*` (芝麻 GO 预创单 / 累计 / 结算 / 协议 / 模板),
 //!   `/v3/alipay/data/dataservice/ad/*` / `xlight/task/query` / `product/landinginfo/*`,
 //!   `/v3/ant/merchant/*` (蚂蚁店铺创建 / 查询 / 修改 / 关店 / 分页 / 图片 / MCC / 收单账号),
-//!   `/v3/alipay/open/mini/*` (小程序版本上传 / 审核 / 上下架 / 灰度 / 回滚 / 删除 / 体验版 / 模板查询),
-//!   `/v3/alipay/merchant/qipan/*` / `/v3/alipay/marketing/qipan/*` (棋盘密云人群 / 标签 / 扩展 / 灰黑产)
+//!   `/v3/alipay/open/mini/*` (小程序版本上传 / 审核 / 上下架 / 灰度 / 回滚 / 删除 / 体验版 / 模板查询,
+//!   普通二维码绑定 / 解绑 / 查询, 基础信息查询 / 修改 / 名称检查, 类目查询, 收藏引导投放创建 / 修改 / 查询 / 批量 / 统计),
+//!   `/v3/alipay/merchant/qipan/*` / `/v3/alipay/marketing/qipan/*` (棋盘密云人群 / 标签 / 扩展 / 灰黑产),
+//!   `/v3/alipay/data/bill/ereceipt/*` (电子回单), `/v3/zoloz/authentication/*` (刷脸支付),
+//!   `/v3/zhima/credit/payafteruse/*` (芝麻先享后付协议 / 信用订单),
+//!   `/v3/alipay/open/auth/token/app*` / `app/aes/*` (ISV 应用授权 / AES),
+//!   `/v3/alipay/fund/trans/pay` / `toaccount/transfer` / `order/query` / `payee/bind/query`,
+//!   `/v3/alipay/fund/accountbook/*` (记账本创建 / 查询 / 通知订阅 / 退订 / 查询)
 //!
 //! ## Example
 //!
