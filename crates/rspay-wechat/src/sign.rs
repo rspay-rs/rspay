@@ -231,6 +231,26 @@ pub fn score_pay_params(
   })
 }
 
+/// Encrypt a sensitive string with a WeChat Pay platform certificate public
+/// key (or WeChat Pay public key) using RSA-OAEP (SHA-1), returning base64
+/// ciphertext.
+///
+/// Mirrors gopay's `V3EncryptText(text, wxPublicKeyContent)`.
+pub fn encrypt_text(public_key_pem: &str, plaintext: &str) -> Result<String> {
+  let verifier = RsaVerifier::from_pem(public_key_pem)?;
+  verifier.encrypt_oaep_sha1(plaintext.as_bytes())
+}
+
+/// Decrypt a base64 ciphertext encrypted with the merchant public key using
+/// the merchant private key (RSA-OAEP SHA-1).
+///
+/// Mirrors gopay's `V3DecryptText(cipherText, privateKeyContent)`.
+pub fn decrypt_text(private_key_pem: &str, ciphertext_b64: &str) -> Result<String> {
+  let signer = RsaSigner::from_pem(private_key_pem)?;
+  let bytes = signer.decrypt_oaep_sha1(ciphertext_b64)?;
+  String::from_utf8(bytes).map_err(|_| Error::crypto("decrypted sensitive value is not valid UTF-8"))
+}
+
 /// The `resource` object of a WeChat Pay v3 notification.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct NotifyResource {

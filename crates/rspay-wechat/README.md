@@ -31,6 +31,12 @@ WeChat Pay (微信支付) channel for rspay, covering API v3 and the legacy v2 X
   掌纹支付、医保自费混合支付、分账剩余待分金额 / 最大分账比例、特约商户资金账单 / 单个子商户资金账单 /
   商户银行来账 / 提现异常文件、服务商批量转账（发起 / 查询 / 明细）、代扣预扣费通知、
   支付分确认 `score_pay_params` 与加密账单密钥解密 `decrypt_ecommerce_bill_detail_key`
+- 直连商户强类型交易 / 退款：`native_prepay` / `jsapi_prepay` / `app_prepay` / `h5_prepay`、
+  `query_order_by_transaction_id` / `query_order_by_out_trade_no`（`QueryOrderResponse`）、
+  `close_order`、`refund_order` / `refund_query`（`RefundOrderResponse`，含 `RefundAmount` 出资明细与
+  `RefundPromotionDetail` / `RefundGoodsDetail`）
+- 支付分签名别名 `pay_sign_of_app_score` / `pay_sign_of_jsapi_score` / `pay_sign_of_applet_score`、
+  `score_pay_params_for`；独立 RSA-OAEP 加解密 `encrypt_text` / `decrypt_text`
 - 平台证书自动下载、解密、选择与定时刷新（`GET /v3/certificates`）
 - 响应与回调验签（平台证书 / 微信支付公钥）、AES-256-GCM 回调解密、RSA-OAEP 敏感字段加解密
 - 强类型回调解析：`parse_notify` + `decrypt_notify_pay` / `partner_pay` / `refund` / `partner_refund` /

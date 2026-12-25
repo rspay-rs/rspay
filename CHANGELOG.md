@@ -14,6 +14,17 @@ adheres to [Semantic Versioning](https://semver.org/).
 - **Umbrella crate (`rspay`)**
   - Integration test constructing every channel client through the `rspay` re-exports and checking
     `PaymentChannel` / `SettlementChannel` / `BillChannel` coverage and `NotifyRouter` registration
+- **WeChat Pay v3 (`rspay-wechat`)**
+  - Typed direct-merchant transactions and refunds: `native_prepay`, `jsapi_prepay`,
+    `app_prepay`, `h5_prepay` (raw JSON bodies with `appid`/`mchid` defaults),
+    `query_order_by_transaction_id` / `query_order_by_out_trade_no` -> `QueryOrderResponse`,
+    `close_order`, `refund_order` / `refund_query` -> `RefundOrderResponse` with typed
+    `RefundAmount` (`RefundFrom` funding breakdown) and `RefundPromotionDetail` /
+    `RefundGoodsDetail`
+  - Pay-score signing aliases `pay_sign_of_app_score` / `pay_sign_of_jsapi_score` /
+    `pay_sign_of_applet_score` and `score_pay_params_for(mch_id, package)`
+  - Standalone `encrypt_text` / `decrypt_text` RSA-OAEP helpers (gopay `V3EncryptText` /
+    `V3DecryptText` parity)
 - **PayPal (`rspay-paypal`)**
   - `PaypalClient::verify_webhook_notify` verifies a webhook and returns the decoded typed
     `WebhookEvent` (reused by `PaymentChannel::verify_notify_async`)

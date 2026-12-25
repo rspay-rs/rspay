@@ -86,6 +86,10 @@ aggregation of Chinese payment channels.
   - v3: 特约商户进件：提交申请单 / 查询申请状态、修改 / 查询结算账户、查询结算账户修改申请状态
   - v3: 免确认收款授权：转账并授权、单独授权、查询授权结果、解除授权
   - v3: QQ 小程序 H5 / 合单 H5 下单、新版商家转账电子回单、支付调起签名参数（JSAPI / App / 小程序）
+  - v3: 直连商户强类型交易 / 退款：`native_prepay` / `jsapi_prepay` / `app_prepay` / `h5_prepay`、
+    按微信单号 / 商户单号查询（`QueryOrderResponse`）、关单、`refund_order` / `refund_query`
+    （`RefundOrderResponse`，含 `RefundAmount` 出资明细与 `RefundPromotionDetail`）、
+    支付分签名别名 `pay_sign_of_*_score` 与独立 `encrypt_text` / `decrypt_text`
   - v3: 付款码支付 / 撤销（直连与服务商）、异常退款、支付分服务商模式（创建 / 查询 / 取消 / 完结）、
     支付分确认参数（`score_pay_params`）、先享卡、支付即服务（服务人员）、智慧商圈、停车服务、
     合作营销、商户违规通知回调地址、特约商户管控查询、媒体上传 / 下载、营销图片上传、

@@ -29,8 +29,10 @@
 //!   服务商批量转账、代扣预扣费通知
 //! - 微信平台证书自动下载、解密、选择与定时刷新（`GET /v3/certificates`）
 //! - 响应与回调验签（微信平台证书 / 微信支付公钥）
+//! - 直连商户强类型交易 / 退款（`native_prepay` / `jsapi_prepay` / `app_prepay` / `h5_prepay`、
+//!   `query_order_*`、`close_order`、`refund_order` / `refund_query`）与支付分签名别名
 //! - 回调解密（AES-256-GCM）与强类型解析（`parse_notify` + `decrypt_notify_*`）
-//! - 敏感字段 RSA-OAEP 加密与解密
+//! - 敏感字段 RSA-OAEP 加密与解密（`encrypt_sensitive` / `decrypt_sensitive`、`encrypt_text` / `decrypt_text`）
 //!
 //! ## API v2 XML ([`v2::WechatV2Client`])
 //!
@@ -107,6 +109,7 @@ mod papay;
 mod payscore;
 /// API v3 signing, verification, SDK parameter generation and notify decryption.
 pub mod sign;
+mod transactions;
 /// WeChat Pay v2 (XML protocol) client, models, signing and notify helpers.
 pub mod v2;
 
@@ -118,8 +121,8 @@ pub use models::*;
 pub use notify::*;
 pub use sign::{
   AUTH_SCHEMA, AppPayParams, JsapiPayParams, NotifyResource, ScorePayParams, SignatureHeaders,
-  app_pay_params, authorization_header, decrypt_notify_resource, jsapi_pay_params, score_pay_params,
-  verify_signature, verify_signature_bytes,
+  app_pay_params, authorization_header, decrypt_notify_resource, decrypt_text, encrypt_text,
+  jsapi_pay_params, score_pay_params, verify_signature, verify_signature_bytes,
 };
 
 #[cfg(doctest)]

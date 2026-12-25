@@ -642,6 +642,66 @@ pub struct H5Response {
   pub h5_url: String,
 }
 
+/// Payer info of a direct-merchant order query / notification.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OrderPayer {
+  /// User openid under the merchant appid.
+  #[serde(default)]
+  pub openid: String,
+  /// User openid under the sub appid (service-provider mode).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub sub_openid: Option<String>,
+}
+
+/// Response of `GET /v3/pay/transactions/id/{transaction_id}` and
+/// `GET /v3/pay/transactions/out-trade-no/{out_trade_no}` (direct merchant).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct QueryOrderResponse {
+  /// App id.
+  #[serde(default)]
+  pub appid: String,
+  /// Merchant id.
+  #[serde(default)]
+  pub mchid: String,
+  /// Merchant order number.
+  #[serde(default)]
+  pub out_trade_no: String,
+  /// WeChat transaction id.
+  #[serde(default)]
+  pub transaction_id: String,
+  /// Trade type (`JSAPI`, `NATIVE`, `APP`, `MICROPAY`, `MWEB`, `FACEPAY`).
+  #[serde(default)]
+  pub trade_type: String,
+  /// Trade state (`SUCCESS`, `REFUND`, `NOTPAY`, `CLOSED`, `REVOKED`,
+  /// `USERPAYING`, `PAYERROR`).
+  #[serde(default)]
+  pub trade_state: String,
+  /// Trade state description.
+  #[serde(default)]
+  pub trade_state_desc: String,
+  /// Bank type.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub bank_type: Option<String>,
+  /// Attached data.
+  #[serde(default)]
+  pub attach: String,
+  /// Payment success time (RFC 3339).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub success_time: Option<String>,
+  /// Payer info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub payer: Option<OrderPayer>,
+  /// Amount info (present when paid).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub amount: Option<WxAmount>,
+  /// Scene info (raw JSON).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub scene_info: Option<serde_json::Value>,
+  /// Promotion detail (raw JSON).
+  #[serde(default, skip_serializing_if = "Vec::is_empty")]
+  pub promotion_detail: Vec<serde_json::Value>,
+}
+
 /// Amount object used by combine transactions (`total_amount` / `payer_amount`).
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct CombineAmount {
@@ -4865,6 +4925,17 @@ pub struct AbnormalRefundRequest {
   pub real_name: Option<String>,
 }
 
+/// Funding account breakdown inside [`RefundAmount`] (`amount.from`).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct RefundFrom {
+  /// Funding account type, e.g. `AVAILABLE`, `UNSETTLED`.
+  #[serde(default)]
+  pub account: String,
+  /// Amount funded from this account in cents.
+  #[serde(default)]
+  pub amount: i64,
+}
+
 /// Refund amount breakdown.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct RefundAmount {
@@ -4874,6 +4945,9 @@ pub struct RefundAmount {
   /// Refund amount in cents.
   #[serde(default)]
   pub refund: i64,
+  /// Funding account breakdown.
+  #[serde(default, skip_serializing_if = "Vec::is_empty")]
+  pub from: Vec<RefundFrom>,
   /// Payer total in cents.
   #[serde(default)]
   pub payer_total: i64,
@@ -4933,9 +5007,55 @@ pub struct RefundOrderResponse {
   /// Amount info.
   #[serde(default)]
   pub amount: Option<RefundAmount>,
-  /// Promotion detail.
+  /// Promotion refund detail.
+  #[serde(default, skip_serializing_if = "Vec::is_empty")]
+  pub promotion_detail: Vec<RefundPromotionDetail>,
+}
+
+/// Goods detail inside [`RefundPromotionDetail`].
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct RefundGoodsDetail {
+  /// Merchant-side goods id.
   #[serde(default)]
-  pub promotion_detail: Vec<serde_json::Value>,
+  pub merchant_goods_id: String,
+  /// WeChat-side goods id.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub wechatpay_goods_id: Option<String>,
+  /// Goods name.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub goods_name: Option<String>,
+  /// Unit price in cents.
+  #[serde(default)]
+  pub unit_price: i64,
+  /// Refund amount in cents.
+  #[serde(default)]
+  pub refund_amount: i64,
+  /// Refund quantity.
+  #[serde(default)]
+  pub refund_quantity: i64,
+}
+
+/// Coupon / promotion refund detail inside [`RefundOrderResponse`].
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct RefundPromotionDetail {
+  /// Coupon / promotion id.
+  #[serde(default)]
+  pub promotion_id: String,
+  /// Scope (`GLOBAL` / `SINGLE`).
+  #[serde(default)]
+  pub scope: String,
+  /// Type (`COUPON` / `DISCOUNT`).
+  #[serde(default, rename = "type")]
+  pub promotion_type: String,
+  /// Discount amount in cents.
+  #[serde(default)]
+  pub amount: i64,
+  /// Refunded discount amount in cents.
+  #[serde(default)]
+  pub refund_amount: i64,
+  /// Goods detail.
+  #[serde(default, skip_serializing_if = "Vec::is_empty")]
+  pub goods_detail: Vec<RefundGoodsDetail>,
 }
 
 /// Request body of `POST /v3/payscore/partner/serviceorder` (服务商模式创建支付分订单).

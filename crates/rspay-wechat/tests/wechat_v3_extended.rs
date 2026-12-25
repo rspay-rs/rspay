@@ -8,8 +8,9 @@ use desirable::test::TestServer;
 use desirable::{Request, Response, Router};
 use rspay_core::crypto::{HashAlgorithm, RsaSigner, RsaVerifier};
 use rspay_wechat::{
-  AbnormalRefundRequest, BillQuery, ScoreOrderPartnerCompleteRequest, ScoreOrderPartnerCreateRequest,
-  ScorePostPayment, WechatClient, WechatConfig, WithdrawErrBillQuery,
+  AbnormalRefundRequest, BillQuery, QueryOrderResponse, RefundOrderResponse,
+  ScoreOrderPartnerCompleteRequest, ScoreOrderPartnerCreateRequest, ScorePostPayment, WechatClient,
+  WechatConfig, WithdrawErrBillQuery,
 };
 
 const MERCHANT_PRIVATE: &str = include_str!("fixtures/merchant_private.pem");
@@ -1529,4 +1530,245 @@ async fn pay_sign_helpers_match_reference() {
   assert!(client.pay_sign_of_app("", "prepay_1").is_err());
   assert!(client.pay_sign_of_app(APP_ID, "").is_err());
   assert!(client.pay_sign_of_applet("", "prepay_1").is_err());
+}
+
+#[tokio::test]
+async fn typed_direct_transactions_and_refunds() {
+  let order_json = r#"{"appid":"wx1234567890abcdef","mchid":"1900000001","out_trade_no":"ORDER_T1","transaction_id":"4200000101","trade_type":"NATIVE","trade_state":"SUCCESS","trade_state_desc":"支付成功","bank_type":"OTHERS","attach":"a","success_time":"2024-01-01T12:00:00+08:00","payer":{"openid":"o1"},"amount":{"total":123,"payer_total":100,"currency":"CNY"},"promotion_detail":[{"coupon_id":"C1"}]}"#;
+  let refund_json = r#"{"refund_id":"5000000001","out_refund_no":"REFUND_T1","transaction_id":"4200000101","out_trade_no":"ORDER_T1","channel":"ORIGINAL","user_received_account":"支付用户零钱","success_time":"2024-01-02T12:00:00+08:00","create_time":"2024-01-02T11:59:00+08:00","status":"SUCCESS","funds_account":"AVAILABLE","amount":{"total":123,"refund":23,"from":[{"account":"AVAILABLE","amount":23}],"payer_total":100,"payer_refund":20,"settlement_refund":20,"settlement_total":100,"discount_refund":3,"currency":"CNY","refund_fee":1},"promotion_detail":[{"promotion_id":"P1","scope":"GLOBAL","type":"COUPON","amount":3,"refund_amount":3,"goods_detail":[{"merchant_goods_id":"G1","wechatpay_goods_id":"WG1","goods_name":"goods","unit_price":123,"refund_amount":3,"refund_quantity":1}]}]}"#;
+  let (state, captured) = setup(vec![
+    (200, r#"{"code_url":"weixin://wxpay/bizpayurl?pr=t1"}"#),
+    (200, r#"{"prepay_id":"wx_prepay_t1"}"#),
+    (200, r#"{"prepay_id":"wx_prepay_t2"}"#),
+    (200, r#"{"h5_url":"https://wx.tenpay.com/t1"}"#),
+    (200, order_json),
+    (200, order_json),
+    (204, ""),
+    (200, refund_json),
+    (200, refund_json),
+  ]);
+  let base = spawn_mock(state).await;
+  let client = client_for(&base);
+
+  // Native / JSAPI / App / H5 prepay fill appid + mchid defaults.
+  let native = client
+    .native_prepay(serde_json::json!({
+      "out_trade_no": "ORDER_T1",
+      "description": "测试",
+      "notify_url": "https://example.com/notify",
+      "amount": {"total": 123, "currency": "CNY"}
+    }))
+    .await
+    .unwrap();
+  assert_eq!(native.code_url, "weixin://wxpay/bizpayurl?pr=t1");
+
+  let jsapi = client
+    .jsapi_prepay(serde_json::json!({
+      "out_trade_no": "ORDER_T1",
+      "description": "测试",
+      "notify_url": "https://example.com/notify",
+      "amount": {"total": 123, "currency": "CNY"},
+      "payer": {"openid": "o1"}
+    }))
+    .await
+    .unwrap();
+  assert_eq!(jsapi.prepay_id, "wx_prepay_t1");
+
+  let app = client
+    .app_prepay(serde_json::json!({
+      "out_trade_no": "ORDER_T1",
+      "description": "测试",
+      "notify_url": "https://example.com/notify",
+      "amount": {"total": 123, "currency": "CNY"}
+    }))
+    .await
+    .unwrap();
+  assert_eq!(app.prepay_id, "wx_prepay_t2");
+
+  let h5 = client
+    .h5_prepay(serde_json::json!({
+      "out_trade_no": "ORDER_T1",
+      "description": "测试",
+      "notify_url": "https://example.com/notify",
+      "amount": {"total": 123, "currency": "CNY"},
+      "scene_info": {"payer_client_ip": "127.0.0.1", "h5_info": {"type": "Wap"}}
+    }))
+    .await
+    .unwrap();
+  assert_eq!(h5.h5_url, "https://wx.tenpay.com/t1");
+
+  // Typed order queries.
+  let by_tx: QueryOrderResponse = client.query_order_by_transaction_id("4200000101").await.unwrap();
+  assert_eq!(by_tx.out_trade_no, "ORDER_T1");
+  assert_eq!(by_tx.transaction_id, "4200000101");
+  assert_eq!(by_tx.trade_state, "SUCCESS");
+  assert_eq!(by_tx.payer.as_ref().unwrap().openid, "o1");
+  assert_eq!(by_tx.amount.as_ref().unwrap().total, 123);
+  assert_eq!(by_tx.promotion_detail[0]["coupon_id"], "C1");
+
+  let by_no = client.query_order_by_out_trade_no("ORDER_T1").await.unwrap();
+  assert_eq!(by_no.out_trade_no, "ORDER_T1");
+  assert_eq!(by_no.bank_type.as_deref(), Some("OTHERS"));
+
+  client.close_order("ORDER_T1").await.unwrap();
+
+  // Typed refund apply + query.
+  let refund = client
+    .refund_order(serde_json::json!({
+      "out_trade_no": "ORDER_T1",
+      "out_refund_no": "REFUND_T1",
+      "reason": "退款",
+      "amount": {"refund": 23, "total": 123, "currency": "CNY"}
+    }))
+    .await
+    .unwrap();
+  assert_eq!(refund.refund_id, "5000000001");
+  assert_eq!(refund.out_refund_no, "REFUND_T1");
+  assert_eq!(refund.status, "SUCCESS");
+  let amount = refund.amount.as_ref().unwrap();
+  assert_eq!(amount.total, 123);
+  assert_eq!(amount.refund, 23);
+  assert_eq!(amount.from[0].account, "AVAILABLE");
+  assert_eq!(amount.from[0].amount, 23);
+  assert_eq!(amount.refund_fee, 1);
+  assert_eq!(refund.promotion_detail[0].promotion_id, "P1");
+  assert_eq!(refund.promotion_detail[0].promotion_type, "COUPON");
+  assert_eq!(refund.promotion_detail[0].refund_amount, 3);
+  assert_eq!(refund.promotion_detail[0].goods_detail[0].merchant_goods_id, "G1");
+  assert_eq!(
+    refund.promotion_detail[0].goods_detail[0]
+      .wechatpay_goods_id
+      .as_deref(),
+    Some("WG1")
+  );
+
+  let queried: RefundOrderResponse = client.refund_query("REFUND_T1").await.unwrap();
+  assert_eq!(queried.status, "SUCCESS");
+  assert_eq!(queried.amount.as_ref().unwrap().payer_refund, 20);
+
+  // Validation.
+  assert!(
+    client
+      .native_prepay(serde_json::json!({"description": "x"}))
+      .await
+      .is_err()
+  );
+  assert!(
+    client
+      .native_prepay(serde_json::json!("not-an-object"))
+      .await
+      .is_err()
+  );
+  assert!(
+    client
+      .jsapi_prepay(serde_json::json!({"out_trade_no": "1", "description": "x", "amount": {"total": 1}}))
+      .await
+      .is_err()
+  );
+  assert!(
+    client
+      .h5_prepay(serde_json::json!({"out_trade_no": "1", "description": "x", "amount": {"total": 1}}))
+      .await
+      .is_err()
+  );
+  assert!(client.query_order_by_transaction_id("").await.is_err());
+  assert!(client.query_order_by_out_trade_no("").await.is_err());
+  assert!(client.close_order("").await.is_err());
+  assert!(
+    client
+      .refund_order(serde_json::json!({"out_refund_no": "R1", "amount": {"refund": 1}}))
+      .await
+      .is_err()
+  );
+  assert!(
+    client
+      .refund_order(serde_json::json!({"out_trade_no": "O1", "amount": {"refund": 1}}))
+      .await
+      .is_err()
+  );
+  assert!(
+    client
+      .refund_order(serde_json::json!({"out_trade_no": "O1", "out_refund_no": "R1"}))
+      .await
+      .is_err()
+  );
+  assert!(
+    client
+      .refund_order(
+        serde_json::json!({"transaction_id": "T1", "out_refund_no": "R1", "amount": {"refund": 1}})
+      )
+      .await
+      .is_ok()
+  );
+  assert!(client.refund_query("").await.is_err());
+
+  {
+    let captured = captured.lock().unwrap();
+    assert_eq!(captured[0].path, "/v3/pay/transactions/native");
+    let body: serde_json::Value = serde_json::from_str(&captured[0].body).unwrap();
+    assert_eq!(body["appid"], APP_ID);
+    assert_eq!(body["mchid"], MCH_ID);
+    assert_eq!(captured[1].path, "/v3/pay/transactions/jsapi");
+    assert_eq!(captured[2].path, "/v3/pay/transactions/app");
+    assert_eq!(captured[3].path, "/v3/pay/transactions/h5");
+    assert_eq!(
+      captured[4].path,
+      "/v3/pay/transactions/id/4200000101?mchid=1900000001"
+    );
+    assert_eq!(
+      captured[5].path,
+      "/v3/pay/transactions/out-trade-no/ORDER_T1?mchid=1900000001"
+    );
+    assert_eq!(
+      captured[6].path,
+      "/v3/pay/transactions/out-trade-no/ORDER_T1/close"
+    );
+    let close_body: serde_json::Value = serde_json::from_str(&captured[6].body).unwrap();
+    assert_eq!(close_body["mchid"], MCH_ID);
+    assert_eq!(captured[7].method, "POST");
+    assert_eq!(captured[7].path, "/v3/refund/domestic/refunds");
+    let refund_body: serde_json::Value = serde_json::from_str(&captured[7].body).unwrap();
+    assert_eq!(refund_body["out_refund_no"], "REFUND_T1");
+    assert_eq!(refund_body["amount"]["refund"], 23);
+    assert_eq!(captured[8].method, "GET");
+    assert_eq!(captured[8].path, "/v3/refund/domestic/refunds/REFUND_T1");
+  }
+}
+
+#[tokio::test]
+async fn score_pay_sign_aliases_and_standalone_crypto() {
+  let client = client_for("http://127.0.0.1:1");
+  let params = client.pay_sign_of_app_score("prepay_id=wx_app").unwrap();
+  assert_eq!(params.mch_id, MCH_ID);
+  assert_eq!(params.package, "prepay_id=wx_app");
+  assert_eq!(params.sign_type, "HMAC-SHA256");
+  assert_eq!(params.sign.len(), 64);
+  assert_eq!(
+    client.pay_sign_of_jsapi_score("prepay_id=wx_app").unwrap().mch_id,
+    MCH_ID
+  );
+  assert_eq!(
+    client
+      .pay_sign_of_applet_score("prepay_id=wx_app")
+      .unwrap()
+      .mch_id,
+    MCH_ID
+  );
+  assert!(client.pay_sign_of_app_score("").is_err());
+
+  // Explicit mch_id override.
+  let custom = client
+    .score_pay_params_for("1900000002", "prepay_id=wx_x")
+    .unwrap();
+  assert_eq!(custom.mch_id, "1900000002");
+  assert_eq!(custom.package, "prepay_id=wx_x");
+  let defaulted = client.score_pay_params_for("", "prepay_id=wx_y").unwrap();
+  assert_eq!(defaulted.mch_id, MCH_ID);
+
+  // Standalone RSA-OAEP encrypt/decrypt helpers (gopay V3EncryptText / V3DecryptText).
+  let ciphertext = rspay_wechat::encrypt_text(PLATFORM_PUBLIC, "张三").unwrap();
+  let plaintext = rspay_wechat::decrypt_text(PLATFORM_PRIVATE, &ciphertext).unwrap();
+  assert_eq!(plaintext, "张三");
+  assert!(rspay_wechat::encrypt_text("not-a-key", "x").is_err());
+  assert!(rspay_wechat::decrypt_text(PLATFORM_PRIVATE, "not-base64!").is_err());
 }
