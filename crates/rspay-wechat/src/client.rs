@@ -5,8 +5,8 @@ use chrono::Utc;
 use rand::Rng;
 use rspay_core::{
   Amount, BillChannel, BillRequest, BillResponse, BillType, ChannelError, ClosePaymentRequest,
-  CreatePaymentRequest, CreatePaymentResponse, Error, HttpClient, HttpRequest, NotifyEvent, NotifyRequest,
-  PaymentChannel, PaymentPayload, PaymentQueryResponse, PaymentScene, QueryPaymentRequest,
+  CreatePaymentRequest, CreatePaymentResponse, Error, HttpClient, HttpRequest, NotifyAck, NotifyEvent,
+  NotifyRequest, PaymentChannel, PaymentPayload, PaymentQueryResponse, PaymentScene, QueryPaymentRequest,
   QueryRefundRequest, QuerySettleRequest, QueryTransferRequest, RefundQueryResponse, RefundRequest,
   RefundResponse, RefundState, Result, SettleQueryResponse, SettleRequest, SettleResponse, SettleState,
   SettlementChannel, TradeState, TransferPayee, TransferQueryResponse, TransferRequest, TransferResponse,
@@ -1218,6 +1218,16 @@ impl PaymentChannel for WechatClient {
 
   fn verify_notify(&self, request: &NotifyRequest) -> Result<NotifyEvent> {
     WechatClient::verify_notify(self, request)
+  }
+
+  fn notify_ack(&self) -> NotifyAck {
+    NotifyAck::wechat_v3(true, "成功")
+  }
+
+  fn notify_failure_ack(&self, reason: &str) -> NotifyAck {
+    let mut ack = NotifyAck::wechat_v3(false, reason);
+    ack.status = 500;
+    ack
   }
 }
 

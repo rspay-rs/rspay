@@ -12,6 +12,7 @@ members = [
   "crates/rspay-allinpay",
   "crates/rspay-saobei",
   "crates/rspay-cmbpay",
+  "crates/rspay-notify",
 ]
 resolver = "3"
 
@@ -84,6 +85,7 @@ rspay-lakala = { version = "0.1.0", path = "crates/rspay-lakala" }
 rspay-allinpay = { version = "0.1.0", path = "crates/rspay-allinpay" }
 rspay-saobei = { version = "0.1.0", path = "crates/rspay-saobei" }
 rspay-cmbpay = { version = "0.1.0", path = "crates/rspay-cmbpay" }
+rspay-notify = { version = "0.1.0", path = "crates/rspay-notify" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

@@ -361,6 +361,115 @@ pub struct NotifyEvent {
   pub raw: serde_json::Value,
 }
 
+/// The HTTP acknowledgement a channel expects after a notification has been
+/// processed.
+///
+/// Payment providers retry notifications until the merchant replies with the
+/// channel-specific success body (e.g. Alipay `success`, WeChat XML
+/// `<xml><return_code><![CDATA[SUCCESS]]></return_code>...`). Construct the
+/// acknowledgement from a channel's
+/// [`crate::PaymentChannel::notify_ack`] implementation using the helpers on
+/// this type.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NotifyAck {
+  /// HTTP status code to return (usually `200`).
+  pub status: u16,
+  /// `Content-Type` header value.
+  pub content_type: String,
+  /// Response body bytes.
+  pub body: Vec<u8>,
+}
+
+impl NotifyAck {
+  /// A plain-text acknowledgement (`text/plain; charset=utf-8`).
+  pub fn text(status: u16, body: impl Into<String>) -> Self {
+    Self {
+      status,
+      content_type: "text/plain; charset=utf-8".to_string(),
+      body: body.into().into_bytes(),
+    }
+  }
+
+  /// A JSON acknowledgement (`application/json`).
+  pub fn json(status: u16, body: impl Into<Vec<u8>>) -> Self {
+    Self {
+      status,
+      content_type: "application/json".to_string(),
+      body: body.into(),
+    }
+  }
+
+  /// An XML acknowledgement (`text/xml; charset=utf-8`).
+  pub fn xml(status: u16, body: impl Into<String>) -> Self {
+    Self {
+      status,
+      content_type: "text/xml; charset=utf-8".to_string(),
+      body: body.into().into_bytes(),
+    }
+  }
+
+  /// Alipay's expected acknowledgement: the literal `success` string.
+  pub fn alipay_success() -> Self {
+    Self::text(200, "success")
+  }
+
+  /// Alipay's failure acknowledgement.
+  pub fn alipay_failure() -> Self {
+    Self::text(200, "failure")
+  }
+
+  /// WeChat Pay v2/v3 XML acknowledgement with `return_code` / `return_msg`.
+  pub fn wechat_xml(success: bool, message: &str) -> Self {
+    let code = if success { "SUCCESS" } else { "FAIL" };
+    let body = format!(
+      "<xml><return_code><![CDATA[{code}]]></return_code><return_msg><![CDATA[{message}]]></return_msg></xml>"
+    );
+    Self::xml(200, body)
+  }
+
+  /// WeChat Pay v3 JSON acknowledgement (`{"code":"SUCCESS","message":"成功"}`).
+  pub fn wechat_v3(success: bool, message: &str) -> Self {
+    let code = if success { "SUCCESS" } else { "FAIL" };
+    let body = serde_json::json!({ "code": code, "message": message }).to_string();
+    Self::json(200, body)
+  }
+
+  /// QQ Pay XML acknowledgement.
+  pub fn qq_xml(success: bool, message: &str) -> Self {
+    let code = if success { "SUCCESS" } else { "FAIL" };
+    let body = if message.is_empty() {
+      format!("<xml><return_code><![CDATA[{code}]]></return_code></xml>")
+    } else {
+      format!(
+        "<xml><return_code><![CDATA[{code}]]></return_code><return_msg><![CDATA[{message}]]></return_msg></xml>"
+      )
+    };
+    Self::xml(200, body)
+  }
+
+  /// Douyin Pay JSON acknowledgement (`{"code":"SUCCESS","message":"成功"}`).
+  pub fn douyin_json(success: bool, message: &str) -> Self {
+    let code = if success { "SUCCESS" } else { "FAIL" };
+    let body = serde_json::json!({ "code": code, "message": message }).to_string();
+    Self::json(200, body)
+  }
+
+  /// Returns true when the status is 2xx.
+  pub fn is_success(&self) -> bool {
+    (200..300).contains(&self.status)
+  }
+}
+
+impl Default for NotifyAck {
+  fn default() -> Self {
+    Self {
+      status: 200,
+      content_type: "text/plain; charset=utf-8".to_string(),
+      body: Vec::new(),
+    }
+  }
+}
+
 // ============================================================================
 // Unified settlement (profit sharing / 分账) types
 // ============================================================================

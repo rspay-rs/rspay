@@ -5,8 +5,8 @@ use std::collections::BTreeMap;
 use async_trait::async_trait;
 use rspay_core::{
   Amount, BillChannel, BillRequest, BillResponse, BillType, ChannelError, ClosePaymentRequest,
-  CreatePaymentRequest, CreatePaymentResponse, Error, HttpClient, HttpRequest, NotifyEvent, NotifyRequest,
-  PaymentChannel, PaymentPayload, PaymentQueryResponse, PaymentScene, QueryPaymentRequest,
+  CreatePaymentRequest, CreatePaymentResponse, Error, HttpClient, HttpRequest, NotifyAck, NotifyEvent,
+  NotifyRequest, PaymentChannel, PaymentPayload, PaymentQueryResponse, PaymentScene, QueryPaymentRequest,
   QueryRefundRequest, RefundQueryResponse, RefundRequest, RefundResponse, RefundState, Result, TradeState,
 };
 use serde::de::DeserializeOwned;
@@ -698,6 +698,14 @@ impl PaymentChannel for QqClient {
 
   fn verify_notify(&self, request: &NotifyRequest) -> Result<NotifyEvent> {
     QqClient::verify_notify(self, request)
+  }
+
+  fn notify_ack(&self) -> NotifyAck {
+    NotifyAck::qq_xml(true, "")
+  }
+
+  fn notify_failure_ack(&self, reason: &str) -> NotifyAck {
+    NotifyAck::qq_xml(false, reason)
   }
 }
 

@@ -6,7 +6,7 @@ use async_trait::async_trait;
 use chrono::{FixedOffset, Utc};
 use rspay_core::{
   Amount, ChannelError, ClosePaymentRequest, CreatePaymentRequest, CreatePaymentResponse, Error, HttpClient,
-  HttpRequest, NotifyEvent, NotifyRequest, PaymentChannel, PaymentPayload, PaymentQueryResponse,
+  HttpRequest, NotifyAck, NotifyEvent, NotifyRequest, PaymentChannel, PaymentPayload, PaymentQueryResponse,
   PaymentScene, QueryPaymentRequest, QueryRefundRequest, RefundQueryResponse, RefundRequest, RefundResponse,
   RefundState, Result, TradeState,
 };
@@ -418,6 +418,15 @@ impl PaymentChannel for SaobeiClient {
 
   fn verify_notify(&self, request: &NotifyRequest) -> Result<NotifyEvent> {
     SaobeiClient::verify_notify(self, request)
+  }
+
+  fn notify_ack(&self) -> NotifyAck {
+    NotifyAck::text(200, "success")
+  }
+
+  fn notify_failure_ack(&self, reason: &str) -> NotifyAck {
+    let _ = reason;
+    NotifyAck::text(200, "fail")
   }
 }
 

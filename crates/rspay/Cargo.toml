@@ -1,6 +1,6 @@
 [package]
 name = "rspay"
-description = "A Rust payment SDK comparable to go-pay/gopay — Alipay, WeChat Pay v3 and a unified channel abstraction"
+description = "A Rust payment SDK comparable to go-pay/gopay — Alipay, WeChat Pay v3/v2, Douyin, QQ, Apple, PayPal, Lakala, Allinpay, Saobei, CMB and unified notification dispatch"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -24,9 +24,10 @@ rspay-lakala = { workspace = true, optional = true }
 rspay-allinpay = { workspace = true, optional = true }
 rspay-saobei = { workspace = true, optional = true }
 rspay-cmbpay = { workspace = true, optional = true }
+rspay-notify = { workspace = true, optional = true }
 
 [features]
-default = ["alipay", "wechat", "douyin", "qq", "apple", "paypal", "lakala", "allinpay", "saobei", "cmbpay"]
+default = ["alipay", "wechat", "douyin", "qq", "apple", "paypal", "lakala", "allinpay", "saobei", "cmbpay", "notify"]
 alipay = ["dep:rspay-alipay"]
 wechat = ["dep:rspay-wechat"]
 douyin = ["dep:rspay-douyin"]
@@ -37,6 +38,7 @@ lakala = ["dep:rspay-lakala"]
 allinpay = ["dep:rspay-allinpay"]
 saobei = ["dep:rspay-saobei"]
 cmbpay = ["dep:rspay-cmbpay"]
+notify = ["dep:rspay-notify"]
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

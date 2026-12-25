@@ -36,9 +36,9 @@ pub use money::Amount;
 pub use traits::{BillChannel, PaymentChannel, SettlementChannel};
 pub use types::{
   BillRequest, BillResponse, BillType, ClosePaymentRequest, CreatePaymentRequest, CreatePaymentResponse,
-  NotifyEvent, NotifyRequest, PaymentPayload, PaymentQueryResponse, PaymentScene, QueryPaymentRequest,
-  QueryRefundRequest, QuerySettleRequest, QueryTransferRequest, RefundQueryResponse, RefundRequest,
-  RefundResponse, RefundState, SettleQueryResponse, SettleReceiver, SettleRequest, SettleResponse,
-  SettleState, TradeState, TransferPayee, TransferQueryResponse, TransferRequest, TransferResponse,
-  TransferState,
+  NotifyAck, NotifyEvent, NotifyRequest, PaymentPayload, PaymentQueryResponse, PaymentScene,
+  QueryPaymentRequest, QueryRefundRequest, QuerySettleRequest, QueryTransferRequest, RefundQueryResponse,
+  RefundRequest, RefundResponse, RefundState, SettleQueryResponse, SettleReceiver, SettleRequest,
+  SettleResponse, SettleState, TradeState, TransferPayee, TransferQueryResponse, TransferRequest,
+  TransferResponse, TransferState,
 };

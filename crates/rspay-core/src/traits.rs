@@ -4,10 +4,11 @@ use async_trait::async_trait;
 
 use crate::error::Result;
 use crate::types::{
-  BillRequest, BillResponse, ClosePaymentRequest, CreatePaymentRequest, CreatePaymentResponse, NotifyEvent,
-  NotifyRequest, PaymentQueryResponse, QueryPaymentRequest, QueryRefundRequest, QuerySettleRequest,
-  QueryTransferRequest, RefundQueryResponse, RefundRequest, RefundResponse, SettleQueryResponse,
-  SettleRequest, SettleResponse, TransferQueryResponse, TransferRequest, TransferResponse,
+  BillRequest, BillResponse, ClosePaymentRequest, CreatePaymentRequest, CreatePaymentResponse, NotifyAck,
+  NotifyEvent, NotifyRequest, PaymentQueryResponse, QueryPaymentRequest, QueryRefundRequest,
+  QuerySettleRequest, QueryTransferRequest, RefundQueryResponse, RefundRequest, RefundResponse,
+  SettleQueryResponse, SettleRequest, SettleResponse, TransferQueryResponse, TransferRequest,
+  TransferResponse,
 };
 
 /// A payment channel implementing the common payment lifecycle.
@@ -46,6 +47,23 @@ pub trait PaymentChannel: Send + Sync {
   /// The default implementation delegates to [`Self::verify_notify`].
   async fn verify_notify_async(&self, request: &NotifyRequest) -> Result<NotifyEvent> {
     self.verify_notify(request)
+  }
+
+  /// The HTTP response the channel expects after a notification has been
+  /// processed successfully.
+  ///
+  /// The default returns an empty `200 OK`; channels with a mandatory
+  /// acknowledgement body (Alipay `success`, WeChat XML, CMB signed JSON, ...)
+  /// override this.
+  fn notify_ack(&self) -> NotifyAck {
+    NotifyAck::default()
+  }
+
+  /// The HTTP response to return when notification verification or processing
+  /// fails. Providers usually retry until the success acknowledgement arrives.
+  fn notify_failure_ack(&self, reason: &str) -> NotifyAck {
+    let _ = reason;
+    NotifyAck::text(400, "failure")
   }
 }
 

@@ -1,0 +1,39 @@
+[package]
+name = "rspay-notify"
+description = "Unified asynchronous payment notification HTTP dispatch for rspay — channel-agnostic router and Axum integration"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+documentation.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[features]
+default = []
+axum = ["dep:axum"]
+
+[dependencies]
+rspay-core.workspace = true
+async-trait.workspace = true
+tracing.workspace = true
+serde_json.workspace = true
+axum = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+axum.workspace = true
+reqwest.workspace = true
+form_urlencoded.workspace = true
+rspay-alipay = { workspace = true }
+rspay-wechat = { workspace = true }
+
+[[test]]
+name = "notify_dispatch"
+required-features = ["axum"]
+
+[lints]
+workspace = true

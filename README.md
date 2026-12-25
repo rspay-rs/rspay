@@ -103,16 +103,23 @@ aggregation of Chinese payment channels.
   - `PaymentChannel` trait implemented by every channel
   - Optional capability traits: `SettlementChannel` (分账 + 转账) and `BillChannel` (对账单)
   - Shared types: `Amount` (integer cents, exact decimal parsing), `PaymentScene`,
-    `TradeState`, `RefundState`, `NotifyEvent`, `Error`, `SettleRequest`, `TransferRequest`,
+    `TradeState`, `RefundState`, `NotifyEvent`, `NotifyAck`, `Error`, `SettleRequest`, `TransferRequest`,
     `BillRequest`
+  - Per-channel `notify_ack()` / `notify_failure_ack()` (Alipay `success`, WeChat XML/JSON,
+    Douyin JSON, CMB signed JSON, QQ XML, ...)
   - Bill helpers: `decode_bill` (GZIP decompress + SHA1/SHA256/MD5 hash verification)
+- **Notification HTTP dispatch (`rspay-notify`)**
+  - `NotifyRouter`: register channels by name with an async `NotifyEvent` handler
+  - Verification, handler error handling and channel acknowledgement in one call
+  - `handle_any` fallback for providers sharing a single callback URL
+  - Optional Axum integration (`notify_router("/notify", router)`, `notify_handler`)
 - **No C toolchain needed** — uses pure-Rust `rsa`, `aes-gcm`, `x509-parser` and rustls
 
 ## Workspace layout
 
 | Crate | Description |
 |-------|-------------|
-| [`rspay`](crates/rspay) | Umbrella crate with feature flags `alipay`, `wechat`, `douyin`, `qq`, `apple`, `paypal`, `lakala`, `allinpay`, `saobei`, `cmbpay` |
+| [`rspay`](crates/rspay) | Umbrella crate with feature flags `alipay`, `wechat`, `douyin`, `qq`, `apple`, `paypal`, `lakala`, `allinpay`, `saobei`, `cmbpay`, `notify` |
 | [`rspay-core`](crates/rspay-core) | Shared types, cryptography, HTTP client, `PaymentChannel` trait |
 | [`rspay-alipay`](crates/rspay-alipay) | Alipay openapi v2 & OpenAPI v3 channel |
 | [`rspay-wechat`](crates/rspay-wechat) | WeChat Pay v3 & v2 (XML) channel |
@@ -124,12 +131,13 @@ aggregation of Chinese payment channels.
 | [`rspay-allinpay`](crates/rspay-allinpay) | Allinpay (通联支付) channel |
 | [`rspay-saobei`](crates/rspay-saobei) | Saobei (扫呗) channel |
 | [`rspay-cmbpay`](crates/rspay-cmbpay) | CMB (招商银行) aggregated payment channel |
+| [`rspay-notify`](crates/rspay-notify) | Unified notification dispatch (`NotifyRouter`, optional Axum integration) |
 
 ## Installation
 
 ```toml
 [dependencies]
-rspay = { version = "0.1", features = ["alipay", "wechat", "douyin", "qq", "apple", "paypal", "lakala", "allinpay", "saobei", "cmbpay"] }
+rspay = { version = "0.1", features = ["alipay", "wechat", "douyin", "qq", "apple", "paypal", "lakala", "allinpay", "saobei", "cmbpay", "notify"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -156,6 +164,8 @@ rspay-allinpay = "0.1"
 rspay-saobei = "0.1"
 # or
 rspay-cmbpay = "0.1"
+# or
+rspay-notify = "0.1"
 ```
 
 ## Quick start
@@ -451,6 +461,41 @@ async fn bill(channel: &dyn BillChannel) -> rspay::Result<()> {
   Ok(())
 }
 ```
+
+### Notification HTTP service (Axum)
+
+`rspay-notify` verifies incoming notifications, invokes your handler and replies with the
+channel's expected acknowledgement (Alipay `success`, WeChat XML, CMB signed JSON, ...).
+
+```rust
+use std::sync::Arc;
+
+use axum::Router;
+use axum::routing::post;
+use rspay::notify::NotifyRouter;
+use rspay::notify::axum_handler::{notify_handler, notify_router};
+use rspay::{NotifyEvent, PaymentChannel};
+
+async fn build(alipay: Arc<dyn PaymentChannel>, wechat: Arc<dyn PaymentChannel>) -> Router {
+  let mut notify = NotifyRouter::new();
+  notify.register("alipay", alipay, |event: NotifyEvent| async move {
+    println!("alipay paid: {} {}", event.out_trade_no, event.state as u8);
+    Ok(())
+  });
+  notify.register("wechat", wechat, |_event: NotifyEvent| async { Ok(()) });
+  let notify = Arc::new(notify);
+
+  Router::new()
+    // POST /notify/alipay, POST /notify/wechat
+    .merge(notify_router("/notify", notify.clone()))
+    // or a dedicated route
+    .route("/alipay/notify", post(notify_handler("alipay", notify)))
+}
+```
+
+`router.handle(name, &request).await` never returns an error: verification failures and
+handler errors are converted to the channel's failure acknowledgement so the provider retries.
+Use `router.dispatch(name, &request).await` when you need the `Error` itself.
 
 ## Error handling
 

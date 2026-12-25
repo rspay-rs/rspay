@@ -6,7 +6,7 @@ use async_trait::async_trait;
 use chrono::Utc;
 use rspay_core::{
   Amount, ChannelError, ClosePaymentRequest, CreatePaymentRequest, CreatePaymentResponse, Error, HttpClient,
-  HttpRequest, NotifyEvent, NotifyRequest, PaymentChannel, PaymentPayload, PaymentQueryResponse,
+  HttpRequest, NotifyAck, NotifyEvent, NotifyRequest, PaymentChannel, PaymentPayload, PaymentQueryResponse,
   PaymentScene, QueryPaymentRequest, QueryRefundRequest, RefundQueryResponse, RefundRequest, RefundResponse,
   RefundState, Result, TradeState,
 };
@@ -1055,6 +1055,15 @@ impl PaymentChannel for PaypalClient {
       notify_id: Some(event.id.clone()).filter(|id| !id.is_empty()),
       raw: serde_json::to_value(&event)?,
     })
+  }
+
+  fn notify_ack(&self) -> NotifyAck {
+    NotifyAck::text(200, "OK")
+  }
+
+  fn notify_failure_ack(&self, reason: &str) -> NotifyAck {
+    let _ = reason;
+    NotifyAck::text(400, "FAIL")
   }
 }
 

@@ -6,7 +6,7 @@ use async_trait::async_trait;
 use chrono::Utc;
 use rspay_core::{
   Amount, ChannelError, ClosePaymentRequest, CreatePaymentRequest, CreatePaymentResponse, Error, HttpClient,
-  HttpRequest, NotifyEvent, NotifyRequest, PaymentChannel, PaymentPayload, PaymentQueryResponse,
+  HttpRequest, NotifyAck, NotifyEvent, NotifyRequest, PaymentChannel, PaymentPayload, PaymentQueryResponse,
   PaymentScene, QueryPaymentRequest, QueryRefundRequest, RefundQueryResponse, RefundRequest, RefundResponse,
   RefundState, Result, TradeState,
 };
@@ -593,6 +593,20 @@ impl PaymentChannel for CmbpayClient {
 
   fn verify_notify(&self, request: &NotifyRequest) -> Result<NotifyEvent> {
     CmbpayClient::verify_notify(self, request)
+  }
+
+  fn notify_ack(&self) -> NotifyAck {
+    match self.notify_success_body() {
+      Ok(body) => NotifyAck::json(200, body),
+      Err(_) => NotifyAck::json(500, "{}"),
+    }
+  }
+
+  fn notify_failure_ack(&self, reason: &str) -> NotifyAck {
+    match self.notify_fail_body(reason) {
+      Ok(body) => NotifyAck::json(200, body),
+      Err(_) => NotifyAck::json(500, "{}"),
+    }
   }
 }
 

@@ -7,11 +7,12 @@ use chrono::Utc;
 use rand::Rng;
 use rspay_core::{
   Amount, BillChannel, BillRequest, BillResponse, BillType, ClosePaymentRequest, CreatePaymentRequest,
-  CreatePaymentResponse, Error, HttpClient, HttpRequest, NotifyEvent, NotifyRequest, PaymentChannel,
-  PaymentPayload, PaymentQueryResponse, PaymentScene, QueryPaymentRequest, QueryRefundRequest,
-  QuerySettleRequest, QueryTransferRequest, RefundQueryResponse, RefundRequest, RefundResponse, RefundState,
-  Result, SettleQueryResponse, SettleRequest, SettleResponse, SettleState, SettlementChannel, TradeState,
-  TransferPayee, TransferQueryResponse, TransferRequest, TransferResponse, TransferState,
+  CreatePaymentResponse, Error, HttpClient, HttpRequest, NotifyAck, NotifyEvent, NotifyRequest,
+  PaymentChannel, PaymentPayload, PaymentQueryResponse, PaymentScene, QueryPaymentRequest,
+  QueryRefundRequest, QuerySettleRequest, QueryTransferRequest, RefundQueryResponse, RefundRequest,
+  RefundResponse, RefundState, Result, SettleQueryResponse, SettleRequest, SettleResponse, SettleState,
+  SettlementChannel, TradeState, TransferPayee, TransferQueryResponse, TransferRequest, TransferResponse,
+  TransferState,
 };
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
@@ -857,6 +858,15 @@ impl PaymentChannel for AlipayV3Client {
 
   fn verify_notify(&self, request: &NotifyRequest) -> Result<NotifyEvent> {
     AlipayV3Client::verify_notify(self, request)
+  }
+
+  fn notify_ack(&self) -> NotifyAck {
+    NotifyAck::alipay_success()
+  }
+
+  fn notify_failure_ack(&self, reason: &str) -> NotifyAck {
+    let _ = reason;
+    NotifyAck::alipay_failure()
   }
 }
 
