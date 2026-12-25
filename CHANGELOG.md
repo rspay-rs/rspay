@@ -43,6 +43,8 @@ adheres to [Semantic Versioning](https://semver.org/).
 - **CMB (`rspay-cmbpay`)**
   - `PubResp::is_comm_fail` / `PubResp::is_system_error` and free function
     `is_system_error(&Error)` to detect `SYSTERM_ERROR` (result unknown, query the order)
+  - `CmbpayClient::parse_notify_data` returning typed `NotifyData` with `raw` fields
+    populated (gopay `ParseNotify` parity)
 
 - **PayPal (`rspay-paypal`)**
   - Catalog Products v1: `create_product`, `list_products`, `product_detail`, `update_product`

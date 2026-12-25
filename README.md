@@ -174,7 +174,7 @@ aggregation of Chinese payment channels.
     UnionPay cloud pay, e-CNY unified order / payment / sub-wallet, WeChat PAP query,
     OpenID query, statement download URL, encrypted (`*_encrypted`) variants
   - Bill record (对账文件) with dedicated host config and signing protocol, `BillChannel`
-  - Notification verification, parsing and signed acknowledgement
+  - Notification verification, typed parsing (`parse_notify_data`) and signed acknowledgement
   - Error inspection helpers: `PubResp::is_comm_fail` / `PubResp::is_system_error` and
     `is_system_error(&Error)` for `SYSTERM_ERROR` (result unknown → query the order)
 - **JD Pay (京东支付)**

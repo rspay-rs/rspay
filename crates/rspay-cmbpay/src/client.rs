@@ -566,10 +566,23 @@ impl CmbpayClient {
     Ok(params)
   }
 
+  /// Parse and verify a CMB notification into the typed [`NotifyData`]
+  /// (mirrors gopay's `ParseNotify`).
+  ///
+  /// `raw` holds every url-decoded field after expanding the `biz_content`
+  /// envelope, so extension fields not modelled by [`NotifyData`] remain
+  /// accessible.
+  pub fn parse_notify_data(&self, body: &[u8]) -> Result<NotifyData> {
+    let params = self.parse_notify(body)?;
+    let mut notify: NotifyData = serde_json::from_value(serde_json::to_value(&params)?)?;
+    notify.raw = params;
+    Ok(notify)
+  }
+
   /// Verify a notification and translate it into a unified [`NotifyEvent`].
   pub fn verify_notify(&self, request: &NotifyRequest) -> Result<NotifyEvent> {
-    let params = self.parse_notify(&request.body)?;
-    let notify: NotifyData = serde_json::from_value(serde_json::to_value(&params)?)?;
+    let notify = self.parse_notify_data(&request.body)?;
+    let params = notify.raw.clone();
     let state = map_trade_state(&notify.trade_state);
     let total_amount = notify
       .txn_amt

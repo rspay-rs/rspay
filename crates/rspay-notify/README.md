@@ -24,8 +24,8 @@ acknowledgement via `PaymentChannel::notify_ack` / `notify_failure_ack`.
 Any `PaymentChannel` can be registered; the end-to-end tests in
 `tests/notify_channels.rs` exercise these channels through the same router:
 
-| Channel name | Verification | Success acknowledgement |
-|--------------|--------------|------------------------|
+| Registered name | Verification | Success acknowledgement |
+|-----------------|--------------|------------------------|
 | `alipay` | RSA2 form/JSON signature | `text/plain` `success` |
 | `wechat` | API v3 signature + AES-256-GCM resource | JSON `{"code":"SUCCESS"}` |
 | `wechat_v2` | XML MD5/HMAC signature | XML `<return_code>SUCCESS</return_code>` |
@@ -33,6 +33,11 @@ Any `PaymentChannel` can be registered; the end-to-end tests in
 | `cmbpay` | SM2/SM3 signature over JSON body | SM2-signed JSON acknowledgement |
 | `lakala` | SHA-256 query signature | `text/plain` `success` |
 | `qq` | XML MD5/HMAC signature | XML `<return_code>SUCCESS</return_code>` |
+
+`wechat_v2` is the name used in the tests to distinguish the v2 client from the
+v3 client; both `WechatClient::name()` and `WechatV2Client::name()` return
+`"wechat"`, so register whichever clients you need under distinct names of
+your choice.
 
 ## Example
 

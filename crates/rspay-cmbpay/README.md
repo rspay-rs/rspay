@@ -16,7 +16,8 @@ CMB (招商银行) aggregated payment channel for rspay.
   OpenID query, statement download URL
 - Bill record (对账文件) with dedicated host config and signing protocol, plus
   `BillChannel` (`apply_bill` / `download_bill`)
-- Notification verification, parsing and signed acknowledgement
+- Notification verification, typed parsing (`parse_notify_data` / `parse_notify`) and signed acknowledgement
+- Error inspection helpers: `PubResp::is_comm_fail` / `PubResp::is_system_error`, `is_system_error(&Error)`
 
 ## Example
 

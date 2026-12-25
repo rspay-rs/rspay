@@ -782,3 +782,41 @@ async fn system_error_and_comm_fail_helpers() {
   assert!(!ok.is_comm_fail());
   assert!(!ok.is_system_error());
 }
+
+#[tokio::test]
+async fn parse_notify_data_fills_typed_fields_and_raw() {
+  let client = client_for("http://127.0.0.1:1", None);
+  let cmb_signer = load_private_key_hex(CMB_PRIVATE_HEX).unwrap();
+  let mut fields = std::collections::BTreeMap::new();
+  fields.insert("merId".to_string(), MER_ID.to_string());
+  fields.insert("orderId".to_string(), "ORDER_TYPED".to_string());
+  fields.insert("cmbOrderId".to_string(), "CMB_TYPED".to_string());
+  fields.insert("txnAmt".to_string(), "250".to_string());
+  fields.insert("tradeState".to_string(), "S".to_string());
+  fields.insert("payType".to_string(), "WX".to_string());
+  fields.insert("currencyCode".to_string(), "156".to_string());
+  fields.insert("customExtField".to_string(), "ext".to_string());
+  let sign = sign_base64(&cmb_signer, &build_sign_string(&fields)).unwrap();
+  fields.insert("sign".to_string(), sign);
+  let mut serializer = form_urlencoded::Serializer::new(String::new());
+  for (k, v) in &fields {
+    serializer.append_pair(k, v);
+  }
+  let body = serializer.finish();
+
+  let data = client.parse_notify_data(body.as_bytes()).unwrap();
+  assert_eq!(data.mer_id, MER_ID);
+  assert_eq!(data.order_id, "ORDER_TYPED");
+  assert_eq!(data.cmb_order_id, "CMB_TYPED");
+  assert_eq!(data.txn_amt, "250");
+  assert_eq!(data.pay_type, "WX");
+  assert!(data.is_pay_success());
+  assert_eq!(data.raw.get("customExtField").map(String::as_str), Some("ext"));
+
+  // Tampered notification fails signature verification.
+  let tampered = body.replace("txnAmt=250", "txnAmt=1");
+  assert!(matches!(
+    client.parse_notify_data(tampered.as_bytes()),
+    Err(Error::Signature(_))
+  ));
+}
