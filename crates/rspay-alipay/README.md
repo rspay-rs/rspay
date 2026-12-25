@@ -50,6 +50,14 @@ Alipay (支付宝) channel for rspay, covering openapi v2 and OpenAPI v3.
 - v2: 风控与投诉（`alipay.security.risk.complaint.*`、`alipay.security.risk.marketing.*` /
   `industry.*` / `content.sync.detect`）、commerce（`alipay.commerce.*`）、蚂蚁店铺（`ant.merchant.expand.*`）、
   口碑（`koubei.trade.*`）、棋盘密云（`alipay.merchant.qipan.*` / `alipay.marketing.qipan.*`）
+- v2: 第三方应用开发（`alipay.open.app.api.query` / `field.apply` / `scene.query` / `field.query`、
+  `alipay.open.appinfo.modify` / `query`）、会员卡开卡表单 / 消息通知（`alipay.marketing.card.formtemplate.set` /
+  `message.notify`）、门店素材上传（`alipay.offline.material.image.upload`，multipart）
+- v2: 批量转账（`alipay.fund.batch.create` / `close` / `detail.query`）、现金红包支付
+  （`alipay.fund.trans.app.pay` / `page.pay`）、App 预授权冻结（`alipay.fund.auth.order.app.freeze`）、
+  订单咨询（`alipay.trade.advance.consult`）、花芝轻会员结算（`alipay.pcredit.huabei.auth.settle.apply`）、
+  网商银行订单（`mybank.payment.trade.order.create`）、还款账单（`alipay.trade.repaybill.query`）、
+  广告数据查询（`alipay.data.dataservice.ad.data.query`）
 - Synchronous response verification over the exact raw JSON response node
 - Asynchronous notification verification and parsing
 - **OpenAPI v3** (`v3::AlipayV3Client`): `ALIPAY-SHA256withRSA` Authorization header signing,

@@ -4549,6 +4549,28 @@ pub struct SecurityCustomerRiskSendResponse {
   pub sub_msg: Option<String>,
 }
 
+/// Response of `alipay.offline.material.image.upload`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OfflineMaterialImageUploadResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Image id.
+  #[serde(default)]
+  pub image_id: Option<String>,
+  /// Image URL.
+  #[serde(default)]
+  pub image_url: Option<String>,
+}
+
 /// Response of `alipay.merchant.item.file.upload`.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct MerchantItemFileUploadResponse {
@@ -9071,4 +9093,681 @@ impl AlipayUploadFile {
       content: content.into(),
     }
   }
+}
+
+// ============================================================================
+// Third-party app dev (第三方应用开发) models
+// ============================================================================
+
+/// One API sensitive field entry.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenAppApiField {
+  /// API name.
+  #[serde(default)]
+  pub api_name: String,
+  /// Field name.
+  #[serde(default)]
+  pub field_name: String,
+  /// Package code.
+  #[serde(default)]
+  pub package_code: String,
+}
+
+/// Response of `alipay.open.app.api.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenAppApiQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// APIs.
+  #[serde(default)]
+  pub apis: Vec<OpenAppApiField>,
+}
+
+/// Response of `alipay.open.app.api.field.apply`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenAppApiFieldApplyResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+}
+
+/// One auth field scene.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AuthFieldScene {
+  /// Scene code.
+  #[serde(default)]
+  pub scene_code: String,
+  /// Scene description.
+  #[serde(default)]
+  pub scene_desc: String,
+}
+
+/// Response of `alipay.open.app.api.scene.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenAppApiSceneQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Auth field scene list.
+  #[serde(default)]
+  pub auth_field_scene: Vec<AuthFieldScene>,
+}
+
+/// One auth field record.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AuthFieldRecord {
+  /// User app id.
+  #[serde(default)]
+  pub user_app_id: String,
+  /// API name.
+  #[serde(default)]
+  pub api_name: String,
+  /// Field name.
+  #[serde(default)]
+  pub field_name: String,
+  /// Status.
+  #[serde(default)]
+  pub status: String,
+  /// Reason.
+  #[serde(default)]
+  pub reason: String,
+  /// Package code.
+  #[serde(default)]
+  pub package_code: String,
+}
+
+/// Auth field response body.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AuthFieldResponse {
+  /// Records.
+  #[serde(default)]
+  pub records: Vec<AuthFieldRecord>,
+}
+
+/// Response of `alipay.open.app.api.field.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenAppApiFieldQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Auth field response body.
+  #[serde(default)]
+  pub auth_field_response: Option<AuthFieldResponse>,
+}
+
+/// Response of `alipay.open.appinfo.modify`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenAppInfoModifyResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+}
+
+/// Response of `alipay.open.appinfo.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenAppInfoQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Open id config (JSON string).
+  #[serde(default)]
+  pub open_id_config: Option<String>,
+}
+
+// ============================================================================
+// Marketing card extras (会员卡开卡表单 / 消息通知) models
+// ============================================================================
+
+/// Response of `alipay.marketing.card.formtemplate.set`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCardFormTemplateSetResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+}
+
+/// Response of `alipay.marketing.card.message.notify`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCardMessageNotifyResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Result code.
+  #[serde(default)]
+  pub result_code: Option<String>,
+}
+
+// ============================================================================
+// Fund batch transfer / fund trans app & page pay (批次转账 / 现金红包支付) models
+// ============================================================================
+
+/// Response of `alipay.fund.batch.create`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundBatchCreateResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Out batch no.
+  #[serde(default)]
+  pub out_batch_no: Option<String>,
+  /// Batch trans id.
+  #[serde(default)]
+  pub batch_trans_id: Option<String>,
+  /// Status.
+  #[serde(default)]
+  pub status: Option<String>,
+}
+
+/// Response of `alipay.fund.batch.close`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundBatchCloseResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Batch trans id.
+  #[serde(default)]
+  pub batch_trans_id: Option<String>,
+  /// Status.
+  #[serde(default)]
+  pub status: Option<String>,
+}
+
+/// One payee info in a batch detail.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundBatchPayeeInfo {
+  /// Payee account.
+  #[serde(default)]
+  pub payee_account: String,
+  /// Payee type.
+  #[serde(default)]
+  pub payee_type: String,
+  /// Payee name.
+  #[serde(default)]
+  pub payee_name: String,
+}
+
+/// One cert info in a batch detail.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundBatchCertInfo {
+  /// Cert no.
+  #[serde(default)]
+  pub cert_no: String,
+  /// Cert type.
+  #[serde(default)]
+  pub cert_type: String,
+}
+
+/// One exchange rate in a batch detail.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundBatchExchangeRate {
+  /// Rate.
+  #[serde(default)]
+  pub rate: String,
+  /// Base currency.
+  #[serde(default)]
+  pub base_currency: String,
+  /// Exchange currency.
+  #[serde(default)]
+  pub exchange_currency: String,
+}
+
+/// One batch detail entry.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundBatchDetailItem {
+  /// Detail no.
+  #[serde(default)]
+  pub detail_no: String,
+  /// Payment amount.
+  #[serde(default)]
+  pub payment_amount: String,
+  /// Payment currency.
+  #[serde(default)]
+  pub payment_currency: String,
+  /// Trans amount.
+  #[serde(default)]
+  pub trans_amount: String,
+  /// Trans currency.
+  #[serde(default)]
+  pub trans_currency: String,
+  /// Settlement amount.
+  #[serde(default)]
+  pub settlement_amount: String,
+  /// Settlement currency.
+  #[serde(default)]
+  pub settlement_currency: String,
+  /// Payee info.
+  #[serde(default)]
+  pub payee_info: Option<FundBatchPayeeInfo>,
+  /// Cert info.
+  #[serde(default)]
+  pub cert_info: Option<FundBatchCertInfo>,
+  /// Remark.
+  #[serde(default)]
+  pub remark: String,
+  /// Status.
+  #[serde(default)]
+  pub status: String,
+  /// Exchange rate.
+  #[serde(default)]
+  pub exchange_rate: Option<FundBatchExchangeRate>,
+  /// Need retry.
+  #[serde(default)]
+  pub need_retry: String,
+  /// Alipay order no.
+  #[serde(default)]
+  pub alipay_order_no: String,
+  /// Out biz no.
+  #[serde(default)]
+  pub out_biz_no: String,
+  /// Detail id.
+  #[serde(default)]
+  pub detail_id: String,
+  /// Error code.
+  #[serde(default)]
+  pub error_code: String,
+  /// Error message.
+  #[serde(default)]
+  pub error_msg: String,
+  /// Create time.
+  #[serde(default)]
+  pub gmt_create: String,
+  /// Finish time.
+  #[serde(default)]
+  pub gmt_finish: String,
+  /// Sub status.
+  #[serde(default)]
+  pub sub_status: String,
+}
+
+/// Response of `alipay.fund.batch.detail.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundBatchDetailQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Batch trans id.
+  #[serde(default)]
+  pub batch_trans_id: Option<String>,
+  /// Batch no.
+  #[serde(default)]
+  pub batch_no: Option<String>,
+  /// Biz code.
+  #[serde(default)]
+  pub biz_code: Option<String>,
+  /// Biz scene.
+  #[serde(default)]
+  pub biz_scene: Option<String>,
+  /// Batch status.
+  #[serde(default)]
+  pub batch_status: Option<String>,
+  /// Approval status.
+  #[serde(default)]
+  pub approval_status: Option<String>,
+  /// Error code.
+  #[serde(default)]
+  pub error_code: Option<String>,
+  /// Fail reason.
+  #[serde(default)]
+  pub fail_reason: Option<String>,
+  /// Sign principal.
+  #[serde(default)]
+  pub sign_principal: Option<String>,
+  /// Payment amount.
+  #[serde(default)]
+  pub payment_amount: Option<String>,
+  /// Payment currency.
+  #[serde(default)]
+  pub payment_currency: Option<String>,
+  /// Page size.
+  #[serde(default)]
+  pub page_size: i64,
+  /// Page num.
+  #[serde(default)]
+  pub page_num: i64,
+  /// Product code.
+  #[serde(default)]
+  pub product_code: Option<String>,
+  /// Total page count.
+  #[serde(default)]
+  pub total_page_count: Option<String>,
+  /// Out batch no.
+  #[serde(default)]
+  pub out_batch_no: Option<String>,
+  /// Finish time.
+  #[serde(default)]
+  pub gmt_finish: Option<String>,
+  /// Total amount.
+  #[serde(default)]
+  pub total_amount: Option<String>,
+  /// Pay finish time.
+  #[serde(default)]
+  pub gmt_pay_finish: Option<String>,
+  /// Payer id.
+  #[serde(default)]
+  pub payer_id: Option<String>,
+  /// Success amount.
+  #[serde(default)]
+  pub success_amount: Option<String>,
+  /// Fail amount.
+  #[serde(default)]
+  pub fail_amount: Option<String>,
+  /// Fail count.
+  #[serde(default)]
+  pub fail_count: Option<String>,
+  /// Success count.
+  #[serde(default)]
+  pub success_count: Option<String>,
+  /// Total item count.
+  #[serde(default)]
+  pub total_item_count: Option<String>,
+  /// Detail list.
+  #[serde(default)]
+  pub acc_detail_list: Vec<FundBatchDetailItem>,
+}
+
+/// Response of `alipay.fund.trans.page.pay`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundTransPagePayResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Out biz no.
+  #[serde(default)]
+  pub out_biz_no: Option<String>,
+  /// Order id.
+  #[serde(default)]
+  pub order_id: Option<String>,
+  /// Status.
+  #[serde(default)]
+  pub status: Option<String>,
+}
+
+// ============================================================================
+// Trade advance consult / Huabei settle / Mybank order / repaybill (订单咨询 / 花呗结算 / 网商订单 / 还款账单) models
+// ============================================================================
+
+/// One waiting repayment order.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct WaitRepaymentOrderInfo {
+  /// Advance order id.
+  #[serde(default)]
+  pub advance_order_id: String,
+  /// Alipay user id.
+  #[serde(default)]
+  pub alipay_user_id: String,
+  /// Original biz order id.
+  #[serde(default)]
+  pub orig_biz_order_id: String,
+  /// Biz product.
+  #[serde(default)]
+  pub biz_product: String,
+  /// Waiting repayment amount.
+  #[serde(default)]
+  pub wait_repayment_amount: String,
+}
+
+/// Response of `alipay.trade.advance.consult`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TradeAdvanceConsultResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Whether referred.
+  #[serde(default)]
+  pub refer_result: bool,
+  /// Waiting repayment order infos.
+  #[serde(default)]
+  pub wait_repayment_order_infos: Vec<WaitRepaymentOrderInfo>,
+  /// Waiting repayment amount.
+  #[serde(default)]
+  pub wait_repayment_amount: Option<String>,
+  /// Waiting repayment order count.
+  #[serde(default)]
+  pub wait_repayment_order_count: Option<String>,
+  /// Risk level.
+  #[serde(default)]
+  pub risk_level: Option<String>,
+  /// Result message.
+  #[serde(default)]
+  pub result_message: Option<String>,
+  /// Result code.
+  #[serde(default)]
+  pub result_code: Option<String>,
+}
+
+/// Response of `alipay.pcredit.huabei.auth.settle.apply`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PcreditHuabeiAuthSettleApplyResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Out request no.
+  #[serde(default)]
+  pub out_request_no: Option<String>,
+  /// Fail reason.
+  #[serde(default)]
+  pub fail_reason: Option<String>,
+}
+
+/// Response of `mybank.payment.trade.order.create`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PaymentTradeOrderCreateResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+}
+
+/// Response of `alipay.trade.repaybill.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TradeRepaybillQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Bill no.
+  #[serde(default)]
+  pub bill_no: Option<String>,
+  /// Bill amount.
+  #[serde(default)]
+  pub bill_amount: Option<String>,
+  /// Bill overdue amount.
+  #[serde(default)]
+  pub bill_overdue_amount: Option<String>,
+  /// Bill paid amount.
+  #[serde(default)]
+  pub bill_paid_amount: Option<String>,
+  /// Bill paid revoked amount.
+  #[serde(default)]
+  pub bill_paid_revoked_amount: Option<String>,
+  /// Bill revoked amount.
+  #[serde(default)]
+  pub bill_revoked_amount: Option<String>,
+  /// Bill status.
+  #[serde(default)]
+  pub bill_status: Option<String>,
+}
+
+// ============================================================================
+// Ad data query (v2 legacy) models
+// ============================================================================
+
+/// One conversion data detail.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ConversionDataDetail {
+  /// Conversion id.
+  #[serde(default)]
+  pub conversion_id: String,
+  /// Conversion result.
+  #[serde(default)]
+  pub conversion_result: String,
+}
+
+/// One ad data detail.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AdDataDetail {
+  /// Outer id.
+  #[serde(default)]
+  pub outer_id: String,
+  /// Impressions.
+  #[serde(default)]
+  pub impression: i64,
+  /// Clicks.
+  #[serde(default)]
+  pub click: i64,
+  /// Cost in cents.
+  #[serde(default)]
+  pub cost: i64,
+  /// Conversion data list.
+  #[serde(default)]
+  pub conversion_data_list: Vec<ConversionDataDetail>,
+  /// Biz date.
+  #[serde(default)]
+  pub biz_date: String,
+}
+
+/// Response of `alipay.data.dataservice.ad.data.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DataDataserviceAdDataQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Data list.
+  #[serde(default)]
+  pub data_list: Vec<AdDataDetail>,
 }

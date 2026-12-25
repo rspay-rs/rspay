@@ -177,6 +177,15 @@ adheres to [Semantic Versioning](https://semver.org/).
     `crowd_with_tag_query` / `crowd_batch_query` / `crowd_query` /
     `crowd_modify` / `board_query` / `insight_query` / `behavior_query` /
     `trend_query` / `insight_city_query`
+  - Third-party app dev / card extras / fund batch / trade extras:
+    `open_app_api_query` / `open_app_api_field_apply` / `open_app_api_scene_query` /
+    `open_app_api_field_query`, `open_app_info_modify` / `query`,
+    `marketing_card_form_template_set` / `marketing_card_message_notify`,
+    `offline_material_image_upload` (multipart), `fund_batch_create` / `close` /
+    `detail_query`, `fund_trans_app_pay`, `fund_trans_page_pay`,
+    `fund_auth_order_app_freeze`, `trade_advance_consult`,
+    `pcredit_huabei_auth_settle_apply`, `data_dataservice_ad_data_query`,
+    `payment_trade_order_create`, `trade_repaybill_query`
   - Request/response models for all of the above
 - **WeChat Pay v3 ecommerce (`rspay-wechat`)**
   - Sub-merchant applyment: `ecommerce_apply`, `ecommerce_apply_status_by_id`,

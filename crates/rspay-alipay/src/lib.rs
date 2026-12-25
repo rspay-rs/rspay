@@ -58,7 +58,13 @@
 //!   `alipay.merchant.qipan.*` / `alipay.marketing.qipan.*` (棋盘密云人群 / 标签 / 分析)
 //! - `alipay.fund.account.query` (账户查询), `alipay.fund.trans.payee.bind.query`
 //! - `alipay.fund.auth.order.freeze` / `voucher.create` / `unfreeze`,
-//!   `alipay.fund.auth.operation.detail.query` / `cancel` (资金授权 / 预授权)
+//!   `alipay.fund.auth.operation.detail.query` / `cancel`, `alipay.fund.auth.order.app.freeze` (资金授权 / 预授权)
+//! - `alipay.fund.batch.create` / `close` / `detail.query`, `alipay.fund.trans.app.pay` / `page.pay` (批量转账 / 现金红包)
+//! - `alipay.open.app.api.query` / `field.apply` / `scene.query` / `field.query`,
+//!   `alipay.open.appinfo.modify` / `query` (第三方应用开发)
+//! - `alipay.marketing.card.formtemplate.set` / `message.notify`, `alipay.offline.material.image.upload`
+//! - `alipay.trade.advance.consult`, `alipay.pcredit.huabei.auth.settle.apply`,
+//!   `alipay.data.dataservice.ad.data.query`, `mybank.payment.trade.order.create`, `alipay.trade.repaybill.query`
 //! - `alipay.data.dataservice.bill.downloadurl.query` (对账单下载)
 //! - Synchronous response signature verification (raw JSON node extraction)
 //! - Asynchronous notification verification and parsing

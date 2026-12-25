@@ -39,6 +39,10 @@ aggregation of Chinese payment channels.
     （`zoloz.authentication.*`）、消费者投诉与风险识别（`alipay.security.risk.*`）、commerce
     （`alipay.commerce.*`）、蚂蚁店铺（`ant.merchant.expand.*`）、口碑（`koubei.trade.*`）、
     棋盘密云（`alipay.merchant.qipan.*` / `alipay.marketing.qipan.*`）
+  - v2: 第三方应用开发（`alipay.open.app.api.*` / `alipay.open.appinfo.*`）、批量转账
+    （`alipay.fund.batch.*`）、现金红包支付（`alipay.fund.trans.app.pay` / `page.pay`）、
+    订单咨询 / 花呗结算 / 网商订单 / 还款账单（`alipay.trade.advance.consult`、
+    `alipay.pcredit.huabei.auth.settle.apply`、`mybank.payment.trade.order.create`、`alipay.trade.repaybill.query`）
   - Synchronous response verification over the exact raw JSON response node
   - Asynchronous notification verification and parsing
   - **OpenAPI v3** (`AlipayV3Client`): `ALIPAY-SHA256withRSA` Authorization header signing,

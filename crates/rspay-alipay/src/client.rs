@@ -26,42 +26,45 @@ use crate::models::{
   AntMerchantShopQueryResponse, BillDownloadUrlQueryBiz, BillDownloadUrlQueryResponse,
   CommerceAirCallcenterTradeApplyResponse, CommerceBenefitApplyResponse, CommerceBenefitVerifyResponse,
   CommerceTransportNfccardSendResponse, DataBillAccountLogQueryResponse, DataBillBalanceQueryResponse,
-  DataBillEreceiptApplyResponse, DataBillEreceiptQueryResponse, DataServiceAdConversionUploadResponse,
-  DataServiceAdPromotepageBatchqueryResponse, DataServiceAdPromotepageDownloadResponse,
-  DataServiceAdReportdataQueryResponse, DataServiceXlightTaskQueryResponse, FaceCertifyInitializeResponse,
-  FaceCertifyQueryResponse, FaceCertifyVerifyResponse, FaceCheckInitializeResponse, FaceCheckQueryResponse,
-  FaceSourceCertifyResponse, FaceVerificationInitializeResponse, FaceVerificationQueryResponse,
-  FundAccountQueryBiz, FundAccountQueryResponse, FundAuthOperationCancelBiz, FundAuthOperationCancelResponse,
+  DataBillEreceiptApplyResponse, DataBillEreceiptQueryResponse, DataDataserviceAdDataQueryResponse,
+  DataServiceAdConversionUploadResponse, DataServiceAdPromotepageBatchqueryResponse,
+  DataServiceAdPromotepageDownloadResponse, DataServiceAdReportdataQueryResponse,
+  DataServiceXlightTaskQueryResponse, FaceCertifyInitializeResponse, FaceCertifyQueryResponse,
+  FaceCertifyVerifyResponse, FaceCheckInitializeResponse, FaceCheckQueryResponse, FaceSourceCertifyResponse,
+  FaceVerificationInitializeResponse, FaceVerificationQueryResponse, FundAccountQueryBiz,
+  FundAccountQueryResponse, FundAuthOperationCancelBiz, FundAuthOperationCancelResponse,
   FundAuthOperationDetailQueryBiz, FundAuthOperationDetailQueryResponse, FundAuthOrderFreezeBiz,
   FundAuthOrderFreezeResponse, FundAuthOrderUnfreezeBiz, FundAuthOrderUnfreezeResponse,
-  FundAuthOrderVoucherCreateBiz, FundAuthOrderVoucherCreateResponse, FundTransCommonQueryBiz,
+  FundAuthOrderVoucherCreateBiz, FundAuthOrderVoucherCreateResponse, FundBatchCloseResponse,
+  FundBatchCreateResponse, FundBatchDetailQueryResponse, FundTransCommonQueryBiz,
   FundTransCommonQueryResponse, FundTransOrderQueryBiz, FundTransOrderQueryResponse,
-  FundTransPayeeBindQueryBiz, FundTransPayeeBindQueryResponse, FundTransRefundBiz, FundTransRefundResponse,
-  FundTransUniTransferBiz, FundTransUniTransferResponse, IndustryInvoiceApplyCreateResponse,
-  IndustryInvoiceApplyQueryResponse, IndustryInvoiceApplyRetryResponse, IndustryInvoiceCompanyQueryResponse,
-  KoubeiTradeItemorderBuyResponse, KoubeiTradeItemorderQueryResponse, KoubeiTradeItemorderRefundResponse,
-  KoubeiTradeOrderAggregateConsultResponse, KoubeiTradeOrderConsultResponse,
-  KoubeiTradeOrderPrecreateResponse, KoubeiTradeTicketTicketcodeCancelResponse,
-  KoubeiTradeTicketTicketcodeDelayResponse, KoubeiTradeTicketTicketcodeQueryResponse,
-  KoubeiTradeTicketTicketcodeSendResponse, MarketingActivityBatchQueryResponse,
-  MarketingActivityConsultResponse, MarketingActivityDeliveryCreateResponse,
-  MarketingActivityDeliveryQueryResponse, MarketingActivityDeliveryStopResponse,
-  MarketingActivityOrderVoucherAppendResponse, MarketingActivityOrderVoucherCodeCountResponse,
-  MarketingActivityOrderVoucherCodeDepositResponse, MarketingActivityOrderVoucherCreateResponse,
-  MarketingActivityOrderVoucherModifyResponse, MarketingActivityOrderVoucherQueryResponse,
-  MarketingActivityOrderVoucherRefundResponse, MarketingActivityOrderVoucherStopResponse,
-  MarketingActivityOrderVoucherUseResponse, MarketingActivityQueryAppBatchQueryResponse,
-  MarketingActivityQueryGoodsBatchQueryResponse, MarketingActivityQueryMerchantBatchQueryResponse,
-  MarketingActivityQueryResponse, MarketingActivityQueryShopBatchQueryResponse,
-  MarketingActivityQueryUserBatchQueryVoucherResponse, MarketingActivityQueryUserQueryVoucherResponse,
-  MarketingActivityVoucherCreateResponse, MarketingActivityVoucherModifyResponse,
-  MarketingActivityVoucherPublishResponse, MarketingActivityVoucherQueryResponse,
-  MarketingActivityVoucherStopResponse, MarketingCampaignCashCreateResponse,
-  MarketingCampaignCashDetailQueryResponse, MarketingCampaignCashListQueryResponse,
-  MarketingCampaignCashStatusModifyResponse, MarketingCampaignCashTriggerResponse,
-  MarketingCampaignOrderVoucherConsultResponse, MarketingCardDeleteResponse, MarketingCardQueryResponse,
-  MarketingCardTemplateQueryResponse, MarketingCardTemplateResponse, MarketingCardUpdateResponse,
-  MarketingMaterialImageUploadResponse, MarketingQipanBehaviorQueryResponse,
+  FundTransPagePayResponse, FundTransPayeeBindQueryBiz, FundTransPayeeBindQueryResponse, FundTransRefundBiz,
+  FundTransRefundResponse, FundTransUniTransferBiz, FundTransUniTransferResponse,
+  IndustryInvoiceApplyCreateResponse, IndustryInvoiceApplyQueryResponse, IndustryInvoiceApplyRetryResponse,
+  IndustryInvoiceCompanyQueryResponse, KoubeiTradeItemorderBuyResponse, KoubeiTradeItemorderQueryResponse,
+  KoubeiTradeItemorderRefundResponse, KoubeiTradeOrderAggregateConsultResponse,
+  KoubeiTradeOrderConsultResponse, KoubeiTradeOrderPrecreateResponse,
+  KoubeiTradeTicketTicketcodeCancelResponse, KoubeiTradeTicketTicketcodeDelayResponse,
+  KoubeiTradeTicketTicketcodeQueryResponse, KoubeiTradeTicketTicketcodeSendResponse,
+  MarketingActivityBatchQueryResponse, MarketingActivityConsultResponse,
+  MarketingActivityDeliveryCreateResponse, MarketingActivityDeliveryQueryResponse,
+  MarketingActivityDeliveryStopResponse, MarketingActivityOrderVoucherAppendResponse,
+  MarketingActivityOrderVoucherCodeCountResponse, MarketingActivityOrderVoucherCodeDepositResponse,
+  MarketingActivityOrderVoucherCreateResponse, MarketingActivityOrderVoucherModifyResponse,
+  MarketingActivityOrderVoucherQueryResponse, MarketingActivityOrderVoucherRefundResponse,
+  MarketingActivityOrderVoucherStopResponse, MarketingActivityOrderVoucherUseResponse,
+  MarketingActivityQueryAppBatchQueryResponse, MarketingActivityQueryGoodsBatchQueryResponse,
+  MarketingActivityQueryMerchantBatchQueryResponse, MarketingActivityQueryResponse,
+  MarketingActivityQueryShopBatchQueryResponse, MarketingActivityQueryUserBatchQueryVoucherResponse,
+  MarketingActivityQueryUserQueryVoucherResponse, MarketingActivityVoucherCreateResponse,
+  MarketingActivityVoucherModifyResponse, MarketingActivityVoucherPublishResponse,
+  MarketingActivityVoucherQueryResponse, MarketingActivityVoucherStopResponse,
+  MarketingCampaignCashCreateResponse, MarketingCampaignCashDetailQueryResponse,
+  MarketingCampaignCashListQueryResponse, MarketingCampaignCashStatusModifyResponse,
+  MarketingCampaignCashTriggerResponse, MarketingCampaignOrderVoucherConsultResponse,
+  MarketingCardDeleteResponse, MarketingCardFormTemplateSetResponse, MarketingCardMessageNotifyResponse,
+  MarketingCardQueryResponse, MarketingCardTemplateQueryResponse, MarketingCardTemplateResponse,
+  MarketingCardUpdateResponse, MarketingMaterialImageUploadResponse, MarketingQipanBehaviorQueryResponse,
   MarketingQipanBoardQueryResponse, MarketingQipanCrowdBatchQueryResponse, MarketingQipanCrowdModifyResponse,
   MarketingQipanCrowdOperationCreateResponse, MarketingQipanCrowdQueryResponse,
   MarketingQipanCrowdTagQueryResponse, MarketingQipanCrowdWithTagCreateResponse,
@@ -70,28 +73,31 @@ use crate::models::{
   MarketingQipanTagQueryResponse, MarketingQipanTrendQueryResponse, MemberDataIsvCreateResponse,
   MerchantItemFileUploadResponse, MerchantQipanCrowdCreateResponse, MerchantQipanCrowdUserAddResponse,
   MerchantQipanCrowdUserDeleteResponse, OcrCommonDetectResponse, OcrMobileInitializeResponse,
-  OcrServerDetectResponse, OpenAppQrcodeCreateResponse, OpenAuthTokenAppInviteCreateResponse,
-  OpenAuthTokenAppQueryResponse, OpenAuthTokenAppResponse, OpenFeeAdjustApplyResponse,
-  PayAppMarketingConsultResponse, PayeeInfo, PublicCertDownloadResponse, RoyaltyParameter,
+  OcrServerDetectResponse, OfflineMaterialImageUploadResponse, OpenAppApiFieldApplyResponse,
+  OpenAppApiFieldQueryResponse, OpenAppApiQueryResponse, OpenAppApiSceneQueryResponse,
+  OpenAppInfoModifyResponse, OpenAppInfoQueryResponse, OpenAppQrcodeCreateResponse,
+  OpenAuthTokenAppInviteCreateResponse, OpenAuthTokenAppQueryResponse, OpenAuthTokenAppResponse,
+  OpenFeeAdjustApplyResponse, PayAppMarketingConsultResponse, PayeeInfo, PaymentTradeOrderCreateResponse,
+  PcreditHuabeiAuthSettleApplyResponse, PublicCertDownloadResponse, RoyaltyParameter,
   SecurityCustomerRiskSendResponse, SecurityRiskComplaintFileUploadResponse,
   SecurityRiskComplaintInfoBatchqueryResponse, SecurityRiskComplaintInfoQueryResponse,
   SecurityRiskComplaintProcessFinishResponse, SecurityRiskContentSyncDetectResponse,
   SecurityRiskIndustryFarmingQueryResponse, SecurityRiskIndustryNsfQueryResponse,
   SecurityRiskIndustryScalperQueryResponse, SecurityRiskMarketingAwardingQueryResponse,
-  SecurityRiskMarketingPurchaseQueryResponse, SystemOauthTokenResponse, TradeCancelBiz, TradeCancelResponse,
-  TradeCloseBiz, TradeCloseResponse, TradeCreateBiz, TradeCreateResponse, TradeCustomerCreateResponse,
-  TradeCustomsDeclareBiz, TradeCustomsDeclareResponse, TradeFastpayRefundQueryResponse,
-  TradeOrderInfoSyncBiz, TradeOrderInfoSyncResponse, TradeOrderOnSettleQueryResponse, TradeOrderPayBiz,
-  TradeOrderPayResponse, TradeOrderSettleBiz, TradeOrderSettleQueryBiz, TradeOrderSettleQueryResponse,
-  TradeOrderSettleResponse, TradePageBiz, TradePageRefundBiz, TradePageRefundResponse, TradePayBiz,
-  TradePayResponse, TradePrecreateBiz, TradePrecreateResponse, TradePriceCreateResponse,
-  TradePriceQueryResponse, TradeProductQueryResponse, TradeProductResponse, TradeQueryBiz,
-  TradeQueryResponse, TradeRefundBiz, TradeRefundQueryBiz, TradeRefundResponse,
-  TradeRelationBatchQueryResponse, TradeRelationResponse, TradeRoyaltyRateQueryResponse,
-  TradeSettleConfirmResponse, TradeSubscriptionQueryResponse, TradeSubscriptionResponse,
-  UserAgreementExecutionplanModifyResponse, UserAgreementQueryResponse, UserAgreementTransferResponse,
-  UserAgreementUnsignResponse, UserAlipaypointBudgetlibQueryResponse, UserAlipaypointSendResponse,
-  UserAuthRelationshipQueryResponse, UserAuthZhimaorgIdentityApplyResponse,
+  SecurityRiskMarketingPurchaseQueryResponse, SystemOauthTokenResponse, TradeAdvanceConsultResponse,
+  TradeCancelBiz, TradeCancelResponse, TradeCloseBiz, TradeCloseResponse, TradeCreateBiz,
+  TradeCreateResponse, TradeCustomerCreateResponse, TradeCustomsDeclareBiz, TradeCustomsDeclareResponse,
+  TradeFastpayRefundQueryResponse, TradeOrderInfoSyncBiz, TradeOrderInfoSyncResponse,
+  TradeOrderOnSettleQueryResponse, TradeOrderPayBiz, TradeOrderPayResponse, TradeOrderSettleBiz,
+  TradeOrderSettleQueryBiz, TradeOrderSettleQueryResponse, TradeOrderSettleResponse, TradePageBiz,
+  TradePageRefundBiz, TradePageRefundResponse, TradePayBiz, TradePayResponse, TradePrecreateBiz,
+  TradePrecreateResponse, TradePriceCreateResponse, TradePriceQueryResponse, TradeProductQueryResponse,
+  TradeProductResponse, TradeQueryBiz, TradeQueryResponse, TradeRefundBiz, TradeRefundQueryBiz,
+  TradeRefundResponse, TradeRelationBatchQueryResponse, TradeRelationResponse, TradeRepaybillQueryResponse,
+  TradeRoyaltyRateQueryResponse, TradeSettleConfirmResponse, TradeSubscriptionQueryResponse,
+  TradeSubscriptionResponse, UserAgreementExecutionplanModifyResponse, UserAgreementQueryResponse,
+  UserAgreementTransferResponse, UserAgreementUnsignResponse, UserAlipaypointBudgetlibQueryResponse,
+  UserAlipaypointSendResponse, UserAuthRelationshipQueryResponse, UserAuthZhimaorgIdentityApplyResponse,
   UserCertdocCertverifyConsultResponse, UserCertdocCertverifyPreconsultResponse, UserCertifyOpenInitResponse,
   UserCertifyOpenQueryResponse, UserCharityRecordexistQueryResponse, UserDelOAuthDetailQueryResponse,
   UserDtbankQrcodedataQueryResponse, UserFamilyArchiveInitializeResponse, UserFamilyArchiveQueryResponse,
@@ -4217,6 +4223,323 @@ impl AlipayClient {
     let text = response.text();
     let response_key = format!("{}_response", method.replace('.', "_"));
     self.parse_response(&text, &response_key)
+  }
+
+  // ------------------------------------------------------------------
+  // Third-party app dev (第三方应用开发: 敏感字段 / 应用信息)
+  // ------------------------------------------------------------------
+
+  /// `alipay.open.app.api.query` — query the sensitive response fields an app
+  /// can apply for.
+  ///
+  /// Requires an `app_auth_token` (passed as the top-level gateway parameter
+  /// and removed from `biz_content`).
+  pub async fn open_app_api_query(&self, biz: Value) -> Result<OpenAppApiQueryResponse> {
+    let token = json_str(&biz, "app_auth_token")
+      .ok_or_else(|| Error::invalid_param("app_auth_token must not be empty"))?;
+    let mut overrides = BTreeMap::new();
+    overrides.insert("app_auth_token".to_string(), token);
+    let mut biz = biz;
+    if let Some(map) = biz.as_object_mut() {
+      map.remove("app_auth_token");
+    }
+    let (resp, _) = self
+      .call::<OpenAppApiQueryResponse>("alipay.open.app.api.query", &biz, &overrides)
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.open.app.api.field.apply` — apply for a user sensitive field.
+  pub async fn open_app_api_field_apply(&self, biz: Value) -> Result<OpenAppApiFieldApplyResponse> {
+    validate_json_fields(&biz, &["auth_field_apply"])?;
+    let (resp, _) = self
+      .call::<OpenAppApiFieldApplyResponse>("alipay.open.app.api.field.apply", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.open.app.api.scene.query` — query the usage scenes of an API
+  /// field.
+  pub async fn open_app_api_scene_query(&self, biz: Value) -> Result<OpenAppApiSceneQueryResponse> {
+    validate_json_fields(&biz, &["field_name", "api_name"])?;
+    let (resp, _) = self
+      .call::<OpenAppApiSceneQueryResponse>("alipay.open.app.api.scene.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.open.app.api.field.query` — query user sensitive field apply
+  /// records.
+  pub async fn open_app_api_field_query(&self, biz: Value) -> Result<OpenAppApiFieldQueryResponse> {
+    let (resp, _) = self
+      .call::<OpenAppApiFieldQueryResponse>("alipay.open.app.api.field.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.open.appinfo.modify` — modify application info (e.g. openid
+  /// config).
+  pub async fn open_app_info_modify(&self, biz: Value) -> Result<OpenAppInfoModifyResponse> {
+    validate_json_fields(&biz, &["open_id_config"])?;
+    let (resp, _) = self
+      .call::<OpenAppInfoModifyResponse>("alipay.open.appinfo.modify", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.open.appinfo.query` — query application info.
+  pub async fn open_app_info_query(&self, biz: Value) -> Result<OpenAppInfoQueryResponse> {
+    let (resp, _) = self
+      .call::<OpenAppInfoQueryResponse>("alipay.open.appinfo.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  // ------------------------------------------------------------------
+  // Marketing card extras (会员卡开卡表单 / 消息通知) & offline material upload
+  // ------------------------------------------------------------------
+
+  /// `alipay.marketing.card.formtemplate.set` — configure the member card
+  /// opening form template.
+  pub async fn marketing_card_form_template_set(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingCardFormTemplateSetResponse> {
+    validate_json_fields(&biz, &["template_id", "fields"])?;
+    let (resp, _) = self
+      .call::<MarketingCardFormTemplateSetResponse>(
+        "alipay.marketing.card.formtemplate.set",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.card.message.notify` — send a member card message
+  /// notification.
+  pub async fn marketing_card_message_notify(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingCardMessageNotifyResponse> {
+    validate_json_fields(&biz, &["target_card_no", "target_card_no_type", "occur_time"])?;
+    let (resp, _) = self
+      .call::<MarketingCardMessageNotifyResponse>(
+        "alipay.marketing.card.message.notify",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.offline.material.image.upload` — upload an offline store photo or
+  /// video (multipart).
+  pub async fn offline_material_image_upload(
+    &self,
+    image_type: &str,
+    image_name: &str,
+    file_name: &str,
+    image_content: &[u8],
+  ) -> Result<OfflineMaterialImageUploadResponse> {
+    if image_type.trim().is_empty() {
+      return Err(Error::invalid_param("image_type must not be empty"));
+    }
+    if image_name.trim().is_empty() {
+      return Err(Error::invalid_param("image_name must not be empty"));
+    }
+    if file_name.trim().is_empty() {
+      return Err(Error::invalid_param("file_name must not be empty"));
+    }
+    if image_content.is_empty() {
+      return Err(Error::invalid_param("image_content must not be empty"));
+    }
+    let mut fields = BTreeMap::new();
+    fields.insert("image_type".to_string(), image_type.to_string());
+    fields.insert("image_name".to_string(), image_name.to_string());
+    let files = [AlipayUploadFile::new(
+      "image_content",
+      file_name,
+      image_content.to_vec(),
+    )];
+    let value = self
+      .upload_v2_multipart("alipay.offline.material.image.upload", &fields, &files)
+      .await?;
+    Ok(serde_json::from_value(value)?)
+  }
+
+  // ------------------------------------------------------------------
+  // Fund batch transfer & fund trans app/page pay (批次转账 / 现金红包支付)
+  // ------------------------------------------------------------------
+
+  /// `alipay.fund.batch.create` — create a batch transfer order.
+  pub async fn fund_batch_create(&self, biz: Value) -> Result<FundBatchCreateResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "out_batch_no",
+        "product_code",
+        "biz_scene",
+        "order_title",
+        "total_trans_amount",
+        "total_count",
+        "trans_order_list",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<FundBatchCreateResponse>("alipay.fund.batch.create", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.fund.batch.close` — close a batch transfer order.
+  pub async fn fund_batch_close(&self, biz: Value) -> Result<FundBatchCloseResponse> {
+    validate_json_fields(&biz, &["biz_scene"])?;
+    let (resp, _) = self
+      .call::<FundBatchCloseResponse>("alipay.fund.batch.close", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.fund.batch.detail.query` — query batch transfer details.
+  pub async fn fund_batch_detail_query(&self, biz: Value) -> Result<FundBatchDetailQueryResponse> {
+    validate_json_fields(&biz, &["biz_scene"])?;
+    let (resp, _) = self
+      .call::<FundBatchDetailQueryResponse>("alipay.fund.batch.detail.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.fund.trans.app.pay` — build the signed order string for cash
+  /// red packet App payment.
+  pub fn fund_trans_app_pay(&self, biz: &Value) -> Result<String> {
+    validate_json_fields(biz, &["out_biz_no", "trans_amount", "product_code", "biz_scene"])?;
+    let mut overrides = BTreeMap::new();
+    overrides.insert("notify_url".to_string(), String::new());
+    overrides.insert("return_url".to_string(), String::new());
+    let params = self.build_params("alipay.fund.trans.app.pay", Some(biz), &overrides)?;
+    Ok(encode_url_params(&params))
+  }
+
+  /// `alipay.fund.trans.page.pay` — create a cash red packet page payment.
+  pub async fn fund_trans_page_pay(&self, biz: Value) -> Result<FundTransPagePayResponse> {
+    validate_json_fields(&biz, &["out_biz_no", "trans_amount", "product_code", "biz_scene"])?;
+    let (resp, _) = self
+      .call::<FundTransPagePayResponse>("alipay.fund.trans.page.pay", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.fund.auth.order.app.freeze` — build the signed order string for
+  /// App fund authorization freeze.
+  pub fn fund_auth_order_app_freeze(&self, biz: &Value) -> Result<String> {
+    validate_json_fields(
+      biz,
+      &[
+        "out_order_no",
+        "out_request_no",
+        "order_title",
+        "amount",
+        "product_code",
+      ],
+    )?;
+    let mut overrides = BTreeMap::new();
+    overrides.insert("notify_url".to_string(), String::new());
+    overrides.insert("return_url".to_string(), String::new());
+    let params = self.build_params("alipay.fund.auth.order.app.freeze", Some(biz), &overrides)?;
+    Ok(encode_url_params(&params))
+  }
+
+  // ------------------------------------------------------------------
+  // Trade extras: advance consult, Huabei settle, Mybank order, repaybill, ad data
+  // ------------------------------------------------------------------
+
+  /// `alipay.trade.advance.consult` — consult order advance/credit info.
+  pub async fn trade_advance_consult(&self, biz: Value) -> Result<TradeAdvanceConsultResponse> {
+    let (resp, _) = self
+      .call::<TradeAdvanceConsultResponse>("alipay.trade.advance.consult", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.pcredit.huabei.auth.settle.apply` — apply for Huabei light-member
+  /// settlement.
+  pub async fn pcredit_huabei_auth_settle_apply(
+    &self,
+    biz: Value,
+  ) -> Result<PcreditHuabeiAuthSettleApplyResponse> {
+    validate_json_fields(
+      &biz,
+      &["agreement_no", "pay_amount", "out_request_no", "alipay_user_id"],
+    )?;
+    let (resp, _) = self
+      .call::<PcreditHuabeiAuthSettleApplyResponse>(
+        "alipay.pcredit.huabei.auth.settle.apply",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.data.dataservice.ad.data.query` — query ad delivery data (legacy
+  /// v2 endpoint).
+  pub async fn data_dataservice_ad_data_query(
+    &self,
+    biz: Value,
+  ) -> Result<DataDataserviceAdDataQueryResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "query_type",
+        "biz_token",
+        "ad_level",
+        "start_date",
+        "end_date",
+        "outer_id_list",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<DataDataserviceAdDataQueryResponse>(
+        "alipay.data.dataservice.ad.data.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `mybank.payment.trade.order.create` — create a MYbank omnichannel
+  /// acquiring order.
+  pub async fn payment_trade_order_create(&self, biz: Value) -> Result<PaymentTradeOrderCreateResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "partner_id",
+        "out_trade_no",
+        "recon_related_no",
+        "pd_code",
+        "ev_code",
+        "total_amount",
+        "currency_code",
+        "goods_info",
+        "seller_id",
+        "pay_type",
+        "pay_date",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<PaymentTradeOrderCreateResponse>("mybank.payment.trade.order.create", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.trade.repaybill.query` — query a repayment bill.
+  pub async fn trade_repaybill_query(&self, biz: Value) -> Result<TradeRepaybillQueryResponse> {
+    let (resp, _) = self
+      .call::<TradeRepaybillQueryResponse>("alipay.trade.repaybill.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
   }
 
   // ------------------------------------------------------------------
