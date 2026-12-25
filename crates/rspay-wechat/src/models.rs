@@ -2017,3 +2017,381 @@ pub struct EcommerceIncomeRecordResponse {
   #[serde(default)]
   pub total_count: i64,
 }
+
+// ============================================================================
+// Pay score (支付分) models
+// ============================================================================
+
+/// Post-payment item of a pay-score order.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ScorePostPayment {
+  /// Item name.
+  pub name: String,
+  /// Amount in cents.
+  pub amount: i64,
+  /// Billing rule description.
+  pub description: String,
+  /// Item count.
+  pub count: i64,
+}
+
+/// Post-payment discount of a pay-score order.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ScorePostDiscount {
+  /// Discount name.
+  pub name: String,
+  /// Discount description.
+  pub description: String,
+  /// Discount amount in cents.
+  pub amount: i64,
+  /// Discount count.
+  pub count: i64,
+}
+
+/// Risk fund of a pay-score order.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ScoreRiskFund {
+  /// Risk fund name: `DEPOSIT`, `ADVANCE`, `CASH_DEPOSIT` or `ESTIMATE_ORDER_COST`.
+  pub name: String,
+  /// Risk description.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub description: Option<String>,
+  /// Risk amount in cents.
+  pub amount: i64,
+}
+
+/// Service time range of a pay-score order.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ScoreTimeRange {
+  /// Service start time (`yyyyMMddHHmmss`).
+  pub start_time: String,
+  /// Start time remark.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub start_time_remark: Option<String>,
+  /// Expected service end time (`yyyyMMddHHmmss`).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub end_time: Option<String>,
+  /// End time remark.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub end_time_remark: Option<String>,
+}
+
+/// Service location of a pay-score order.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ScoreLocation {
+  /// Start location.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub start_location: Option<String>,
+  /// End location.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub end_location: Option<String>,
+}
+
+/// Request body of `POST /v3/payscore/serviceorder` (create pay-score order)
+/// and `POST /v3/payscore/serviceorder/direct-complete`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ScoreOrderCreateRequest {
+  /// Service id.
+  pub service_id: String,
+  /// Merchant service order number.
+  pub out_order_no: String,
+  /// Service introduction.
+  pub service_introduction: String,
+  /// Post-payment items.
+  #[serde(default, skip_serializing_if = "Vec::is_empty")]
+  pub post_payments: Vec<ScorePostPayment>,
+  /// Post-payment discounts.
+  #[serde(default, skip_serializing_if = "Vec::is_empty")]
+  pub post_discounts: Vec<ScorePostDiscount>,
+  /// Risk fund.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub risk_fund: Option<ScoreRiskFund>,
+  /// Service time range.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub time_range: Option<ScoreTimeRange>,
+  /// Service location.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub location: Option<ScoreLocation>,
+  /// Merchant data packet (URL-encoded, max 256 chars).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub attach: Option<String>,
+  /// Notification URL.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub notify_url: Option<String>,
+  /// User openid (required for some modes).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub openid: Option<String>,
+  /// Total amount in cents (used by direct-complete).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub total_amount: Option<i64>,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+/// Payment collection detail of a pay-score order.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ScoreCollectionDetail {
+  /// Collection sequence.
+  #[serde(default)]
+  pub seq: i64,
+  /// Amount in cents.
+  #[serde(default)]
+  pub amount: i64,
+  /// Paid channel (`NEWTON` / `MCH`).
+  #[serde(default)]
+  pub paid_type: String,
+  /// Paid time.
+  #[serde(default)]
+  pub paid_time: String,
+  /// Transaction id.
+  #[serde(default)]
+  pub transaction_id: String,
+  /// Promotion detail (raw JSON).
+  #[serde(default)]
+  pub promotion_detail: Vec<serde_json::Value>,
+}
+
+/// Payment collection info of a pay-score order.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ScoreCollection {
+  /// `USER_PAYING` or `USER_PAID`.
+  #[serde(default)]
+  pub state: String,
+  /// Total amount in cents.
+  #[serde(default)]
+  pub total_amount: i64,
+  /// Paying amount in cents.
+  #[serde(default)]
+  pub paying_amount: i64,
+  /// Paid amount in cents.
+  #[serde(default)]
+  pub paid_amount: i64,
+  /// Collection details.
+  #[serde(default)]
+  pub details: Vec<ScoreCollectionDetail>,
+}
+
+/// Pay-score service order returned by create / query / modify / complete /
+/// pay / sync / direct-complete APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ScoreOrderResponse {
+  /// App id.
+  #[serde(default)]
+  pub appid: String,
+  /// Merchant id.
+  #[serde(default)]
+  pub mchid: String,
+  /// Service id.
+  #[serde(default)]
+  pub service_id: String,
+  /// Merchant service order number.
+  #[serde(default)]
+  pub out_order_no: String,
+  /// Service introduction.
+  #[serde(default)]
+  pub service_introduction: String,
+  /// `CREATED`, `DOING`, `DONE`, `REVOKED` or `EXPIRED`.
+  #[serde(default)]
+  pub state: String,
+  /// State description.
+  #[serde(default)]
+  pub state_description: String,
+  /// Total amount in cents.
+  #[serde(default)]
+  pub total_amount: i64,
+  /// Post-payment items.
+  #[serde(default)]
+  pub post_payments: Vec<ScorePostPayment>,
+  /// Post-payment discounts.
+  #[serde(default)]
+  pub post_discounts: Vec<ScorePostDiscount>,
+  /// Risk fund.
+  #[serde(default)]
+  pub risk_fund: Option<ScoreRiskFund>,
+  /// Service time range.
+  #[serde(default)]
+  pub time_range: Option<ScoreTimeRange>,
+  /// Service location.
+  #[serde(default)]
+  pub location: Option<ScoreLocation>,
+  /// Merchant data packet.
+  #[serde(default)]
+  pub attach: String,
+  /// Notification URL.
+  #[serde(default)]
+  pub notify_url: String,
+  /// WeChat service order id.
+  #[serde(default)]
+  pub order_id: String,
+  /// Mini-program order package (confirm mode).
+  #[serde(default)]
+  pub package: String,
+  /// Whether collection is needed.
+  #[serde(default)]
+  pub need_collection: bool,
+  /// Collection info.
+  #[serde(default)]
+  pub collection: Option<ScoreCollection>,
+  /// User openid.
+  #[serde(default)]
+  pub openid: String,
+  /// Sub app id (service-provider mode).
+  #[serde(default)]
+  pub sub_appid: String,
+  /// Sub merchant id (service-provider mode).
+  #[serde(default)]
+  pub sub_mchid: String,
+  /// Sub openid (service-provider mode).
+  #[serde(default)]
+  pub sub_openid: String,
+}
+
+/// Request body of `POST /v3/payscore/permissions` (merchant pre-authorization).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ScorePermissionRequest {
+  /// Service id.
+  pub service_id: String,
+  /// App id (defaults to the configured app id).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub appid: Option<String>,
+  /// Authorization notification URL.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub notify_url: Option<String>,
+  /// User openid (required in some scenes).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub openid: Option<String>,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+/// Response of `POST /v3/payscore/permissions`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ScorePermissionResponse {
+  /// Token used to open the WeChat authorization mini-program (valid 1 hour).
+  #[serde(default)]
+  pub apply_permissions_token: String,
+}
+
+/// Response of the pay-score authorization query APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ScorePermissionQueryResponse {
+  /// App id.
+  #[serde(default)]
+  pub appid: String,
+  /// Merchant id.
+  #[serde(default)]
+  pub mchid: String,
+  /// Service id.
+  #[serde(default)]
+  pub service_id: String,
+  /// User openid.
+  #[serde(default)]
+  pub openid: String,
+  /// Authorization code.
+  #[serde(default)]
+  pub authorization_code: String,
+  /// `UNAVAILABLE`, `AVAILABLE` or `UNBINDUSER`.
+  #[serde(default)]
+  pub authorization_state: String,
+  /// Notification URL.
+  #[serde(default)]
+  pub notify_url: String,
+  /// Last cancellation time.
+  #[serde(default)]
+  pub cancel_authorization_time: String,
+  /// Last authorization success time.
+  #[serde(default)]
+  pub authorization_success_time: String,
+}
+
+/// Request body of `POST /v3/payscore/serviceorder/{out_order_no}/complete`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ScoreOrderCompleteRequest {
+  /// Service id.
+  pub service_id: String,
+  /// Service introduction.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub service_introduction: Option<String>,
+  /// Service time range.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub time_range: Option<ScoreTimeRange>,
+  /// Total amount in cents.
+  pub total_amount: i64,
+  /// Post-payment items.
+  #[serde(default, skip_serializing_if = "Vec::is_empty")]
+  pub post_payments: Vec<ScorePostPayment>,
+  /// Post-payment discounts.
+  #[serde(default, skip_serializing_if = "Vec::is_empty")]
+  pub post_discounts: Vec<ScorePostDiscount>,
+  /// Risk fund.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub risk_fund: Option<ScoreRiskFund>,
+  /// Service location.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub location: Option<ScoreLocation>,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+/// Request body of `POST /v3/payscore/serviceorder/{out_order_no}/modify`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ScoreOrderModifyRequest {
+  /// Service id.
+  pub service_id: String,
+  /// Service introduction.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub service_introduction: Option<String>,
+  /// Total amount in cents.
+  pub total_amount: i64,
+  /// Post-payment items.
+  #[serde(default, skip_serializing_if = "Vec::is_empty")]
+  pub post_payments: Vec<ScorePostPayment>,
+  /// Post-payment discounts.
+  #[serde(default, skip_serializing_if = "Vec::is_empty")]
+  pub post_discounts: Vec<ScorePostDiscount>,
+  /// Risk fund.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub risk_fund: Option<ScoreRiskFund>,
+  /// Service time range.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub time_range: Option<ScoreTimeRange>,
+  /// Service location.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub location: Option<ScoreLocation>,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+/// Request body of `POST /v3/payscore/serviceorder/{out_order_no}/sync`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ScoreOrderSyncRequest {
+  /// Service id.
+  pub service_id: String,
+  /// Service introduction.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub service_introduction: Option<String>,
+  /// Total amount in cents.
+  pub total_amount: i64,
+  /// Post-payment items.
+  #[serde(default, skip_serializing_if = "Vec::is_empty")]
+  pub post_payments: Vec<ScorePostPayment>,
+  /// Post-payment discounts.
+  #[serde(default, skip_serializing_if = "Vec::is_empty")]
+  pub post_discounts: Vec<ScorePostDiscount>,
+  /// Risk fund.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub risk_fund: Option<ScoreRiskFund>,
+  /// Service time range.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub time_range: Option<ScoreTimeRange>,
+  /// Service location.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub location: Option<ScoreLocation>,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: std::collections::BTreeMap<String, serde_json::Value>,
+}

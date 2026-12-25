@@ -5,12 +5,12 @@ use chrono::Utc;
 use rand::RngExt;
 use rspay_core::{
   Amount, BillChannel, BillRequest, BillResponse, BillType, ChannelError, ClosePaymentRequest,
-  CreatePaymentRequest, CreatePaymentResponse, Error, HttpClient, HttpRequest, NotifyAck, NotifyEvent,
-  NotifyRequest, PaymentChannel, PaymentPayload, PaymentQueryResponse, PaymentScene, QueryPaymentRequest,
-  QueryRefundRequest, QuerySettleRequest, QueryTransferRequest, RefundQueryResponse, RefundRequest,
-  RefundResponse, RefundState, Result, SettleQueryResponse, SettleRequest, SettleResponse, SettleState,
-  SettlementChannel, TradeState, TransferPayee, TransferQueryResponse, TransferRequest, TransferResponse,
-  TransferState,
+  CreatePaymentRequest, CreatePaymentResponse, Error, HttpClient, HttpRequest, HttpResponse, NotifyAck,
+  NotifyEvent, NotifyRequest, PaymentChannel, PaymentPayload, PaymentQueryResponse, PaymentScene,
+  QueryPaymentRequest, QueryRefundRequest, QuerySettleRequest, QueryTransferRequest, RefundQueryResponse,
+  RefundRequest, RefundResponse, RefundState, Result, SettleQueryResponse, SettleRequest, SettleResponse,
+  SettleState, SettlementChannel, TradeState, TransferPayee, TransferQueryResponse, TransferRequest,
+  TransferResponse, TransferState,
 };
 use serde_json::{Value, json};
 
@@ -340,6 +340,71 @@ impl WechatClient {
 
   pub(crate) async fn post(&self, path: &str, body: Value) -> Result<Value> {
     Ok(self.request(reqwest::Method::POST, path, Some(body)).await?.0)
+  }
+
+  /// Send a signed POST that expects `204 No Content`.
+  pub(crate) async fn post_no_content(&self, path: &str, body: Value) -> Result<()> {
+    let response = self.send_raw(reqwest::Method::POST, path, Some(body)).await?;
+    if !response.is_success() {
+      let text = response.text();
+      let parsed: Value = serde_json::from_str(&text).unwrap_or_else(|_| json!({}));
+      let code = parsed.get("code").and_then(Value::as_str).unwrap_or("unknown");
+      let message = parsed.get("message").and_then(Value::as_str).unwrap_or("");
+      return Err(Error::Channel(ChannelError::new(code, message)));
+    }
+    Ok(())
+  }
+
+  /// Send a signed request and return the raw response (without verifying or
+  /// parsing the body).
+  async fn send_raw(
+    &self,
+    method: reqwest::Method,
+    path_with_query: &str,
+    body: Option<Value>,
+  ) -> Result<HttpResponse> {
+    let body_text = match &body {
+      Some(value) => serde_json::to_string(value)?,
+      None => String::new(),
+    };
+    let timestamp = Utc::now().timestamp();
+    let nonce = random_nonce();
+    let authorization = authorization_header(
+      &self.config.signer,
+      &self.config.mch_id,
+      &self.config.serial_no,
+      method.as_str(),
+      path_with_query,
+      &body_text,
+      timestamp,
+      &nonce,
+    )?;
+    let url = format!("{}{}", self.config.base_url, path_with_query);
+    let mut headers = vec![
+      ("Authorization".to_string(), authorization),
+      ("Accept".to_string(), "application/json".to_string()),
+      (
+        "User-Agent".to_string(),
+        format!("rspay/{}", env!("CARGO_PKG_VERSION")),
+      ),
+      (
+        "Request-ID".to_string(),
+        format!("{}-{}", random_nonce(), timestamp),
+      ),
+    ];
+    let body = if body_text.is_empty() {
+      None
+    } else {
+      headers.push(("Content-Type".to_string(), "application/json".to_string()));
+      Some(body_text.into_bytes())
+    };
+    let req = HttpRequest {
+      method,
+      url,
+      headers,
+      body,
+    };
+    self.http.send(req).await
   }
 
   pub(crate) async fn get(&self, path: &str) -> Result<Value> {

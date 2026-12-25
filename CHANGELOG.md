@@ -76,6 +76,15 @@ adheres to [Semantic Versioning](https://semver.org/).
     `ecommerce_platform_withdraw`, `ecommerce_platform_withdraw_query_by_id`,
     `ecommerce_platform_withdraw_query_by_out_request_no`
   - Ecommerce models re-exported from the crate root
+- **WeChat Pay v3 pay score (`rspay-wechat`)**
+  - Pre-authorization: `score_permission`, `score_permission_query`,
+    `score_permission_terminate`, `score_permission_openid_query`,
+    `score_permission_openid_terminate`
+  - Service orders: `score_order_create`, `score_direct_complete`,
+    `score_order_query`, `score_order_query_by_query_id`, `score_order_cancel`,
+    `score_order_modify`, `score_order_complete`, `score_order_pay`,
+    `score_order_sync`
+  - Pay-score models re-exported from the crate root
 
 ## [0.1.0] - 2026-12-25
 

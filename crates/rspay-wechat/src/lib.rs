@@ -12,6 +12,7 @@
 //! - 合单支付（Native / JSAPI / App / H5、查询、关单）与服务商支付（Native / JSAPI / App / H5、查询、关单）
 //! - 委托代扣（预签约、协议查询 / 解约、预约扣费创建 / 查询、受理扣款）
 //! - 电商收付通（二级商户进件、分账、补差、退款、余额 / 来账、提现）
+//! - 支付分（商户预授权、授权查询 / 解除、服务订单创建 / 查询 / 取消 / 修改 / 完结 / 催收 / 同步、创单结单合并）
 //! - 微信平台证书自动下载、解密、选择与定时刷新（`GET /v3/certificates`）
 //! - 响应与回调验签（微信平台证书 / 微信支付公钥）
 //! - 回调解密（AES-256-GCM）
@@ -75,6 +76,8 @@ mod ecommerce;
 pub mod models;
 /// Papay scheduled deduction (委托代扣) APIs.
 mod papay;
+/// Pay score (支付分) APIs.
+mod payscore;
 /// API v3 signing, verification, SDK parameter generation and notify decryption.
 pub mod sign;
 /// WeChat Pay v2 (XML protocol) client, models, signing and notify helpers.
@@ -101,7 +104,11 @@ pub use models::{
   PapayApplyRequest, PapayApplyResponse, PapayContract, PapayContractTerminateInfo, PapayDeductSchedule,
   PapayDeductScheduleDetail, PapayPreSignAppResponse, PapayPreSignMiniProgramResponse,
   PapayPreSignRedirectResponse, PapayPreSignRequest, PapayScheduleRequest, PapayScheduleResponse,
-  PartnerPayer, PartnerQueryResponse, PartnerTransactionRequest, PrepayResponse, WxAmount,
+  PartnerPayer, PartnerQueryResponse, PartnerTransactionRequest, PrepayResponse, ScoreCollection,
+  ScoreCollectionDetail, ScoreLocation, ScoreOrderCompleteRequest, ScoreOrderCreateRequest,
+  ScoreOrderModifyRequest, ScoreOrderResponse, ScoreOrderSyncRequest, ScorePermissionQueryResponse,
+  ScorePermissionRequest, ScorePermissionResponse, ScorePostDiscount, ScorePostPayment, ScoreRiskFund,
+  ScoreTimeRange, WxAmount,
 };
 pub use sign::{
   AUTH_SCHEMA, AppPayParams, JsapiPayParams, NotifyResource, SignatureHeaders, app_pay_params,

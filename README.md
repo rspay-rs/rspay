@@ -40,6 +40,8 @@ aggregation of Chinese payment channels.
   - v3: 委托代扣（扣费服务）：小程序 / JSAPI / App / H5 预签约、协议查询 / 解约、预约扣费创建 / 查询、受理扣款
   - v3: 电商收付通：二级商户进件 / 申请状态查询、分账（请求 / 查询 / 回退 / 完结 / 待分金额 / 接收方管理）、
     补差（请求 / 回退 / 取消）、退款（申请 / 查询 / 垫付回补）、余额与来账查询、余额提现 / 平台预约提现
+  - v3: 支付分：商户预授权、授权查询 / 解除（协议号 / openid）、服务订单创建 / 查询 / 取消 / 修改 / 完结 /
+    催收 / 同步、创单结单合并
   - v3: **Platform certificate auto-download** (`GET /v3/certificates`), AES-256-GCM decryption,
     newest-certificate selection and optional 12-hour background refresh
   - v3: Response and notification signature verification (platform certificate or WeChat Pay public key)
