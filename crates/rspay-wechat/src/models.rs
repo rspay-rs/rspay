@@ -578,3 +578,579 @@ pub struct TransferReceiptResponse {
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub update_time: Option<String>,
 }
+
+// ============================================================================
+// Combine transactions (合单支付) and partner transactions (服务商) models
+// ============================================================================
+
+/// Amount object used by WeChat Pay v3 payment APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct WxAmount {
+  /// Total amount in cents.
+  #[serde(default)]
+  pub total: i64,
+  /// Payer-paid amount in cents.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub payer_total: Option<i64>,
+  /// Discount total in cents.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub discount_total: Option<i64>,
+  /// ISO-4217 currency code (defaults to `CNY`).
+  #[serde(default = "default_cny")]
+  pub currency: String,
+  /// Payer currency.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub payer_currency: Option<String>,
+}
+
+impl WxAmount {
+  /// Build a `CNY` amount from cents.
+  pub fn cny(total: i64) -> Self {
+    Self {
+      total,
+      currency: "CNY".to_string(),
+      ..Self::default()
+    }
+  }
+}
+
+fn default_cny() -> String {
+  "CNY".to_string()
+}
+
+/// Response carrying a `prepay_id` (JSAPI / App prepay).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PrepayResponse {
+  /// Prepay id valid for 2 hours.
+  #[serde(default)]
+  pub prepay_id: String,
+}
+
+/// Response carrying a `code_url` (Native prepay).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct NativeResponse {
+  /// QR code URL.
+  #[serde(default)]
+  pub code_url: String,
+}
+
+/// Response carrying an `h5_url` (H5 prepay).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct H5Response {
+  /// H5 payment URL valid for 5 minutes.
+  #[serde(default)]
+  pub h5_url: String,
+}
+
+/// Amount object used by combine transactions (`total_amount` / `payer_amount`).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CombineAmount {
+  /// Total amount in cents.
+  #[serde(default)]
+  pub total_amount: i64,
+  /// Currency code (defaults to `CNY`).
+  #[serde(default = "default_cny")]
+  pub currency: String,
+  /// Payer-paid amount in cents.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub payer_amount: Option<i64>,
+  /// Payer currency.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub payer_currency: Option<String>,
+  /// Settlement exchange rate.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub settlement_rate: Option<i64>,
+}
+
+impl CombineAmount {
+  /// Build a `CNY` amount from cents.
+  pub fn cny(total_amount: i64) -> Self {
+    Self {
+      total_amount,
+      currency: "CNY".to_string(),
+      ..Self::default()
+    }
+  }
+}
+
+/// One sub-order of a combine transaction request.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CombineSubOrderRequest {
+  /// Sub-merchant id that initiates the sub-order.
+  pub mchid: String,
+  /// Sub-merchant order number.
+  pub out_trade_no: String,
+  /// Sub-merchant id (service-provider mode).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub sub_mchid: Option<String>,
+  /// Attached data returned in queries and notifications.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub attach: Option<String>,
+  /// Sub-order description.
+  pub description: String,
+  /// Sub-order amount.
+  pub amount: CombineAmount,
+  /// Sub-order payer.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub payer: Option<CombinePayerInfo>,
+  /// Settlement info (raw JSON).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub settle_info: Option<serde_json::Value>,
+  /// Goods detail (raw JSON).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub goods_detail: Option<Vec<serde_json::Value>>,
+}
+
+/// Payer info of a combine transaction.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CombinePayerInfo {
+  /// User openid under the combine appid.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub openid: Option<String>,
+  /// User openid under the sub appid.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub sub_openid: Option<String>,
+}
+
+/// Request body shared by the combine transaction endpoints
+/// (`/v3/combine-transactions/{native,jsapi,app,h5}`).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CombineTransactionRequest {
+  /// Combine appid (defaults to the configured app id).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub combine_appid: Option<String>,
+  /// Combine merchant id (defaults to the configured merchant id).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub combine_mchid: Option<String>,
+  /// Combine order number.
+  pub combine_out_trade_no: String,
+  /// Sub-orders (up to 50).
+  pub sub_orders: Vec<CombineSubOrderRequest>,
+  /// Scene info (raw JSON, e.g. `payer_client_ip`).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub scene_info: Option<serde_json::Value>,
+  /// Payer info for JSAPI / mini-program payments.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub combine_payer_info: Option<CombinePayerInfo>,
+  /// Order start time (RFC 3339).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub time_start: Option<String>,
+  /// Order expiry time (RFC 3339).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub time_expire: Option<String>,
+  /// Asynchronous notification URL.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub notify_url: Option<String>,
+  /// Settlement info (raw JSON).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub settle_info: Option<serde_json::Value>,
+}
+
+/// Sub-order state returned by the combine query API.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CombineSubOrderInfo {
+  /// Sub-merchant id.
+  #[serde(default)]
+  pub mchid: String,
+  /// Trade type.
+  #[serde(default)]
+  pub trade_type: String,
+  /// Trade state (`SUCCESS`, `REFUND`, `NOTPAY`, `CLOSED`, ...).
+  #[serde(default)]
+  pub trade_state: String,
+  /// Bank type.
+  #[serde(default)]
+  pub bank_type: String,
+  /// Attached data.
+  #[serde(default)]
+  pub attach: String,
+  /// Payment success time.
+  #[serde(default)]
+  pub success_time: String,
+  /// WeChat transaction id.
+  #[serde(default)]
+  pub transaction_id: String,
+  /// Sub-merchant order number.
+  #[serde(default)]
+  pub out_trade_no: String,
+  /// Sub-merchant id.
+  #[serde(default)]
+  pub sub_mchid: String,
+  /// Amount (present when paid).
+  #[serde(default)]
+  pub amount: Option<CombineAmount>,
+}
+
+/// Response of `GET /v3/combine-transactions/out-trade-no/{combine_out_trade_no}`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CombineQueryResponse {
+  /// Combine appid.
+  #[serde(default)]
+  pub combine_appid: String,
+  /// Combine merchant id.
+  #[serde(default)]
+  pub combine_mchid: String,
+  /// Combine order number.
+  #[serde(default)]
+  pub combine_out_trade_no: String,
+  /// Scene info (raw JSON).
+  #[serde(default)]
+  pub scene_info: Option<serde_json::Value>,
+  /// Sub-orders.
+  #[serde(default)]
+  pub sub_orders: Vec<CombineSubOrderInfo>,
+  /// Payer info.
+  #[serde(default)]
+  pub combine_payer_info: Option<CombinePayerInfo>,
+}
+
+/// Payer info of a partner (service-provider) transaction.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PartnerPayer {
+  /// User openid under the service-provider appid.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub sp_openid: Option<String>,
+  /// User openid under the sub-merchant appid.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub sub_openid: Option<String>,
+}
+
+/// Request body shared by the partner transaction endpoints
+/// (`/v3/pay/partner/transactions/{native,jsapi,app,h5}`).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PartnerTransactionRequest {
+  /// Service-provider appid (defaults to the configured app id).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub sp_appid: Option<String>,
+  /// Service-provider merchant id (defaults to the configured merchant id).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub sp_mchid: Option<String>,
+  /// Sub-merchant id.
+  pub sub_mchid: String,
+  /// Sub-merchant appid.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub sub_appid: Option<String>,
+  /// Order description.
+  pub description: String,
+  /// Merchant order number.
+  pub out_trade_no: String,
+  /// Order expiry time (RFC 3339).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub time_expire: Option<String>,
+  /// Attached data.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub attach: Option<String>,
+  /// Asynchronous notification URL.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub notify_url: Option<String>,
+  /// Goods tag.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub goods_tag: Option<String>,
+  /// Settlement info (raw JSON).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub settle_info: Option<serde_json::Value>,
+  /// Order amount.
+  pub amount: WxAmount,
+  /// Payer info (JSAPI / mini-program).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub payer: Option<PartnerPayer>,
+  /// Order detail (raw JSON).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub detail: Option<serde_json::Value>,
+  /// Scene info (raw JSON).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub scene_info: Option<serde_json::Value>,
+}
+
+/// Response of the partner order query APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PartnerQueryResponse {
+  /// Service-provider appid.
+  #[serde(default)]
+  pub sp_appid: String,
+  /// Service-provider merchant id.
+  #[serde(default)]
+  pub sp_mchid: String,
+  /// Sub-merchant appid.
+  #[serde(default)]
+  pub sub_appid: String,
+  /// Sub-merchant id.
+  #[serde(default)]
+  pub sub_mchid: String,
+  /// Merchant order number.
+  #[serde(default)]
+  pub out_trade_no: String,
+  /// WeChat transaction id.
+  #[serde(default)]
+  pub transaction_id: String,
+  /// Trade type.
+  #[serde(default)]
+  pub trade_type: String,
+  /// Trade state (`SUCCESS`, `REFUND`, `NOTPAY`, `CLOSED`, ...).
+  #[serde(default)]
+  pub trade_state: String,
+  /// Trade state description.
+  #[serde(default)]
+  pub trade_state_desc: String,
+  /// Bank type.
+  #[serde(default)]
+  pub bank_type: String,
+  /// Attached data.
+  #[serde(default)]
+  pub attach: String,
+  /// Payment success time.
+  #[serde(default)]
+  pub success_time: String,
+  /// Payer info.
+  #[serde(default)]
+  pub payer: Option<PartnerPayer>,
+  /// Amount (present when paid).
+  #[serde(default)]
+  pub amount: Option<WxAmount>,
+  /// Scene info (raw JSON).
+  #[serde(default)]
+  pub scene_info: Option<serde_json::Value>,
+  /// Promotion detail (raw JSON).
+  #[serde(default)]
+  pub promotion_detail: Vec<serde_json::Value>,
+}
+
+// ============================================================================
+// Papay scheduled deduction (委托代扣 / 扣费服务 v3) models
+// ============================================================================
+
+/// Amount used by papay APIs (`total` in cents + optional `currency`).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PapayAmount {
+  /// Amount in cents.
+  pub total: i64,
+  /// Currency, defaults to `CNY`.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub currency: Option<String>,
+}
+
+/// Deduction schedule attached to a pre-sign request.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PapayDeductSchedule {
+  /// Estimated deduction date (`yyyy-MM-DD`).
+  pub estimated_deduct_date: String,
+  /// Estimated deduction amount.
+  pub estimated_deduct_amount: PapayAmount,
+  /// Product description shown to the user.
+  pub description: String,
+}
+
+/// Request body shared by the four pre-sign endpoints
+/// (`/v3/papay/scheduled-deduct-sign/contracts/pre-entrust-sign/{mini-program,app,h5,jsapi}`).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PapayPreSignRequest {
+  /// Merchant appid (defaults to the configured app id).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub appid: Option<String>,
+  /// User openid (required for JSAPI and mini-program signing).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub openid: Option<String>,
+  /// Withholding template id.
+  pub plan_id: i64,
+  /// Merchant contract code.
+  pub out_contract_code: String,
+  /// Account name shown on the signing page.
+  pub contract_display_account: String,
+  /// HTTPS callback URL for signing results.
+  pub contract_notify_url: String,
+  /// Merchant user code (multi-account scenarios).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub out_user_code: Option<String>,
+  /// Deduction schedule (required for scheduled-deduction templates).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub deduct_schedule: Option<PapayDeductSchedule>,
+  /// H5 return navigation settings (raw JSON).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub jump_control: Option<serde_json::Value>,
+}
+
+/// Response of the mini-program pre-sign endpoint.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PapayPreSignMiniProgramResponse {
+  /// Pre-sign id valid for 10 minutes.
+  #[serde(default)]
+  pub pre_entrustweb_id: String,
+  /// Appid of the signing mini-program.
+  #[serde(default)]
+  pub redirect_appid: String,
+  /// Path of the signing mini-program.
+  #[serde(default)]
+  pub redirect_path: String,
+}
+
+/// Response of the App pre-sign endpoint.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PapayPreSignAppResponse {
+  /// Pre-sign id valid for 10 minutes.
+  #[serde(default)]
+  pub pre_entrustweb_id: String,
+  /// Signing mini-program username.
+  #[serde(default)]
+  pub miniprogram_username: String,
+  /// Signing mini-program path.
+  #[serde(default)]
+  pub miniprogram_path: String,
+}
+
+/// Response of the H5 / JSAPI pre-sign endpoints.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PapayPreSignRedirectResponse {
+  /// Signing redirect URL valid for 10 minutes.
+  #[serde(default)]
+  pub redirect_url: String,
+}
+
+/// Termination info of a contract (present when `contract_state == "TERMINATED"`).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PapayContractTerminateInfo {
+  /// `USER_TERMINATE`, `MCH_API_TERMINATE`, `WEPAY_WEB_TERMINATE`,
+  /// `CUSTOMER_SERVICE_TERMINATE` or `SYSTEM_TERMINATE`.
+  #[serde(default)]
+  pub contract_termination_mode: String,
+  /// Termination time (RFC 3339).
+  #[serde(default)]
+  pub contract_terminated_time: String,
+  /// Termination remark.
+  #[serde(default)]
+  pub contract_termination_remark: Option<String>,
+}
+
+/// Deduction schedule details returned by the contract query API.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PapayDeductScheduleDetail {
+  /// Estimated deduction date (`yyyy-MM-DD`).
+  #[serde(default)]
+  pub estimated_deduct_date: String,
+  /// Estimated deduction amount.
+  #[serde(default)]
+  pub estimated_deduct_amount: Option<PapayAmount>,
+  /// `NO_SCHEDULED`, `SCHEDULED`, `PAID` or `EXPIRED`.
+  #[serde(default)]
+  pub schedule_state: String,
+  /// Scheduled amount.
+  #[serde(default)]
+  pub scheduled_amount: Option<PapayAmount>,
+  /// Actual deducted amount.
+  #[serde(default)]
+  pub deduct_amount: Option<PapayAmount>,
+  /// Actual deduction date (`yyyy-MM-DD`).
+  #[serde(default)]
+  pub deduct_date: Option<String>,
+}
+
+/// Contract returned by the query and terminate APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PapayContract {
+  /// Merchant id.
+  #[serde(default)]
+  pub mchid: String,
+  /// Contract id.
+  #[serde(default)]
+  pub contract_id: String,
+  /// Appid.
+  #[serde(default)]
+  pub appid: String,
+  /// Withholding template id.
+  #[serde(default)]
+  pub plan_id: i64,
+  /// Merchant contract code.
+  #[serde(default)]
+  pub out_contract_code: String,
+  /// Account name shown on the signing page.
+  #[serde(default)]
+  pub contract_display_account: String,
+  /// `SIGNED`, `TERMINATED`, `SIGN_FAILED` or `TO_BE_RENEWED`.
+  #[serde(default)]
+  pub contract_state: String,
+  /// Signing time (RFC 3339).
+  #[serde(default)]
+  pub contract_signed_time: Option<String>,
+  /// Expiry time (RFC 3339).
+  #[serde(default)]
+  pub contract_expired_time: Option<String>,
+  /// User openid.
+  #[serde(default)]
+  pub openid: String,
+  /// Termination info.
+  #[serde(default)]
+  pub contract_terminate_info: Option<PapayContractTerminateInfo>,
+  /// Merchant user code.
+  #[serde(default)]
+  pub out_user_code: Option<String>,
+  /// Deduction schedule details.
+  #[serde(default)]
+  pub deduct_schedule: Option<PapayDeductScheduleDetail>,
+}
+
+/// Request body of `POST /v3/papay/pay/schedules/contract-id/{contract_id}/schedule`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PapayScheduleRequest {
+  /// Merchant appid (defaults to the configured app id).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub appid: Option<String>,
+  /// Scheduled amount.
+  pub schedule_amount: PapayAmount,
+}
+
+/// Response of the schedule create and query APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PapayScheduleResponse {
+  /// `NO_SCHEDULED`, `SCHEDULED`, `PAID` or `EXPIRED`.
+  #[serde(default)]
+  pub schedule_state: String,
+  /// Deduction start date (`yyyy-MM-DD`).
+  #[serde(default)]
+  pub deduct_start_date: Option<String>,
+  /// Deduction end date (`yyyy-MM-DD`).
+  #[serde(default)]
+  pub deduct_end_date: Option<String>,
+  /// Scheduled amount.
+  #[serde(default)]
+  pub scheduled_amount: Option<PapayAmount>,
+  /// Actual deducted amount.
+  #[serde(default)]
+  pub deduct_amount: Option<PapayAmount>,
+  /// Actual deduction date (`yyyy-MM-DD`).
+  #[serde(default)]
+  pub deduct_date: Option<String>,
+}
+
+/// Request body of `POST /v3/papay/pay/transactions/apply`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PapayApplyRequest {
+  /// Merchant appid (defaults to the configured app id).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub appid: Option<String>,
+  /// Merchant order number.
+  pub out_trade_no: String,
+  /// Order description.
+  pub description: String,
+  /// Asynchronous notification URL.
+  pub transaction_notify_url: String,
+  /// Contract id.
+  pub contract_id: String,
+  /// Deduction amount (must equal the reserved amount).
+  pub amount: PapayAmount,
+  /// Goods tag.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub goods_tag: Option<String>,
+  /// Attached data.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub attach: Option<String>,
+}
+
+/// Response of `POST /v3/papay/pay/transactions/apply`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PapayApplyResponse {
+  /// Merchant order number.
+  #[serde(default)]
+  pub out_trade_no: String,
+  /// Actual deduction amount.
+  #[serde(default)]
+  pub amount: Option<PapayAmount>,
+}

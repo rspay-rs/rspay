@@ -35,6 +35,9 @@ aggregation of Chinese payment channels.
   - v3: 商家转账：`POST /v3/transfer/batches` 批次 + 新版 `/v3/fund-app/mch-transfer/transfer-bills`
     单笔转账 / 撤销 / 查询、转账电子回单
   - v3: 对账单：交易账单 / 资金账单 / 分账账单申请与下载
+  - v3: 合单支付：Native / JSAPI / App / H5 合单下单、合单查询、合单关单
+  - v3: 服务商支付：Native / JSAPI / App / H5 下单、按微信单号 / 商户单号查询、关单
+  - v3: 委托代扣（扣费服务）：小程序 / JSAPI / App / H5 预签约、协议查询 / 解约、预约扣费创建 / 查询、受理扣款
   - v3: **Platform certificate auto-download** (`GET /v3/certificates`), AES-256-GCM decryption,
     newest-certificate selection and optional 12-hour background refresh
   - v3: Response and notification signature verification (platform certificate or WeChat Pay public key)

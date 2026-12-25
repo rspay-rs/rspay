@@ -36,6 +36,17 @@ adheres to [Semantic Versioning](https://semver.org/).
   - Open Platform OAuth2: `WechatOauth2Client` (`access_token`, `refresh_token`,
     `check_access_token`, `user_info`)
   - Wire models and request/response types for customs, papay and OAuth2
+- **WeChat Pay v3 (`rspay-wechat`)**
+  - Combine transactions: `combine_native`, `combine_jsapi`, `combine_app`,
+    `combine_h5`, `combine_query`, `combine_close`
+  - Partner (service-provider) transactions: `partner_native`, `partner_jsapi`,
+    `partner_app`, `partner_h5`, `partner_query_by_transaction_id`,
+    `partner_query_by_out_trade_no`, `partner_close`
+  - Papay scheduled deduction: `papay_pre_sign_mini_program`,
+    `papay_pre_sign_jsapi`, `papay_pre_sign_app`, `papay_pre_sign_h5`,
+    `papay_contract_query`, `papay_contract_terminate`, `papay_schedule`,
+    `papay_schedule_query`, `papay_apply`
+  - Models for combine, partner and papay APIs, re-exported from the crate root
 
 ## [0.1.0] - 2026-12-25
 

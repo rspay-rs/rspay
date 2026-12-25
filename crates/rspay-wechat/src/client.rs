@@ -32,8 +32,8 @@ use crate::sign::{
 /// WeChat Pay API v3 client.
 #[derive(Clone)]
 pub struct WechatClient {
-  config: WechatConfig,
-  http: HttpClient,
+  pub(crate) config: WechatConfig,
+  pub(crate) http: HttpClient,
 }
 
 impl std::fmt::Debug for WechatClient {
@@ -338,11 +338,11 @@ impl WechatClient {
     String::from_utf8(bytes).map_err(|_| Error::crypto("decrypted sensitive value is not valid UTF-8"))
   }
 
-  async fn post(&self, path: &str, body: Value) -> Result<Value> {
+  pub(crate) async fn post(&self, path: &str, body: Value) -> Result<Value> {
     Ok(self.request(reqwest::Method::POST, path, Some(body)).await?.0)
   }
 
-  async fn get(&self, path: &str) -> Result<Value> {
+  pub(crate) async fn get(&self, path: &str) -> Result<Value> {
     Ok(self.request(reqwest::Method::GET, path, None).await?.0)
   }
 

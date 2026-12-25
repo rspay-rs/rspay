@@ -9,6 +9,8 @@
 //! - JSAPI / 小程序、Native、H5、App 下单
 //! - 订单查询、关单、退款、退款查询
 //! - 分账、商家转账、对账单
+//! - 合单支付（Native / JSAPI / App / H5、查询、关单）与服务商支付（Native / JSAPI / App / H5、查询、关单）
+//! - 委托代扣（预签约、协议查询 / 解约、预约扣费创建 / 查询、受理扣款）
 //! - 微信平台证书自动下载、解密、选择与定时刷新（`GET /v3/certificates`）
 //! - 响应与回调验签（微信平台证书 / 微信支付公钥）
 //! - 回调解密（AES-256-GCM）
@@ -62,10 +64,14 @@
 /// Platform certificate download, decryption and selection.
 pub mod cert;
 mod client;
+/// Combine and partner (service-provider) payment APIs.
+mod combine;
 /// Client configuration and platform key registration.
 pub mod config;
 /// Wire models for profit sharing and merchant transfer APIs.
 pub mod models;
+/// Papay scheduled deduction (委托代扣) APIs.
+mod papay;
 /// API v3 signing, verification, SDK parameter generation and notify decryption.
 pub mod sign;
 /// WeChat Pay v2 (XML protocol) client, models, signing and notify helpers.
@@ -74,6 +80,14 @@ pub mod v2;
 pub use cert::{PlatformCertificate, decrypt_certificates_response, select_newest};
 pub use client::WechatClient;
 pub use config::{PROD_BASE_URL, WechatConfig};
+pub use models::{
+  CombineAmount, CombinePayerInfo, CombineQueryResponse, CombineSubOrderInfo, CombineSubOrderRequest,
+  CombineTransactionRequest, H5Response, NativeResponse, PapayAmount, PapayApplyRequest, PapayApplyResponse,
+  PapayContract, PapayContractTerminateInfo, PapayDeductSchedule, PapayDeductScheduleDetail,
+  PapayPreSignAppResponse, PapayPreSignMiniProgramResponse, PapayPreSignRedirectResponse,
+  PapayPreSignRequest, PapayScheduleRequest, PapayScheduleResponse, PartnerPayer, PartnerQueryResponse,
+  PartnerTransactionRequest, PrepayResponse, WxAmount,
+};
 pub use sign::{
   AUTH_SCHEMA, AppPayParams, JsapiPayParams, NotifyResource, SignatureHeaders, app_pay_params,
   authorization_header, decrypt_notify_resource, jsapi_pay_params, verify_signature,
