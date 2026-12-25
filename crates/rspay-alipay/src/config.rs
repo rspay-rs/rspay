@@ -11,8 +11,12 @@ use crate::sign::SignType;
 pub const PROD_GATEWAY: &str = "https://openapi.alipay.com/gateway.do";
 /// Sandbox Alipay gateway.
 pub const SANDBOX_GATEWAY: &str = "https://openapi-sandbox.dl.alipaydev.com/gateway.do";
+/// Production Alipay OpenAPI v3 base URL.
+pub const PROD_V3_BASE_URL: &str = "https://openapi.alipay.com";
+/// Sandbox Alipay OpenAPI v3 base URL.
+pub const SANDBOX_V3_BASE_URL: &str = "https://openapi-sandbox.dl.alipaydev.com";
 
-/// Configuration for [`crate::AlipayClient`].
+/// Configuration for [`crate::AlipayClient`] and [`crate::v3::AlipayV3Client`].
 #[derive(Clone)]
 pub struct AlipayConfig {
   pub(crate) app_id: String,
@@ -21,6 +25,7 @@ pub struct AlipayConfig {
   pub(crate) sign_type: SignType,
   pub(crate) charset: String,
   pub(crate) gateway: String,
+  pub(crate) v3_base_url: String,
   pub(crate) notify_url: Option<String>,
   pub(crate) return_url: Option<String>,
   pub(crate) app_auth_token: Option<String>,
@@ -58,6 +63,7 @@ impl AlipayConfig {
     Self::build(
       app_id.into(),
       PROD_GATEWAY.to_string(),
+      PROD_V3_BASE_URL.to_string(),
       private_key_pem.as_ref(),
       alipay_public_key_pem.as_ref(),
     )
@@ -72,6 +78,7 @@ impl AlipayConfig {
     Self::build(
       app_id.into(),
       SANDBOX_GATEWAY.to_string(),
+      SANDBOX_V3_BASE_URL.to_string(),
       private_key_pem.as_ref(),
       alipay_public_key_pem.as_ref(),
     )
@@ -80,6 +87,7 @@ impl AlipayConfig {
   fn build(
     app_id: String,
     gateway: String,
+    v3_base_url: String,
     private_key_pem: &str,
     alipay_public_key_pem: &str,
   ) -> Result<Self> {
@@ -95,6 +103,7 @@ impl AlipayConfig {
       sign_type: SignType::Rsa2,
       charset: "utf-8".to_string(),
       gateway,
+      v3_base_url,
       notify_url: None,
       return_url: None,
       app_auth_token: None,
@@ -122,6 +131,7 @@ impl AlipayConfig {
     Self::with_certs_and_gateway(
       app_id.into(),
       PROD_GATEWAY.to_string(),
+      PROD_V3_BASE_URL.to_string(),
       private_key_pem.as_ref(),
       app_cert_pem.as_ref(),
       alipay_public_cert_pem.as_ref(),
@@ -140,6 +150,7 @@ impl AlipayConfig {
     Self::with_certs_and_gateway(
       app_id.into(),
       SANDBOX_GATEWAY.to_string(),
+      SANDBOX_V3_BASE_URL.to_string(),
       private_key_pem.as_ref(),
       app_cert_pem.as_ref(),
       alipay_public_cert_pem.as_ref(),
@@ -150,6 +161,7 @@ impl AlipayConfig {
   fn with_certs_and_gateway(
     app_id: String,
     gateway: String,
+    v3_base_url: String,
     private_key_pem: &str,
     app_cert_pem: &[u8],
     alipay_public_cert_pem: &[u8],
@@ -170,6 +182,7 @@ impl AlipayConfig {
       sign_type: SignType::Rsa2,
       charset: "utf-8".to_string(),
       gateway,
+      v3_base_url,
       notify_url: None,
       return_url: None,
       app_auth_token: None,
@@ -185,6 +198,15 @@ impl AlipayConfig {
   #[must_use]
   pub fn gateway(mut self, gateway: impl Into<String>) -> Self {
     self.gateway = gateway.into();
+    self
+  }
+
+  /// Override the OpenAPI v3 base URL (e.g. a mock server in tests).
+  ///
+  /// v2 redirect URLs (App / H5 / Page) keep using [`Self::gateway`].
+  #[must_use]
+  pub fn v3_base_url(mut self, base_url: impl Into<String>) -> Self {
+    self.v3_base_url = base_url.into().trim_end_matches('/').to_string();
     self
   }
 
@@ -248,5 +270,10 @@ impl AlipayConfig {
   /// Gateway URL currently configured.
   pub fn gateway_url(&self) -> &str {
     &self.gateway
+  }
+
+  /// OpenAPI v3 base URL currently configured.
+  pub fn v3_base_url_value(&self) -> &str {
+    &self.v3_base_url
   }
 }

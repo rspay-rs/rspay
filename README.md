@@ -9,18 +9,24 @@ aggregation of Chinese payment channels.
 
 ## Features
 
-- **Alipay (支付宝 openapi v2)**
+- **Alipay (支付宝 openapi v2 & OpenAPI v3)**
   - RSA2 / RSA request signing, PKCS#1 and PKCS#8 keys, bare base64 keys
   - Public-key mode and **public-key certificate mode** (`app_cert_sn`, `alipay_root_cert_sn`)
-  - `alipay.trade.precreate`, `alipay.trade.create`, `alipay.trade.app.pay`,
+  - v2: `alipay.trade.precreate`, `alipay.trade.create`, `alipay.trade.app.pay`,
     `alipay.trade.wap.pay`, `alipay.trade.page.pay`
-  - `alipay.trade.query`, `alipay.trade.close`, `alipay.trade.cancel`, `alipay.trade.refund`,
+  - v2: `alipay.trade.query`, `alipay.trade.close`, `alipay.trade.cancel`, `alipay.trade.refund`,
     `alipay.trade.page.refund`, `alipay.trade.fastpay.refund.query`
-  - `alipay.trade.order.settle`, `alipay.trade.order.settle.query` (分账)
-  - `alipay.fund.trans.uni.transfer`, `alipay.fund.trans.common.query` (转账)
-  - `alipay.data.dataservice.bill.downloadurl.query` (对账单下载)
+  - v2: `alipay.trade.order.settle`, `alipay.trade.order.settle.query` (分账)
+  - v2: `alipay.fund.trans.uni.transfer`, `alipay.fund.trans.common.query` (转账)
+  - v2: `alipay.data.dataservice.bill.downloadurl.query` (对账单下载)
   - Synchronous response verification over the exact raw JSON response node
   - Asynchronous notification verification and parsing
+  - **OpenAPI v3** (`AlipayV3Client`): `ALIPAY-SHA256withRSA` Authorization header signing,
+    `alipay-timestamp` / `alipay-nonce` / `alipay-signature` response verification,
+    `/v3/alipay/trade/*` (pay / precreate / create / query / close / cancel / refund /
+    refund query), `alipay.trade.order.settle` + query, `alipay.fund.trans.uni.transfer` +
+    common query, bill download URL query; App / H5 / Page payments reuse the v2 signed
+    URL format
 - **WeChat Pay v3 (微信支付 API v3)**
   - `WECHATPAY2-SHA256-RSA2048` request signing
   - JSAPI / 小程序、Native、H5、App 下单
@@ -97,9 +103,9 @@ aggregation of Chinese payment channels.
 
 | Crate | Description |
 |-------|-------------|
-| [`rspay`](crates/rspay) | Umbrella crate with feature flags `alipay`, `wechat` |
+| [`rspay`](crates/rspay) | Umbrella crate with feature flags `alipay`, `wechat`, `douyin`, `qq`, `apple`, `paypal`, `lakala`, `allinpay`, `saobei`, `cmbpay` |
 | [`rspay-core`](crates/rspay-core) | Shared types, cryptography, HTTP client, `PaymentChannel` trait |
-| [`rspay-alipay`](crates/rspay-alipay) | Alipay openapi v2 channel |
+| [`rspay-alipay`](crates/rspay-alipay) | Alipay openapi v2 & OpenAPI v3 channel |
 | [`rspay-wechat`](crates/rspay-wechat) | WeChat Pay v3 channel |
 | [`rspay-douyin`](crates/rspay-douyin) | Douyin Pay channel |
 | [`rspay-qq`](crates/rspay-qq) | QQ Pay channel (XML protocol) |
@@ -193,6 +199,40 @@ let client = AlipayClient::new(config)?;
 
 `app_cert_sn` and `alipay_root_cert_sn` are computed with the same algorithm as the
 Go SDK (Go `pkix.Name.String()` ordering + MD5), so existing certificates work as-is.
+
+### Alipay OpenAPI v3
+
+`AlipayV3Client` shares `AlipayConfig` with the v2 client (same keys, certificate serial
+numbers and default `notify_url`). Set `v3_base_url` for sandbox or a mock server.
+
+```rust
+use rspay::alipay::v3::{AlipayV3Client, TradePrecreateRequest};
+use rspay::alipay::AlipayConfig;
+
+let config = AlipayConfig::new(
+  "2021000000000000",
+  std::fs::read_to_string("app_private_key.pem").unwrap(),
+  std::fs::read_to_string("alipay_public_key.pem").unwrap(),
+)?;
+let client = AlipayV3Client::new(config)?;
+
+let resp = client
+  .trade_precreate(&TradePrecreateRequest {
+    out_trade_no: "ORDER_0001".into(),
+    total_amount: "0.01".into(),
+    subject: "Demo order".into(),
+    notify_url: Some("https://example.com/alipay/notify".into()),
+    ..TradePrecreateRequest::default()
+  })
+  .await?;
+println!("qr_code = {:?}", resp.qr_code);
+```
+
+Requests are signed with `Authorization: ALIPAY-SHA256withRSA app_id=...,app_cert_sn=...,nonce=...,timestamp=...,sign=...`
+(RSA2 over `authString\nMETHOD\nuri\nbody\n[appAuthToken\n]`). Responses are verified via the
+`alipay-timestamp` / `alipay-nonce` / `alipay-signature` headers over
+`timestamp\nnonce\nbody\n`. App / H5 / Page payments (`PaymentScene::App`, `H5`, `Page`) still
+produce v2 `gateway.do` signed parameters, matching Alipay's v3 documentation.
 
 ### WeChat Pay v3 Native payment
 

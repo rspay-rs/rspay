@@ -1,15 +1,22 @@
 //! # rspay-alipay
 //!
-//! Alipay (支付宝) channel for rspay, covering openapi v2:
+//! Alipay (支付宝) channel for rspay, covering openapi v2 and OpenAPI v3:
 //!
 //! - RSA2 / RSA request signing (public-key mode and public-key certificate mode)
 //! - `alipay.trade.precreate`, `alipay.trade.create`, `alipay.trade.app.pay`,
 //!   `alipay.trade.wap.pay`, `alipay.trade.page.pay`
 //! - `alipay.trade.query`, `alipay.trade.close`, `alipay.trade.cancel`,
 //!   `alipay.trade.refund`, `alipay.trade.page.refund`, `alipay.trade.fastpay.refund.query`
+//! - `alipay.trade.order.settle`, `alipay.trade.order.settle.query` (分账)
+//! - `alipay.fund.trans.uni.transfer`, `alipay.fund.trans.common.query` (转账)
+//! - `alipay.data.dataservice.bill.downloadurl.query` (对账单下载)
 //! - Synchronous response signature verification (raw JSON node extraction)
 //! - Asynchronous notification verification and parsing
 //! - Alipay-compatible `app_cert_sn` / `alipay_root_cert_sn` computation
+//! - **OpenAPI v3** ([`v3::AlipayV3Client`]): `ALIPAY-SHA256withRSA` Authorization
+//!   header signing, `alipay-timestamp` / `alipay-nonce` / `alipay-signature`
+//!   response verification, `/v3/alipay/trade/*`, settlement, transfer and bill
+//!   endpoints (App / H5 / Page payments reuse the v2 signed URL format)
 //!
 //! ## Example
 //!
@@ -50,8 +57,11 @@ pub mod config;
 pub mod models;
 /// Canonical signing and URL encoding helpers.
 pub mod sign;
+/// Alipay OpenAPI v3 client, models and signing.
+pub mod v3;
 
 pub use client::AlipayClient;
-pub use config::{AlipayConfig, PROD_GATEWAY, SANDBOX_GATEWAY};
+pub use config::{AlipayConfig, PROD_GATEWAY, PROD_V3_BASE_URL, SANDBOX_GATEWAY, SANDBOX_V3_BASE_URL};
 pub use models::*;
 pub use sign::{SignType, canonicalize, encode_url_params, sign_params, verify_params};
+pub use v3::AlipayV3Client;

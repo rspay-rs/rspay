@@ -80,47 +80,7 @@ impl AlipayClient {
     biz_content: Option<&Value>,
     overrides: &BTreeMap<String, String>,
   ) -> Result<BTreeMap<String, String>> {
-    let mut params = BTreeMap::new();
-    params.insert("app_id".to_string(), self.config.app_id.clone());
-    params.insert("method".to_string(), method.to_string());
-    params.insert("format".to_string(), "JSON".to_string());
-    params.insert("charset".to_string(), self.config.charset.clone());
-    params.insert(
-      "sign_type".to_string(),
-      self.config.sign_type.as_str().to_string(),
-    );
-    params.insert("version".to_string(), API_VERSION.to_string());
-    params.insert("timestamp".to_string(), shanghai_timestamp());
-
-    if let Some(token) = &self.config.app_auth_token {
-      params.insert("app_auth_token".to_string(), token.clone());
-    }
-    if let Some(sn) = &self.config.app_cert_sn {
-      params.insert("app_cert_sn".to_string(), sn.clone());
-    }
-    if let Some(sn) = &self.config.alipay_root_cert_sn {
-      params.insert("alipay_root_cert_sn".to_string(), sn.clone());
-    }
-    if let Some(url) = &self.config.notify_url {
-      params.insert("notify_url".to_string(), url.clone());
-    }
-    if let Some(url) = &self.config.return_url {
-      params.insert("return_url".to_string(), url.clone());
-    }
-    for (key, value) in overrides {
-      if value.is_empty() {
-        params.remove(key);
-      } else {
-        params.insert(key.clone(), value.clone());
-      }
-    }
-    if let Some(biz) = biz_content {
-      params.insert("biz_content".to_string(), serde_json::to_string(biz)?);
-    }
-
-    let sign = sign_params(&self.config.signer, self.config.sign_type, &params)?;
-    params.insert("sign".to_string(), sign);
-    Ok(params)
+    build_v2_params(&self.config, method, biz_content, overrides)
   }
 
   /// Execute a gateway API call and return the parsed response node together
@@ -421,14 +381,7 @@ impl AlipayClient {
     biz: &Value,
     overrides: &BTreeMap<String, String>,
   ) -> Result<String> {
-    let params = self.build_params(method, Some(biz), overrides)?;
-    let query = encode_url_params(&params);
-    let separator = if self.config.gateway.contains('?') {
-      '&'
-    } else {
-      '?'
-    };
-    Ok(format!("{}{separator}{query}", self.config.gateway))
+    build_redirect_url_with(&self.config, method, biz, overrides)
   }
 
   /// `alipay.data.dataservice.bill.downloadurl.query` — apply for a daily bill
@@ -458,18 +411,7 @@ impl AlipayClient {
   ///
   /// Alipay bill URLs are pre-signed and must be fetched without request signing.
   pub async fn download_bill(&self, download_url: &str) -> Result<Vec<u8>> {
-    if download_url.trim().is_empty() {
-      return Err(Error::invalid_param("download_url must not be empty"));
-    }
-    let request = HttpRequest::get(download_url).header("accept", "*/*");
-    let response = self.http.send(request).await?;
-    if !response.is_success() {
-      return Err(Error::UnexpectedResponse(format!(
-        "alipay bill download returned HTTP {}",
-        response.status
-      )));
-    }
-    Ok(response.body)
+    download_bill_file(&self.http, download_url).await
   }
 
   // ------------------------------------------------------------------
@@ -481,61 +423,151 @@ impl AlipayClient {
   /// Both `sign` and `sign_type` are excluded from the signing content, as
   /// required by Alipay.
   pub fn verify_notify_params(&self, body: &[u8]) -> Result<BTreeMap<String, String>> {
-    let mut params = BTreeMap::new();
-    for (key, value) in form_urlencoded::parse(body) {
-      params.insert(key.into_owned(), value.into_owned());
-    }
-    let sign = params
-      .get("sign")
-      .cloned()
-      .filter(|s| !s.is_empty())
-      .ok_or_else(|| Error::signature("alipay notify missing sign parameter"))?;
-    let sign_type = match params.get("sign_type") {
-      Some(value) if !value.is_empty() => SignType::parse(value)?,
-      _ => self.config.sign_type,
-    };
-    let mut sign_params_map = params.clone();
-    sign_params_map.remove("sign");
-    sign_params_map.remove("sign_type");
-    let content = canonicalize(&sign_params_map);
-    self
-      .config
-      .verifier
-      .verify(sign_type.hash(), content.as_bytes(), &sign)?;
-    Ok(params)
+    verify_notify_params_with(&self.config, body)
   }
 
   /// Verify a notification and translate it into a unified [`NotifyEvent`].
   pub fn verify_notify(&self, request: &NotifyRequest) -> Result<NotifyEvent> {
-    let params = self.verify_notify_params(&request.body)?;
-    let raw = serde_json::to_value(&params)?;
-    let trade_status = params.get("trade_status").cloned().unwrap_or_default();
-    let state = match trade_status.as_str() {
-      "TRADE_SUCCESS" | "TRADE_FINISHED" => TradeState::Paid,
-      "WAIT_BUYER_PAY" => TradeState::Pending,
-      "TRADE_CLOSED" => TradeState::Closed,
-      other => TradeState::Unknown(other.to_string()),
-    };
-    let total_amount = params
-      .get("total_amount")
-      .filter(|s| !s.is_empty())
-      .map(|s| Amount::from_yuan_str(s))
-      .transpose()?;
-    Ok(NotifyEvent {
-      channel: "alipay".to_string(),
-      event_type: trade_status,
-      out_trade_no: params.get("out_trade_no").cloned().unwrap_or_default(),
-      trade_no: params.get("trade_no").cloned(),
-      state,
-      total_amount,
-      notify_id: params.get("notify_id").cloned(),
-      raw,
-    })
+    verify_notify_with(&self.config, request)
   }
 }
 
-/// Convert a non-10000 response object into a [`ChannelError`].
-fn channel_error_from_value(value: &Value) -> ChannelError {
+/// Build the signed public request parameters for an API `method` with a
+/// JSON `biz_content` payload.
+pub(crate) fn build_v2_params(
+  config: &AlipayConfig,
+  method: &str,
+  biz_content: Option<&Value>,
+  overrides: &BTreeMap<String, String>,
+) -> Result<BTreeMap<String, String>> {
+  let mut params = BTreeMap::new();
+  params.insert("app_id".to_string(), config.app_id.clone());
+  params.insert("method".to_string(), method.to_string());
+  params.insert("format".to_string(), "JSON".to_string());
+  params.insert("charset".to_string(), config.charset.clone());
+  params.insert("sign_type".to_string(), config.sign_type.as_str().to_string());
+  params.insert("version".to_string(), API_VERSION.to_string());
+  params.insert("timestamp".to_string(), shanghai_timestamp());
+
+  if let Some(token) = &config.app_auth_token {
+    params.insert("app_auth_token".to_string(), token.clone());
+  }
+  if let Some(sn) = &config.app_cert_sn {
+    params.insert("app_cert_sn".to_string(), sn.clone());
+  }
+  if let Some(sn) = &config.alipay_root_cert_sn {
+    params.insert("alipay_root_cert_sn".to_string(), sn.clone());
+  }
+  if let Some(url) = &config.notify_url {
+    params.insert("notify_url".to_string(), url.clone());
+  }
+  if let Some(url) = &config.return_url {
+    params.insert("return_url".to_string(), url.clone());
+  }
+  for (key, value) in overrides {
+    if value.is_empty() {
+      params.remove(key);
+    } else {
+      params.insert(key.clone(), value.clone());
+    }
+  }
+  if let Some(biz) = biz_content {
+    params.insert("biz_content".to_string(), serde_json::to_string(biz)?);
+  }
+
+  let sign = sign_params(&config.signer, config.sign_type, &params)?;
+  params.insert("sign".to_string(), sign);
+  Ok(params)
+}
+
+/// Build a signed v2 gateway URL for browser redirects / page pay.
+pub(crate) fn build_redirect_url_with(
+  config: &AlipayConfig,
+  method: &str,
+  biz: &Value,
+  overrides: &BTreeMap<String, String>,
+) -> Result<String> {
+  let params = build_v2_params(config, method, Some(biz), overrides)?;
+  let query = encode_url_params(&params);
+  let separator = if config.gateway.contains('?') { '&' } else { '?' };
+  Ok(format!("{}{separator}{query}", config.gateway))
+}
+
+/// Download a bill file from a pre-signed Alipay bill URL.
+pub(crate) async fn download_bill_file(http: &HttpClient, download_url: &str) -> Result<Vec<u8>> {
+  if download_url.trim().is_empty() {
+    return Err(Error::invalid_param("download_url must not be empty"));
+  }
+  let request = HttpRequest::get(download_url).header("accept", "*/*");
+  let response = http.send(request).await?;
+  if !response.is_success() {
+    return Err(Error::UnexpectedResponse(format!(
+      "alipay bill download returned HTTP {}",
+      response.status
+    )));
+  }
+  Ok(response.body)
+}
+
+/// Verify an asynchronous notification body (form-urlencoded) and return the
+/// decoded parameters. Shared by the v2 and v3 clients.
+pub(crate) fn verify_notify_params_with(
+  config: &AlipayConfig,
+  body: &[u8],
+) -> Result<BTreeMap<String, String>> {
+  let mut params = BTreeMap::new();
+  for (key, value) in form_urlencoded::parse(body) {
+    params.insert(key.into_owned(), value.into_owned());
+  }
+  let sign = params
+    .get("sign")
+    .cloned()
+    .filter(|s| !s.is_empty())
+    .ok_or_else(|| Error::signature("alipay notify missing sign parameter"))?;
+  let sign_type = match params.get("sign_type") {
+    Some(value) if !value.is_empty() => SignType::parse(value)?,
+    _ => config.sign_type,
+  };
+  let mut sign_params_map = params.clone();
+  sign_params_map.remove("sign");
+  sign_params_map.remove("sign_type");
+  let content = canonicalize(&sign_params_map);
+  config
+    .verifier
+    .verify(sign_type.hash(), content.as_bytes(), &sign)?;
+  Ok(params)
+}
+
+/// Verify a notification and translate it into a unified [`NotifyEvent`].
+pub(crate) fn verify_notify_with(config: &AlipayConfig, request: &NotifyRequest) -> Result<NotifyEvent> {
+  let params = verify_notify_params_with(config, &request.body)?;
+  let raw = serde_json::to_value(&params)?;
+  let trade_status = params.get("trade_status").cloned().unwrap_or_default();
+  let state = match trade_status.as_str() {
+    "TRADE_SUCCESS" | "TRADE_FINISHED" => TradeState::Paid,
+    "WAIT_BUYER_PAY" => TradeState::Pending,
+    "TRADE_CLOSED" => TradeState::Closed,
+    other => TradeState::Unknown(other.to_string()),
+  };
+  let total_amount = params
+    .get("total_amount")
+    .filter(|s| !s.is_empty())
+    .map(|s| Amount::from_yuan_str(s))
+    .transpose()?;
+  Ok(NotifyEvent {
+    channel: "alipay".to_string(),
+    event_type: trade_status,
+    out_trade_no: params.get("out_trade_no").cloned().unwrap_or_default(),
+    trade_no: params.get("trade_no").cloned(),
+    state,
+    total_amount,
+    notify_id: params.get("notify_id").cloned(),
+    raw,
+  })
+}
+
+/// Convert a non-10000 / non-2xx response object into a [`ChannelError`].
+pub(crate) fn channel_error_from_value(value: &Value) -> ChannelError {
   let code = value.get("code").and_then(Value::as_str).unwrap_or("unknown");
   let msg = value
     .get("msg")
@@ -547,7 +579,7 @@ fn channel_error_from_value(value: &Value) -> ChannelError {
   ChannelError::new(code, msg).with_sub(sub_code, sub_msg)
 }
 
-fn shanghai_timestamp() -> String {
+pub(crate) fn shanghai_timestamp() -> String {
   let tz = FixedOffset::east_opt(8 * 3600).expect("valid +08:00 offset");
   Utc::now()
     .with_timezone(&tz)
@@ -555,7 +587,7 @@ fn shanghai_timestamp() -> String {
     .to_string()
 }
 
-fn truncate(s: &str, max: usize) -> String {
+pub(crate) fn truncate(s: &str, max: usize) -> String {
   if s.chars().count() <= max {
     s.to_string()
   } else {
@@ -565,7 +597,7 @@ fn truncate(s: &str, max: usize) -> String {
 }
 
 /// Per-request overrides: notify_url from the request replaces the config default.
-fn notify_override(config: &AlipayConfig) -> BTreeMap<String, String> {
+pub(crate) fn notify_override(config: &AlipayConfig) -> BTreeMap<String, String> {
   let mut map = BTreeMap::new();
   if let Some(url) = &config.notify_url {
     map.insert("notify_url".to_string(), url.clone());
@@ -577,7 +609,7 @@ fn notify_override(config: &AlipayConfig) -> BTreeMap<String, String> {
 }
 
 /// Merge channel-specific `extra` fields into a business JSON object.
-fn merge_extra(biz: &mut Value, extra: Option<&Value>) {
+pub(crate) fn merge_extra(biz: &mut Value, extra: Option<&Value>) {
   if let (Some(Value::Object(extra_map)), Value::Object(biz_map)) = (extra, biz) {
     for (key, value) in extra_map {
       biz_map.insert(key.clone(), value.clone());
@@ -586,7 +618,7 @@ fn merge_extra(biz: &mut Value, extra: Option<&Value>) {
 }
 
 /// Build the business payload shared by App / H5 / Page payments.
-fn page_biz(request: &CreatePaymentRequest, product_code: &str) -> Value {
+pub(crate) fn page_biz(request: &CreatePaymentRequest, product_code: &str) -> Value {
   let mut biz = json!({
     "out_trade_no": request.out_trade_no,
     "total_amount": request.amount.to_yuan_string(),
@@ -845,7 +877,7 @@ impl PaymentChannel for AlipayClient {
 }
 
 /// Map an Alipay `out_request_no` settlement query to the unified response.
-fn alipay_settle_state(detail_states: &[Option<String>]) -> SettleState {
+pub(crate) fn alipay_settle_state(detail_states: &[Option<String>]) -> SettleState {
   if detail_states.is_empty() {
     return SettleState::Processing;
   }
