@@ -103,24 +103,46 @@ pub mod endpoints {
   pub const QUERY_BANK: &str = "/mmpaysptrans/query_bank";
   /// `POST /risk/getpublickey` on the fraud host (client certificate)
   pub const GET_RSA_PUBLIC_KEY: &str = "/risk/getpublickey";
+  /// `POST /cgi-bin/mch/customs/customdeclareorder` — customs declaration.
+  pub const CUSTOMS_DECLARE_ORDER: &str = "/cgi-bin/mch/customs/customdeclareorder";
+  /// `POST /cgi-bin/mch/customs/customdeclarequery` — customs declaration query.
+  pub const CUSTOMS_DECLARE_QUERY: &str = "/cgi-bin/mch/customs/customdeclarequery";
+  /// `POST /cgi-bin/mch/newcustoms/customdeclareredeclare` — customs re-declaration.
+  pub const CUSTOMS_REDECLARE_ORDER: &str = "/cgi-bin/mch/newcustoms/customdeclareredeclare";
+  /// `GET /papay/entrustweb` — service-account pure contract signing URL.
+  pub const ENTRUST_PUBLIC: &str = "/papay/entrustweb";
+  /// `POST /papay/preentrustweb` — App pure contract pre-signing.
+  pub const ENTRUST_APP_PRE: &str = "/papay/preentrustweb";
+  /// `GET /papay/h5entrustweb` — H5 pure contract signing.
+  pub const ENTRUST_H5: &str = "/papay/h5entrustweb";
+  /// `POST /pay/contractorder` — contract signing during payment.
+  pub const ENTRUST_PAYING: &str = "/pay/contractorder";
+  /// `POST /papay/querycontract` — query a contract.
+  pub const ENTRUST_QUERY: &str = "/papay/querycontract";
+  /// `POST /pay/pappayapply` — apply a deduction under a contract.
+  pub const ENTRUST_APPLY_PAY: &str = "/pay/pappayapply";
+  /// `POST /papay/deletecontract` — terminate a contract.
+  pub const ENTRUST_DELETE: &str = "/papay/deletecontract";
 }
 
 /// Options controlling how a v2 XML request is signed and sent.
 #[derive(Debug, Clone, Copy)]
 #[allow(clippy::struct_excessive_bools)]
-struct RequestOptions {
+pub(super) struct RequestOptions {
   /// Use the client-certificate HTTP client.
-  tls: bool,
+  pub(super) tls: bool,
   /// Force a signature type and include `sign_type` in the request.
-  force_sign_type: Option<SignType>,
+  pub(super) force_sign_type: Option<SignType>,
   /// Add `appid` when missing.
-  add_appid: bool,
+  pub(super) add_appid: bool,
   /// Add `mch_id` when missing.
-  add_mch_id: bool,
+  pub(super) add_mch_id: bool,
+  /// Add `nonce_str` when missing.
+  pub(super) add_nonce_str: bool,
   /// Use the fraud host (`fraud.mch.weixin.qq.com`) instead of the API host.
-  fraud_host: bool,
+  pub(super) fraud_host: bool,
   /// Return raw response bytes instead of parsing XML (for bill downloads).
-  raw_response: bool,
+  pub(super) raw_response: bool,
 }
 
 impl Default for RequestOptions {
@@ -130,6 +152,7 @@ impl Default for RequestOptions {
       force_sign_type: None,
       add_appid: true,
       add_mch_id: true,
+      add_nonce_str: true,
       fraud_host: false,
       raw_response: false,
     }
@@ -137,23 +160,28 @@ impl Default for RequestOptions {
 }
 
 impl RequestOptions {
-  fn tls(mut self) -> Self {
+  pub(super) fn tls(mut self) -> Self {
     self.tls = true;
     self
   }
 
-  fn sign_type(mut self, sign_type: SignType) -> Self {
+  pub(super) fn sign_type(mut self, sign_type: SignType) -> Self {
     self.force_sign_type = Some(sign_type);
     self
   }
 
-  fn no_appid(mut self) -> Self {
+  pub(super) fn no_appid(mut self) -> Self {
     self.add_appid = false;
     self
   }
 
-  fn no_mch_id(mut self) -> Self {
+  pub(super) fn no_mch_id(mut self) -> Self {
     self.add_mch_id = false;
+    self
+  }
+
+  pub(super) fn no_nonce_str(mut self) -> Self {
+    self.add_nonce_str = false;
     self
   }
 }
@@ -165,6 +193,16 @@ struct PreparedRequest {
   body: String,
   sign_type: SignType,
   api_key: String,
+}
+
+/// Signed request fields plus effective routing (used by XML POST and GET
+/// endpoints).
+pub(super) struct SignedRequest {
+  pub(super) path: String,
+  pub(super) base_url: String,
+  pub(super) map: BTreeMap<String, String>,
+  pub(super) sign_type: SignType,
+  pub(super) api_key: String,
 }
 
 /// Map a production path to its `/sandboxnew` equivalent.
@@ -190,10 +228,10 @@ fn sandbox_path(path: &str) -> Result<&'static str> {
 /// Cloning is cheap: the inner HTTP clients are shared.
 #[derive(Clone)]
 pub struct WechatV2Client {
-  config: WechatV2Config,
-  http: HttpClient,
-  tls_http: HttpClient,
-  sandbox_key: std::sync::Arc<std::sync::RwLock<Option<String>>>,
+  pub(super) config: WechatV2Config,
+  pub(super) http: HttpClient,
+  pub(super) tls_http: HttpClient,
+  pub(super) sandbox_key: std::sync::Arc<std::sync::RwLock<Option<String>>>,
 }
 
 impl std::fmt::Debug for WechatV2Client {
@@ -256,7 +294,7 @@ impl WechatV2Client {
     self.send_xml(path, fields, RequestOptions::default().tls()).await
   }
 
-  async fn send_xml(
+  pub(super) async fn send_xml(
     &self,
     path: &str,
     fields: Value,
@@ -298,14 +336,14 @@ impl WechatV2Client {
     Ok(parsed)
   }
 
-  /// Build the signed XML body, effective path, base URL and API key for a
+  /// Build the signed fields, effective path, base URL and API key for a
   /// request (handling sandbox rewriting and the sandbox key fetch).
-  async fn prepare_request(
+  pub(super) async fn sign_request(
     &self,
     path: &str,
     fields: &Value,
     options: RequestOptions,
-  ) -> Result<PreparedRequest> {
+  ) -> Result<SignedRequest> {
     let sandbox = self.config.sandbox && !options.fraud_host;
     let effective_path = if sandbox {
       sandbox_path(path)?.to_string()
@@ -328,7 +366,9 @@ impl WechatV2Client {
         .entry("mch_id".to_string())
         .or_insert_with(|| self.config.mch_id.clone());
     }
-    map.entry("nonce_str".to_string()).or_insert_with(random_nonce);
+    if options.add_nonce_str {
+      map.entry("nonce_str".to_string()).or_insert_with(random_nonce);
+    }
 
     let sign_type = if sandbox {
       // WeChat sandbox only supports MD5 signing.
@@ -355,12 +395,30 @@ impl WechatV2Client {
     } else {
       self.config.base_url.clone()
     };
-    Ok(PreparedRequest {
+    Ok(SignedRequest {
       path: effective_path,
       base_url,
-      body: to_xml(&map),
+      map,
       sign_type,
       api_key,
+    })
+  }
+
+  /// Build the signed XML body, effective path, base URL and API key for a
+  /// request (handling sandbox rewriting and the sandbox key fetch).
+  async fn prepare_request(
+    &self,
+    path: &str,
+    fields: &Value,
+    options: RequestOptions,
+  ) -> Result<PreparedRequest> {
+    let signed = self.sign_request(path, fields, options).await?;
+    Ok(PreparedRequest {
+      path: signed.path,
+      base_url: signed.base_url,
+      body: to_xml(&signed.map),
+      sign_type: signed.sign_type,
+      api_key: signed.api_key,
     })
   }
 
@@ -405,7 +463,7 @@ impl WechatV2Client {
     Ok(key)
   }
 
-  async fn call<T: serde::de::DeserializeOwned>(
+  pub(super) async fn call<T: serde::de::DeserializeOwned>(
     &self,
     path: &str,
     fields: Value,
@@ -414,6 +472,48 @@ impl WechatV2Client {
     let map = self.send_xml(path, fields, options).await?;
     let json = serde_json::to_value(&map)?;
     Ok(serde_json::from_value(json)?)
+  }
+
+  /// Send a signed GET request with query parameters and parse the XML
+  /// response (used by WeChat v2 `papay` GET endpoints).
+  pub(super) async fn send_get_xml(
+    &self,
+    base_url: &str,
+    path: &str,
+    query: &BTreeMap<String, String>,
+    default_sign_type: SignType,
+  ) -> Result<BTreeMap<String, String>> {
+    let mut serializer = form_urlencoded::Serializer::new(String::new());
+    for (key, value) in query {
+      serializer.append_pair(key, value);
+    }
+    let url = format!("{base_url}{path}?{}", serializer.finish());
+    let request = HttpRequest::get(url).header("accept", "text/xml");
+    let response = self.http.send(request).await?;
+    if !response.is_success() {
+      return Err(Error::UnexpectedResponse(format!(
+        "WeChat v2 gateway returned HTTP {}: {}",
+        response.status,
+        truncate(&response.text(), 512)
+      )));
+    }
+    let text = response.text();
+    if text.contains("<html") || text.contains("<HTML") {
+      return Err(Error::UnexpectedResponse(format!(
+        "WeChat v2 gateway returned HTML: {}",
+        truncate(&text, 256)
+      )));
+    }
+    let parsed = parse_xml(&text)?;
+    if self.config.verify_response && parsed.contains_key("sign") {
+      let response_sign_type = match parsed.get("sign_type").filter(|s| !s.is_empty()) {
+        Some(value) => SignType::parse(value)?,
+        None => default_sign_type,
+      };
+      verify_params(&parsed, &self.config.api_key, response_sign_type)?;
+    }
+    check_business(&parsed)?;
+    Ok(parsed)
   }
 
   // ------------------------------------------------------------------
@@ -639,6 +739,7 @@ impl WechatV2Client {
       force_sign_type: Some(st),
       add_appid: false,
       add_mch_id: false,
+      add_nonce_str: true,
       fraud_host: true,
       raw_response: false,
     };
@@ -912,6 +1013,7 @@ impl WechatV2Client {
           force_sign_type: Some(SignType::Md5),
           add_appid: false,
           add_mch_id: false,
+          add_nonce_str: true,
           fraud_host: false,
           raw_response: false,
         },
@@ -947,6 +1049,7 @@ impl WechatV2Client {
           force_sign_type: Some(SignType::Md5),
           add_appid: false,
           add_mch_id: false,
+          add_nonce_str: true,
           fraud_host: false,
           raw_response: false,
         },
@@ -1042,6 +1145,7 @@ impl WechatV2Client {
           force_sign_type: Some(SignType::HmacSha256),
           add_appid: true,
           add_mch_id: true,
+          add_nonce_str: true,
           fraud_host: false,
           raw_response: true,
         },
@@ -1122,7 +1226,7 @@ impl WechatV2Client {
 /// Nested objects / arrays are serialized as JSON strings (matching WeChat's
 /// `scene_info` and `receivers` conventions); numbers and booleans become
 /// their decimal / literal text; `null` fields are skipped.
-fn value_to_fields(value: &Value) -> BTreeMap<String, String> {
+pub(super) fn value_to_fields(value: &Value) -> BTreeMap<String, String> {
   let mut map = BTreeMap::new();
   let Some(object) = value.as_object() else {
     return map;

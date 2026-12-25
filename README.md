@@ -46,6 +46,9 @@ aggregation of Chinese payment channels.
   - v2: 企业付款、企业付款查询、付款到银行卡、RSA 加密公钥获取
   - v2: 分账（单次 / 多次 / 查询 / 完结 / 回退 / 接收方管理）
   - v2: 现金红包 / 裂变红包 / 小程序红包发放与查询
+  - v2: 海关申报（提交 / 查询 / 重推）
+  - v2: 委托代扣（公众号 / APP / H5 纯签约、支付中签约、申请扣款、解约、签约关系查询）
+  - v2: 微信开放平台 OAuth2 工具（`WechatOauth2Client`：code 换 token、刷新、校验、用户信息）
   - v2: 支付回调验签、退款回调解密（AES-256-ECB）、JSAPI / App `paySign`
   - v2: Sandbox mode (`/sandboxnew` path rewriting + sandbox sign key), optional client certificate
     for refund / reverse / transfer / profit-sharing / red-packet APIs

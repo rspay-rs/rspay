@@ -1451,3 +1451,625 @@ pub struct AuthCodeToOpenIdRequest {
   #[serde(flatten)]
   pub extra: BTreeMap<String, serde_json::Value>,
 }
+
+// ============================================================================
+// Customs declaration (海关申报)
+// ============================================================================
+
+/// Request body of `POST /cgi-bin/mch/customs/customdeclareorder`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CustomsDeclareOrderRequest {
+  /// Merchant order number.
+  pub out_trade_no: String,
+  /// WeChat transaction id.
+  pub transaction_id: String,
+  /// Customs code (e.g. `GUANGZHOU_ZS`).
+  pub customs: String,
+  /// Merchant customs code.
+  pub mch_customs_no: String,
+  /// Duty paid by (`USER` / `MERCHANT`).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub duty: Option<String>,
+  /// Declaration type (`MODIFY` for modifying a split order).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub action_type: Option<String>,
+  /// Merchant sub-order number (required when splitting orders).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub sub_order_no: Option<String>,
+  /// Currency (defaults to `CNY`).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub fee_type: Option<String>,
+  /// Payable amount in cents (required when splitting orders).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub order_fee: Option<i64>,
+  /// Freight in cents.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub transport_fee: Option<i64>,
+  /// Goods cost in cents.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub product_fee: Option<i64>,
+  /// Buyer certificate type (`IDCARD`, `PASSPORT`, `MILITARY_IDCARD`, ...).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub cert_type: Option<String>,
+  /// Buyer certificate id.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub cert_id: Option<String>,
+  /// Buyer certificate name.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub name: Option<String>,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: BTreeMap<String, serde_json::Value>,
+}
+
+/// Response of `POST /cgi-bin/mch/customs/customdeclareorder`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CustomsDeclareOrderResponse {
+  /// Common response fields.
+  #[serde(flatten)]
+  pub common: WxResponse,
+  /// Declaration state (`PROCESSING`, `UNDECLARED`, `DECLARE_SUCCESS`, `DECLARE_FAIL`).
+  #[serde(default)]
+  pub state: String,
+  /// WeChat transaction id.
+  #[serde(default)]
+  pub transaction_id: String,
+  /// Merchant order number.
+  #[serde(default)]
+  pub out_trade_no: String,
+  /// Merchant sub-order number.
+  #[serde(default)]
+  pub sub_order_no: String,
+  /// WeChat sub-order id.
+  #[serde(default)]
+  pub sub_order_id: String,
+  /// Last update time.
+  #[serde(default)]
+  pub modify_time: String,
+  /// Certificate verification result.
+  #[serde(default)]
+  pub cert_check_result: String,
+  /// Verification department.
+  #[serde(default)]
+  pub verify_department: String,
+  /// Verification department trade id.
+  #[serde(default)]
+  pub verify_department_trade_id: String,
+}
+
+/// One sub-order in a customs query response.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CustomsSubOrder {
+  /// Merchant sub-order number.
+  #[serde(default)]
+  pub sub_order_no: String,
+  /// WeChat sub-order id.
+  #[serde(default)]
+  pub sub_order_id: String,
+  /// Merchant customs code.
+  #[serde(default)]
+  pub mch_customs_no: String,
+  /// Customs code.
+  #[serde(default)]
+  pub customs: String,
+  /// Currency.
+  #[serde(default)]
+  pub fee_type: String,
+  /// Goods amount in cents.
+  #[serde(default)]
+  pub order_fee: String,
+  /// Duty in cents.
+  #[serde(default)]
+  pub duty: String,
+  /// Freight in cents.
+  #[serde(default)]
+  pub transport_fee: String,
+  /// Goods amount in cents.
+  #[serde(default)]
+  pub product_fee: String,
+  /// Declaration state.
+  #[serde(default)]
+  pub state: String,
+  /// State explanation.
+  #[serde(default)]
+  pub explanation: String,
+  /// Last update time.
+  #[serde(default)]
+  pub modify_time: String,
+  /// Certificate verification result.
+  #[serde(default)]
+  pub cert_check_result: String,
+}
+
+/// Request body of `POST /cgi-bin/mch/customs/customdeclarequery`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CustomsDeclareQueryRequest {
+  /// Customs code.
+  pub customs: String,
+  /// Merchant order number.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub out_trade_no: Option<String>,
+  /// WeChat transaction id.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub transaction_id: Option<String>,
+  /// Merchant sub-order number.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub sub_order_no: Option<String>,
+  /// WeChat sub-order id.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub sub_order_id: Option<String>,
+  /// Merchant customs code.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub mch_customs_no: Option<String>,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: BTreeMap<String, serde_json::Value>,
+}
+
+/// Response of `POST /cgi-bin/mch/customs/customdeclarequery`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CustomsDeclareQueryResponse {
+  /// Common response fields.
+  #[serde(flatten)]
+  pub common: WxResponse,
+  /// WeChat transaction id.
+  #[serde(default)]
+  pub transaction_id: String,
+  /// Number of sub-orders.
+  #[serde(default)]
+  pub count: String,
+  /// Verification department.
+  #[serde(default)]
+  pub verify_department: String,
+  /// Verification department trade id.
+  #[serde(default)]
+  pub verify_department_trade_id: String,
+  /// Parsed sub-orders (`sub_order_no_0`, `state_0`, ...).
+  #[serde(default)]
+  pub sub_orders: Vec<CustomsSubOrder>,
+}
+
+/// Request body of `POST /cgi-bin/mch/newcustoms/customdeclareredeclare`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CustomsRedeclareRequest {
+  /// Customs code.
+  pub customs: String,
+  /// Merchant customs code.
+  pub mch_customs_no: String,
+  /// Merchant order number.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub out_trade_no: Option<String>,
+  /// WeChat transaction id.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub transaction_id: Option<String>,
+  /// Merchant sub-order number.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub sub_order_no: Option<String>,
+  /// WeChat sub-order id.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub sub_order_id: Option<String>,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: BTreeMap<String, serde_json::Value>,
+}
+
+/// Response of `POST /cgi-bin/mch/newcustoms/customdeclareredeclare`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CustomsRedeclareResponse {
+  /// Common response fields.
+  #[serde(flatten)]
+  pub common: WxResponse,
+  /// Declaration state.
+  #[serde(default)]
+  pub state: String,
+  /// WeChat transaction id.
+  #[serde(default)]
+  pub transaction_id: String,
+  /// Merchant order number.
+  #[serde(default)]
+  pub out_trade_no: String,
+  /// Merchant sub-order number.
+  #[serde(default)]
+  pub sub_order_no: String,
+  /// WeChat sub-order id.
+  #[serde(default)]
+  pub sub_order_id: String,
+  /// Last update time.
+  #[serde(default)]
+  pub modify_time: String,
+  /// State explanation.
+  #[serde(default)]
+  pub explanation: String,
+}
+
+// ============================================================================
+// Papay (代扣 / 签约)
+// ============================================================================
+
+/// Request body of `GET /papay/entrustweb` and `POST /papay/preentrustweb`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EntrustRequest {
+  /// Template id.
+  pub plan_id: String,
+  /// Merchant contract code.
+  pub contract_code: String,
+  /// Merchant request serial number.
+  pub request_serial: String,
+  /// Contract display account shown to the user.
+  pub contract_display_account: String,
+  /// Notification URL.
+  pub notify_url: String,
+  /// Contract version (`1.0`).
+  pub version: String,
+  /// Unix timestamp in seconds.
+  pub timestamp: i64,
+  /// Client IP address (required by H5 pure signing).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub clientip: Option<String>,
+  /// User openid (optional).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub openid: Option<String>,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: BTreeMap<String, serde_json::Value>,
+}
+
+/// Response of `POST /papay/preentrustweb`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EntrustAppPreResponse {
+  /// Common response fields.
+  #[serde(flatten)]
+  pub common: WxResponse,
+  /// Pre-signing id (valid for 10 minutes).
+  #[serde(default)]
+  pub pre_entrustweb_id: String,
+  /// Mini program username.
+  #[serde(default)]
+  pub miniprogram_username: String,
+  /// Mini program path.
+  #[serde(default)]
+  pub miniprogram_path: String,
+}
+
+/// Response of `GET /papay/h5entrustweb`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EntrustH5Response {
+  /// Communication status.
+  #[serde(default)]
+  pub return_code: String,
+  /// Communication message.
+  #[serde(default)]
+  pub return_msg: String,
+  /// Business result.
+  #[serde(default)]
+  pub result_code: String,
+  /// Business result message.
+  #[serde(default)]
+  pub result_msg: String,
+  /// H5 signing redirect URL.
+  #[serde(default)]
+  pub redirect_url: String,
+}
+
+/// Request body of `POST /pay/contractorder` (contract signing during payment).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EntrustPayingRequest {
+  /// Contract merchant id.
+  pub contract_mchid: String,
+  /// Contract app id.
+  pub contract_appid: String,
+  /// Merchant order number.
+  pub out_trade_no: String,
+  /// Order description.
+  pub body: String,
+  /// Total fee in cents.
+  pub total_fee: i64,
+  /// Client IP address.
+  pub spbill_create_ip: String,
+  /// Trade type.
+  pub trade_type: String,
+  /// Template id.
+  pub plan_id: String,
+  /// Merchant contract code.
+  pub contract_code: String,
+  /// Merchant request serial number.
+  pub request_serial: String,
+  /// Contract display account.
+  pub contract_display_account: String,
+  /// Payment notification URL.
+  pub notify_url: String,
+  /// Contract notification URL.
+  pub contract_notify_url: String,
+  /// User openid.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub openid: Option<String>,
+  /// Device info.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub device_info: Option<String>,
+  /// Attached data.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub attach: Option<String>,
+  /// Product id for `NATIVE` payments.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub product_id: Option<String>,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: BTreeMap<String, serde_json::Value>,
+}
+
+/// Response of `POST /pay/contractorder`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EntrustPayingResponse {
+  /// Common response fields.
+  #[serde(flatten)]
+  pub common: WxResponse,
+  /// Contract result code (`0` success).
+  #[serde(default)]
+  pub contract_result_code: String,
+  /// Contract error code.
+  #[serde(default)]
+  pub contract_err_code: String,
+  /// Contract error description.
+  #[serde(default)]
+  pub contract_err_code_des: String,
+  /// Prepay id.
+  #[serde(default)]
+  pub prepay_id: String,
+  /// Trade type.
+  #[serde(default)]
+  pub trade_type: String,
+  /// QR code URL (NATIVE).
+  #[serde(default)]
+  pub code_url: String,
+  /// Template id.
+  #[serde(default)]
+  pub plan_id: String,
+  /// Request serial number.
+  #[serde(default)]
+  pub request_serial: String,
+  /// Merchant contract code.
+  #[serde(default)]
+  pub contract_code: String,
+  /// Contract display account.
+  #[serde(default)]
+  pub contract_display_account: String,
+  /// H5 payment URL.
+  #[serde(default)]
+  pub mweb_url: String,
+  /// Merchant order number.
+  #[serde(default)]
+  pub out_trade_no: String,
+}
+
+/// Request body of `POST /pay/pappayapply` (apply a deduction).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EntrustApplyPayRequest {
+  /// Order description.
+  pub body: String,
+  /// Merchant order number.
+  pub out_trade_no: String,
+  /// Total fee in cents.
+  pub total_fee: i64,
+  /// Payment notification URL.
+  pub notify_url: String,
+  /// Trade type (`PAP`).
+  pub trade_type: String,
+  /// Contract id.
+  pub contract_id: String,
+  /// Fee type (`CNY`).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub fee_type: Option<String>,
+  /// Attached data.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub attach: Option<String>,
+  /// Client IP address.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub spbill_create_ip: Option<String>,
+  /// Deduction purpose (`NO_PURPOSE` or the custom purpose configured in the plan).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub purpose: Option<String>,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: BTreeMap<String, serde_json::Value>,
+}
+
+/// Response of `POST /pay/pappayapply`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EntrustApplyPayResponse {
+  /// Common response fields.
+  #[serde(flatten)]
+  pub common: WxResponse,
+}
+
+/// Request body of `POST /papay/deletecontract`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EntrustDeleteRequest {
+  /// Contract id.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub contract_id: Option<String>,
+  /// Merchant contract code.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub contract_code: Option<String>,
+  /// Plan id (required when terminating by `contract_code`).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub plan_id: Option<String>,
+  /// Termination remark.
+  pub contract_termination_remark: String,
+  /// Contract version (`1.0`).
+  pub version: String,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: BTreeMap<String, serde_json::Value>,
+}
+
+/// Response of `POST /papay/deletecontract`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EntrustDeleteResponse {
+  /// Common response fields.
+  #[serde(flatten)]
+  pub common: WxResponse,
+  /// Template id.
+  #[serde(default)]
+  pub plan_id: String,
+  /// Contract id.
+  #[serde(default)]
+  pub contract_id: String,
+  /// Merchant contract code.
+  #[serde(default)]
+  pub contract_code: String,
+}
+
+/// Request body of `POST /papay/querycontract`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EntrustQueryRequest {
+  /// Contract id.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub contract_id: Option<String>,
+  /// Merchant contract code.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub contract_code: Option<String>,
+  /// Plan id (required when querying by `contract_code`).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub plan_id: Option<String>,
+  /// Contract version (`1.0`).
+  pub version: String,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: BTreeMap<String, serde_json::Value>,
+}
+
+/// Response of `POST /papay/querycontract`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EntrustQueryResponse {
+  /// Common response fields.
+  #[serde(flatten)]
+  pub common: WxResponse,
+  /// Request serial number.
+  #[serde(default)]
+  pub request_serial: String,
+  /// Template id.
+  #[serde(default)]
+  pub plan_id: String,
+  /// Contract id.
+  #[serde(default)]
+  pub contract_id: String,
+  /// Merchant contract code.
+  #[serde(default)]
+  pub contract_code: String,
+  /// Contract display account.
+  #[serde(default)]
+  pub contract_display_account: String,
+  /// Contract state (`0` unsigned, `1` signed, `2` terminated).
+  #[serde(default)]
+  pub contract_state: String,
+  /// Signing time.
+  #[serde(default)]
+  pub contract_signed_time: String,
+  /// Expiry time.
+  #[serde(default)]
+  pub contract_expired_time: String,
+  /// Termination time.
+  #[serde(default)]
+  pub contract_terminated_time: String,
+  /// Termination mode (`1` merchant, `2` user, `3` API).
+  #[serde(default)]
+  pub contract_termination_mode: String,
+  /// Termination remark.
+  #[serde(default)]
+  pub contract_termination_remark: String,
+  /// User openid.
+  #[serde(default)]
+  pub openid: String,
+}
+
+// ============================================================================
+// Open Platform OAuth2 (微信开放平台 / 公众平台 OAuth2)
+// ============================================================================
+
+/// Response of `GET /sns/oauth2/access_token` and `GET /sns/oauth2/refresh_token`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Oauth2AccessToken {
+  /// OAuth2 access token.
+  #[serde(default)]
+  pub access_token: String,
+  /// Lifetime in seconds.
+  #[serde(default)]
+  pub expires_in: i64,
+  /// Refresh token.
+  #[serde(default)]
+  pub refresh_token: String,
+  /// User openid.
+  #[serde(default)]
+  pub openid: String,
+  /// Granted scopes (comma separated).
+  #[serde(default)]
+  pub scope: String,
+  /// Whether the user is a snapshot user.
+  #[serde(default)]
+  pub is_snapshotuser: i64,
+  /// Union id.
+  #[serde(default)]
+  pub unionid: String,
+  /// Error code (`0` success).
+  #[serde(default)]
+  pub errcode: i64,
+  /// Error message.
+  #[serde(default)]
+  pub errmsg: String,
+}
+
+/// Response of `GET /sns/auth`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Oauth2CheckTokenResponse {
+  /// Error code (`0` valid).
+  #[serde(default)]
+  pub errcode: i64,
+  /// Error message.
+  #[serde(default)]
+  pub errmsg: String,
+}
+
+impl Oauth2CheckTokenResponse {
+  /// Returns true when the access token is valid.
+  pub fn is_valid(&self) -> bool {
+    self.errcode == 0
+  }
+}
+
+/// Response of `GET /sns/userinfo`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Oauth2UserInfo {
+  /// User openid.
+  #[serde(default)]
+  pub openid: String,
+  /// Nickname.
+  #[serde(default)]
+  pub nickname: String,
+  /// Gender: `1` male, `2` female, `0` unknown.
+  #[serde(default)]
+  pub sex: i64,
+  /// City.
+  #[serde(default)]
+  pub city: String,
+  /// Province.
+  #[serde(default)]
+  pub province: String,
+  /// Country.
+  #[serde(default)]
+  pub country: String,
+  /// Avatar URL.
+  #[serde(default)]
+  pub headimgurl: String,
+  /// Privileges.
+  #[serde(default)]
+  pub privilege: Vec<String>,
+  /// Union id.
+  #[serde(default)]
+  pub unionid: String,
+  /// Error code.
+  #[serde(default)]
+  pub errcode: i64,
+  /// Error message.
+  #[serde(default)]
+  pub errmsg: String,
+}

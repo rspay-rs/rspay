@@ -18,23 +18,26 @@ pub const US_BASE_URL: &str = "https://apius.mch.weixin.qq.com";
 pub const SANDBOX_SIGN_KEY_URL: &str = "https://api.mch.weixin.qq.com/sandboxnew/pay/getsignkey";
 /// Fraud (RSA public key) API base URL.
 pub const FRAUD_BASE_URL: &str = "https://fraud.mch.weixin.qq.com";
+/// WeChat Open Platform OAuth2 API base URL.
+pub const OAUTH2_BASE_URL: &str = "https://api.weixin.qq.com";
 
 /// Configuration for [`crate::v2::WechatV2Client`].
 #[derive(Clone)]
 pub struct WechatV2Config {
-  pub(crate) app_id: String,
-  pub(crate) mch_id: String,
-  pub(crate) api_key: String,
-  pub(crate) sign_type: SignType,
-  pub(crate) base_url: String,
-  pub(crate) sandbox_sign_key_url: String,
-  pub(crate) fraud_base_url: String,
-  pub(crate) sandbox: bool,
-  pub(crate) notify_url: Option<String>,
-  pub(crate) client_cert_pem: Option<Vec<u8>>,
-  pub(crate) client_key_pem: Option<Vec<u8>>,
-  pub(crate) timeout: Duration,
-  pub(crate) verify_response: bool,
+  pub(super) app_id: String,
+  pub(super) mch_id: String,
+  pub(super) api_key: String,
+  pub(super) sign_type: SignType,
+  pub(super) base_url: String,
+  pub(super) sandbox_sign_key_url: String,
+  pub(super) fraud_base_url: String,
+  pub(super) oauth2_base_url: String,
+  pub(super) sandbox: bool,
+  pub(super) notify_url: Option<String>,
+  pub(super) client_cert_pem: Option<Vec<u8>>,
+  pub(super) client_key_pem: Option<Vec<u8>>,
+  pub(super) timeout: Duration,
+  pub(super) verify_response: bool,
 }
 
 impl std::fmt::Debug for WechatV2Config {
@@ -44,6 +47,7 @@ impl std::fmt::Debug for WechatV2Config {
       .field("mch_id", &self.mch_id)
       .field("sign_type", &self.sign_type)
       .field("base_url", &self.base_url)
+      .field("oauth2_base_url", &self.oauth2_base_url)
       .field("has_client_certificate", &self.client_cert_pem.is_some())
       .field("verify_response", &self.verify_response)
       .finish_non_exhaustive()
@@ -81,6 +85,7 @@ impl WechatV2Config {
       base_url: PROD_BASE_URL.to_string(),
       sandbox_sign_key_url: SANDBOX_SIGN_KEY_URL.to_string(),
       fraud_base_url: FRAUD_BASE_URL.to_string(),
+      oauth2_base_url: OAUTH2_BASE_URL.to_string(),
       sandbox: false,
       notify_url: None,
       client_cert_pem: None,
@@ -119,6 +124,14 @@ impl WechatV2Config {
   #[must_use]
   pub fn fraud_base_url(mut self, base_url: impl Into<String>) -> Self {
     self.fraud_base_url = base_url.into().trim_end_matches('/').to_string();
+    self
+  }
+
+  /// Override the WeChat Open Platform OAuth2 API base URL
+  /// (`https://api.weixin.qq.com` by default).
+  #[must_use]
+  pub fn oauth2_base_url(mut self, base_url: impl Into<String>) -> Self {
+    self.oauth2_base_url = base_url.into().trim_end_matches('/').to_string();
     self
   }
 

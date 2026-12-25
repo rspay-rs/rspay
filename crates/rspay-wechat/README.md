@@ -19,6 +19,9 @@ WeChat Pay (微信支付) channel for rspay, covering API v3 and the legacy v2 X
 - MD5 / HMAC-SHA256 signing (`k=v&...&key=API_KEY`, uppercase hex)
 - 统一下单、付款码支付、订单查询、关单、撤销、退款、退款查询
 - 企业付款 / 付款到银行卡、分账、现金红包 / 裂变红包 / 小程序红包、账单下载
+- 海关申报（提交 / 查询 / 重推）
+- 委托代扣（公众号 / APP / H5 纯签约、支付中签约、申请扣款、解约、签约关系查询）
+- 微信开放平台 OAuth2 工具（`WechatOauth2Client`）
 - 支付回调验签、退款回调解密（AES-256-ECB）、JSAPI / App `paySign`
 - Sandbox mode (`/sandboxnew` path rewriting + sandbox sign key), optional client certificate
 

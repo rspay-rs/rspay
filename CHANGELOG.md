@@ -28,6 +28,14 @@ adheres to [Semantic Versioning](https://semver.org/).
     `delete_invoice_refund`, `list_invoice_templates`, `create_invoice_template`,
     `invoice_template_detail`, `update_invoice_template`, `delete_invoice_template`
   - Wire models for all of the above, re-exported from the crate root
+- **WeChat Pay v2 (`rspay-wechat::v2`)**
+  - Customs declaration: `customs_declare_order`, `customs_declare_query`,
+    `customs_redeclare_order`
+  - Papay (代扣): `entrust_public_url`, `entrust_app_pre`, `entrust_h5`,
+    `entrust_paying`, `entrust_apply_pay`, `entrust_delete`, `entrust_query`
+  - Open Platform OAuth2: `WechatOauth2Client` (`access_token`, `refresh_token`,
+    `check_access_token`, `user_info`)
+  - Wire models and request/response types for customs, papay and OAuth2
 
 ## [0.1.0] - 2026-12-25
 
