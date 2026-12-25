@@ -5,12 +5,8 @@ use std::time::Duration;
 use sm2::dsa::{SigningKey, VerifyingKey};
 
 use crate::crypto::{load_private_key_hex, load_public_key_base64};
+use crate::endpoints::{HOST_PROD, HOST_UAT};
 use rspay_core::{Error, Result};
-
-/// CMB production host.
-pub const HOST_PROD: &str = "https://api.cmbchina.com";
-/// CMB UAT host.
-pub const HOST_UAT: &str = "https://api.cmburl.cn:8065";
 
 /// Configuration for [`crate::CmbpayClient`].
 #[derive(Clone)]
@@ -22,6 +18,7 @@ pub struct CmbpayConfig {
   pub(crate) private_key: SigningKey,
   pub(crate) cmb_public_key: VerifyingKey,
   pub(crate) notify_url: Option<String>,
+  pub(crate) bill_check_host: Option<String>,
   pub(crate) timeout: Duration,
   pub(crate) verify_response: bool,
 }
@@ -103,6 +100,7 @@ impl CmbpayConfig {
       private_key,
       cmb_public_key,
       notify_url: None,
+      bill_check_host: None,
       timeout: Duration::from_secs(30),
       verify_response: true,
     })
@@ -119,6 +117,15 @@ impl CmbpayConfig {
   #[must_use]
   pub fn notify_url(mut self, url: impl Into<String>) -> Self {
     self.notify_url = Some(url.into());
+    self
+  }
+
+  /// Bill check host (e.g. [`crate::BILL_CHECK_HOST_PRD`] or [`crate::BILL_CHECK_HOST_UAT`]).
+  ///
+  /// The bill check endpoint lives on a different host/path than the payment APIs.
+  #[must_use]
+  pub fn bill_check_host(mut self, host: impl Into<String>) -> Self {
+    self.bill_check_host = Some(host.into().trim_end_matches('/').to_string());
     self
   }
 
@@ -139,5 +146,10 @@ impl CmbpayConfig {
   /// Merchant id.
   pub fn mer_id(&self) -> &str {
     &self.mer_id
+  }
+
+  /// Configured bill check host, if any.
+  pub fn bill_check_host_url(&self) -> Option<&str> {
+    self.bill_check_host.as_deref()
   }
 }

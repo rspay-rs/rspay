@@ -14,6 +14,7 @@ use rand::Rng;
 use sm2::dsa::signature::{Signer, Verifier};
 use sm2::dsa::{Signature, SigningKey, VerifyingKey};
 use sm2::pkcs8::DecodePublicKey;
+use sm2::pke::{DecryptingKey, EncryptingKey, Mode};
 use sm4::Sm4;
 use sm4::cipher::{Array, BlockCipherDecrypt, BlockCipherEncrypt, KeyInit, consts::U16};
 
@@ -139,6 +140,98 @@ pub fn random_sm4_key() -> [u8; 16] {
   key
 }
 
+/// Encrypt `plaintext` with the bank's SM2 public key and return the base64
+/// ASN.1 DER ciphertext (C1C3C2, matching CMB's `encryptKey` envelope format).
+pub fn sm2_encrypt_der_base64(key: &VerifyingKey, plaintext: &[u8]) -> Result<String> {
+  if plaintext.is_empty() {
+    return Err(Error::crypto("CMB SM2 envelope plaintext must not be empty"));
+  }
+  let public_key = sm2::PublicKey::from(key);
+  let encrypting = EncryptingKey::new_with_mode(public_key, Mode::C1C3C2);
+  let ciphertext = encrypting
+    .encrypt_der(&mut rand::rng(), plaintext)
+    .map_err(|e| Error::crypto(format!("CMB SM2 envelope encryption failed: {e}")))?;
+  Ok(BASE64.encode(ciphertext))
+}
+
+/// Decrypt a base64 ASN.1 DER SM2 ciphertext with a private key.
+///
+/// Primarily useful for tests and for callers that need to open an envelope
+/// encrypted for the merchant key.
+pub fn sm2_decrypt_der_base64(key: &SigningKey, ciphertext_b64: &str) -> Result<Vec<u8>> {
+  let ciphertext = BASE64
+    .decode(ciphertext_b64.trim())
+    .map_err(|e| Error::crypto(format!("invalid CMB SM2 ciphertext base64: {e}")))?;
+  let decrypting = DecryptingKey::new_with_mode(*key.as_nonzero_scalar(), Mode::C1C3C2);
+  decrypting
+    .decrypt_der(&ciphertext)
+    .map_err(|e| Error::crypto(format!("CMB SM2 envelope decryption failed: {e}")))
+}
+
+/// Per-request SM4 key holder used to encrypt sensitive fields.
+///
+/// All sensitive fields in a single request must share one [`Encryptor`]; the
+/// same SM4 key is wrapped into the `encryptKey` digital envelope by the client
+/// when calling an `*_encrypted` method or [`crate::CmbpayClient::execute_encrypted`].
+#[derive(Clone)]
+pub struct Encryptor {
+  sm4_key: [u8; 16],
+}
+
+impl std::fmt::Debug for Encryptor {
+  fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    f.debug_struct("Encryptor")
+      .field("sm4_key", &"[redacted]")
+      .finish()
+  }
+}
+
+impl Default for Encryptor {
+  fn default() -> Self {
+    Self::new()
+  }
+}
+
+impl Encryptor {
+  /// Create an encryptor with a random 16-byte SM4 key.
+  pub fn new() -> Self {
+    Self {
+      sm4_key: random_sm4_key(),
+    }
+  }
+
+  /// Create an encryptor with a caller-supplied 16-byte SM4 key.
+  pub fn with_key(key: &[u8]) -> Result<Self> {
+    if key.len() != 16 {
+      return Err(Error::crypto(format!(
+        "CMB SM4 key must be 16 bytes, got {}",
+        key.len()
+      )));
+    }
+    let mut sm4_key = [0u8; 16];
+    sm4_key.copy_from_slice(key);
+    Ok(Self { sm4_key })
+  }
+
+  /// Encrypt a sensitive field with SM4-ECB and return the base64 ciphertext
+  /// to place into `encryptIdentity`, `encryptTerminalInfo`, etc.
+  pub fn encrypt(&self, plaintext: &str) -> Result<String> {
+    sm4_encrypt_base64(&self.sm4_key, plaintext.as_bytes())
+  }
+
+  /// Decrypt a base64 SM4 ciphertext produced with this encryptor's key.
+  pub fn decrypt(&self, ciphertext_b64: &str) -> Result<String> {
+    let bytes = sm4_decrypt_base64(&self.sm4_key, ciphertext_b64)?;
+    String::from_utf8(bytes).map_err(|e| Error::crypto(format!("CMB SM4 plaintext is not UTF-8: {e}")))
+  }
+
+  /// Wrap the SM4 key with the bank's SM2 public key, producing the
+  /// `encryptKey` digital envelope (base64 ASN.1 DER).
+  pub fn envelope(&self, cmb_public_key: &VerifyingKey) -> Result<String> {
+    sm2_encrypt_der_base64(cmb_public_key, &self.sm4_key)
+  }
+}
+
 /// Build the `apisign` header value: MD5 of
 /// `appid=..&secret=..&sign=..&timestamp=..` (lower-case hex).
 pub fn header_sign(app_id: &str, app_secret: &str, body_sign: &str, timestamp: &str) -> String {
@@ -206,5 +299,18 @@ mod tests {
     params.insert("a".into(), "1".into());
     params.insert("sign".into(), "IGNORED".into());
     assert_eq!(build_sign_string(&params), "a=1&b=2");
+  }
+
+  #[test]
+  fn sm2_envelope_roundtrip_der() {
+    let key = load_private_key_hex(PRIVATE_HEX).unwrap();
+    let envelope = sm2_encrypt_der_base64(key.verifying_key(), b"0123456789abcdef").unwrap();
+    assert_ne!(envelope, "");
+    let decrypted = sm2_decrypt_der_base64(&key, &envelope).unwrap();
+    assert_eq!(decrypted, b"0123456789abcdef");
+    // Randomized: two envelopes over the same plaintext must differ.
+    let again = sm2_encrypt_der_base64(key.verifying_key(), b"0123456789abcdef").unwrap();
+    assert_ne!(envelope, again);
+    assert!(sm2_decrypt_der_base64(&key, "not-base64!!").is_err());
   }
 }

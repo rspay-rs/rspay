@@ -278,6 +278,25 @@ adheres to [Semantic Versioning](https://semver.org/).
     `transfer_pre_transfer_with_auth`, `transfer_user_confirm_auth`,
     `transfer_user_confirm_auth_query`, `transfer_user_confirm_auth_close`
   - Models re-exported from the crate root
+- **CMB (`rspay-cmbpay`)**
+  - Endpoint constants module (`endpoints`) with all `/polypay/v1.0/mchorders/*`
+    paths, bill check hosts, response codes and trade/pay-type/e-CNY constants
+  - `Encryptor` (SM4 key holder), `sm2_encrypt_der_base64` / `sm2_decrypt_der_base64`
+    ASN.1 DER SM2 envelope helpers, `execute_encrypted` and `*_encrypted` variants
+  - Typed methods: `cancel`, `serv_pay`, `zfb_native`, `statement_url`,
+    `order_qr_code_apply`, `mini_app_order`, `cloud_pay`, `ecny_unified_order`,
+    `ecny_contract_unified_order`, `ecny_unified_payment`, `ecny_subwallet_pay`,
+    `ecny_contract_subwallet_pay`, `pap_query`, `zfb_app`, `zfb_wap`,
+    `open_id_query`, `qr_code_apply_encrypted`, `pay_encrypted`,
+    `serv_pay_encrypted`, `zfb_native_encrypted`, `order_qr_code_apply_encrypted`,
+    `mini_app_order_encrypted`, `zfb_app_encrypted`, `zfb_wap_encrypted`
+  - Bill record (对账文件) protocol: `bill_record` with dedicated `bill_check_host`
+    configuration, SM2 base64 `sign` + hex `apisign` headers, response code helpers
+    (`is_bill_ready` / `is_bill_not_generated` / `is_no_bill` / `is_bill_empty`,
+    `settle_status_desc`), `download_bill` and `BillChannel` implementation
+  - Extended models: service window, Alipay native/APP/WAP, order QR, mini program,
+    cloud pay, e-CNY order/payment/sub-wallet, PAP query, OpenID query, statement
+    URL, cancel, bill record; richer order query / refund / notify / pay fields
 
 ## [0.1.0] - 2026-12-25
 

@@ -9,8 +9,13 @@ CMB (招商银行) aggregated payment channel for rspay.
 ## Features
 
 - SM2/SM3 signing and verification (default distinguishing identifier)
-- SM4-ECB sensitive-field encryption and SM2 digital envelope
-- QR code apply / online pay / barcode pay / order query / refund / close
+- SM4-ECB sensitive-field encryption and SM2 digital envelope (`Encryptor`, `*_encrypted`)
+- QR code apply / online pay / barcode pay / order query / refund / close / cancel
+- Service window pay, Alipay native / APP / WAP, order QR code, WeChat mini program order,
+  UnionPay cloud pay, e-CNY unified order / payment / sub-wallet, WeChat PAP query,
+  OpenID query, statement download URL
+- Bill record (对账文件) with dedicated host config and signing protocol, plus
+  `BillChannel` (`apply_bill` / `download_bill`)
 - Notification verification, parsing and signed acknowledgement
 
 ## Example

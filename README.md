@@ -154,7 +154,11 @@ aggregation of Chinese payment channels.
   - Notification verification and parsing
 - **CMB (招商银行) aggregated payment**
   - SM2/SM3 signing, SM4-ECB sensitive-field encryption and SM2 digital envelope
-  - QR code apply, WeChat unified order, barcode pay, order query, refund, close
+  - QR code apply, WeChat unified order, barcode pay, order query, refund, close, cancel
+  - Service window pay, Alipay native / APP / WAP, order QR code, WeChat mini program order,
+    UnionPay cloud pay, e-CNY unified order / payment / sub-wallet, WeChat PAP query,
+    OpenID query, statement download URL, encrypted (`*_encrypted`) variants
+  - Bill record (对账文件) with dedicated host config and signing protocol, `BillChannel`
   - Notification verification, parsing and signed acknowledgement
 - **JD Pay (京东支付)**
   - V2.0 XML envelope with 3DES-ECB field encryption and raw RSA PKCS#1 v1.5 SHA-256 signing

@@ -272,6 +272,7 @@ async fn api_error_maps_to_channel_error() {
       order_id: Some("MISSING".into()),
       cmb_order_id: None,
       user_id: "0001".into(),
+      ..OrderQueryReq::default()
     })
     .await
     .unwrap_err();

@@ -42,6 +42,46 @@ impl PubResp {
   }
 }
 
+/// Trade state: order closed.
+pub const TRADE_STATE_CLOSED: &str = "C";
+/// Trade state: transaction cancelled.
+pub const TRADE_STATE_CANCELED: &str = "D";
+/// Trade state: transaction in progress.
+pub const TRADE_STATE_PROCESS: &str = "P";
+/// Trade state: transaction failed.
+pub const TRADE_STATE_FAIL: &str = "F";
+/// Trade state: transaction succeeded.
+pub const TRADE_STATE_SUCCESS: &str = "S";
+/// Trade state: refund in progress.
+pub const TRADE_STATE_REFUNDING: &str = "R";
+
+/// Pay type: Alipay.
+pub const PAY_TYPE_ALIPAY: &str = "ZF";
+/// Pay type: WeChat.
+pub const PAY_TYPE_WEIXIN: &str = "WX";
+/// Pay type: UnionPay.
+pub const PAY_TYPE_UNION: &str = "YL";
+/// Pay type: e-CNY.
+pub const PAY_TYPE_ECNY: &str = "EC";
+
+/// e-CNY transaction type: scan pay.
+pub const ECNY_TXN_SCAN_PAY: &str = "TT01";
+/// e-CNY transaction type: APP invoke.
+pub const ECNY_TXN_APP_PAY: &str = "TT03";
+/// e-CNY transaction type: H5 invoke.
+pub const ECNY_TXN_H5_PAY: &str = "TT04";
+/// e-CNY transaction type: mini program invoke.
+pub const ECNY_TXN_MINI_PAY: &str = "TT13";
+
+/// e-CNY sub-wallet auth: protocol.
+pub const ECNY_AUTH_PROTOCOL: &str = "AC00";
+/// e-CNY sub-wallet auth: online.
+pub const ECNY_AUTH_ONLINE: &str = "AC01";
+/// e-CNY sub-wallet auth: dynamic password.
+pub const ECNY_AUTH_DYNAMIC: &str = "AC02";
+/// e-CNY sub-wallet auth: SMS.
+pub const ECNY_AUTH_SMS: &str = "AC03";
+
 /// Request body of `mchorders/qrcodeapply` (收款码申请).
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct QrCodeApplyReq {
@@ -91,6 +131,22 @@ pub struct QrCodeApplyReq {
     rename = "encryptTerminalInfo"
   )]
   pub encrypt_terminal_info: Option<String>,
+  /// Encrypted trade address info (SM4).
+  #[serde(
+    default,
+    skip_serializing_if = "Option::is_none",
+    rename = "encryptTradeAddressInfo"
+  )]
+  pub encrypt_trade_address: Option<String>,
+  /// Policy number.
+  #[serde(default, skip_serializing_if = "Option::is_none", rename = "policyNo")]
+  pub policy_no: Option<String>,
+  /// Region code.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub region: Option<String>,
+  /// Business params.
+  #[serde(default, skip_serializing_if = "Option::is_none", rename = "businessParams")]
+  pub business_params: Option<String>,
 }
 
 /// Business content of the QR code apply response.
@@ -139,6 +195,12 @@ pub struct OrderQueryReq {
   /// Cashier id.
   #[serde(rename = "userId")]
   pub user_id: String,
+  /// External merchant order id (pay-after-use).
+  #[serde(default, skip_serializing_if = "Option::is_none", rename = "outOrderId")]
+  pub out_order_id: Option<String>,
+  /// Query options (Alipay).
+  #[serde(default, skip_serializing_if = "Option::is_none", rename = "queryOptions")]
+  pub query_options: Option<String>,
 }
 
 /// Business content of the order query response.
@@ -186,6 +248,51 @@ pub struct OrderQueryBiz {
   /// Buyer login id.
   #[serde(default, rename = "buyerLogonId")]
   pub buyer_logon_id: String,
+  /// External merchant order id.
+  #[serde(default, rename = "outOrderId")]
+  pub out_order_id: String,
+  /// Discount amount in cents.
+  #[serde(default, rename = "dscAmt")]
+  pub dsc_amt: String,
+  /// UnionPay discount info.
+  #[serde(default, rename = "couponInfo")]
+  pub coupon_info: String,
+  /// WeChat / Alipay coupon info.
+  #[serde(default, rename = "promotionDetail")]
+  pub promotion_detail: String,
+  /// UnionPay payer additional data.
+  #[serde(default, rename = "issAddnData")]
+  pub iss_addn_data: String,
+  /// Original order amount in cents.
+  #[serde(default, rename = "orderOrigAmt")]
+  pub order_orig_amt: String,
+  /// Order discount amount in cents.
+  #[serde(default, rename = "orderCouponAmt")]
+  pub order_coupon_amt: String,
+  /// Alipay goods discount detail.
+  #[serde(default, rename = "discountGoodsDetail")]
+  pub discount_goods_detail: String,
+  /// Original open id.
+  #[serde(default, rename = "oriOpenId")]
+  pub ori_open_id: String,
+  /// Pay bank.
+  #[serde(default, rename = "payBank")]
+  pub pay_bank: String,
+  /// Merchant reserved field.
+  #[serde(default, rename = "mchReserved")]
+  pub mch_reserved: String,
+  /// Contract response.
+  #[serde(default, rename = "contractResp")]
+  pub contract_resp: String,
+  /// Payer operator code.
+  #[serde(default, rename = "debtorAgentId")]
+  pub debtor_agent_id: String,
+  /// Payer operator name.
+  #[serde(default, rename = "debtorAgentName")]
+  pub debtor_agent_name: String,
+  /// e-CNY promotion detail.
+  #[serde(default, rename = "ecnyPromotionDetail")]
+  pub ecny_promotion_detail: String,
 }
 
 /// Response of `mchorders/orderquery`.
@@ -232,6 +339,24 @@ pub struct RefundReq {
   /// Merchant reserved field.
   #[serde(default, skip_serializing_if = "Option::is_none", rename = "mchReserved")]
   pub mch_reserved: Option<String>,
+  /// Sub merchant id.
+  #[serde(default, skip_serializing_if = "Option::is_none", rename = "subMerId")]
+  pub sub_mer_id: Option<String>,
+  /// Sub store id.
+  #[serde(default, skip_serializing_if = "Option::is_none", rename = "subStoreId")]
+  pub sub_store_id: Option<String>,
+  /// Original external order id.
+  #[serde(default, skip_serializing_if = "Option::is_none", rename = "origOutOrderId")]
+  pub orig_out_order_id: Option<String>,
+  /// Original CMB platform order id.
+  #[serde(default, skip_serializing_if = "Option::is_none", rename = "origCmbOrderId")]
+  pub orig_cmb_order_id: Option<String>,
+  /// Original refund amount in cents.
+  #[serde(default, skip_serializing_if = "Option::is_none", rename = "refundOrigAmt")]
+  pub refund_orig_amt: Option<String>,
+  /// Refund discount amount in cents.
+  #[serde(default, skip_serializing_if = "Option::is_none", rename = "refundCouponAmt")]
+  pub refund_coupon_amt: Option<String>,
 }
 
 /// Business content of the refund response.
@@ -354,6 +479,20 @@ pub struct CloseReq {
   pub user_id: String,
 }
 
+/// Business content of the close order response.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CloseBiz {
+  /// Merchant id.
+  #[serde(default, rename = "merId")]
+  pub mer_id: String,
+  /// Merchant order id.
+  #[serde(default, rename = "orderId")]
+  pub order_id: String,
+  /// CMB order id.
+  #[serde(default, rename = "cmbOrderId")]
+  pub cmb_order_id: String,
+}
+
 /// Response of `mchorders/close`.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct CloseResp {
@@ -362,7 +501,7 @@ pub struct CloseResp {
   pub common: PubResp,
   /// Business content.
   #[serde(default, rename = "biz_content")]
-  pub biz_content: QrCodeApplyBiz,
+  pub biz_content: CloseBiz,
 }
 
 /// Request body of `mchorders/pay` (付款码收款).
@@ -399,6 +538,18 @@ pub struct PayReq {
     rename = "encryptTerminalInfo"
   )]
   pub encrypt_terminal_info: Option<String>,
+  /// Sub merchant id.
+  #[serde(default, skip_serializing_if = "Option::is_none", rename = "subMerId")]
+  pub sub_mer_id: Option<String>,
+  /// Sub store id.
+  #[serde(default, skip_serializing_if = "Option::is_none", rename = "subStoreId")]
+  pub sub_store_id: Option<String>,
+  /// Terminal id.
+  #[serde(default, skip_serializing_if = "Option::is_none", rename = "termId")]
+  pub term_id: Option<String>,
+  /// Merchant reserved field.
+  #[serde(default, skip_serializing_if = "Option::is_none", rename = "mchReserved")]
+  pub mch_reserved: Option<String>,
 }
 
 /// Business content of the barcode pay response.
@@ -480,6 +631,15 @@ pub struct OnlinePayReq {
   /// Payer client IP.
   #[serde(default, skip_serializing_if = "Option::is_none", rename = "spbillCreateIp")]
   pub spbill_create_ip: Option<String>,
+  /// Sub merchant id.
+  #[serde(default, skip_serializing_if = "Option::is_none", rename = "subMerId")]
+  pub sub_mer_id: Option<String>,
+  /// Payment validity in seconds.
+  #[serde(default, skip_serializing_if = "Option::is_none", rename = "payValidTime")]
+  pub pay_valid_time: Option<String>,
+  /// Merchant reserved field.
+  #[serde(default, skip_serializing_if = "Option::is_none", rename = "mchReserved")]
+  pub mch_reserved: Option<String>,
 }
 
 /// Pay data inside the online pay response.
@@ -584,6 +744,69 @@ pub struct NotifyData {
   /// Refund state.
   #[serde(default, rename = "refundState")]
   pub refund_state: String,
+  /// Discount amount in cents.
+  #[serde(default, rename = "dscAmt")]
+  pub dsc_amt: String,
+  /// Coupon info.
+  #[serde(default, rename = "couponInfo")]
+  pub coupon_info: String,
+  /// Original order amount in cents.
+  #[serde(default, rename = "orderOrigAmt")]
+  pub order_orig_amt: String,
+  /// Order coupon amount in cents.
+  #[serde(default, rename = "orderCouponAmt")]
+  pub order_coupon_amt: String,
+  /// Promotion detail.
+  #[serde(default, rename = "promotionDetail")]
+  pub promotion_detail: String,
+  /// Open id.
+  #[serde(default, rename = "openId")]
+  pub open_id: String,
+  /// Original open id.
+  #[serde(default, rename = "oriOpenId")]
+  pub ori_open_id: String,
+  /// Pay bank.
+  #[serde(default, rename = "payBank")]
+  pub pay_bank: String,
+  /// Third order id.
+  #[serde(default, rename = "thirdOrderId")]
+  pub third_order_id: String,
+  /// Buyer login id.
+  #[serde(default, rename = "buyerLogonId")]
+  pub buyer_logon_id: String,
+  /// Pay channel.
+  #[serde(default, rename = "payChannel")]
+  pub pay_channel: String,
+  /// Contract response.
+  #[serde(default, rename = "contractResp")]
+  pub contract_resp: String,
+  /// Payer operator code.
+  #[serde(default, rename = "debtorAgentId")]
+  pub debtor_agent_id: String,
+  /// Payer operator name.
+  #[serde(default, rename = "debtorAgentName")]
+  pub debtor_agent_name: String,
+  /// e-CNY promotion detail.
+  #[serde(default, rename = "ecnyPromotionDetail")]
+  pub ecny_promotion_detail: String,
+  /// Refund discount amount in cents.
+  #[serde(default, rename = "refundDscAmt")]
+  pub refund_dsc_amt: String,
+  /// Refund original amount in cents.
+  #[serde(default, rename = "refundOrigAmt")]
+  pub refund_orig_amt: String,
+  /// Refund coupon amount in cents.
+  #[serde(default, rename = "refundCouponAmt")]
+  pub refund_coupon_amt: String,
+  /// Issuer additional data.
+  #[serde(default, rename = "issAddnData")]
+  pub iss_addn_data: String,
+  /// Refund detail.
+  #[serde(default, rename = "refundDetail")]
+  pub refund_detail: String,
+  /// Contract refund response.
+  #[serde(default, rename = "contractRefundResp")]
+  pub contract_refund_resp: String,
   /// Raw fields (url-decoded).
   #[serde(skip)]
   pub raw: std::collections::BTreeMap<String, String>,
