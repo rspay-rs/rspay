@@ -7,6 +7,8 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
 ### Added
 
 - **Stripe (`rspay-stripe`)** — new Stripe REST API channel crate
@@ -30,15 +32,9 @@ adheres to [Semantic Versioning](https://semver.org/).
   - Mock-server integration tests, webhook reference vector tests, umbrella-crate and
     `rspay-notify` dispatch coverage, `stripe` feature flag and CI feature-matrix entry
 - **CI**
-  - `stripe` added to the umbrella feature-matrix check
-
-## [0.2.0] - 2026-12-26
-
-### Added
-
-- **CI**
   - New `msrv` job checking the whole workspace on Rust 1.88.0 (`cargo check --workspace
     --all-targets`), matching `rust-version` in the workspace manifest
+  - `stripe` added to the umbrella feature-matrix check
 - **Umbrella crate (`rspay`)**
   - Integration test constructing every channel client through the `rspay` re-exports and checking
     `PaymentChannel` / `SettlementChannel` / `BillChannel` coverage and `NotifyRouter` registration
