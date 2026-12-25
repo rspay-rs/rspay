@@ -27,8 +27,13 @@ use crate::models::{
   FundTransOrderQueryBiz, FundTransOrderQueryResponse, FundTransPayeeBindQueryBiz,
   FundTransPayeeBindQueryResponse, FundTransRefundBiz, FundTransRefundResponse, FundTransUniTransferBiz,
   FundTransUniTransferResponse, IndustryInvoiceApplyCreateResponse, IndustryInvoiceApplyQueryResponse,
-  IndustryInvoiceApplyRetryResponse, IndustryInvoiceCompanyQueryResponse, PayeeInfo, RoyaltyParameter,
-  TradeCancelBiz, TradeCancelResponse, TradeCloseBiz, TradeCloseResponse, TradeCreateBiz,
+  IndustryInvoiceApplyRetryResponse, IndustryInvoiceCompanyQueryResponse,
+  MarketingCampaignCashCreateResponse, MarketingCampaignCashDetailQueryResponse,
+  MarketingCampaignCashListQueryResponse, MarketingCampaignCashStatusModifyResponse,
+  MarketingCampaignCashTriggerResponse, MarketingCampaignOrderVoucherConsultResponse,
+  MarketingCardDeleteResponse, MarketingCardQueryResponse, MarketingCardTemplateQueryResponse,
+  MarketingCardTemplateResponse, MarketingCardUpdateResponse, OpenAppQrcodeCreateResponse, PayeeInfo,
+  RoyaltyParameter, TradeCancelBiz, TradeCancelResponse, TradeCloseBiz, TradeCloseResponse, TradeCreateBiz,
   TradeCreateResponse, TradeCustomerCreateResponse, TradeCustomsDeclareBiz, TradeCustomsDeclareResponse,
   TradeFastpayRefundQueryResponse, TradeOrderInfoSyncBiz, TradeOrderInfoSyncResponse, TradeOrderPayBiz,
   TradeOrderPayResponse, TradeOrderSettleBiz, TradeOrderSettleQueryBiz, TradeOrderSettleQueryResponse,
@@ -858,6 +863,208 @@ impl AlipayClient {
         &biz,
         &BTreeMap::new(),
       )
+      .await?;
+    Ok(resp)
+  }
+
+  // ------------------------------------------------------------------
+  // Marketing (营销): cash campaigns, cards, QR code, voucher consult
+  // ------------------------------------------------------------------
+
+  /// `alipay.open.app.qrcode.create` — generate a mini-program promotion QR
+  /// code.
+  pub async fn open_app_qrcode_create(&self, biz: Value) -> Result<OpenAppQrcodeCreateResponse> {
+    validate_json_fields(&biz, &["url_param", "query_param", "describe"])?;
+    let (resp, _) = self
+      .call::<OpenAppQrcodeCreateResponse>("alipay.open.app.qrcode.create", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.campaign.cash.create` — create a cash red packet
+  /// campaign.
+  pub async fn marketing_campaign_cash_create(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingCampaignCashCreateResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "coupon_name",
+        "prize_type",
+        "total_money",
+        "total_num",
+        "prize_msg",
+        "start_time",
+        "end_time",
+        "merchant_link",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<MarketingCampaignCashCreateResponse>(
+        "alipay.marketing.campaign.cash.create",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.campaign.cash.trigger` — trigger a cash red packet
+  /// campaign for a user.
+  pub async fn marketing_campaign_cash_trigger(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingCampaignCashTriggerResponse> {
+    validate_json_fields(
+      &biz,
+      &["user_id", "crowd_no", "login_id", "order_price", "out_biz_no"],
+    )?;
+    let (resp, _) = self
+      .call::<MarketingCampaignCashTriggerResponse>(
+        "alipay.marketing.campaign.cash.trigger",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.campaign.cash.status.modify` — modify a cash campaign
+  /// status.
+  pub async fn marketing_campaign_cash_status_modify(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingCampaignCashStatusModifyResponse> {
+    validate_json_fields(&biz, &["crowd_no", "camp_status"])?;
+    let (resp, _) = self
+      .call::<MarketingCampaignCashStatusModifyResponse>(
+        "alipay.marketing.campaign.cash.status.modify",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.campaign.cash.list.query` — list cash campaigns.
+  pub async fn marketing_campaign_cash_list_query(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingCampaignCashListQueryResponse> {
+    validate_json_fields(&biz, &["camp_status", "page_size", "page_index"])?;
+    let (resp, _) = self
+      .call::<MarketingCampaignCashListQueryResponse>(
+        "alipay.marketing.campaign.cash.list.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.campaign.cash.detail.query` — query cash campaign
+  /// details.
+  pub async fn marketing_campaign_cash_detail_query(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingCampaignCashDetailQueryResponse> {
+    let (resp, _) = self
+      .call::<MarketingCampaignCashDetailQueryResponse>(
+        "alipay.marketing.campaign.cash.detail.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.campaign.order.voucher.consult` — consult available
+  /// vouchers for an order.
+  pub async fn marketing_campaign_order_voucher_consult(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingCampaignOrderVoucherConsultResponse> {
+    let (resp, _) = self
+      .call::<MarketingCampaignOrderVoucherConsultResponse>(
+        "alipay.marketing.campaign.order.voucher.consult",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.card.template.create` — create a marketing card
+  /// template.
+  pub async fn marketing_card_template_create(&self, biz: Value) -> Result<MarketingCardTemplateResponse> {
+    validate_json_fields(&biz, &["request_id", "template_style_info"])?;
+    let (resp, _) = self
+      .call::<MarketingCardTemplateResponse>("alipay.marketing.card.template.create", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.card.template.modify` — modify a marketing card
+  /// template.
+  pub async fn marketing_card_template_modify(&self, biz: Value) -> Result<MarketingCardTemplateResponse> {
+    validate_json_fields(&biz, &["request_id", "template_id", "template_style_info"])?;
+    let (resp, _) = self
+      .call::<MarketingCardTemplateResponse>("alipay.marketing.card.template.modify", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.card.template.query` — query a marketing card template.
+  pub async fn marketing_card_template_query(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingCardTemplateQueryResponse> {
+    validate_json_fields(&biz, &["template_id"])?;
+    let (resp, _) = self
+      .call::<MarketingCardTemplateQueryResponse>(
+        "alipay.marketing.card.template.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.card.update` — update a user's marketing card.
+  pub async fn marketing_card_update(&self, biz: Value) -> Result<MarketingCardUpdateResponse> {
+    validate_json_fields(
+      &biz,
+      &["target_card_no", "target_card_no_type", "occur_time", "card_info"],
+    )?;
+    let (resp, _) = self
+      .call::<MarketingCardUpdateResponse>("alipay.marketing.card.update", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.card.query` — query a user's marketing card.
+  pub async fn marketing_card_query(&self, biz: Value) -> Result<MarketingCardQueryResponse> {
+    validate_json_fields(&biz, &["target_card_no", "target_card_no_type"])?;
+    let (resp, _) = self
+      .call::<MarketingCardQueryResponse>("alipay.marketing.card.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.card.delete` — delete a user's marketing card.
+  pub async fn marketing_card_delete(&self, biz: Value) -> Result<MarketingCardDeleteResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "out_serial_no",
+        "target_card_no",
+        "target_card_no_type",
+        "reason_code",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<MarketingCardDeleteResponse>("alipay.marketing.card.delete", &biz, &BTreeMap::new())
       .await?;
     Ok(resp)
   }

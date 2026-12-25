@@ -17,6 +17,10 @@
 //!   `modify` / `query` (订阅)
 //! - `alipay.commerce.ec.industryinvoice.invoiceapply.create` / `query` / `retry`,
 //!   `alipay.commerce.ec.industryinvoice.company.query` (支付开票)
+//! - `alipay.marketing.campaign.cash.create` / `trigger` / `status.modify` /
+//!   `list.query` / `detail.query`, `alipay.marketing.card.template.*` /
+//!   `alipay.marketing.card.update` / `query` / `delete`,
+//!   `alipay.open.app.qrcode.create`, `alipay.marketing.campaign.order.voucher.consult` (营销)
 //! - `alipay.fund.account.query` (账户查询), `alipay.fund.trans.payee.bind.query`
 //! - `alipay.fund.auth.order.freeze` / `voucher.create` / `unfreeze`,
 //!   `alipay.fund.auth.operation.detail.query` / `cancel` (资金授权 / 预授权)

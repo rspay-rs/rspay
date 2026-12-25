@@ -2115,3 +2115,443 @@ pub struct IndustryInvoiceApplyRetryResponse {
   #[serde(default)]
   pub sub_msg: Option<String>,
 }
+
+// ============================================================================
+// Marketing (营销) models: 现金红包活动, 营销卡片, 推广二维码, 券咨询
+// ============================================================================
+
+/// Response of `alipay.open.app.qrcode.create`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenAppQrcodeCreateResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Promotion QR code URL.
+  #[serde(default)]
+  pub qr_code_url: Option<String>,
+}
+
+/// Response of `alipay.marketing.campaign.cash.create`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCampaignCashCreateResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Crowd no.
+  #[serde(default)]
+  pub crowd_no: Option<String>,
+  /// Pay URL.
+  #[serde(default)]
+  pub pay_url: Option<String>,
+  /// Original crowd no.
+  #[serde(default)]
+  pub origin_crowd_no: Option<String>,
+}
+
+/// Response of `alipay.marketing.campaign.cash.trigger`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCampaignCashTriggerResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Trigger result (`SUCCESS` / `FAIL`).
+  #[serde(default)]
+  pub trigger_result: Option<String>,
+  /// Prize amount (yuan string).
+  #[serde(default)]
+  pub prize_amount: Option<String>,
+  /// Whether triggered repeatedly.
+  #[serde(default)]
+  pub repeat_trigger_flag: Option<String>,
+  /// Partner id.
+  #[serde(default)]
+  pub partner_id: Option<String>,
+  /// Error message.
+  #[serde(default)]
+  pub error_msg: Option<String>,
+  /// Coupon name.
+  #[serde(default)]
+  pub coupon_name: Option<String>,
+  /// Prize message.
+  #[serde(default)]
+  pub prize_msg: Option<String>,
+  /// Merchant logo.
+  #[serde(default)]
+  pub merchant_logo: Option<String>,
+  /// Biz no.
+  #[serde(default)]
+  pub biz_no: Option<String>,
+  /// Out biz no.
+  #[serde(default)]
+  pub out_biz_no: Option<String>,
+}
+
+/// Response of `alipay.marketing.campaign.cash.status.modify`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCampaignCashStatusModifyResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+}
+
+/// One cash campaign in a list response.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CashCampaignInfo {
+  /// Crowd no.
+  #[serde(default)]
+  pub crowd_no: String,
+  /// Original crowd no.
+  #[serde(default)]
+  pub origin_crowd_no: String,
+  /// Campaign status.
+  #[serde(default)]
+  pub camp_status: String,
+  /// Coupon name.
+  #[serde(default)]
+  pub coupon_name: String,
+}
+
+/// Response of `alipay.marketing.campaign.cash.list.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCampaignCashListQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Page size.
+  #[serde(default)]
+  pub page_size: Option<String>,
+  /// Campaign list.
+  #[serde(default)]
+  pub camp_list: Vec<CashCampaignInfo>,
+  /// Page index.
+  #[serde(default)]
+  pub page_index: Option<String>,
+  /// Total size.
+  #[serde(default)]
+  pub total_size: Option<String>,
+}
+
+/// Response of `alipay.marketing.campaign.cash.detail.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCampaignCashDetailQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Crowd no.
+  #[serde(default)]
+  pub crowd_no: Option<String>,
+  /// Coupon name.
+  #[serde(default)]
+  pub coupon_name: Option<String>,
+  /// Prize message.
+  #[serde(default)]
+  pub prize_msg: Option<String>,
+  /// Prize type.
+  #[serde(default)]
+  pub prize_type: Option<String>,
+  /// Start time.
+  #[serde(default)]
+  pub start_time: Option<String>,
+  /// End time.
+  #[serde(default)]
+  pub end_time: Option<String>,
+  /// Total amount.
+  #[serde(default)]
+  pub total_amount: Option<f64>,
+  /// Sent amount.
+  #[serde(default)]
+  pub send_amount: Option<f64>,
+  /// Total count.
+  #[serde(default)]
+  pub total_num: Option<i64>,
+  /// Sent count.
+  #[serde(default)]
+  pub total_count: Option<i64>,
+  /// Original crowd no.
+  #[serde(default)]
+  pub origin_crowd_no: Option<String>,
+  /// Campaign status.
+  #[serde(default)]
+  pub camp_status: Option<String>,
+}
+
+/// One voucher in an order voucher consult response.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VoucherConsult {
+  /// Voucher id.
+  #[serde(default)]
+  pub voucher_id: String,
+  /// Voucher name.
+  #[serde(default)]
+  pub voucher_name: String,
+  /// Voucher type.
+  #[serde(default)]
+  pub voucher_type: String,
+  /// Promotion type.
+  #[serde(default)]
+  pub promo_type: String,
+  /// Reduction amount.
+  #[serde(default)]
+  pub reduction_amount: String,
+  /// Specified amount.
+  #[serde(default)]
+  pub specified_amount: String,
+  /// Reduction ratio.
+  #[serde(default)]
+  pub reduction_ratio: String,
+  /// Ceiling amount.
+  #[serde(default)]
+  pub ceiling_amount: String,
+  /// Threshold amount.
+  #[serde(default)]
+  pub threshold_amount: String,
+  /// Promotion amount.
+  #[serde(default)]
+  pub promo_amount: String,
+  /// Promotion text.
+  #[serde(default)]
+  pub promo_text: String,
+  /// Item promotion info (raw JSON).
+  #[serde(default)]
+  pub item_promo_info: Option<serde_json::Value>,
+}
+
+/// Response of `alipay.marketing.campaign.order.voucher.consult`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCampaignOrderVoucherConsultResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Optimal total promotion amount.
+  #[serde(default)]
+  pub optimal_total_promo_amount: Option<String>,
+  /// Voucher consult list.
+  #[serde(default)]
+  pub voucher_consult_list: Vec<VoucherConsult>,
+}
+
+/// Response of `alipay.marketing.card.template.create` and `modify`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCardTemplateResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Template id.
+  #[serde(default)]
+  pub template_id: Option<String>,
+}
+
+/// Template style info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCardTemplateStyleInfo {
+  /// Card show name.
+  #[serde(default)]
+  pub card_show_name: String,
+  /// Logo id.
+  #[serde(default)]
+  pub logo_id: String,
+  /// Background id.
+  #[serde(default)]
+  pub background_id: String,
+  /// Brand name.
+  #[serde(default)]
+  pub brand_name: String,
+}
+
+/// Card level config.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCardLevelConf {
+  /// Level.
+  #[serde(default)]
+  pub level: String,
+  /// Level show name.
+  #[serde(default)]
+  pub level_show_name: String,
+}
+
+/// Response of `alipay.marketing.card.template.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCardTemplateQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Template style info.
+  #[serde(default)]
+  pub template_style_info: Option<MarketingCardTemplateStyleInfo>,
+  /// Access version.
+  #[serde(default)]
+  pub access_version: Option<String>,
+  /// Card level configs.
+  #[serde(default)]
+  pub card_level_confs: Vec<MarketingCardLevelConf>,
+  /// Template form config (raw JSON).
+  #[serde(default)]
+  pub template_form_config: Option<serde_json::Value>,
+  /// SPI app id.
+  #[serde(default)]
+  pub spi_app_id: Option<String>,
+}
+
+/// Response of `alipay.marketing.card.update`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCardUpdateResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Result code.
+  #[serde(default)]
+  pub result_code: Option<String>,
+}
+
+/// Response of `alipay.marketing.card.delete`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCardDeleteResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+}
+
+/// Card info of a marketing card query response.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCardInfo {
+  /// Biz card no.
+  #[serde(default)]
+  pub biz_card_no: String,
+  /// External card no.
+  #[serde(default)]
+  pub external_card_no: String,
+  /// Open date.
+  #[serde(default)]
+  pub open_date: String,
+  /// Valid date.
+  #[serde(default)]
+  pub valid_date: String,
+  /// Level.
+  #[serde(default)]
+  pub level: String,
+  /// Point.
+  #[serde(default)]
+  pub point: String,
+  /// Balance.
+  #[serde(default)]
+  pub balance: String,
+  /// Template id.
+  #[serde(default)]
+  pub template_id: String,
+  /// Front image id.
+  #[serde(default)]
+  pub front_image_id: String,
+}
+
+/// Response of `alipay.marketing.card.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCardQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Card info.
+  #[serde(default)]
+  pub card_info: Option<MarketingCardInfo>,
+  /// Schema URL.
+  #[serde(default)]
+  pub schema_url: Option<String>,
+  /// Pass id.
+  #[serde(default)]
+  pub pass_id: Option<String>,
+}
