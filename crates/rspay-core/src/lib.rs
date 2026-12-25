@@ -12,7 +12,7 @@
 //! Business code usually depends on the channel crates directly; `rspay-core`
 //! is re-exported from the umbrella `rspay` crate.
 
-#![doc(html_root_url = "https://docs.rs/rspay-core/0.1.0")]
+#![doc(html_root_url = "https://docs.rs/rspay-core/0.2.0")]
 
 /// Bill file helpers: GZIP decompression and hash verification.
 pub mod bill;

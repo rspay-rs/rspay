@@ -12,7 +12,7 @@
 //! - Notification verification, parsing and signed acknowledgement
 //! - Unified `PaymentChannel` and `BillChannel` implementations
 
-#![doc(html_root_url = "https://docs.rs/rspay-cmbpay/0.1.0")]
+#![doc(html_root_url = "https://docs.rs/rspay-cmbpay/0.2.0")]
 
 mod client;
 /// Client configuration.

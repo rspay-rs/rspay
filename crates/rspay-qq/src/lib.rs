@@ -9,7 +9,7 @@
 //! - Red packet APIs (create / query / bill download)
 //! - Asynchronous notification parsing, signature verification and XML ack
 
-#![doc(html_root_url = "https://docs.rs/rspay-qq/0.1.0")]
+#![doc(html_root_url = "https://docs.rs/rspay-qq/0.2.0")]
 
 mod client;
 /// Client configuration.

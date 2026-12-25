@@ -7,7 +7,7 @@
 //!   refund query, cancel and close
 //! - Asynchronous notification verification (form or JSON) and parsing
 
-#![doc(html_root_url = "https://docs.rs/rspay-meituan/0.1.0")]
+#![doc(html_root_url = "https://docs.rs/rspay-meituan/0.2.0")]
 
 mod client;
 /// Client configuration.

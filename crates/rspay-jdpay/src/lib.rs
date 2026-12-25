@@ -9,7 +9,7 @@
 //! - PC / H5 `saveOrder` signed form generation
 //! - Asynchronous notification decryption, verification and parsing
 
-#![doc(html_root_url = "https://docs.rs/rspay-jdpay/0.1.0")]
+#![doc(html_root_url = "https://docs.rs/rspay-jdpay/0.2.0")]
 
 mod client;
 /// Client configuration.

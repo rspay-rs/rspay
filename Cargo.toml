@@ -19,7 +19,7 @@ members = [
 resolver = "3"
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.88"
 license = "Apache-2.0"
@@ -74,20 +74,20 @@ chrono = { version = "0.4", default-features = false, features = ["clock", "std"
 tracing = "0.1"
 
 # workspace crates
-rspay-core = { version = "0.1.0", path = "crates/rspay-core" }
-rspay-alipay = { version = "0.1.0", path = "crates/rspay-alipay" }
-rspay-wechat = { version = "0.1.0", path = "crates/rspay-wechat" }
-rspay-douyin = { version = "0.1.0", path = "crates/rspay-douyin" }
-rspay-qq = { version = "0.1.0", path = "crates/rspay-qq" }
-rspay-apple = { version = "0.1.0", path = "crates/rspay-apple" }
-rspay-paypal = { version = "0.1.0", path = "crates/rspay-paypal" }
-rspay-lakala = { version = "0.1.0", path = "crates/rspay-lakala" }
-rspay-allinpay = { version = "0.1.0", path = "crates/rspay-allinpay" }
-rspay-saobei = { version = "0.1.0", path = "crates/rspay-saobei" }
-rspay-cmbpay = { version = "0.1.0", path = "crates/rspay-cmbpay" }
-rspay-jdpay = { version = "0.1.0", path = "crates/rspay-jdpay" }
-rspay-meituan = { version = "0.1.0", path = "crates/rspay-meituan" }
-rspay-notify = { version = "0.1.0", path = "crates/rspay-notify" }
+rspay-core = { version = "0.2.0", path = "crates/rspay-core" }
+rspay-alipay = { version = "0.2.0", path = "crates/rspay-alipay" }
+rspay-wechat = { version = "0.2.0", path = "crates/rspay-wechat" }
+rspay-douyin = { version = "0.2.0", path = "crates/rspay-douyin" }
+rspay-qq = { version = "0.2.0", path = "crates/rspay-qq" }
+rspay-apple = { version = "0.2.0", path = "crates/rspay-apple" }
+rspay-paypal = { version = "0.2.0", path = "crates/rspay-paypal" }
+rspay-lakala = { version = "0.2.0", path = "crates/rspay-lakala" }
+rspay-allinpay = { version = "0.2.0", path = "crates/rspay-allinpay" }
+rspay-saobei = { version = "0.2.0", path = "crates/rspay-saobei" }
+rspay-cmbpay = { version = "0.2.0", path = "crates/rspay-cmbpay" }
+rspay-jdpay = { version = "0.2.0", path = "crates/rspay-jdpay" }
+rspay-meituan = { version = "0.2.0", path = "crates/rspay-meituan" }
+rspay-notify = { version = "0.2.0", path = "crates/rspay-notify" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

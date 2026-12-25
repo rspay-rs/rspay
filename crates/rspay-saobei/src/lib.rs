@@ -6,7 +6,7 @@
 //! - Mini program pay / barcode pay / query / refund / refund query
 //! - Notification verification and parsing
 
-#![doc(html_root_url = "https://docs.rs/rspay-saobei/0.1.0")]
+#![doc(html_root_url = "https://docs.rs/rspay-saobei/0.2.0")]
 
 mod client;
 /// Client configuration.

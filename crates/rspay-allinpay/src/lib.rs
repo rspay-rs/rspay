@@ -7,7 +7,7 @@
 //! - Query / query confirm / refund / cancel / close
 //! - Notification verification and parsing
 
-#![doc(html_root_url = "https://docs.rs/rspay-allinpay/0.1.0")]
+#![doc(html_root_url = "https://docs.rs/rspay-allinpay/0.2.0")]
 
 mod client;
 /// Client configuration.

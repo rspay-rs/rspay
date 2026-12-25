@@ -11,7 +11,7 @@
 //! - Exchange rate, encryption key, order list, transaction list, settlements, coupons
 //! - Notification verification and parsing
 
-#![doc(html_root_url = "https://docs.rs/rspay-lakala/0.1.0")]
+#![doc(html_root_url = "https://docs.rs/rspay-lakala/0.2.0")]
 
 mod client;
 /// Client configuration.

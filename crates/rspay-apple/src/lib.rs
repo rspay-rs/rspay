@@ -9,7 +9,7 @@
 //!   verification against the bundled Apple Root CA - G3
 //! - Legacy `verifyReceipt` endpoint
 
-#![doc(html_root_url = "https://docs.rs/rspay-apple/0.1.0")]
+#![doc(html_root_url = "https://docs.rs/rspay-apple/0.2.0")]
 
 mod client;
 /// Client configuration and bundled Apple Root CA.

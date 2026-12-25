@@ -225,7 +225,7 @@ aggregation of Chinese payment channels.
 
 ```toml
 [dependencies]
-rspay = { version = "0.1", features = ["alipay", "wechat", "douyin", "qq", "apple", "paypal", "lakala", "allinpay", "saobei", "cmbpay", "jdpay", "meituan", "notify"] }
+rspay = { version = "0.2", features = ["alipay", "wechat", "douyin", "qq", "apple", "paypal", "lakala", "allinpay", "saobei", "cmbpay", "jdpay", "meituan", "notify"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -233,27 +233,27 @@ Or depend on a single channel:
 
 ```toml
 [dependencies]
-rspay-alipay = "0.1"
+rspay-alipay = "0.2"
 # or
-rspay-wechat = "0.1"
+rspay-wechat = "0.2"
 # or
-rspay-douyin = "0.1"
+rspay-douyin = "0.2"
 # or
-rspay-qq = "0.1"
+rspay-qq = "0.2"
 # or
-rspay-apple = "0.1"
+rspay-apple = "0.2"
 # or
-rspay-paypal = "0.1"
+rspay-paypal = "0.2"
 # or
-rspay-lakala = "0.1"
+rspay-lakala = "0.2"
 # or
-rspay-allinpay = "0.1"
+rspay-allinpay = "0.2"
 # or
-rspay-saobei = "0.1"
+rspay-saobei = "0.2"
 # or
-rspay-cmbpay = "0.1"
+rspay-cmbpay = "0.2"
 # or
-rspay-notify = "0.1"
+rspay-notify = "0.2"
 ```
 
 ## Quick start

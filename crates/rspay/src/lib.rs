@@ -25,7 +25,7 @@
 //!
 //! ```toml
 //! [dependencies]
-//! rspay = { version = "0.1", features = ["alipay", "wechat"] }
+//! rspay = { version = "0.2", features = ["alipay", "wechat"] }
 //! ```
 //!
 //! ## Quick start (Alipay)
@@ -126,7 +126,7 @@
 //! # }
 //! ```
 
-#![doc(html_root_url = "https://docs.rs/rspay/0.1.0")]
+#![doc(html_root_url = "https://docs.rs/rspay/0.2.0")]
 
 pub use rspay_core::*;
 

@@ -75,7 +75,7 @@
 //! # }
 //! ```
 
-#![doc(html_root_url = "https://docs.rs/rspay-wechat/0.1.0")]
+#![doc(html_root_url = "https://docs.rs/rspay-wechat/0.2.0")]
 
 /// Platform certificate download, decryption and selection.
 pub mod cert;

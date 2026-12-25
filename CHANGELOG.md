@@ -7,6 +7,8 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
 ### Added
 
 - **PayPal (`rspay-paypal`)**
@@ -434,3 +436,4 @@ First public release of the rspay workspace.
   - Edition 2024, MSRV 1.88, GitHub Actions CI (fmt, clippy, tests, docs, per-feature matrix)
 
 [0.1.0]: https://github.com/rspay-rs/rspay/releases/tag/v0.1.0
+[0.2.0]: https://github.com/rspay-rs/rspay/releases/tag/v0.2.0

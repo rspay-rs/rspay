@@ -16,7 +16,7 @@
 //! - Webhooks: create / list / show / update / delete, event lookup and
 //!   signature verification through PayPal's verify-webhook-signature API
 
-#![doc(html_root_url = "https://docs.rs/rspay-paypal/0.1.0")]
+#![doc(html_root_url = "https://docs.rs/rspay-paypal/0.2.0")]
 
 mod client;
 /// Client configuration.

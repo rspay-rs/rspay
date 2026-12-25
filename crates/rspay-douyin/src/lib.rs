@@ -48,7 +48,7 @@
 //! # }
 //! ```
 
-#![doc(html_root_url = "https://docs.rs/rspay-douyin/0.1.0")]
+#![doc(html_root_url = "https://docs.rs/rspay-douyin/0.2.0")]
 
 mod client;
 /// Client configuration and platform certificate registration.
