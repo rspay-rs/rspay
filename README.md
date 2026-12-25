@@ -202,6 +202,8 @@ aggregation of Chinese payment channels.
   - `NotifyRouter`: register channels by name with an async `NotifyEvent` handler
   - Verification, handler error handling and channel acknowledgement in one call
   - `handle_any` fallback for providers sharing a single callback URL
+  - `register_typed` / `with_typed_channel` handlers receive the original `NotifyRequest` for
+    channel-specific typed parsing (`parse_notify` / `decrypt_notify_*`)
   - Built-in desirable integration (`notify_router("/notify", router)`, `notify_handler`)
   - End-to-end tests cover Alipay v2/v3, WeChat v3/v2, Douyin, CMB (signed ack), Lakala and QQ
 - **Capability trait coverage**

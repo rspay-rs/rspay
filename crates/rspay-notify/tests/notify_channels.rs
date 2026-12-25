@@ -703,6 +703,70 @@ async fn desirable_router_dispatches_signed_header_notifications() {
   server.shutdown().await.unwrap();
 }
 
+#[tokio::test]
+async fn desirable_router_invokes_typed_handlers_end_to_end() {
+  let seen: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
+  let seen_for_handler = Arc::clone(&seen);
+
+  let wx_config = WechatConfig::new(
+    WX_MCH_ID,
+    WX_APP_ID,
+    WX_SERIAL_NO,
+    WX_API_V3_KEY,
+    WX_MERCHANT_PRIVATE,
+  )
+  .unwrap()
+  .with_platform_key(WX_PLATFORM_SERIAL, WX_PLATFORM_PUBLIC)
+  .unwrap();
+  let wx_typed = WechatClient::new(wx_config).unwrap();
+  let wx_typed_for_handler = wx_typed.clone();
+
+  let mut notify = NotifyRouter::new();
+  notify.register_typed("wechat", Arc::new(wx_typed), move |request, _event| {
+    let seen = Arc::clone(&seen_for_handler);
+    let client = wx_typed_for_handler.clone();
+    async move {
+      let notify = client.parse_notify(&request)?;
+      let pay = client.decrypt_notify_pay(&notify)?;
+      seen
+        .lock()
+        .unwrap()
+        .push(format!("{}:{}", pay.out_trade_no, pay.transaction_id));
+      Ok(())
+    }
+  });
+  let notify = Arc::new(notify);
+
+  let mut app = desirable::Router::new();
+  app.merge(notify_router("/notify", notify));
+  let server = desirable::test::TestServer::spawn(app).await;
+  let base = format!("http://{}", server.addr());
+  let client = reqwest::Client::builder().no_proxy().build().unwrap();
+
+  let request = wechat_v3_notify(false);
+  let mut builder = client.post(format!("{base}/notify/wechat"));
+  for (name, value) in &request.headers {
+    builder = builder.header(name, value);
+  }
+  let resp = builder.body(request.body.clone()).send().await.unwrap();
+  assert_eq!(resp.status(), 200);
+  let body: serde_json::Value = serde_json::from_str(&resp.text().await.unwrap()).unwrap();
+  assert_eq!(body["code"], "SUCCESS");
+  assert_eq!(*seen.lock().unwrap(), vec!["ORDER_WX_V3:4200000099".to_string()]);
+
+  // A tampered body is rejected before the typed handler runs.
+  let request = wechat_v3_notify(true);
+  let mut builder = client.post(format!("{base}/notify/wechat"));
+  for (name, value) in &request.headers {
+    builder = builder.header(name, value);
+  }
+  let resp = builder.body(request.body.clone()).send().await.unwrap();
+  assert_eq!(resp.status(), 500);
+  assert_eq!(seen.lock().unwrap().len(), 1);
+
+  server.shutdown().await.unwrap();
+}
+
 #[test]
 fn channel_from_path_extracts_channel_names() {
   assert_eq!(channel_from_path("/notify/wechat").as_deref(), Some("wechat"));
@@ -712,4 +776,213 @@ fn channel_from_path_extracts_channel_names() {
   );
   assert_eq!(channel_from_path("/cmbpay").as_deref(), Some("cmbpay"));
   assert_eq!(channel_from_path("/").as_deref(), None);
+}
+
+#[tokio::test]
+async fn typed_handlers_receive_typed_payloads() {
+  #[derive(Default)]
+  struct Seen {
+    wechat: Vec<(String, String, i64)>,
+    douyin: Vec<(String, String, i64)>,
+    alipay: Vec<(String, String, String)>,
+    cmbpay: Vec<(String, String, String)>,
+  }
+  let seen = Arc::new(Mutex::new(Seen::default()));
+
+  // Concrete clients are cloned into the typed handlers so the handlers can
+  // call `parse_notify` / `decrypt_notify_*` on the original request.
+  let wx_config = WechatConfig::new(
+    WX_MCH_ID,
+    WX_APP_ID,
+    WX_SERIAL_NO,
+    WX_API_V3_KEY,
+    WX_MERCHANT_PRIVATE,
+  )
+  .unwrap()
+  .with_platform_key(WX_PLATFORM_SERIAL, WX_PLATFORM_PUBLIC)
+  .unwrap();
+  let wx_typed = WechatClient::new(wx_config).unwrap();
+  let wx_typed_for_handler = wx_typed.clone();
+
+  let dy_config = DouyinConfig::new(DY_MCH_ID, DY_SERIAL_NO, DY_API_KEY, DY_MERCHANT_PRIVATE)
+    .unwrap()
+    .app_id(DY_APP_ID)
+    .with_platform_key(DY_PLATFORM_SERIAL, DY_PLATFORM_PUBLIC)
+    .unwrap();
+  let dy_typed = DouyinClient::new(dy_config).unwrap();
+  let dy_typed_for_handler = dy_typed.clone();
+
+  let ali_config = AlipayConfig::new(ALIPAY_APP_ID, APP_PRIVATE, ALIPAY_PUBLIC).unwrap();
+  let ali_typed = AlipayClient::new(ali_config).unwrap();
+  let ali_typed_for_handler = ali_typed.clone();
+
+  let cmb_config = CmbpayConfig::new(
+    CMB_APP_ID,
+    CMB_APP_SECRET,
+    CMB_MER_ID,
+    CMB_MERCHANT_PRIVATE_HEX,
+    CMB_PUBLIC_B64,
+  )
+  .unwrap();
+  let cmb_typed = CmbpayClient::new(cmb_config).unwrap();
+  let cmb_typed_for_handler = cmb_typed.clone();
+
+  let mut router = NotifyRouter::new();
+
+  let seen_wx = Arc::clone(&seen);
+  router.register_typed("wechat", Arc::new(wx_typed), move |request, event| {
+    let seen = Arc::clone(&seen_wx);
+    let client = wx_typed_for_handler.clone();
+    async move {
+      let notify = client.parse_notify(&request)?;
+      let pay = client.decrypt_notify_pay(&notify)?;
+      assert_eq!(pay.out_trade_no, event.out_trade_no);
+      seen.lock().unwrap().wechat.push((
+        pay.out_trade_no,
+        pay.transaction_id,
+        pay.amount.map_or(0, |a| a.total),
+      ));
+      Ok(())
+    }
+  });
+
+  let seen_dy = Arc::clone(&seen);
+  router.register_typed("douyin", Arc::new(dy_typed), move |request, event| {
+    let seen = Arc::clone(&seen_dy);
+    let client = dy_typed_for_handler.clone();
+    async move {
+      let notify = client.parse_notify(&request)?;
+      let pay = client.decrypt_notify_pay(&notify)?;
+      assert_eq!(pay.out_trade_no, event.out_trade_no);
+      seen.lock().unwrap().douyin.push((
+        pay.out_trade_no,
+        pay.transaction_id,
+        pay.amount.map_or(0, |a| a.total),
+      ));
+      Ok(())
+    }
+  });
+
+  let seen_ali = Arc::clone(&seen);
+  router.register_typed("alipay", Arc::new(ali_typed), move |request, event| {
+    let seen = Arc::clone(&seen_ali);
+    let client = ali_typed_for_handler.clone();
+    async move {
+      let notify = client.parse_notify(&request.body)?;
+      assert_eq!(notify.out_trade_no, event.out_trade_no);
+      seen
+        .lock()
+        .unwrap()
+        .alipay
+        .push((notify.out_trade_no, notify.trade_status, notify.notify_id));
+      Ok(())
+    }
+  });
+
+  let seen_cmb = Arc::clone(&seen);
+  router.register_typed("cmbpay", Arc::new(cmb_typed), move |request, event| {
+    let seen = Arc::clone(&seen_cmb);
+    let client = cmb_typed_for_handler.clone();
+    async move {
+      let data = client.parse_notify_data(&request.body)?;
+      assert_eq!(data.order_id, event.out_trade_no);
+      seen
+        .lock()
+        .unwrap()
+        .cmbpay
+        .push((data.order_id, data.cmb_order_id, data.trade_state));
+      Ok(())
+    }
+  });
+
+  // A plain handler registered on another channel keeps working.
+  let plain_calls = Arc::new(AtomicUsize::new(0));
+  let plain_calls_for_handler = Arc::clone(&plain_calls);
+  router.register("qq", qq_client(), move |_event| {
+    let calls = Arc::clone(&plain_calls_for_handler);
+    async move {
+      calls.fetch_add(1, Ordering::SeqCst);
+      Ok(())
+    }
+  });
+
+  assert!(
+    router
+      .handle("wechat", &wechat_v3_notify(false))
+      .await
+      .is_success()
+  );
+  assert!(router.handle("douyin", &douyin_notify(false)).await.is_success());
+  assert!(router.handle("alipay", &alipay_notify(false)).await.is_success());
+  assert!(router.handle("cmbpay", &cmbpay_notify(false)).await.is_success());
+  assert!(router.handle("qq", &qq_notify(false)).await.is_success());
+
+  // Tampered payloads never reach the typed handlers and return failure acks.
+  let ack = router.handle("wechat", &wechat_v3_notify(true)).await;
+  assert_eq!(ack.status, 500);
+  let ack = router.handle("douyin", &douyin_notify(true)).await;
+  assert!(String::from_utf8(ack.body).unwrap().contains("FAIL"));
+  let ack = router.handle("alipay", &alipay_notify(true)).await;
+  assert_eq!(ack.body, b"failure");
+  let ack = router.handle("cmbpay", &cmbpay_notify(true)).await;
+  assert!(String::from_utf8(ack.body).unwrap().contains("FAIL"));
+  let ack = router.handle("qq", &qq_notify(true)).await;
+  assert!(String::from_utf8(ack.body).unwrap().contains("FAIL"));
+
+  {
+    let seen = seen.lock().unwrap();
+    assert_eq!(
+      seen.wechat,
+      vec![("ORDER_WX_V3".to_string(), "4200000099".to_string(), 123)]
+    );
+    assert_eq!(
+      seen.douyin,
+      vec![("ORDER_DY".to_string(), "dy_tx_099".to_string(), 456)]
+    );
+    assert_eq!(
+      seen.alipay,
+      vec![(
+        "ORDER_ALI".to_string(),
+        "TRADE_SUCCESS".to_string(),
+        "2024010100000009".to_string()
+      )]
+    );
+    assert_eq!(
+      seen.cmbpay,
+      vec![(
+        "ORDER_CMB".to_string(),
+        "CMB_ORDER_1".to_string(),
+        "S".to_string()
+      )]
+    );
+  }
+  assert_eq!(plain_calls.load(Ordering::SeqCst), 1);
+
+  // Typed handler errors are converted to the channel failure acknowledgement.
+  let failing_seen = Arc::new(AtomicUsize::new(0));
+  let failing_seen_for_handler = Arc::clone(&failing_seen);
+  let wx_config = WechatConfig::new(
+    WX_MCH_ID,
+    WX_APP_ID,
+    WX_SERIAL_NO,
+    WX_API_V3_KEY,
+    WX_MERCHANT_PRIVATE,
+  )
+  .unwrap()
+  .with_platform_key(WX_PLATFORM_SERIAL, WX_PLATFORM_PUBLIC)
+  .unwrap();
+  let failing = NotifyRouter::new().with_typed_channel(
+    "wechat",
+    Arc::new(WechatClient::new(wx_config).unwrap()),
+    move |_request, _event| {
+      let calls = Arc::clone(&failing_seen_for_handler);
+      async move {
+        calls.fetch_add(1, Ordering::SeqCst);
+        Err(rspay_core::Error::invalid_param("business failure"))
+      }
+    },
+  );
+  let ack = failing.handle("wechat", &wechat_v3_notify(false)).await;
+  assert_eq!(ack.status, 500);
+  assert_eq!(failing_seen.load(Ordering::SeqCst), 1);
 }

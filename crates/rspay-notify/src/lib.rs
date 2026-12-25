@@ -10,7 +10,9 @@
 //!
 //! Business logic is supplied as an async handler; the router takes care of
 //! verification, error handling and the acknowledgement body so a desirable
-//! (or any other) HTTP endpoint stays a few lines long.
+//! (or any other) HTTP endpoint stays a few lines long. Use
+//! [`NotifyRouter::register_typed`] when the handler also needs the original
+//! [`NotifyRequest`] to decrypt or parse a channel-specific payload.
 //!
 //! ## Example
 //!
@@ -48,6 +50,10 @@ pub type HandlerFuture<'a> = std::pin::Pin<Box<dyn Future<Output = Result<()>> +
 /// A registered notification handler.
 type Handler = Arc<dyn Fn(NotifyEvent) -> HandlerFuture<'static> + Send + Sync>;
 
+/// A handler that also receives the original request for channel-specific
+/// typed parsing (e.g. `WechatClient::parse_notify` + `decrypt_notify_pay`).
+type TypedHandler = Arc<dyn Fn(NotifyRequest, NotifyEvent) -> HandlerFuture<'static> + Send + Sync>;
+
 /// Route table for asynchronous payment notifications.
 ///
 /// Each channel is registered under a name (e.g. `"alipay"`, `"wechat"`) with
@@ -61,6 +67,7 @@ pub struct NotifyRouter {
 struct RegisteredChannel {
   channel: Arc<dyn PaymentChannel>,
   handler: Option<Handler>,
+  typed_handler: Option<TypedHandler>,
 }
 
 impl Clone for RegisteredChannel {
@@ -68,6 +75,7 @@ impl Clone for RegisteredChannel {
     Self {
       channel: Arc::clone(&self.channel),
       handler: self.handler.clone(),
+      typed_handler: self.typed_handler.clone(),
     }
   }
 }
@@ -92,6 +100,7 @@ impl NotifyRouter {
       RegisteredChannel {
         channel,
         handler: None,
+        typed_handler: None,
       },
     );
     self
@@ -118,8 +127,57 @@ impl NotifyRouter {
       RegisteredChannel {
         channel,
         handler: Some(handler),
+        typed_handler: None,
       },
     );
+    self
+  }
+
+  /// Register a channel with a handler that receives both the verified
+  /// [`NotifyEvent`] and the original [`NotifyRequest`].
+  ///
+  /// Use this when business logic needs channel-specific typed payloads, e.g.
+  /// `WechatClient::parse_notify` + `decrypt_notify_pay`,
+  /// `DouyinClient::parse_notify` + `decrypt_notify_pay`,
+  /// `AlipayClient::parse_notify` or `CmbpayClient::parse_notify_data`.
+  /// The router still performs signature verification before invoking the
+  /// handler; a typed handler takes precedence over a plain handler registered
+  /// for the same channel.
+  pub fn register_typed<F, Fut>(
+    &mut self,
+    name: impl Into<String>,
+    channel: Arc<dyn PaymentChannel>,
+    handler: F,
+  ) -> &mut Self
+  where
+    F: Fn(NotifyRequest, NotifyEvent) -> Fut + Send + Sync + 'static,
+    Fut: Future<Output = Result<()>> + Send + 'static,
+  {
+    let typed_handler: TypedHandler = Arc::new(move |request, event| Box::pin(handler(request, event)));
+    self.channels_mut().insert(
+      name.into(),
+      RegisteredChannel {
+        channel,
+        handler: None,
+        typed_handler: Some(typed_handler),
+      },
+    );
+    self
+  }
+
+  /// Builder-style variant of [`Self::register_typed`].
+  #[must_use]
+  pub fn with_typed_channel<F, Fut>(
+    mut self,
+    name: impl Into<String>,
+    channel: Arc<dyn PaymentChannel>,
+    handler: F,
+  ) -> Self
+  where
+    F: Fn(NotifyRequest, NotifyEvent) -> Fut + Send + Sync + 'static,
+    Fut: Future<Output = Result<()>> + Send + 'static,
+  {
+    self.register_typed(name, channel, handler);
     self
   }
 
@@ -215,7 +273,9 @@ impl NotifyRouter {
 
   async fn dispatch_entry(&self, entry: &RegisteredChannel, request: &NotifyRequest) -> Result<NotifyAck> {
     let event = entry.channel.verify_notify_async(request).await?;
-    if let Some(handler) = &entry.handler {
+    if let Some(handler) = &entry.typed_handler {
+      handler(request.clone(), event).await?;
+    } else if let Some(handler) = &entry.handler {
       handler(event).await?;
     }
     Ok(entry.channel.notify_ack())

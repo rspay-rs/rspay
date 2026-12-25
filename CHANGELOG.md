@@ -11,6 +11,14 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Notification dispatch (`rspay-notify`)**
+  - `NotifyRouter::register_typed` / `with_typed_channel` register a handler that receives
+    both the verified `NotifyEvent` and the original `NotifyRequest`, enabling
+    channel-specific typed payloads (`WechatClient::parse_notify` + `decrypt_notify_*`,
+    `DouyinClient::parse_notify`, `AlipayClient::parse_notify`,
+    `CmbpayClient::parse_notify_data`); typed handlers take precedence over plain handlers
+  - `notify_server` example uses typed handlers for WeChat v3, Douyin, Alipay and CMB
+  - End-to-end tests cover typed handlers across channels and through the desirable router
 - **Alipay (`rspay-alipay`)**
   - Typed notification parsing: `AlipayNotify`, `NotifyFundBill`, `NotifyVoucherDetail`,
     `NotifyContributeDetail`; `AlipayClient::parse_notify` and `AlipayV3Client::parse_notify`

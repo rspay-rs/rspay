@@ -16,6 +16,10 @@ acknowledgement via `PaymentChannel::notify_ack` / `notify_failure_ack`.
 - `NotifyRouter`: register channels by name with an async `NotifyEvent` handler
 - Verification, handler error handling and channel acknowledgement in one call
 - `handle_any` fallback for providers sharing a single callback URL
+- `register_typed` / `with_typed_channel`: optional handler receiving the original
+  `NotifyRequest` alongside `NotifyEvent`, for channel-specific typed parsing
+  (`WechatClient::parse_notify` + `decrypt_notify_*`, `DouyinClient::parse_notify`,
+  `AlipayClient::parse_notify`, `CmbpayClient::parse_notify_data`)
 - Built-in [desirable](https://crates.io/crates/desirable) integration
   (`desirable_handler::{notify_router, notify_handler}`)
 
@@ -55,6 +59,8 @@ notify.register("alipay", alipay, |event: NotifyEvent| async move {
   println!("paid: {}", event.out_trade_no);
   Ok(())
 });
+// Typed handler: also receives the original request for channel-specific parsing
+// notify.register_typed("wechat", wechat, |request, event| async move { ... });
 let notify = Arc::new(notify);
 
 let mut app = Router::new();

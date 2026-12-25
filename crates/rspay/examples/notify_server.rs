@@ -1,6 +1,10 @@
 //! Run one HTTP endpoint that receives and verifies notifications from several
 //! channels through [`rspay::notify::NotifyRouter`].
 //!
+//! WeChat v3, Douyin, Alipay and CMB handlers use `register_typed` to decrypt
+//! or parse the channel-specific payload in addition to the unified
+//! [`rspay::NotifyEvent`]; Lakala and QQ use the plain `register` handler.
+//!
 //! Credentials are read from the environment; channels without credentials are
 //! skipped, so the example also starts with a partial configuration:
 //!
@@ -15,7 +19,7 @@ use std::sync::Arc;
 use desirable::Router;
 use rspay::notify::NotifyRouter;
 use rspay::notify::desirable_handler::notify_router;
-use rspay::{NotifyEvent, PaymentChannel};
+use rspay::{NotifyEvent, NotifyRequest, PaymentChannel};
 
 fn register(notify: &mut NotifyRouter, name: &'static str, channel: Option<Arc<dyn PaymentChannel>>) {
   if let Some(channel) = channel {
@@ -31,6 +35,23 @@ fn register(notify: &mut NotifyRouter, name: &'static str, channel: Option<Arc<d
   }
 }
 
+fn register_typed<T, F>(notify: &mut NotifyRouter, name: &'static str, channel: Option<T>, handler: F)
+where
+  T: PaymentChannel + Clone + 'static,
+  F: Fn(&T, NotifyRequest, NotifyEvent) -> rspay::Result<()> + Send + Sync + 'static,
+{
+  if let Some(channel) = channel {
+    let client = channel.clone();
+    notify.register_typed(name, Arc::new(channel), move |request, event| {
+      let client = client.clone();
+      let result = handler(&client, request, event);
+      async move { result }
+    });
+  } else {
+    println!("[{name}] skipped: credentials not set");
+  }
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
   let mut notify = NotifyRouter::new();
 
@@ -39,16 +60,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     std::env::var("ALIPAY_PRIVATE_KEY_PATH"),
     std::env::var("ALIPAY_PUBLIC_KEY_PATH"),
   ) {
-    (Ok(app_id), Ok(private_key), Ok(public_key)) => Some(Arc::new(rspay::alipay::AlipayClient::new(
+    (Ok(app_id), Ok(private_key), Ok(public_key)) => Some(rspay::alipay::AlipayClient::new(
       rspay::alipay::AlipayConfig::new(
         app_id,
         std::fs::read_to_string(private_key)?,
         std::fs::read_to_string(public_key)?,
       )?,
-    )?) as Arc<dyn PaymentChannel>),
+    )?),
     _ => None,
   };
-  register(&mut notify, "alipay", alipay);
+  register_typed(&mut notify, "alipay", alipay, |client, request, event| {
+    let notify = client.parse_notify(&request.body)?;
+    println!(
+      "[alipay] typed notify out_trade_no={} status={} notify_id={} (event={})",
+      notify.out_trade_no, notify.trade_status, notify.notify_id, event.out_trade_no
+    );
+    Ok(())
+  });
 
   let wechat = match (
     std::env::var("WECHAT_MCH_ID"),
@@ -67,7 +95,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
       Ok(private_key),
       Ok(platform_public_key),
       Ok(platform_serial),
-    ) => Some(Arc::new(rspay::wechat::WechatClient::new(
+    ) => Some(rspay::wechat::WechatClient::new(
       rspay::wechat::WechatConfig::new(
         mch_id,
         app_id,
@@ -76,10 +104,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         std::fs::read_to_string(private_key)?,
       )?
       .with_platform_key(platform_serial, std::fs::read_to_string(platform_public_key)?)?,
-    )?) as Arc<dyn PaymentChannel>),
+    )?),
     _ => None,
   };
-  register(&mut notify, "wechat", wechat);
+  register_typed(&mut notify, "wechat", wechat, |client, request, event| {
+    let notify = client.parse_notify(&request)?;
+    let pay = client.decrypt_notify_pay(&notify)?;
+    println!(
+      "[wechat] typed pay out_trade_no={} transaction_id={} total={} (event={})",
+      pay.out_trade_no,
+      pay.transaction_id,
+      pay.amount.map_or(0, |a| a.total),
+      event.out_trade_no
+    );
+    Ok(())
+  });
 
   let douyin = match (
     std::env::var("DOUYIN_MCH_ID"),
@@ -98,14 +137,25 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
       Ok(private_key),
       Ok(platform_public_key),
       Ok(platform_serial),
-    ) => Some(Arc::new(rspay::douyin::DouyinClient::new(
+    ) => Some(rspay::douyin::DouyinClient::new(
       rspay::douyin::DouyinConfig::new(mch_id, serial_no, api_key, std::fs::read_to_string(private_key)?)?
         .app_id(app_id)
         .with_platform_key(platform_serial, std::fs::read_to_string(platform_public_key)?)?,
-    )?) as Arc<dyn PaymentChannel>),
+    )?),
     _ => None,
   };
-  register(&mut notify, "douyin", douyin);
+  register_typed(&mut notify, "douyin", douyin, |client, request, event| {
+    let notify = client.parse_notify(&request)?;
+    let pay = client.decrypt_notify_pay(&notify)?;
+    println!(
+      "[douyin] typed pay out_trade_no={} transaction_id={} total={} (event={})",
+      pay.out_trade_no,
+      pay.transaction_id,
+      pay.amount.map_or(0, |a| a.total),
+      event.out_trade_no
+    );
+    Ok(())
+  });
 
   let cmbpay = match (
     std::env::var("CMB_APP_ID"),
@@ -114,7 +164,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     std::env::var("CMB_PRIVATE_KEY_HEX_PATH"),
     std::env::var("CMB_PLATFORM_PUBLIC_KEY_B64_PATH"),
   ) {
-    (Ok(app_id), Ok(app_secret), Ok(mer_id), Ok(private_key), Ok(public_key)) => Some(Arc::new(
+    (Ok(app_id), Ok(app_secret), Ok(mer_id), Ok(private_key), Ok(public_key)) => Some(
       rspay::cmbpay::CmbpayClient::new(rspay::cmbpay::CmbpayConfig::new(
         app_id,
         app_secret,
@@ -122,11 +172,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         std::fs::read_to_string(private_key)?,
         std::fs::read_to_string(public_key)?,
       )?)?,
-    )
-      as Arc<dyn PaymentChannel>),
+    ),
     _ => None,
   };
-  register(&mut notify, "cmbpay", cmbpay);
+  register_typed(&mut notify, "cmbpay", cmbpay, |client, request, event| {
+    let data = client.parse_notify_data(&request.body)?;
+    println!(
+      "[cmbpay] typed notify order_id={} cmb_order_id={} trade_state={} (event={})",
+      data.order_id, data.cmb_order_id, data.trade_state, event.out_trade_no
+    );
+    Ok(())
+  });
 
   let lakala = match (
     std::env::var("LAKALA_PARTNER_CODE"),
