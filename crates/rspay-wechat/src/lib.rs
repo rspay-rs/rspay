@@ -11,6 +11,7 @@
 //! - 分账、商家转账、对账单
 //! - 合单支付（Native / JSAPI / App / H5、查询、关单）与服务商支付（Native / JSAPI / App / H5、查询、关单）
 //! - 委托代扣（预签约、协议查询 / 解约、预约扣费创建 / 查询、受理扣款）
+//! - 电商收付通（二级商户进件、分账、补差、退款、余额 / 来账、提现）
 //! - 微信平台证书自动下载、解密、选择与定时刷新（`GET /v3/certificates`）
 //! - 响应与回调验签（微信平台证书 / 微信支付公钥）
 //! - 回调解密（AES-256-GCM）
@@ -68,6 +69,8 @@ mod client;
 mod combine;
 /// Client configuration and platform key registration.
 pub mod config;
+/// Ecommerce (电商收付通) APIs.
+mod ecommerce;
 /// Wire models for profit sharing and merchant transfer APIs.
 pub mod models;
 /// Papay scheduled deduction (委托代扣) APIs.
@@ -82,11 +85,23 @@ pub use client::WechatClient;
 pub use config::{PROD_BASE_URL, WechatConfig};
 pub use models::{
   CombineAmount, CombinePayerInfo, CombineQueryResponse, CombineSubOrderInfo, CombineSubOrderRequest,
-  CombineTransactionRequest, H5Response, NativeResponse, PapayAmount, PapayApplyRequest, PapayApplyResponse,
-  PapayContract, PapayContractTerminateInfo, PapayDeductSchedule, PapayDeductScheduleDetail,
-  PapayPreSignAppResponse, PapayPreSignMiniProgramResponse, PapayPreSignRedirectResponse,
-  PapayPreSignRequest, PapayScheduleRequest, PapayScheduleResponse, PartnerPayer, PartnerQueryResponse,
-  PartnerTransactionRequest, PrepayResponse, WxAmount,
+  CombineTransactionRequest, EcommerceAccountValidation, EcommerceApplyRequest, EcommerceApplyResponse,
+  EcommerceApplyStatusResponse, EcommerceAuditDetail, EcommerceBalanceResponse,
+  EcommerceBalanceWithdrawRequest, EcommerceIncomeRecord, EcommerceIncomeRecordResponse,
+  EcommercePlatformWithdrawStatusResponse, EcommerceProfitShareFinishRequest,
+  EcommerceProfitShareFinishResponse, EcommerceProfitShareRequest, EcommerceProfitShareResponse,
+  EcommerceProfitShareReturnRequest, EcommerceProfitShareReturnResponse, EcommerceReceiverRequest,
+  EcommerceReceiverRequest2, EcommerceReceiverResponse, EcommerceReceiverResult,
+  EcommerceRefundAdvanceResponse, EcommerceRefundAmount, EcommerceRefundQueryResponse,
+  EcommerceRefundRequest, EcommerceRefundResponse, EcommerceSubsidiesCancelRequest,
+  EcommerceSubsidiesCancelResponse, EcommerceSubsidiesRequest, EcommerceSubsidiesResponse,
+  EcommerceSubsidiesReturnRequest, EcommerceSubsidiesReturnResponse, EcommerceUnsplitAmountResponse,
+  EcommerceWithdrawCreateResponse, EcommerceWithdrawRequest, EcommerceWithdrawResponse,
+  EcommerceWithdrawStatusResponse, H5Response, MerchantBalanceResponse, NativeResponse, PapayAmount,
+  PapayApplyRequest, PapayApplyResponse, PapayContract, PapayContractTerminateInfo, PapayDeductSchedule,
+  PapayDeductScheduleDetail, PapayPreSignAppResponse, PapayPreSignMiniProgramResponse,
+  PapayPreSignRedirectResponse, PapayPreSignRequest, PapayScheduleRequest, PapayScheduleResponse,
+  PartnerPayer, PartnerQueryResponse, PartnerTransactionRequest, PrepayResponse, WxAmount,
 };
 pub use sign::{
   AUTH_SCHEMA, AppPayParams, JsapiPayParams, NotifyResource, SignatureHeaders, app_pay_params,

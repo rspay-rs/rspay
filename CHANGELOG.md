@@ -56,6 +56,26 @@ adheres to [Semantic Versioning](https://semver.org/).
     `fund_auth_order_voucher_create`, `fund_auth_order_unfreeze`,
     `fund_auth_operation_detail_query`, `fund_auth_operation_cancel`
   - Request/response models for all of the above
+- **WeChat Pay v3 ecommerce (`rspay-wechat`)**
+  - Sub-merchant applyment: `ecommerce_apply`, `ecommerce_apply_status_by_id`,
+    `ecommerce_apply_status_by_out_request_no`
+  - Profit sharing: `ecommerce_profit_share`, `ecommerce_profit_share_query`,
+    `ecommerce_profit_share_return`, `ecommerce_profit_share_return_query`,
+    `ecommerce_profit_share_finish`, `ecommerce_unsplit_amount`,
+    `ecommerce_receiver_add`, `ecommerce_receiver_delete`
+  - Subsidies: `ecommerce_subsidies`, `ecommerce_subsidies_return`,
+    `ecommerce_subsidies_cancel`
+  - Refunds: `ecommerce_refund`, `ecommerce_refund_query_by_id`,
+    `ecommerce_refund_query_by_out_refund_no`, `ecommerce_refund_advance`,
+    `ecommerce_refund_advance_query`
+  - Balance and income records: `ecommerce_balance`, `ecommerce_day_balance`,
+    `merchant_balance`, `merchant_day_balance`, `ecommerce_income_records`
+  - Withdraw: `ecommerce_balance_withdraw`,
+    `ecommerce_balance_withdraw_query_by_id`,
+    `ecommerce_balance_withdraw_query_by_out_request_no`,
+    `ecommerce_platform_withdraw`, `ecommerce_platform_withdraw_query_by_id`,
+    `ecommerce_platform_withdraw_query_by_out_request_no`
+  - Ecommerce models re-exported from the crate root
 
 ## [0.1.0] - 2026-12-25
 

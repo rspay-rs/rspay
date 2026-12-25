@@ -1154,3 +1154,866 @@ pub struct PapayApplyResponse {
   #[serde(default)]
   pub amount: Option<PapayAmount>,
 }
+
+// ============================================================================
+// Ecommerce (电商收付通) models: applyment, profit sharing, subsidies, refund,
+// balance and withdraw
+// ============================================================================
+
+/// Request body of `POST /v3/ecommerce/applyments/` (二级商户进件).
+///
+/// The request contains nested business documents whose schemas vary by
+/// subject type and merchant category; pass them as JSON values.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceApplyRequest {
+  /// Merchant business application number.
+  pub out_request_no: String,
+  /// Organization type: `2401` enterprise, `2500` individual business,
+  /// `4` personal seller, `2` government, `3` organization.
+  pub organization_type: String,
+  /// Whether the merchant has a business license (`true` / `false`).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub need_account_info: Option<bool>,
+  /// Business license info (`business_license_info`).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub business_license_info: Option<serde_json::Value>,
+  /// Organization certificate info (`organization_cert_info`).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub organization_cert_info: Option<serde_json::Value>,
+  /// Merchant name (`merchant_shortname`).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub merchant_shortname: Option<String>,
+  /// Legal representative / responsible person info (`id_holder_info`).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub id_holder_info: Option<serde_json::Value>,
+  /// Super administrator info (`admin_info`).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub admin_info: Option<serde_json::Value>,
+  /// Settlement account info (`account_info`).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub account_info: Option<serde_json::Value>,
+  /// Contact info (`contact_info`).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub contact_info: Option<serde_json::Value>,
+  /// Sales scene info (`sales_scene_info`).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub sales_scene_info: Option<serde_json::Value>,
+  /// Merchant category and qualification info (`business_info`).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub business_info: Option<serde_json::Value>,
+  /// Additional materials (`additional_info`).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub additional_info: Option<serde_json::Value>,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+/// Response of `POST /v3/ecommerce/applyments/`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceApplyResponse {
+  /// WeChat application id.
+  #[serde(default)]
+  pub applyment_id: i64,
+  /// Merchant business application number.
+  #[serde(default)]
+  pub out_request_no: String,
+}
+
+/// Audit detail of an application.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceAuditDetail {
+  /// Rejected field name.
+  #[serde(default)]
+  pub param_name: String,
+  /// Reject reason.
+  #[serde(default)]
+  pub reject_reason: String,
+}
+
+/// Account validation info returned while the application is being reviewed.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceAccountValidation {
+  /// Account name.
+  #[serde(default)]
+  pub account_name: String,
+  /// Account number.
+  #[serde(default)]
+  pub account_no: String,
+  /// Verification amount in cents.
+  #[serde(default)]
+  pub pay_amount: i64,
+  /// Destination account number.
+  #[serde(default)]
+  pub destination_account_number: String,
+  /// Destination account name.
+  #[serde(default)]
+  pub destination_account_name: String,
+  /// Destination bank.
+  #[serde(default)]
+  pub destination_account_bank: String,
+  /// City.
+  #[serde(default)]
+  pub city: String,
+  /// Remark.
+  #[serde(default)]
+  pub remark: String,
+  /// Deadline.
+  #[serde(default)]
+  pub deadline: String,
+}
+
+/// Response of the ecommerce applyment status query APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceApplyStatusResponse {
+  /// Application state, e.g. `AUDITING`, `REJECTED`, `NEED_SIGN`, `FINISH`.
+  #[serde(default)]
+  pub applyment_state: String,
+  /// State description.
+  #[serde(default)]
+  pub applyment_state_desc: String,
+  /// Sign state.
+  #[serde(default)]
+  pub sign_state: String,
+  /// Sign URL.
+  #[serde(default)]
+  pub sign_url: String,
+  /// Assigned sub-merchant id.
+  #[serde(default)]
+  pub sub_mchid: String,
+  /// Account validation info.
+  #[serde(default)]
+  pub account_validation: Option<EcommerceAccountValidation>,
+  /// Audit details.
+  #[serde(default)]
+  pub audit_detail: Vec<EcommerceAuditDetail>,
+  /// Legal validation URL.
+  #[serde(default)]
+  pub legal_validation_url: String,
+  /// Merchant business application number.
+  #[serde(default)]
+  pub out_request_no: String,
+  /// WeChat application id.
+  #[serde(default)]
+  pub applyment_id: i64,
+}
+
+/// One receiver in an ecommerce profit-sharing request.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceReceiverRequest {
+  /// Receiver type: `MERCHANT_ID`, `PERSONAL_OPENID`, `PERSONAL_SUB_OPENID`.
+  #[serde(rename = "type")]
+  pub receiver_type: String,
+  /// Receiver account.
+  pub receiver_account: String,
+  /// Receiver description.
+  pub description: String,
+  /// Sharing amount in cents.
+  pub amount: i64,
+}
+
+/// Request body of `POST /v3/ecommerce/profitsharing/orders`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceProfitShareRequest {
+  /// Sub-merchant id.
+  pub sub_mchid: String,
+  /// WeChat Pay transaction id.
+  pub transaction_id: String,
+  /// Merchant profit-sharing order number.
+  pub out_order_no: String,
+  /// Receivers.
+  pub receivers: Vec<EcommerceReceiverRequest>,
+  /// Whether to unfreeze the remaining amount after sharing.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub unfreeze_unsplit: Option<bool>,
+}
+
+/// Per-receiver result in an ecommerce profit-sharing response.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceReceiverResult {
+  /// Receiver amount in cents.
+  #[serde(default)]
+  pub amount: i64,
+  /// Description.
+  #[serde(default)]
+  pub description: String,
+  /// Receiver type.
+  #[serde(rename = "type", default)]
+  pub receiver_type: String,
+  /// Receiver account.
+  #[serde(default)]
+  pub receiver_account: String,
+  /// Receiver merchant id.
+  #[serde(default)]
+  pub receiver_mchid: String,
+  /// `PENDING`, `SUCCESS` or `CLOSED`.
+  #[serde(default)]
+  pub result: String,
+  /// Detail id.
+  #[serde(default)]
+  pub detail_id: String,
+  /// Failure reason.
+  #[serde(default)]
+  pub fail_reason: Option<String>,
+  /// Finish time.
+  #[serde(default)]
+  pub finish_time: String,
+}
+
+/// Response of `POST /v3/ecommerce/profitsharing/orders` and the query API.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceProfitShareResponse {
+  /// Sub-merchant id.
+  #[serde(default)]
+  pub sub_mchid: String,
+  /// WeChat transaction id.
+  #[serde(default)]
+  pub transaction_id: String,
+  /// Merchant profit-sharing order number.
+  #[serde(default)]
+  pub out_order_no: String,
+  /// WeChat profit-sharing order id.
+  #[serde(default)]
+  pub order_id: String,
+  /// `PROCESSING` or `FINISHED`.
+  #[serde(default)]
+  pub status: String,
+  /// Receiver results.
+  #[serde(default)]
+  pub receivers: Vec<EcommerceReceiverResult>,
+  /// Finished amount (finish query only).
+  #[serde(default)]
+  pub finish_amount: i64,
+  /// Finish description (finish query only).
+  #[serde(default)]
+  pub finish_description: Option<String>,
+}
+
+/// Request body of `POST /v3/ecommerce/profitsharing/returnorders`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceProfitShareReturnRequest {
+  /// Sub-merchant id.
+  pub sub_mchid: String,
+  /// WeChat profit-sharing order id.
+  pub order_id: String,
+  /// Merchant profit-sharing order number.
+  pub out_order_no: String,
+  /// Merchant return order number.
+  pub out_return_no: String,
+  /// Merchant receiving the returned amount.
+  pub return_mchid: String,
+  /// Return amount in cents.
+  pub amount: i64,
+  /// Return description.
+  pub description: String,
+}
+
+/// Response of the ecommerce profit-sharing return create and query APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceProfitShareReturnResponse {
+  /// Sub-merchant id.
+  #[serde(default)]
+  pub sub_mchid: String,
+  /// WeChat profit-sharing order id.
+  #[serde(default)]
+  pub order_id: String,
+  /// Merchant profit-sharing order number.
+  #[serde(default)]
+  pub out_order_no: String,
+  /// Merchant return order number.
+  #[serde(default)]
+  pub out_return_no: String,
+  /// WeChat return order number.
+  #[serde(default)]
+  pub return_no: String,
+  /// Merchant receiving the returned amount.
+  #[serde(default)]
+  pub return_mchid: String,
+  /// Return amount in cents.
+  #[serde(default)]
+  pub amount: i64,
+  /// `PROCESSING`, `SUCCESS` or `FAILED`.
+  #[serde(default)]
+  pub result: String,
+  /// Failure reason.
+  #[serde(default)]
+  pub fail_reason: Option<String>,
+  /// Finish time.
+  #[serde(default)]
+  pub finish_time: String,
+}
+
+/// Request body of `POST /v3/ecommerce/profitsharing/finish-order`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceProfitShareFinishRequest {
+  /// Sub-merchant id.
+  pub sub_mchid: String,
+  /// WeChat transaction id.
+  pub transaction_id: String,
+  /// Merchant profit-sharing order number.
+  pub out_order_no: String,
+  /// Description.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub description: Option<String>,
+}
+
+/// Response of `POST /v3/ecommerce/profitsharing/finish-order`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceProfitShareFinishResponse {
+  /// Sub-merchant id.
+  #[serde(default)]
+  pub sub_mchid: String,
+  /// WeChat transaction id.
+  #[serde(default)]
+  pub transaction_id: String,
+  /// Merchant profit-sharing order number.
+  #[serde(default)]
+  pub out_order_no: String,
+  /// WeChat profit-sharing order id.
+  #[serde(default)]
+  pub order_id: String,
+}
+
+/// Response of `GET /v3/ecommerce/profitsharing/orders/{transaction_id}/amounts`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceUnsplitAmountResponse {
+  /// WeChat transaction id.
+  #[serde(default)]
+  pub transaction_id: String,
+  /// Remaining unsplit amount in cents.
+  #[serde(default)]
+  pub unsplit_amount: i64,
+}
+
+/// Request body of `POST /v3/ecommerce/profitsharing/receivers/{add,delete}`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceReceiverRequest2 {
+  /// Sub-merchant id.
+  pub sub_mchid: String,
+  /// Receiver type.
+  #[serde(rename = "type")]
+  pub receiver_type: String,
+  /// Receiver account.
+  pub receiver_account: String,
+  /// Receiver name (encrypted when required).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub receiver_name: Option<String>,
+  /// Relation type, e.g. `STORE`, `STAFF`, `USER`, `PARTNER`, `OTHER`.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub relation_type: Option<String>,
+}
+
+/// Response of the ecommerce receiver add/delete APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceReceiverResponse {
+  /// Receiver type.
+  #[serde(rename = "type", default)]
+  pub receiver_type: String,
+  /// Receiver account.
+  #[serde(default)]
+  pub receiver_account: String,
+  /// Receiver name (encrypted).
+  #[serde(default)]
+  pub receiver_name: Option<String>,
+}
+
+/// Request body of `POST /v3/ecommerce/subsidies/create`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceSubsidiesRequest {
+  /// Sub-merchant id.
+  pub sub_mchid: String,
+  /// WeChat Pay transaction id.
+  pub transaction_id: String,
+  /// Merchant subsidy order number.
+  pub out_order_no: String,
+  /// Subsidy amount in cents.
+  pub amount: i64,
+  /// Subsidy description.
+  pub description: String,
+}
+
+/// Response of `POST /v3/ecommerce/subsidies/create`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceSubsidiesResponse {
+  /// Sub-merchant id.
+  #[serde(default)]
+  pub sub_mchid: String,
+  /// WeChat transaction id.
+  #[serde(default)]
+  pub transaction_id: String,
+  /// WeChat subsidy id.
+  #[serde(default)]
+  pub subsidy_id: String,
+  /// Description.
+  #[serde(default)]
+  pub description: String,
+  /// Amount in cents.
+  #[serde(default)]
+  pub amount: i64,
+  /// Result.
+  #[serde(default)]
+  pub result: String,
+  /// Success time.
+  #[serde(default)]
+  pub success_time: String,
+}
+
+/// Request body of `POST /v3/ecommerce/subsidies/return`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceSubsidiesReturnRequest {
+  /// Sub-merchant id.
+  pub sub_mchid: String,
+  /// WeChat transaction id.
+  pub transaction_id: String,
+  /// Merchant subsidy return order number.
+  pub out_order_no: String,
+  /// Return amount in cents.
+  pub amount: i64,
+  /// Return description.
+  pub description: String,
+}
+
+/// Response of `POST /v3/ecommerce/subsidies/return`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceSubsidiesReturnResponse {
+  /// Sub-merchant id.
+  #[serde(default)]
+  pub sub_mchid: String,
+  /// WeChat transaction id.
+  #[serde(default)]
+  pub transaction_id: String,
+  /// WeChat subsidy return id.
+  #[serde(default)]
+  pub subsidy_refund_id: String,
+  /// WeChat refund id.
+  #[serde(default)]
+  pub refund_id: String,
+  /// Merchant subsidy return order number.
+  #[serde(default)]
+  pub out_order_no: String,
+  /// Return amount in cents.
+  #[serde(default)]
+  pub amount: i64,
+  /// Return description.
+  #[serde(default)]
+  pub description: String,
+  /// Result.
+  #[serde(default)]
+  pub result: String,
+  /// Success time.
+  #[serde(default)]
+  pub success_time: String,
+}
+
+/// Request body of `POST /v3/ecommerce/subsidies/cancel`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceSubsidiesCancelRequest {
+  /// Sub-merchant id.
+  pub sub_mchid: String,
+  /// WeChat transaction id.
+  pub transaction_id: String,
+  /// Original merchant subsidy order number.
+  pub out_order_no: String,
+  /// Cancel description.
+  pub description: String,
+}
+
+/// Response of `POST /v3/ecommerce/subsidies/cancel`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceSubsidiesCancelResponse {
+  /// Sub-merchant id.
+  #[serde(default)]
+  pub sub_mchid: String,
+  /// WeChat transaction id.
+  #[serde(default)]
+  pub transaction_id: String,
+  /// Result.
+  #[serde(default)]
+  pub result: String,
+  /// Description.
+  #[serde(default)]
+  pub description: String,
+}
+
+/// Request body of `POST /v3/ecommerce/refunds/apply`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceRefundRequest {
+  /// Sub-merchant id.
+  pub sub_mchid: String,
+  /// WeChat Pay transaction id.
+  pub transaction_id: String,
+  /// Merchant refund number.
+  pub out_refund_no: String,
+  /// Refund reason.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub reason: Option<String>,
+  /// Asynchronous notification URL.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub notify_url: Option<String>,
+  /// Refund amount info (`refund` / `from` / `currency`).
+  pub amount: serde_json::Value,
+}
+
+/// Response of `POST /v3/ecommerce/refunds/apply`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceRefundResponse {
+  /// WeChat refund id.
+  #[serde(default)]
+  pub refund_id: String,
+  /// Merchant refund number.
+  #[serde(default)]
+  pub out_refund_no: String,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: String,
+  /// Refund account.
+  #[serde(default)]
+  pub refund_account: String,
+  /// Amount info.
+  #[serde(default)]
+  pub amount: Option<EcommerceRefundAmount>,
+  /// Promotion refund details.
+  #[serde(default)]
+  pub promotion_detail: Vec<serde_json::Value>,
+}
+
+/// Refund amount info for ecommerce refunds.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceRefundAmount {
+  /// Refund amount in cents.
+  #[serde(default)]
+  pub refund: i64,
+  /// Payer refund amount in cents.
+  #[serde(default)]
+  pub payer_refund: i64,
+  /// Discount refund amount in cents.
+  #[serde(default)]
+  pub discount_refund: i64,
+  /// Currency.
+  #[serde(default)]
+  pub currency: String,
+}
+
+/// Response of the ecommerce refund query APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceRefundQueryResponse {
+  /// WeChat refund id.
+  #[serde(default)]
+  pub refund_id: String,
+  /// Merchant refund number.
+  #[serde(default)]
+  pub out_refund_no: String,
+  /// WeChat transaction id.
+  #[serde(default)]
+  pub transaction_id: String,
+  /// Merchant order number.
+  #[serde(default)]
+  pub out_trade_no: String,
+  /// Refund channel.
+  #[serde(default)]
+  pub channel: String,
+  /// User received account.
+  #[serde(default)]
+  pub user_received_account: String,
+  /// Success time.
+  #[serde(default)]
+  pub success_time: String,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: String,
+  /// Refund status.
+  #[serde(default)]
+  pub status: String,
+  /// Refund account.
+  #[serde(default)]
+  pub refund_account: Option<String>,
+  /// Funds account.
+  #[serde(default)]
+  pub funds_account: String,
+  /// Amount info.
+  #[serde(default)]
+  pub amount: Option<EcommerceRefundAmount>,
+  /// Promotion refund details.
+  #[serde(default)]
+  pub promotion_detail: Vec<serde_json::Value>,
+}
+
+/// Response of the ecommerce refund advance return APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceRefundAdvanceResponse {
+  /// WeChat refund id.
+  #[serde(default)]
+  pub refund_id: String,
+  /// WeChat advance return id.
+  #[serde(default)]
+  pub advance_return_id: String,
+  /// Return amount in cents.
+  #[serde(default)]
+  pub return_amount: i64,
+  /// Payer merchant id.
+  #[serde(default)]
+  pub payer_mchid: String,
+  /// Payer account.
+  #[serde(default)]
+  pub payer_account: String,
+  /// Payee merchant id.
+  #[serde(default)]
+  pub payee_mchid: String,
+  /// Payee account.
+  #[serde(default)]
+  pub payee_account: String,
+  /// Result.
+  #[serde(default)]
+  pub result: String,
+  /// Success time.
+  #[serde(default)]
+  pub success_time: String,
+}
+
+/// Request body of `POST /v3/ecommerce/fund/withdraw`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceBalanceWithdrawRequest {
+  /// Sub-merchant id.
+  pub sub_mchid: String,
+  /// Merchant withdraw request number.
+  pub out_request_no: String,
+  /// Withdraw amount in cents.
+  pub amount: i64,
+  /// Account type: `BASIC`, `OPERATION`, `FEES`.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub account_type: Option<String>,
+  /// Withdraw remark.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub remark: Option<String>,
+  /// Bank memo.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub bank_memo: Option<String>,
+}
+
+/// Response of `POST /v3/ecommerce/fund/withdraw`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceWithdrawResponse {
+  /// Sub-merchant id.
+  #[serde(default)]
+  pub sub_mchid: String,
+  /// WeChat withdraw id.
+  #[serde(default)]
+  pub withdraw_id: String,
+  /// Account type.
+  #[serde(default)]
+  pub account_type: String,
+}
+
+/// Response of the withdraw status query APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceWithdrawStatusResponse {
+  /// Sub-merchant id.
+  #[serde(default)]
+  pub sub_mchid: String,
+  /// Service-provider merchant id.
+  #[serde(default)]
+  pub sp_mchid: String,
+  /// Status: `CREATE_SUCCESS`, `SUCCESS`, `FAIL`, `REFUND`, `CLOSE`, `INIT`.
+  #[serde(default)]
+  pub status: String,
+  /// WeChat withdraw id.
+  #[serde(default)]
+  pub withdraw_id: String,
+  /// Merchant withdraw request number.
+  #[serde(default)]
+  pub out_request_no: String,
+  /// Amount in cents.
+  #[serde(default)]
+  pub amount: i64,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: String,
+  /// Update time.
+  #[serde(default)]
+  pub update_time: String,
+  /// Failure reason.
+  #[serde(default)]
+  pub reason: String,
+  /// Remark.
+  #[serde(default)]
+  pub remark: String,
+  /// Bank memo.
+  #[serde(default)]
+  pub bank_memo: String,
+  /// Account type.
+  #[serde(default)]
+  pub account_type: String,
+  /// Account number (last 4 digits).
+  #[serde(default)]
+  pub account_number: String,
+  /// Account bank.
+  #[serde(default)]
+  pub account_bank: String,
+  /// Bank name.
+  #[serde(default)]
+  pub bank_name: String,
+  /// Failure solution.
+  #[serde(default)]
+  pub solution: String,
+}
+
+/// Request body of `POST /v3/merchant/fund/withdraw` (电商平台预约提现).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceWithdrawRequest {
+  /// Merchant withdraw request number.
+  pub out_request_no: String,
+  /// Withdraw amount in cents.
+  pub amount: i64,
+  /// Account type: `BASIC`, `OPERATION`, `FEES`.
+  pub account_type: String,
+  /// Withdraw remark.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub remark: Option<String>,
+  /// Bank memo.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub bank_memo: Option<String>,
+  /// Account info (raw JSON, e.g. `account_type` / `account_number`).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub account_info: Option<serde_json::Value>,
+}
+
+/// Response of `POST /v3/merchant/fund/withdraw`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceWithdrawCreateResponse {
+  /// WeChat withdraw id.
+  #[serde(default)]
+  pub withdraw_id: String,
+  /// Merchant withdraw request number.
+  #[serde(default)]
+  pub out_request_no: String,
+}
+
+/// Response of the ecommerce platform withdraw status query APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommercePlatformWithdrawStatusResponse {
+  /// Status: `CREATE_SUCCESS`, `SUCCESS`, `FAIL`, `REFUND`, `CLOSE`, `INIT`.
+  #[serde(default)]
+  pub status: String,
+  /// WeChat withdraw id.
+  #[serde(default)]
+  pub withdraw_id: String,
+  /// Merchant withdraw request number.
+  #[serde(default)]
+  pub out_request_no: String,
+  /// Amount in cents.
+  #[serde(default)]
+  pub amount: i64,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: String,
+  /// Update time.
+  #[serde(default)]
+  pub update_time: String,
+  /// Failure reason.
+  #[serde(default)]
+  pub reason: String,
+  /// Remark.
+  #[serde(default)]
+  pub remark: String,
+  /// Bank memo.
+  #[serde(default)]
+  pub bank_memo: String,
+  /// Account type.
+  #[serde(default)]
+  pub account_type: String,
+  /// Account number (last 4 digits).
+  #[serde(default)]
+  pub account_number: String,
+  /// Account bank.
+  #[serde(default)]
+  pub account_bank: String,
+  /// Bank name.
+  #[serde(default)]
+  pub bank_name: String,
+  /// Failure solution.
+  #[serde(default)]
+  pub solution: String,
+}
+
+/// Response of the ecommerce real-time balance query APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceBalanceResponse {
+  /// Sub-merchant id.
+  #[serde(default)]
+  pub sub_mchid: String,
+  /// Account type.
+  #[serde(default)]
+  pub account_type: String,
+  /// Available amount in cents.
+  #[serde(default)]
+  pub available_amount: i64,
+  /// Pending (unavailable) amount in cents.
+  #[serde(default)]
+  pub pending_amount: i64,
+}
+
+/// Response of the merchant balance query APIs (`/v3/merchant/fund/balance/...`).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MerchantBalanceResponse {
+  /// Available amount in cents.
+  #[serde(default)]
+  pub available_amount: i64,
+  /// Pending (unavailable) amount in cents.
+  #[serde(default)]
+  pub pending_amount: i64,
+}
+
+/// One bank income record of a sub-merchant.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceIncomeRecord {
+  /// Sub-merchant id.
+  #[serde(default)]
+  pub sub_mchid: String,
+  /// Account type: `BASIC`, `OPERATION`, `FEES`.
+  #[serde(default)]
+  pub account_type: String,
+  /// Income record type.
+  #[serde(default)]
+  pub income_record_type: String,
+  /// WeChat income record id.
+  #[serde(default)]
+  pub income_record_id: String,
+  /// Amount in cents.
+  #[serde(default)]
+  pub amount: i64,
+  /// Success time.
+  #[serde(default)]
+  pub success_time: String,
+  /// Payer bank name.
+  #[serde(default)]
+  pub bank_name: String,
+  /// Payer account name.
+  #[serde(default)]
+  pub bank_account_name: String,
+  /// Payer account number (masked).
+  #[serde(default)]
+  pub bank_account_number: String,
+  /// Recharge remark.
+  #[serde(default)]
+  pub recharge_remark: String,
+}
+
+/// Response of `GET /v3/merchantfund/partner/income-records`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceIncomeRecordResponse {
+  /// Income records.
+  #[serde(default)]
+  pub data: Vec<EcommerceIncomeRecord>,
+  /// Pagination links.
+  #[serde(default)]
+  pub links: Option<serde_json::Value>,
+  /// Offset.
+  #[serde(default)]
+  pub offset: i64,
+  /// Limit.
+  #[serde(default)]
+  pub limit: i64,
+  /// Total count.
+  #[serde(default)]
+  pub total_count: i64,
+}
