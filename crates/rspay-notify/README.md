@@ -89,6 +89,8 @@ let notify = Arc::new(notify);
 let mut app = Router::new();
 // POST /notify/alipay
 app.merge(notify_router("/notify", notify.clone()));
+// Shared callback URL: POST /notify/any tries every registered channel
+// app.merge(rspay_notify::desirable_handler::notify_any_router("/notify/any", notify.clone()));
 // or a dedicated route
 app.post("/alipay/notify", notify_handler("alipay", notify));
 app

@@ -656,7 +656,7 @@ use std::sync::Arc;
 
 use desirable::Router;
 use rspay::notify::NotifyRouter;
-use rspay::notify::desirable_handler::{notify_handler, notify_router};
+use rspay::notify::desirable_handler::{notify_any_router, notify_handler, notify_router};
 use rspay::{NotifyEvent, PaymentChannel};
 
 async fn build(alipay: Arc<dyn PaymentChannel>, wechat: Arc<dyn PaymentChannel>) -> Router {
@@ -666,11 +666,21 @@ async fn build(alipay: Arc<dyn PaymentChannel>, wechat: Arc<dyn PaymentChannel>)
     Ok(())
   });
   notify.register("wechat", wechat, |_event: NotifyEvent| async { Ok(()) });
-  let notify = Arc::new(notify);
+  // Typed handler: receives the original NotifyRequest for channel-specific parsing,
+  // e.g. WechatClient::parse_notify + decrypt_notify_pay.
+  // notify.register_typed("wechat", wechat, |request, event| async move { ... });
+  // Optional duplicate suppression and handler retries.
+  let notify = Arc::new(
+    notify
+      .with_idempotency(Arc::new(rspay::notify::MemoryIdempotencyStore::new()))
+      .with_retry(rspay::notify::RetryPolicy::new(3)),
+  );
 
   let mut app = Router::new();
   // POST /notify/alipay, POST /notify/wechat
   app.merge(notify_router("/notify", notify.clone()));
+  // Shared callback URL: POST /notify/any tries every registered channel.
+  app.merge(notify_any_router("/notify/any", notify.clone()));
   // or a dedicated route
   app.post("/alipay/notify", notify_handler("alipay", notify));
   app
@@ -680,6 +690,16 @@ async fn build(alipay: Arc<dyn PaymentChannel>, wechat: Arc<dyn PaymentChannel>)
 `router.handle(name, &request).await` never returns an error: verification failures and
 handler errors are converted to the channel's failure acknowledgement so the provider retries.
 Use `router.dispatch(name, &request).await` when you need the `Error` itself.
+
+- `handle_any` tries each registered channel in turn (idempotency and retry aware); once a
+  channel verifies the request its handler runs and a handler failure returns that channel's
+  failure acknowledgement.
+- `register_typed` handlers receive both the verified `NotifyEvent` and the original
+  `NotifyRequest`, so they can call the channel's typed parser (`WechatClient::parse_notify` +
+  `decrypt_notify_*`, `DouyinClient::parse_notify`, `AlipayClient::parse_notify`,
+  `CmbpayClient::parse_notify_data`, ...).
+- Idempotency skips duplicate deliveries and still returns the success acknowledgement;
+  handler retries use exponential backoff with jitter for transient errors only.
 
 ## Error handling
 
