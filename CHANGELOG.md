@@ -42,6 +42,8 @@ adheres to [Semantic Versioning](https://semver.org/).
     `parse_notify_data` on `AllinpayClient` / `SaobeiClient` (verifies the signature and keeps
     all url-decoded / JSON fields in `fields`)
 - **Notification dispatch (`rspay-notify`)**
+  - End-to-end tests for Allinpay, Saobei, JD Pay and Meituan notifications (dispatch/ack,
+    tamper rejection, `handle_any` routing and typed handlers via `parse_notify_data`)
   - `handle_any` now applies the configured idempotency store and retry policy and returns the
     verifying channel's failure ack when its handler fails instead of falling through to other
     channels; desirable catch-all endpoints `notify_any_router` / `notify_any_handler`

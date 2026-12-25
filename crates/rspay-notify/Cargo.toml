@@ -32,6 +32,10 @@ rspay-douyin = { workspace = true }
 rspay-cmbpay = { workspace = true }
 rspay-lakala = { workspace = true }
 rspay-qq = { workspace = true }
+rspay-allinpay = { workspace = true }
+rspay-saobei = { workspace = true }
+rspay-jdpay = { workspace = true }
+rspay-meituan = { workspace = true }
 
 [lints]
 workspace = true

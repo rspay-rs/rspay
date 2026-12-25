@@ -219,7 +219,8 @@ aggregation of Chinese payment channels.
   - Optional handler retry (`RetryPolicy`): exponential backoff + jitter for transient handler
     failures; verification errors and `InvalidParam` / `Config` errors are never retried
   - Built-in desirable integration (`notify_router("/notify", router)`, `notify_handler`)
-  - End-to-end tests cover Alipay v2/v3, WeChat v3/v2, Douyin, CMB (signed ack), Lakala and QQ
+  - End-to-end tests cover Alipay v2/v3, WeChat v3/v2, Douyin, CMB (signed ack), Lakala, QQ,
+    Allinpay, Saobei, JD Pay and Meituan
 - **Capability trait coverage**
   - `PaymentChannel`: Alipay v2/v3, WeChat v3/v2, Douyin, QQ, PayPal, Lakala, Allinpay, Saobei,
     CMB, JD Pay, Meituan (Apple is a subscription/notification client)
