@@ -17,6 +17,8 @@
 //! - 营销：代金券（批次创建 / 激活 / 暂停 / 重启 / 列表 / 详情 / 发放、券详情 / 可用商户 / 可用单品 / 用户券、核销与退款明细、回调地址）、
 //!   商家券（批次创建 / 详情 / 预算与信息修改、核销、用户券、预存 code、关联 / 取消关联、发放 / 退券 / 失效、补差付款、回调地址）、
 //!   点金计划（开关、商家小票、同业过滤、广告展示）
+//! - 电子发票：发票卡券模板、开发选项配置、抬头填写链接 / 用户抬头、商户开票基础信息 / 税收分类编码、
+//!   开具 / 冲红 / 查询 / 下载信息 / 上传文件 / 插入卡包
 //! - 微信平台证书自动下载、解密、选择与定时刷新（`GET /v3/certificates`）
 //! - 响应与回调验签（微信平台证书 / 微信支付公钥）
 //! - 回调解密（AES-256-GCM）
@@ -78,6 +80,8 @@ mod complaint;
 pub mod config;
 /// Ecommerce (电商收付通) APIs.
 mod ecommerce;
+/// Fapiao (电子发票) APIs.
+mod fapiao;
 /// Marketing (营销) APIs: 代金券, 商家券 and 点金计划.
 mod marketing;
 /// Wire models for profit sharing and merchant transfer APIs.
@@ -118,6 +122,10 @@ pub use models::{
   FavorCallbackUrlResponse, FavorCallbackUrlSetResponse, FavorConsumeInfo, FavorCutToMessage, FavorDetail,
   FavorFixedNormalCoupon, FavorFlowDownloadResponse, FavorListResponse, FavorNormalCouponInfo,
   FavorStockUseRule, FavorUserCoupon, FavorUserCouponsResponse, GoldPlanManageResponse, H5Response,
+  InvoiceBuyerInfo, InvoiceCardInfo, InvoiceCardTemplateResponse, InvoiceExtraInfo, InvoiceFapiaoNumbers,
+  InvoiceFileDownloadInfo, InvoiceFileUrlResponse, InvoiceInfo, InvoiceItemInfo, InvoiceMerchantBaseInfo,
+  InvoiceMerchantDevConfig, InvoiceMerchantTaxCodesResponse, InvoiceQueryResponse, InvoiceSellerInfo,
+  InvoiceTaxCode, InvoiceUploadFileResponse, InvoiceUserTitleResponse, InvoiceUserTitleUrlResponse,
   MerchantBalanceResponse, NativeResponse, PapayAmount, PapayApplyRequest, PapayApplyResponse, PapayContract,
   PapayContractTerminateInfo, PapayDeductSchedule, PapayDeductScheduleDetail, PapayPreSignAppResponse,
   PapayPreSignMiniProgramResponse, PapayPreSignRedirectResponse, PapayPreSignRequest, PapayScheduleRequest,

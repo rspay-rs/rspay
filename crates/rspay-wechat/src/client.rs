@@ -360,6 +360,19 @@ impl WechatClient {
     Ok(self.request(reqwest::Method::PUT, path, Some(body)).await?.0)
   }
 
+  /// Send a signed POST request expecting `202 Accepted` (no response body).
+  pub(crate) async fn post_accepted(&self, path: &str, body: Value) -> Result<()> {
+    let response = self.send_raw(reqwest::Method::POST, path, Some(body)).await?;
+    if !response.is_success() {
+      let text = response.text();
+      let parsed: Value = serde_json::from_str(&text).unwrap_or_else(|_| json!({}));
+      let code = parsed.get("code").and_then(Value::as_str).unwrap_or("unknown");
+      let message = parsed.get("message").and_then(Value::as_str).unwrap_or("");
+      return Err(Error::Channel(ChannelError::new(code, message)));
+    }
+    Ok(())
+  }
+
   /// Send a signed PATCH request and parse the JSON response.
   pub(crate) async fn patch(&self, path: &str, body: Value) -> Result<Value> {
     Ok(self.request(reqwest::Method::PATCH, path, Some(body)).await?.0)

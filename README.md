@@ -47,6 +47,8 @@ aggregation of Chinese payment channels.
   - v3: 营销：代金券（批次创建 / 激活 / 暂停 / 重启 / 列表 / 详情 / 发放、券详情 / 可用商户 / 可用单品 / 用户券、
     核销与退款明细、回调地址）、商家券（批次创建 / 详情 / 预算与信息修改、核销、用户券、预存 code、关联 / 取消关联、
     发放 / 退券 / 失效、补差付款、回调地址）、点金计划（开关、商家小票、同业过滤、广告展示）
+  - v3: 电子发票：发票卡券模板、开发选项配置、抬头填写链接 / 用户抬头、商户开票基础信息 / 税收分类编码、
+    开具 / 冲红 / 查询 / 下载信息 / 上传文件 / 插入卡包
   - v3: **Platform certificate auto-download** (`GET /v3/certificates`), AES-256-GCM decryption,
     newest-certificate selection and optional 12-hour background refresh
   - v3: Response and notification signature verification (platform certificate or WeChat Pay public key)

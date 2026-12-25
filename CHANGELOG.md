@@ -113,6 +113,14 @@ adheres to [Semantic Versioning](https://semver.org/).
     `gold_plan_filter_manage`, `gold_plan_open_ad_show`,
     `gold_plan_close_ad_show`
   - Marketing models re-exported from the crate root
+- **WeChat Pay v3 fapiao (`rspay-wechat`)**
+  - `invoice_card_template_create`, `invoice_merchant_dev_config`,
+    `invoice_merchant_dev_config_query`, `invoice_query`,
+    `invoice_user_title_url`, `invoice_user_title`,
+    `invoice_merchant_base_info`, `invoice_merchant_tax_codes`,
+    `invoice_create`, `invoice_reverse`, `invoice_file_url`,
+    `invoice_upload_file`, `invoice_insert_card`
+  - Fapiao models re-exported from the crate root
 
 ## [0.1.0] - 2026-12-25
 

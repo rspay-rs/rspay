@@ -3704,3 +3704,364 @@ pub struct GoldPlanManageResponse {
   #[serde(default)]
   pub sub_mchid: String,
 }
+
+// ============================================================================
+// Fapiao (电子发票) models
+// ============================================================================
+
+/// Response of `POST /v3/new-tax-control-fapiao/card-template`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InvoiceCardTemplateResponse {
+  /// Card appid.
+  #[serde(default)]
+  pub card_appid: String,
+  /// Card template id.
+  #[serde(default)]
+  pub card_id: String,
+}
+
+/// Response of the merchant development config APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InvoiceMerchantDevConfig {
+  /// Callback URL.
+  #[serde(default)]
+  pub callback_url: String,
+  /// Whether to show the fapiao cell.
+  #[serde(default)]
+  pub show_fapiao_cell: bool,
+}
+
+/// Seller information of a fapiao.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InvoiceSellerInfo {
+  /// Seller name.
+  #[serde(default)]
+  pub name: String,
+  /// Taxpayer id.
+  #[serde(default)]
+  pub taxpayer_id: String,
+  /// Address.
+  #[serde(default)]
+  pub address: String,
+  /// Telephone.
+  #[serde(default)]
+  pub telephone: String,
+  /// Bank name.
+  #[serde(default)]
+  pub bank_name: String,
+  /// Bank account.
+  #[serde(default)]
+  pub bank_account: String,
+}
+
+/// Buyer information of a fapiao.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InvoiceBuyerInfo {
+  /// Buyer type (`INDIVIDUAL` / `ENTERPRISE` / `ORGANIZATION`).
+  #[serde(default, rename = "type")]
+  pub buyer_type: String,
+  /// Buyer name.
+  #[serde(default)]
+  pub name: String,
+  /// Taxpayer id.
+  #[serde(default)]
+  pub taxpayer_id: String,
+  /// Address.
+  #[serde(default)]
+  pub address: String,
+  /// Telephone.
+  #[serde(default)]
+  pub telephone: String,
+  /// Bank name.
+  #[serde(default)]
+  pub bank_name: String,
+  /// Bank account.
+  #[serde(default)]
+  pub bank_account: String,
+  /// Phone number.
+  #[serde(default)]
+  pub phone: String,
+  /// Email.
+  #[serde(default)]
+  pub email: String,
+}
+
+/// Extra information of a fapiao (payee / reviewer / drawer).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InvoiceExtraInfo {
+  /// Payee.
+  #[serde(default)]
+  pub payee: String,
+  /// Reviewer.
+  #[serde(default)]
+  pub reviewer: String,
+  /// Drawer.
+  #[serde(default)]
+  pub drawer: String,
+}
+
+/// One fapiao item.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InvoiceItemInfo {
+  /// Tax code.
+  #[serde(default)]
+  pub tax_code: String,
+  /// Goods name.
+  #[serde(default)]
+  pub goods_name: String,
+  /// Specification.
+  #[serde(default)]
+  pub specification: String,
+  /// Unit.
+  #[serde(default)]
+  pub unit: String,
+  /// Quantity.
+  #[serde(default)]
+  pub quantity: i64,
+  /// Unit price in cents.
+  #[serde(default)]
+  pub unit_price: i64,
+  /// Amount in cents.
+  #[serde(default)]
+  pub amount: i64,
+  /// Tax amount in cents.
+  #[serde(default)]
+  pub tax_amount: i64,
+  /// Total amount in cents.
+  #[serde(default)]
+  pub total_amount: i64,
+  /// Tax rate.
+  #[serde(default)]
+  pub tax_rate: i64,
+  /// Tax preference mark.
+  #[serde(default)]
+  pub tax_prefer_mark: String,
+  /// Whether discounted.
+  #[serde(default)]
+  pub discount: bool,
+}
+
+/// Blue or red fapiao numbers.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InvoiceFapiaoNumbers {
+  /// Fapiao code.
+  #[serde(default)]
+  pub fapiao_code: String,
+  /// Fapiao number.
+  #[serde(default)]
+  pub fapiao_number: String,
+  /// Check code.
+  #[serde(default)]
+  pub check_code: String,
+  /// Password.
+  #[serde(default)]
+  pub password: String,
+  /// Fapiao time.
+  #[serde(default)]
+  pub fapiao_time: String,
+}
+
+/// Card information of a fapiao.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InvoiceCardInfo {
+  /// Card appid.
+  #[serde(default)]
+  pub card_appid: String,
+  /// Card openid.
+  #[serde(default)]
+  pub card_openid: String,
+  /// Card id.
+  #[serde(default)]
+  pub card_id: String,
+  /// Card code.
+  #[serde(default)]
+  pub card_code: String,
+  /// Card status.
+  #[serde(default)]
+  pub card_status: String,
+}
+
+/// One fapiao returned by the fapiao query API.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InvoiceInfo {
+  /// Fapiao id.
+  #[serde(default)]
+  pub fapiao_id: String,
+  /// Status.
+  #[serde(default)]
+  pub status: String,
+  /// Blue fapiao.
+  #[serde(default)]
+  pub blue_fapiao: Option<InvoiceFapiaoNumbers>,
+  /// Red fapiao.
+  #[serde(default)]
+  pub red_fapiao: Option<InvoiceFapiaoNumbers>,
+  /// Card information.
+  #[serde(default)]
+  pub card_information: Option<InvoiceCardInfo>,
+  /// Total amount in cents.
+  #[serde(default)]
+  pub total_amount: i64,
+  /// Tax amount in cents.
+  #[serde(default)]
+  pub tax_amount: i64,
+  /// Amount in cents.
+  #[serde(default)]
+  pub amount: i64,
+  /// Seller information.
+  #[serde(default)]
+  pub seller_information: Option<InvoiceSellerInfo>,
+  /// Buyer information.
+  #[serde(default)]
+  pub buyer_information: Option<InvoiceBuyerInfo>,
+  /// Extra information.
+  #[serde(default)]
+  pub extra_information: Option<InvoiceExtraInfo>,
+  /// Items.
+  #[serde(default)]
+  pub items: Vec<InvoiceItemInfo>,
+  /// Remark.
+  #[serde(default)]
+  pub remark: String,
+}
+
+/// Response of `GET /v3/new-tax-control-fapiao/fapiao-applications/{fapiao_apply_id}`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InvoiceQueryResponse {
+  /// Total count.
+  #[serde(default)]
+  pub total_count: i64,
+  /// Fapiao information.
+  #[serde(default)]
+  pub fapiao_information: Vec<InvoiceInfo>,
+}
+
+/// Response of `GET /v3/new-tax-control-fapiao/user-title/title-url`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InvoiceUserTitleUrlResponse {
+  /// Mini-program appid.
+  #[serde(default)]
+  pub miniprogram_appid: String,
+  /// Mini-program path.
+  #[serde(default)]
+  pub miniprogram_path: String,
+  /// Mini-program username.
+  #[serde(default)]
+  pub miniprogram_user_name: String,
+}
+
+/// Response of `GET /v3/new-tax-control-fapiao/user-title`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InvoiceUserTitleResponse {
+  /// Buyer type.
+  #[serde(default, rename = "type")]
+  pub buyer_type: String,
+  /// Buyer name.
+  #[serde(default)]
+  pub name: String,
+  /// Taxpayer id.
+  #[serde(default)]
+  pub taxpayer_id: String,
+  /// Address.
+  #[serde(default)]
+  pub address: String,
+  /// Telephone.
+  #[serde(default)]
+  pub telephone: String,
+  /// Bank name.
+  #[serde(default)]
+  pub bank_name: String,
+  /// Bank account.
+  #[serde(default)]
+  pub bank_account: String,
+  /// Phone number.
+  #[serde(default)]
+  pub phone: String,
+  /// Email.
+  #[serde(default)]
+  pub email: String,
+}
+
+/// Response of `GET /v3/new-tax-control-fapiao/merchant/base-information`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InvoiceMerchantBaseInfo {
+  /// Seller information.
+  #[serde(default)]
+  pub seller_information: Option<InvoiceSellerInfo>,
+  /// Extra information.
+  #[serde(default)]
+  pub extra_information: Option<InvoiceExtraInfo>,
+}
+
+/// One tax code entry.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InvoiceTaxCode {
+  /// Goods name.
+  #[serde(default)]
+  pub goods_name: String,
+  /// Goods id.
+  #[serde(default)]
+  pub goods_id: i64,
+  /// Goods category.
+  #[serde(default)]
+  pub goods_category: String,
+  /// Tax code.
+  #[serde(default)]
+  pub tax_code: String,
+  /// Tax rate.
+  #[serde(default)]
+  pub tax_rate: i64,
+  /// Tax preference mark.
+  #[serde(default)]
+  pub tax_prefer_mark: String,
+}
+
+/// Response of `GET /v3/new-tax-control-fapiao/merchant/tax-codes`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InvoiceMerchantTaxCodesResponse {
+  /// Offset.
+  #[serde(default)]
+  pub offset: i64,
+  /// Limit.
+  #[serde(default)]
+  pub limit: i64,
+  /// Pagination links.
+  #[serde(default)]
+  pub links: Option<serde_json::Value>,
+  /// Tax codes.
+  #[serde(default)]
+  pub data: Vec<InvoiceTaxCode>,
+  /// Total count.
+  #[serde(default)]
+  pub total_count: i64,
+}
+
+/// One fapiao file download info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InvoiceFileDownloadInfo {
+  /// Fapiao id.
+  #[serde(default)]
+  pub fapiao_id: String,
+  /// Download URL.
+  #[serde(default)]
+  pub download_url: String,
+  /// Status.
+  #[serde(default)]
+  pub status: String,
+}
+
+/// Response of `GET /v3/new-tax-control-fapiao/fapiao-applications/{fapiao_apply_id}/fapiao-files`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InvoiceFileUrlResponse {
+  /// Download info list.
+  #[serde(default)]
+  pub fapiao_download_info_list: Vec<InvoiceFileDownloadInfo>,
+}
+
+/// Response of `POST /v3/new-tax-control-fapiao/fapiao-applications/upload-fapiao-file`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InvoiceUploadFileResponse {
+  /// Fapiao media id.
+  #[serde(default)]
+  pub fapiao_media_id: String,
+}
