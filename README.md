@@ -139,7 +139,9 @@ aggregation of Chinese payment channels.
   - `PaymentChannel` implementation (create/query/refund/notify async verification)
 - **Lakala (拉卡拉)**
   - SHA-256 signing (`{partner_code}&{time}&{nonce_str}&{credential_code}`)
-  - QR code / Native / H5 / JSAPI / mini program orders
+  - QR code / Native / H5 / JSAPI / mini program / Native JSAPI / retail / web gateway / SDK orders
+  - Jump pages (QR code, H5, Alipay+ H5, WeChat / Alipay / Alipay+ JSAPI)
+  - Customs reports (single / separate create, status, modify, resend)
   - Order status, close, refund, refund query
   - Exchange rate, encryption key, order list, transaction list, settlements, coupons
   - Notification verification and parsing

@@ -510,3 +510,129 @@ pub struct NotifyRequest {
   #[serde(default)]
   pub pay_type: String,
 }
+
+/// Retail (offline) payment response.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct RetailPayRsp {
+  /// Common response fields.
+  #[serde(flatten)]
+  pub common: ErrorCode,
+  /// Lakala order id.
+  #[serde(default)]
+  pub order_id: String,
+  /// Merchant order id.
+  #[serde(default)]
+  pub partner_order_id: String,
+  /// Order total fee in minor units.
+  #[serde(default)]
+  pub total_fee: i64,
+  /// Real paid fee.
+  #[serde(default)]
+  pub real_fee: i64,
+  /// Pay time.
+  #[serde(default)]
+  pub pay_time: String,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: String,
+  /// Currency (`JPY` / `CNY`).
+  #[serde(default)]
+  pub currency: String,
+  /// Payment channel.
+  #[serde(default)]
+  pub channel: String,
+  /// Order description.
+  #[serde(default)]
+  pub order_description: String,
+  /// Channel error code.
+  #[serde(default)]
+  pub channel_error_code: String,
+  /// Channel error message.
+  #[serde(default)]
+  pub channel_error_message: String,
+}
+
+/// Customs report entry.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ReportSub {
+  /// Lakala customs report id.
+  #[serde(default)]
+  pub report_id: String,
+  /// Merchant report id.
+  #[serde(default)]
+  pub partner_report_id: String,
+  /// Report status.
+  #[serde(default)]
+  pub status: String,
+  /// Channel.
+  #[serde(default)]
+  pub channel: String,
+  /// Channel report id.
+  #[serde(default)]
+  pub channel_report_id: String,
+  /// Merchant sub-report id.
+  #[serde(default)]
+  pub partner_sub_report_id: String,
+  /// Channel sub-report id.
+  #[serde(default)]
+  pub channel_sub_report_id: String,
+  /// Customs code.
+  #[serde(default)]
+  pub customs: String,
+  /// Merchant customs number.
+  #[serde(default)]
+  pub mch_customs_no: String,
+  /// Merchant customs name.
+  #[serde(default)]
+  pub mch_customs_name: String,
+  /// Order id.
+  #[serde(default)]
+  pub order_id: String,
+  /// Transaction id.
+  #[serde(default)]
+  pub transaction_id: String,
+  /// Order currency.
+  #[serde(default)]
+  pub order_currency: String,
+  /// Order amount.
+  #[serde(default)]
+  pub order_amount: i64,
+  /// Sub order fee.
+  #[serde(default)]
+  pub sub_order_fee: i64,
+  /// Sub product fee.
+  #[serde(default)]
+  pub sub_product_fee: i64,
+  /// Sub transport fee.
+  #[serde(default)]
+  pub sub_transport_fee: i64,
+  /// Creation date.
+  #[serde(default)]
+  pub creation_date: String,
+  /// Last update date.
+  #[serde(default)]
+  pub last_update_date: String,
+  /// Verify department.
+  #[serde(default)]
+  pub verify_department: String,
+  /// Verify department trade id.
+  #[serde(default)]
+  pub verify_department_trade_id: String,
+  /// Error code.
+  #[serde(default)]
+  pub error_code: String,
+  /// Error message.
+  #[serde(default)]
+  pub error_msg: String,
+}
+
+/// Customs report response.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ReportRsp {
+  /// Common response fields.
+  #[serde(flatten)]
+  pub common: ErrorCode,
+  /// Report entries.
+  #[serde(default)]
+  pub reports: Vec<ReportSub>,
+}

@@ -297,6 +297,17 @@ adheres to [Semantic Versioning](https://semver.org/).
   - Extended models: service window, Alipay native/APP/WAP, order QR, mini program,
     cloud pay, e-CNY order/payment/sub-wallet, PAP query, OpenID query, statement
     URL, cancel, bill record; richer order query / refund / notify / pay fields
+- **Lakala (`rspay-lakala`)**
+  - Endpoint templates module (`endpoints`)
+  - Jump pages: `qrcode_pay`, `h5_pay`, `h5_alipay_plus_pay`, `jsapi_wechat_pay`,
+    `jsapi_alipay_pay`, `jsapi_alipay_plus_pay`
+  - Additional order types: `create_native_jsapi_order`, `create_retail_order`,
+    `create_retail_qrcode_order`, `create_web_gateway_order`,
+    `create_sdk_payment_order`
+  - Customs reports: `create_report_single`, `create_report_separate`,
+    `report_status`, `report_sub_status`, `modify_report_single`,
+    `modify_report_separate`, `resend_report_single`, `resend_report_separate`
+  - `RetailPayRsp`, `ReportRsp` / `ReportSub` models
 
 ## [0.1.0] - 2026-12-25
 

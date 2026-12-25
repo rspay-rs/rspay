@@ -15,9 +15,19 @@ use serde::de::DeserializeOwned;
 use serde_json::Value;
 
 use crate::config::LakalaConfig;
+use crate::endpoints::{
+  ALIPAY_JSAPI_PAY, ALIPAY_PLUS_H5_PAY, ALIPAY_PLUS_JSAPI_PAY, APPLY_REFUND, CLOSE_ORDER,
+  CREATE_REPORT_SEPARATE, CREATE_REPORT_SINGLE, GET_COUPON, GET_ENCRYPT, GET_EXCHANGE_RATE, GET_ORDER_STATUS,
+  GET_REFUND_STATUS, H5_PAY, MODIFY_REPORT_SEPARATE, MODIFY_REPORT_SINGLE, NEW_H5_ORDER, NEW_JSAPI_ORDER,
+  NEW_MINI_PROGRAM_ORDER, NEW_NATIVE_JSAPI_ORDER, NEW_NATIVE_QRCODE_ORDER, NEW_QRCODE_ORDER,
+  NEW_RETAIL_ORDER, NEW_RETAIL_QRCODE_ORDER, NEW_SDK_PAYMENT_ORDER, NEW_WEB_GATEWAY_ORDER, QRCODE_PAY,
+  QUERY_CONSULT_PAYMENT, QUERY_ORDER_LIST, QUERY_REPORT_STATUS, QUERY_REPORT_SUB_STATUS, QUERY_SETTLEMENTS,
+  QUERY_TRANSACTION_LIST, RESEND_REPORT_SEPARATE, RESEND_REPORT_SINGLE, WECHAT_JSAPI_PAY,
+};
 use crate::models::{
   ConsultPaymentRsp, EncryptRsp, ExchangeRateRsp, GetCouponRsp, NotifyRequest as LakalaNotifyRequest,
-  OrderListRsp, OrdersRsp, PaymentRsp, RefundRsp, SettlementsRsp, TransactionListRsp,
+  OrderListRsp, OrdersRsp, PaymentRsp, RefundRsp, ReportRsp, RetailPayRsp, SettlementsRsp,
+  TransactionListRsp,
 };
 use crate::sign;
 
@@ -53,7 +63,7 @@ impl LakalaClient {
     let time = Utc::now().timestamp_millis().to_string();
     let nonce = random_nonce();
     let sign = sign::sign(
-      &self.config.partner_code,
+      self.config.partner_code.as_str(),
       &time,
       &nonce,
       &self.config.credential_code,
@@ -146,10 +156,7 @@ impl LakalaClient {
 
   /// Create a QR code order (`PUT /api/v1.0/gateway/partners/{partner}/orders/{order}`).
   pub async fn create_qrcode_order(&self, order_id: &str, body: Value) -> Result<PaymentRsp> {
-    let path = format!(
-      "/api/v1.0/gateway/partners/{}/orders/{}",
-      self.config.partner_code, order_id
-    );
+    let path = fill(NEW_QRCODE_ORDER, &[self.config.partner_code.as_str(), order_id]);
     let resp: PaymentRsp = self.call(reqwest::Method::PUT, &path, &[], Some(body)).await?;
     Self::check_error(&resp.common)?;
     Ok(resp)
@@ -157,44 +164,403 @@ impl LakalaClient {
 
   /// Create a native QR code order.
   pub async fn create_native_qrcode_order(&self, order_id: &str, body: Value) -> Result<PaymentRsp> {
-    let path = format!(
-      "/api/v1.0/gateway/partners/{}/native_orders/{}",
-      self.config.partner_code, order_id
+    let path = fill(
+      NEW_NATIVE_QRCODE_ORDER,
+      &[self.config.partner_code.as_str(), order_id],
     );
     let resp: PaymentRsp = self.call(reqwest::Method::PUT, &path, &[], Some(body)).await?;
     Self::check_error(&resp.common)?;
+    Ok(resp)
+  }
+
+  /// QR code payment jump page (`GET /api/v1.0/gateway/partners/{partner}/orders/{order}/pay`).
+  pub async fn qrcode_pay(&self, order_id: &str, redirect: &str) -> Result<crate::models::ErrorCode> {
+    if order_id.trim().is_empty() {
+      return Err(Error::invalid_param("order_id must not be empty"));
+    }
+    if redirect.trim().is_empty() {
+      return Err(Error::invalid_param("redirect must not be empty"));
+    }
+    let path = fill(QRCODE_PAY, &[self.config.partner_code.as_str(), order_id]);
+    let resp: crate::models::ErrorCode = self
+      .call(reqwest::Method::GET, &path, &[("redirect", redirect)], None)
+      .await?;
+    Self::check_error(&resp)?;
     Ok(resp)
   }
 
   /// Create an H5 payment order.
   pub async fn create_h5_order(&self, order_id: &str, body: Value) -> Result<PaymentRsp> {
-    let path = format!(
-      "/api/v1.0/h5_payment/partners/{}/orders/{}",
-      self.config.partner_code, order_id
-    );
+    let path = fill(NEW_H5_ORDER, &[self.config.partner_code.as_str(), order_id]);
     let resp: PaymentRsp = self.call(reqwest::Method::PUT, &path, &[], Some(body)).await?;
     Self::check_error(&resp.common)?;
+    Ok(resp)
+  }
+
+  /// H5 payment jump page (`GET /api/v1.0/h5_payment/partners/{partner}/orders/{order}/pay`).
+  pub async fn h5_pay(&self, order_id: &str, redirect: &str) -> Result<crate::models::ErrorCode> {
+    if order_id.trim().is_empty() {
+      return Err(Error::invalid_param("order_id must not be empty"));
+    }
+    if redirect.trim().is_empty() {
+      return Err(Error::invalid_param("redirect must not be empty"));
+    }
+    let path = fill(H5_PAY, &[self.config.partner_code.as_str(), order_id]);
+    let resp: crate::models::ErrorCode = self
+      .call(reqwest::Method::GET, &path, &[("redirect", redirect)], None)
+      .await?;
+    Self::check_error(&resp)?;
+    Ok(resp)
+  }
+
+  /// Alipay+ H5 payment jump page.
+  pub async fn h5_alipay_plus_pay(&self, order_id: &str, redirect: &str) -> Result<crate::models::ErrorCode> {
+    if order_id.trim().is_empty() {
+      return Err(Error::invalid_param("order_id must not be empty"));
+    }
+    if redirect.trim().is_empty() {
+      return Err(Error::invalid_param("redirect must not be empty"));
+    }
+    let path = fill(ALIPAY_PLUS_H5_PAY, &[self.config.partner_code.as_str(), order_id]);
+    let resp: crate::models::ErrorCode = self
+      .call(reqwest::Method::GET, &path, &[("redirect", redirect)], None)
+      .await?;
+    Self::check_error(&resp)?;
     Ok(resp)
   }
 
   /// Create a JSAPI order.
   pub async fn create_jsapi_order(&self, order_id: &str, body: Value) -> Result<PaymentRsp> {
-    let path = format!(
-      "/api/v1.0/jsapi_gateway/partners/{}/orders/{}",
-      self.config.partner_code, order_id
+    let path = fill(NEW_JSAPI_ORDER, &[self.config.partner_code.as_str(), order_id]);
+    let resp: PaymentRsp = self.call(reqwest::Method::PUT, &path, &[], Some(body)).await?;
+    Self::check_error(&resp.common)?;
+    Ok(resp)
+  }
+
+  /// Create a native JSAPI (offline) order.
+  ///
+  /// For WeChat the body must include `appid`; for Alipay it must include `customer_id`.
+  pub async fn create_native_jsapi_order(&self, order_id: &str, body: Value) -> Result<PaymentRsp> {
+    let channel = body.get("channel").and_then(Value::as_str).unwrap_or_default();
+    let field = |name: &str| {
+      body
+        .get(name)
+        .and_then(Value::as_str)
+        .is_some_and(|value| !value.trim().is_empty())
+    };
+    if channel.eq_ignore_ascii_case("Wechat") && !field("appid") {
+      return Err(Error::invalid_param("wechat appid is empty"));
+    }
+    if channel.eq_ignore_ascii_case("Alipay") && !field("customer_id") {
+      return Err(Error::invalid_param("alipay customer_id is empty"));
+    }
+    let path = fill(
+      NEW_NATIVE_JSAPI_ORDER,
+      &[self.config.partner_code.as_str(), order_id],
     );
     let resp: PaymentRsp = self.call(reqwest::Method::PUT, &path, &[], Some(body)).await?;
     Self::check_error(&resp.common)?;
     Ok(resp)
   }
 
+  /// WeChat JSAPI payment jump page.
+  pub async fn jsapi_wechat_pay(
+    &self,
+    order_id: &str,
+    redirect: &str,
+    direct_pay: bool,
+  ) -> Result<crate::models::ErrorCode> {
+    if order_id.trim().is_empty() {
+      return Err(Error::invalid_param("order_id must not be empty"));
+    }
+    if redirect.trim().is_empty() {
+      return Err(Error::invalid_param("redirect must not be empty"));
+    }
+    let path = fill(WECHAT_JSAPI_PAY, &[self.config.partner_code.as_str(), order_id]);
+    let direct = if direct_pay { "true" } else { "false" };
+    let resp: crate::models::ErrorCode = self
+      .call(
+        reqwest::Method::GET,
+        &path,
+        &[("redirect", redirect), ("directpay", direct)],
+        None,
+      )
+      .await?;
+    Self::check_error(&resp)?;
+    Ok(resp)
+  }
+
+  /// Alipay JSAPI payment jump page.
+  pub async fn jsapi_alipay_pay(
+    &self,
+    order_id: &str,
+    redirect: &str,
+    direct_pay: bool,
+  ) -> Result<crate::models::ErrorCode> {
+    if order_id.trim().is_empty() {
+      return Err(Error::invalid_param("order_id must not be empty"));
+    }
+    if redirect.trim().is_empty() {
+      return Err(Error::invalid_param("redirect must not be empty"));
+    }
+    let path = fill(ALIPAY_JSAPI_PAY, &[self.config.partner_code.as_str(), order_id]);
+    let direct = if direct_pay { "true" } else { "false" };
+    let resp: crate::models::ErrorCode = self
+      .call(
+        reqwest::Method::GET,
+        &path,
+        &[("redirect", redirect), ("directpay", direct)],
+        None,
+      )
+      .await?;
+    Self::check_error(&resp)?;
+    Ok(resp)
+  }
+
+  /// Alipay+ JSAPI payment jump page.
+  pub async fn jsapi_alipay_plus_pay(
+    &self,
+    order_id: &str,
+    redirect: &str,
+  ) -> Result<crate::models::ErrorCode> {
+    if order_id.trim().is_empty() {
+      return Err(Error::invalid_param("order_id must not be empty"));
+    }
+    if redirect.trim().is_empty() {
+      return Err(Error::invalid_param("redirect must not be empty"));
+    }
+    let path = fill(
+      ALIPAY_PLUS_JSAPI_PAY,
+      &[self.config.partner_code.as_str(), order_id],
+    );
+    let resp: crate::models::ErrorCode = self
+      .call(reqwest::Method::GET, &path, &[("redirect", redirect)], None)
+      .await?;
+    Self::check_error(&resp)?;
+    Ok(resp)
+  }
+
   /// Create a mini program order.
   pub async fn create_mini_program_order(&self, order_id: &str, body: Value) -> Result<PaymentRsp> {
-    let path = format!(
-      "/api/v1.0/gateway/partners/{}/microapp_orders/{}",
-      self.config.partner_code, order_id
+    let path = fill(
+      NEW_MINI_PROGRAM_ORDER,
+      &[self.config.partner_code.as_str(), order_id],
     );
     let resp: PaymentRsp = self.call(reqwest::Method::PUT, &path, &[], Some(body)).await?;
+    Self::check_error(&resp.common)?;
+    Ok(resp)
+  }
+
+  /// Create a retail (offline) order (`PUT /api/v1.0/micropay/...`).
+  pub async fn create_retail_order(&self, order_id: &str, body: Value) -> Result<RetailPayRsp> {
+    let path = fill(NEW_RETAIL_ORDER, &[self.config.partner_code.as_str(), order_id]);
+    let resp: RetailPayRsp = self.call(reqwest::Method::PUT, &path, &[], Some(body)).await?;
+    Self::check_error(&resp.common)?;
+    Ok(resp)
+  }
+
+  /// Create a retail QR code order (`PUT /api/v1.0/retail_qrcode/...`).
+  pub async fn create_retail_qrcode_order(&self, order_id: &str, body: Value) -> Result<PaymentRsp> {
+    let path = fill(
+      NEW_RETAIL_QRCODE_ORDER,
+      &[self.config.partner_code.as_str(), order_id],
+    );
+    let resp: PaymentRsp = self.call(reqwest::Method::PUT, &path, &[], Some(body)).await?;
+    Self::check_error(&resp.common)?;
+    Ok(resp)
+  }
+
+  /// Create a channel web gateway order (`PUT /api/v1.0/web_gateway/...`).
+  pub async fn create_web_gateway_order(&self, order_id: &str, body: Value) -> Result<PaymentRsp> {
+    let path = fill(
+      NEW_WEB_GATEWAY_ORDER,
+      &[self.config.partner_code.as_str(), order_id],
+    );
+    let resp: PaymentRsp = self.call(reqwest::Method::PUT, &path, &[], Some(body)).await?;
+    Self::check_error(&resp.common)?;
+    Ok(resp)
+  }
+
+  /// Create an SDK payment order (`PUT /api/v1.0/gateway/partners/{partner}/app_orders/{order}`).
+  ///
+  /// For WeChat the body must include `appid`.
+  pub async fn create_sdk_payment_order(&self, order_id: &str, body: Value) -> Result<PaymentRsp> {
+    let channel = body.get("channel").and_then(Value::as_str).unwrap_or_default();
+    if channel.eq_ignore_ascii_case("Wechat")
+      && body
+        .get("appid")
+        .and_then(Value::as_str)
+        .is_none_or(|value| value.trim().is_empty())
+    {
+      return Err(Error::invalid_param("wechat appid is empty"));
+    }
+    let path = fill(
+      NEW_SDK_PAYMENT_ORDER,
+      &[self.config.partner_code.as_str(), order_id],
+    );
+    let resp: PaymentRsp = self.call(reqwest::Method::PUT, &path, &[], Some(body)).await?;
+    Self::check_error(&resp.common)?;
+    Ok(resp)
+  }
+
+  // ------------------------------------------------------------------
+  // Customs reports (报关)
+  // ------------------------------------------------------------------
+
+  /// Create a customs report (non-separate).
+  pub async fn create_report_single(&self, partner_report_id: &str, body: Value) -> Result<ReportRsp> {
+    if partner_report_id.trim().is_empty() {
+      return Err(Error::invalid_param("partner_report_id must not be empty"));
+    }
+    let path = fill(
+      CREATE_REPORT_SINGLE,
+      &[self.config.partner_code.as_str(), partner_report_id],
+    );
+    let resp: ReportRsp = self.call(reqwest::Method::PUT, &path, &[], Some(body)).await?;
+    Self::check_error(&resp.common)?;
+    Ok(resp)
+  }
+
+  /// Create a customs report (separate).
+  pub async fn create_report_separate(
+    &self,
+    partner_report_id: &str,
+    partner_sub_report_id: &str,
+    body: Value,
+  ) -> Result<ReportRsp> {
+    if partner_report_id.trim().is_empty() {
+      return Err(Error::invalid_param("partner_report_id must not be empty"));
+    }
+    if partner_sub_report_id.trim().is_empty() {
+      return Err(Error::invalid_param("partner_sub_report_id must not be empty"));
+    }
+    let path = fill(
+      CREATE_REPORT_SEPARATE,
+      &[
+        self.config.partner_code.as_str(),
+        partner_report_id,
+        partner_sub_report_id,
+      ],
+    );
+    let resp: ReportRsp = self.call(reqwest::Method::PUT, &path, &[], Some(body)).await?;
+    Self::check_error(&resp.common)?;
+    Ok(resp)
+  }
+
+  /// Query customs report status.
+  pub async fn report_status(&self, partner_report_id: &str) -> Result<ReportRsp> {
+    if partner_report_id.trim().is_empty() {
+      return Err(Error::invalid_param("partner_report_id must not be empty"));
+    }
+    let path = fill(
+      QUERY_REPORT_STATUS,
+      &[self.config.partner_code.as_str(), partner_report_id],
+    );
+    let resp: ReportRsp = self.call(reqwest::Method::GET, &path, &[], None).await?;
+    Self::check_error(&resp.common)?;
+    Ok(resp)
+  }
+
+  /// Query customs sub-report status.
+  pub async fn report_sub_status(
+    &self,
+    partner_report_id: &str,
+    partner_sub_report_id: &str,
+  ) -> Result<ReportRsp> {
+    if partner_report_id.trim().is_empty() {
+      return Err(Error::invalid_param("partner_report_id must not be empty"));
+    }
+    if partner_sub_report_id.trim().is_empty() {
+      return Err(Error::invalid_param("partner_sub_report_id must not be empty"));
+    }
+    let path = fill(
+      QUERY_REPORT_SUB_STATUS,
+      &[
+        self.config.partner_code.as_str(),
+        partner_report_id,
+        partner_sub_report_id,
+      ],
+    );
+    let resp: ReportRsp = self.call(reqwest::Method::GET, &path, &[], None).await?;
+    Self::check_error(&resp.common)?;
+    Ok(resp)
+  }
+
+  /// Modify a customs report (non-separate).
+  pub async fn modify_report_single(&self, partner_report_id: &str, body: Value) -> Result<ReportRsp> {
+    if partner_report_id.trim().is_empty() {
+      return Err(Error::invalid_param("partner_report_id must not be empty"));
+    }
+    let path = fill(
+      MODIFY_REPORT_SINGLE,
+      &[self.config.partner_code.as_str(), partner_report_id],
+    );
+    let resp: ReportRsp = self.call(reqwest::Method::PUT, &path, &[], Some(body)).await?;
+    Self::check_error(&resp.common)?;
+    Ok(resp)
+  }
+
+  /// Modify a customs report (separate).
+  pub async fn modify_report_separate(
+    &self,
+    partner_report_id: &str,
+    partner_sub_report_id: &str,
+    body: Value,
+  ) -> Result<ReportRsp> {
+    if partner_report_id.trim().is_empty() {
+      return Err(Error::invalid_param("partner_report_id must not be empty"));
+    }
+    if partner_sub_report_id.trim().is_empty() {
+      return Err(Error::invalid_param("partner_sub_report_id must not be empty"));
+    }
+    let path = fill(
+      MODIFY_REPORT_SEPARATE,
+      &[
+        self.config.partner_code.as_str(),
+        partner_report_id,
+        partner_sub_report_id,
+      ],
+    );
+    let resp: ReportRsp = self.call(reqwest::Method::PUT, &path, &[], Some(body)).await?;
+    Self::check_error(&resp.common)?;
+    Ok(resp)
+  }
+
+  /// Resend a customs report (non-separate).
+  pub async fn resend_report_single(&self, partner_report_id: &str) -> Result<ReportRsp> {
+    if partner_report_id.trim().is_empty() {
+      return Err(Error::invalid_param("partner_report_id must not be empty"));
+    }
+    let path = fill(
+      RESEND_REPORT_SINGLE,
+      &[self.config.partner_code.as_str(), partner_report_id],
+    );
+    let resp: ReportRsp = self.call(reqwest::Method::PUT, &path, &[], None).await?;
+    Self::check_error(&resp.common)?;
+    Ok(resp)
+  }
+
+  /// Resend a customs sub-report.
+  pub async fn resend_report_separate(
+    &self,
+    partner_report_id: &str,
+    partner_sub_report_id: &str,
+  ) -> Result<ReportRsp> {
+    if partner_report_id.trim().is_empty() {
+      return Err(Error::invalid_param("partner_report_id must not be empty"));
+    }
+    if partner_sub_report_id.trim().is_empty() {
+      return Err(Error::invalid_param("partner_sub_report_id must not be empty"));
+    }
+    let path = fill(
+      RESEND_REPORT_SEPARATE,
+      &[
+        self.config.partner_code.as_str(),
+        partner_report_id,
+        partner_sub_report_id,
+      ],
+    );
+    let resp: ReportRsp = self.call(reqwest::Method::PUT, &path, &[], None).await?;
     Self::check_error(&resp.common)?;
     Ok(resp)
   }
@@ -205,10 +571,7 @@ impl LakalaClient {
 
   /// Query order status.
   pub async fn order_status(&self, order_id: &str) -> Result<OrdersRsp> {
-    let path = format!(
-      "/api/v1.0/gateway/partners/{}/orders/{}",
-      self.config.partner_code, order_id
-    );
+    let path = fill(GET_ORDER_STATUS, &[self.config.partner_code.as_str(), order_id]);
     let resp: OrdersRsp = self.call(reqwest::Method::GET, &path, &[], None).await?;
     Self::check_error(&resp.common)?;
     Ok(resp)
@@ -216,10 +579,7 @@ impl LakalaClient {
 
   /// Close an order.
   pub async fn close_order(&self, order_id: &str) -> Result<()> {
-    let path = format!(
-      "/api/v1.0/gateway/partners/{}/orders/{}/cancel",
-      self.config.partner_code, order_id
-    );
+    let path = fill(CLOSE_ORDER, &[self.config.partner_code.as_str(), order_id]);
     let resp: crate::models::ErrorCode = self.call(reqwest::Method::PUT, &path, &[], None).await?;
     Self::check_error(&resp)?;
     Ok(())
@@ -227,9 +587,9 @@ impl LakalaClient {
 
   /// Apply for a refund.
   pub async fn apply_refund(&self, order_id: &str, refund_id: &str, body: Value) -> Result<RefundRsp> {
-    let path = format!(
-      "/api/v1.0/gateway/partners/{}/orders/{}/refunds/{}",
-      self.config.partner_code, order_id, refund_id
+    let path = fill(
+      APPLY_REFUND,
+      &[self.config.partner_code.as_str(), order_id, refund_id],
     );
     let resp: RefundRsp = self.call(reqwest::Method::PUT, &path, &[], Some(body)).await?;
     Self::check_error(&resp.common)?;
@@ -238,9 +598,9 @@ impl LakalaClient {
 
   /// Query a refund.
   pub async fn refund_query(&self, order_id: &str, refund_id: &str) -> Result<RefundRsp> {
-    let path = format!(
-      "/api/v1.0/gateway/partners/{}/orders/{}/refunds/{}",
-      self.config.partner_code, order_id, refund_id
+    let path = fill(
+      GET_REFUND_STATUS,
+      &[self.config.partner_code.as_str(), order_id, refund_id],
     );
     let resp: RefundRsp = self.call(reqwest::Method::GET, &path, &[], None).await?;
     Self::check_error(&resp.common)?;
@@ -253,10 +613,7 @@ impl LakalaClient {
 
   /// Get current exchange rates.
   pub async fn exchange_rate(&self) -> Result<ExchangeRateRsp> {
-    let path = format!(
-      "/api/v1.0/gateway/partners/{}/channel_exchange_rate",
-      self.config.partner_code
-    );
+    let path = fill(GET_EXCHANGE_RATE, &[self.config.partner_code.as_str()]);
     let resp: ExchangeRateRsp = self.call(reqwest::Method::GET, &path, &[], None).await?;
     Self::check_error(&resp.common)?;
     Ok(resp)
@@ -264,7 +621,7 @@ impl LakalaClient {
 
   /// Get the encryption key.
   pub async fn encrypt_key(&self) -> Result<EncryptRsp> {
-    let path = format!("/api/v1.0/gateway/partners/{}/encrypt", self.config.partner_code);
+    let path = fill(GET_ENCRYPT, &[self.config.partner_code.as_str()]);
     let resp: EncryptRsp = self.call(reqwest::Method::GET, &path, &[], None).await?;
     Self::check_error(&resp.common)?;
     Ok(resp)
@@ -272,7 +629,7 @@ impl LakalaClient {
 
   /// List orders for a date.
   pub async fn order_list(&self, date: &str, status: &str, page: i64, limit: i64) -> Result<OrderListRsp> {
-    let path = format!("/api/v1.0/gateway/partners/{}/orders", self.config.partner_code);
+    let path = fill(QUERY_ORDER_LIST, &[self.config.partner_code.as_str()]);
     let page_s = page.to_string();
     let limit_s = limit.to_string();
     let extra = [
@@ -288,10 +645,7 @@ impl LakalaClient {
 
   /// List transactions for a date.
   pub async fn transaction_list(&self, date: &str) -> Result<TransactionListRsp> {
-    let path = format!(
-      "/api/v1.0/gateway/partners/{}/transactions",
-      self.config.partner_code
-    );
+    let path = fill(QUERY_TRANSACTION_LIST, &[self.config.partner_code.as_str()]);
     let resp: TransactionListRsp = self
       .call(reqwest::Method::GET, &path, &[("date", date)], None)
       .await?;
@@ -301,10 +655,7 @@ impl LakalaClient {
 
   /// Query settlements for a date.
   pub async fn settlements(&self, date: &str) -> Result<SettlementsRsp> {
-    let path = format!(
-      "/api/v1.0/gateway/partners/{}/settlements",
-      self.config.partner_code
-    );
+    let path = fill(QUERY_SETTLEMENTS, &[self.config.partner_code.as_str()]);
     let resp: SettlementsRsp = self
       .call(reqwest::Method::GET, &path, &[("date", date)], None)
       .await?;
@@ -314,10 +665,7 @@ impl LakalaClient {
 
   /// Consult available payment wallets.
   pub async fn consult_payment(&self, body: Value) -> Result<ConsultPaymentRsp> {
-    let path = format!(
-      "/api/v1.0/gateway/partners/{}/consult_payment",
-      self.config.partner_code
-    );
+    let path = fill(QUERY_CONSULT_PAYMENT, &[self.config.partner_code.as_str()]);
     let resp: ConsultPaymentRsp = self.call(reqwest::Method::POST, &path, &[], Some(body)).await?;
     Self::check_error(&resp.common)?;
     Ok(resp)
@@ -325,7 +673,7 @@ impl LakalaClient {
 
   /// Get coupon information.
   pub async fn get_coupon(&self, coupon_id: &str) -> Result<GetCouponRsp> {
-    let path = format!("/api/v1.0/{}/coupon/{}", self.config.partner_code, coupon_id);
+    let path = fill(GET_COUPON, &[self.config.partner_code.as_str(), coupon_id]);
     let resp: GetCouponRsp = self.call(reqwest::Method::GET, &path, &[], None).await?;
     Ok(resp)
   }
@@ -338,7 +686,7 @@ impl LakalaClient {
   pub fn parse_notify(&self, body: &[u8]) -> Result<LakalaNotifyRequest> {
     let notify: LakalaNotifyRequest = serde_json::from_slice(body)?;
     sign::verify(
-      &self.config.partner_code,
+      self.config.partner_code.as_str(),
       &notify.time,
       &notify.nonce_str,
       &self.config.credential_code,
@@ -370,6 +718,24 @@ impl LakalaClient {
       raw: serde_json::to_value(&notify)?,
     })
   }
+}
+
+fn fill(template: &str, args: &[&str]) -> String {
+  let mut out = String::with_capacity(template.len() + args.iter().map(|a| a.len()).sum::<usize>());
+  let mut rest = template;
+  for arg in args {
+    if let Some((head, tail)) = rest.split_once("{}") {
+      out.push_str(head);
+      out.push_str(arg);
+      rest = tail;
+    } else {
+      out.push_str(rest);
+      rest = "";
+      break;
+    }
+  }
+  out.push_str(rest);
+  out
 }
 
 fn random_nonce() -> String {
@@ -699,6 +1065,3 @@ fn base64_decode(data: &str) -> Result<Vec<u8>> {
     .decode(data)
     .map_err(|e| Error::invalid_param(format!("invalid data URL: {e}")))
 }
-
-#[allow(dead_code)]
-fn _types_in_use(_: OrdersRsp, _: PaymentRsp) {}

@@ -9,7 +9,10 @@ Lakala (拉卡拉) payment channel for rspay.
 ## Features
 
 - SHA-256 signing (`{partner_code}&{time}&{nonce_str}&{credential_code}`)
-- QR code / Native / H5 / JSAPI / mini program orders
+- QR code / Native / H5 / JSAPI / mini program / Native JSAPI / retail /
+  web gateway / SDK orders
+- Jump pages: QR code, H5, Alipay+ H5, WeChat / Alipay / Alipay+ JSAPI
+- Customs reports (报关): single / separate create, status, modify and resend
 - Order status query, close, refund and refund query
 - Exchange rate, encryption key, order list, transaction list, settlements, coupons
 - Notification verification and parsing
