@@ -49,7 +49,20 @@ use crate::models::{
   UserCertdocCertverifyPreconsultResponse, UserCertifyOpenInitResponse, UserCertifyOpenQueryResponse,
   UserCharityRecordexistQueryResponse, UserDelOAuthDetailQueryResponse, UserDtbankQrcodedataQueryResponse,
   UserFamilyArchiveInitializeResponse, UserFamilyArchiveQueryResponse, UserFamilyShareZmgoInitializeResponse,
-  UserInfoShareResponse, UserTwostageCommonUseResponse,
+  UserInfoShareResponse, UserTwostageCommonUseResponse, ZhimaCreditEpSceneAgreementResponse,
+  ZhimaCreditEpSceneFulfillmentListSyncResponse, ZhimaCreditEpSceneFulfillmentSyncResponse,
+  ZhimaCreditEpSceneRatingInitializeResponse, ZhimaCreditPayAfterUseAgreementQueryResponse,
+  ZhimaCreditPayAfterUseCreditBizOrderFinishResponse, ZhimaCreditPayAfterUseCreditBizOrderQueryResponse,
+  ZhimaCreditPayAfterUseCreditBizOrderResponse, ZhimaCreditPeZmgoAgreementQueryResponse,
+  ZhimaCreditPeZmgoAgreementUnsignResponse, ZhimaCreditPeZmgoBizoptCloseResponse,
+  ZhimaCreditPeZmgoCumulationSyncResponse, ZhimaCreditPeZmgoPaysignApplyResponse,
+  ZhimaCreditPeZmgoPaysignConfirmResponse, ZhimaCreditPeZmgoPreorderCreateResponse,
+  ZhimaCreditPeZmgoSettleApplyResponse, ZhimaCreditPeZmgoSettleRefundResponse,
+  ZhimaCreditPeZmgoSettleUnfreezeResponse, ZhimaCreditScoreGetResponse,
+  ZhimaCustomerJobworthAdapterQueryResponse, ZhimaCustomerJobworthAuthPreConsultResponse,
+  ZhimaCustomerJobworthAuthQueryResponse, ZhimaCustomerJobworthSceneUseResponse,
+  ZhimaMerchantZmgoCumulateQueryResponse, ZhimaMerchantZmgoCumulateSyncResponse,
+  ZhimaMerchantZmgoTemplateCreateResponse, ZhimaMerchantZmgoTemplateQueryResponse,
 };
 use crate::sign::{SignType, canonicalize, encode_url_params, sign_params};
 
@@ -1452,6 +1465,582 @@ impl AlipayClient {
     let (resp, _) = self
       .call::<UserAlipaypointBudgetlibQueryResponse>(
         "alipay.user.alipaypoint.budgetlib.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  // ------------------------------------------------------------------
+  // Zhima credit (芝麻信用)
+  // ------------------------------------------------------------------
+
+  /// `zhima.credit.score.get` — query a user's Zhima credit score.
+  pub async fn zhima_credit_score_get(&self, biz: Value) -> Result<ZhimaCreditScoreGetResponse> {
+    validate_json_fields(&biz, &["transaction_id"])?;
+    let (resp, _) = self
+      .call::<ZhimaCreditScoreGetResponse>("zhima.credit.score.get", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zhima.credit.ep.scene.rating.initialize` — initialize an enterprise
+  /// credit scene rating.
+  pub async fn zhima_credit_ep_scene_rating_initialize(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaCreditEpSceneRatingInitializeResponse> {
+    validate_json_fields(&biz, &["credit_category", "out_order_no", "user_id"])?;
+    let (resp, _) = self
+      .call::<ZhimaCreditEpSceneRatingInitializeResponse>(
+        "zhima.credit.ep.scene.rating.initialize",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zhima.credit.ep.scene.fulfillment.sync` — sync enterprise credit scene
+  /// fulfillment.
+  pub async fn zhima_credit_ep_scene_fulfillment_sync(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaCreditEpSceneFulfillmentSyncResponse> {
+    validate_json_fields(
+      &biz,
+      &["credit_order_no", "out_order_no", "biz_time", "biz_ext_param"],
+    )?;
+    let (resp, _) = self
+      .call::<ZhimaCreditEpSceneFulfillmentSyncResponse>(
+        "zhima.credit.ep.scene.fulfillment.sync",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zhima.credit.ep.scene.agreement.use` — use an enterprise credit scene
+  /// agreement.
+  pub async fn zhima_credit_ep_scene_agreement_use(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaCreditEpSceneAgreementResponse> {
+    validate_json_fields(
+      &biz,
+      &["rating_order_no", "out_order_no", "biz_time", "provision_code"],
+    )?;
+    let (resp, _) = self
+      .call::<ZhimaCreditEpSceneAgreementResponse>(
+        "zhima.credit.ep.scene.agreement.use",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zhima.credit.ep.scene.agreement.cancel` — cancel an enterprise credit
+  /// scene agreement.
+  pub async fn zhima_credit_ep_scene_agreement_cancel(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaCreditEpSceneAgreementResponse> {
+    validate_json_fields(&biz, &["credit_order_no", "out_order_no", "biz_time"])?;
+    let (resp, _) = self
+      .call::<ZhimaCreditEpSceneAgreementResponse>(
+        "zhima.credit.ep.scene.agreement.cancel",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zhima.credit.ep.scene.fulfillmentlist.sync` — sync a list of enterprise
+  /// credit scene fulfillments.
+  pub async fn zhima_credit_ep_scene_fulfillmentlist_sync(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaCreditEpSceneFulfillmentListSyncResponse> {
+    validate_json_fields(&biz, &["credit_order_no", "fulfillment_info_list"])?;
+    let (resp, _) = self
+      .call::<ZhimaCreditEpSceneFulfillmentListSyncResponse>(
+        "zhima.credit.ep.scene.fulfillmentlist.sync",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zhima.credit.pe.zmgo.cumulation.sync` — sync Zhima Go cumulation data.
+  pub async fn zhima_credit_pe_zmgo_cumulation_sync(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaCreditPeZmgoCumulationSyncResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "agreement_no",
+        "user_id",
+        "partner_id",
+        "out_biz_no",
+        "biz_time",
+        "request_from",
+        "biz_action",
+        "cumulate_data_type",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<ZhimaCreditPeZmgoCumulationSyncResponse>(
+        "zhima.credit.pe.zmgo.cumulation.sync",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zhima.merchant.zmgo.cumulate.sync` — sync merchant Zhima Go cumulation
+  /// data.
+  pub async fn zhima_merchant_zmgo_cumulate_sync(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaMerchantZmgoCumulateSyncResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "agreement_id",
+        "user_id",
+        "provider_pid",
+        "out_biz_no",
+        "biz_time",
+        "biz_action",
+        "sub_biz_action",
+        "data_type",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<ZhimaMerchantZmgoCumulateSyncResponse>(
+        "zhima.merchant.zmgo.cumulate.sync",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zhima.merchant.zmgo.cumulate.query` — query merchant Zhima Go cumulation
+  /// data.
+  pub async fn zhima_merchant_zmgo_cumulate_query(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaMerchantZmgoCumulateQueryResponse> {
+    validate_json_fields(&biz, &["agreement_id", "user_id", "provider_pid"])?;
+    let (resp, _) = self
+      .call::<ZhimaMerchantZmgoCumulateQueryResponse>(
+        "zhima.merchant.zmgo.cumulate.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zhima.merchant.zmgo.template.create` — create a Zhima Go template.
+  pub async fn zhima_merchant_zmgo_template_create(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaMerchantZmgoTemplateCreateResponse> {
+    validate_json_fields(
+      &biz,
+      &["basic_config", "right_config", "open_config", "settlement_config"],
+    )?;
+    let (resp, _) = self
+      .call::<ZhimaMerchantZmgoTemplateCreateResponse>(
+        "zhima.merchant.zmgo.template.create",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zhima.merchant.zmgo.template.query` — query a Zhima Go template.
+  pub async fn zhima_merchant_zmgo_template_query(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaMerchantZmgoTemplateQueryResponse> {
+    validate_json_fields(&biz, &["template_no", "partner_id"])?;
+    let (resp, _) = self
+      .call::<ZhimaMerchantZmgoTemplateQueryResponse>(
+        "zhima.merchant.zmgo.template.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zhima.credit.pe.zmgo.settle.apply` — apply for Zhima Go settlement.
+  pub async fn zhima_credit_pe_zmgo_settle_apply(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaCreditPeZmgoSettleApplyResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "agreement_id",
+        "partner_id",
+        "out_request_no",
+        "withhold_plan_no",
+        "pay_amount",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<ZhimaCreditPeZmgoSettleApplyResponse>(
+        "zhima.credit.pe.zmgo.settle.apply",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zhima.credit.pe.zmgo.bizopt.close` — close a Zhima Go business option.
+  pub async fn zhima_credit_pe_zmgo_bizopt_close(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaCreditPeZmgoBizoptCloseResponse> {
+    validate_json_fields(
+      &biz,
+      &["alipay_user_id", "partner_id", "out_request_no", "template_id"],
+    )?;
+    let (resp, _) = self
+      .call::<ZhimaCreditPeZmgoBizoptCloseResponse>(
+        "zhima.credit.pe.zmgo.bizopt.close",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zhima.credit.pe.zmgo.settle.refund` — refund a Zhima Go settlement.
+  pub async fn zhima_credit_pe_zmgo_settle_refund(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaCreditPeZmgoSettleRefundResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "agreement_id",
+        "partner_id",
+        "alipay_user_id",
+        "refund_amount",
+        "out_request_no",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<ZhimaCreditPeZmgoSettleRefundResponse>(
+        "zhima.credit.pe.zmgo.settle.refund",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zhima.credit.pe.zmgo.preorder.create` — create a Zhima Go preorder.
+  pub async fn zhima_credit_pe_zmgo_preorder_create(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaCreditPeZmgoPreorderCreateResponse> {
+    validate_json_fields(&biz, &["partner_id", "template_id", "out_request_no", "biz_time"])?;
+    let (resp, _) = self
+      .call::<ZhimaCreditPeZmgoPreorderCreateResponse>(
+        "zhima.credit.pe.zmgo.preorder.create",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zhima.credit.pe.zmgo.sign.apply` — build the signed parameter string for
+  /// the Zhima Go signing page.
+  pub fn zhima_credit_pe_zmgo_sign_apply(&self, biz: &Value) -> Result<String> {
+    validate_json_fields(biz, &["partner_id", "template_id", "out_request_no"])?;
+    let params = self.build_params("zhima.credit.pe.zmgo.sign.apply", Some(biz), &BTreeMap::new())?;
+    Ok(encode_url_params(&params))
+  }
+
+  /// `zhima.credit.pe.zmgo.agreement.unsign` — terminate a Zhima Go agreement.
+  pub async fn zhima_credit_pe_zmgo_agreement_unsign(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaCreditPeZmgoAgreementUnsignResponse> {
+    validate_json_fields(&biz, &["partner_id", "agreement_id"])?;
+    let (resp, _) = self
+      .call::<ZhimaCreditPeZmgoAgreementUnsignResponse>(
+        "zhima.credit.pe.zmgo.agreement.unsign",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zhima.credit.pe.zmgo.agreement.query` — query a Zhima Go agreement.
+  pub async fn zhima_credit_pe_zmgo_agreement_query(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaCreditPeZmgoAgreementQueryResponse> {
+    validate_json_fields(&biz, &["agreement_id", "alipay_user_id"])?;
+    let (resp, _) = self
+      .call::<ZhimaCreditPeZmgoAgreementQueryResponse>(
+        "zhima.credit.pe.zmgo.agreement.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zhima.credit.pe.zmgo.settle.unfreeze` — unfreeze a Zhima Go settlement.
+  pub async fn zhima_credit_pe_zmgo_settle_unfreeze(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaCreditPeZmgoSettleUnfreezeResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "agreement_id",
+        "out_request_no",
+        "unfreeze_amount",
+        "biz_time",
+        "alipay_user_id",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<ZhimaCreditPeZmgoSettleUnfreezeResponse>(
+        "zhima.credit.pe.zmgo.settle.unfreeze",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zhima.credit.pe.zmgo.paysign.apply` — apply for Zhima Go paysign.
+  pub async fn zhima_credit_pe_zmgo_paysign_apply(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaCreditPeZmgoPaysignApplyResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "alipay_user_id",
+        "partner_id",
+        "template_id",
+        "merchant_app_id",
+        "out_request_no",
+        "biz_time",
+        "timeout_express",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<ZhimaCreditPeZmgoPaysignApplyResponse>(
+        "zhima.credit.pe.zmgo.paysign.apply",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zhima.credit.pe.zmgo.paysign.confirm` — confirm Zhima Go paysign.
+  pub async fn zhima_credit_pe_zmgo_paysign_confirm(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaCreditPeZmgoPaysignConfirmResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "alipay_user_id",
+        "partner_id",
+        "merchant_app_id",
+        "zmgo_opt_no",
+        "biz_type",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<ZhimaCreditPeZmgoPaysignConfirmResponse>(
+        "zhima.credit.pe.zmgo.paysign.confirm",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zhima.credit.payafteruse.creditagreement.sign` — build the signed
+  /// parameter string for the pay-after-use credit agreement signing page.
+  pub fn zhima_credit_pay_after_use_agreement_sign(&self, biz: &Value) -> Result<String> {
+    validate_json_fields(biz, &["out_agreement_no", "zm_service_id"])?;
+    let params = self.build_params(
+      "zhima.credit.payafteruse.creditagreement.sign",
+      Some(biz),
+      &BTreeMap::new(),
+    )?;
+    Ok(encode_url_params(&params))
+  }
+
+  /// `zhima.credit.payafteruse.creditagreement.query` — query a pay-after-use
+  /// credit agreement.
+  pub async fn zhima_credit_pay_after_use_agreement_query(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaCreditPayAfterUseAgreementQueryResponse> {
+    let (resp, _) = self
+      .call::<ZhimaCreditPayAfterUseAgreementQueryResponse>(
+        "zhima.credit.payafteruse.creditagreement.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zhima.credit.payafteruse.creditbizorder.order` — create a pay-after-use
+  /// credit order.
+  pub async fn zhima_credit_pay_after_use_credit_biz_order(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaCreditPayAfterUseCreditBizOrderResponse> {
+    validate_json_fields(&biz, &["out_order_no", "credit_agreement_id", "subject"])?;
+    let (resp, _) = self
+      .call::<ZhimaCreditPayAfterUseCreditBizOrderResponse>(
+        "zhima.credit.payafteruse.creditbizorder.order",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zhima.credit.payafteruse.creditbizorder.query` — query a pay-after-use
+  /// credit order.
+  pub async fn zhima_credit_pay_after_use_credit_biz_order_query(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaCreditPayAfterUseCreditBizOrderQueryResponse> {
+    let (resp, _) = self
+      .call::<ZhimaCreditPayAfterUseCreditBizOrderQueryResponse>(
+        "zhima.credit.payafteruse.creditbizorder.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zhima.credit.payafteruse.creditbizorder.finish` — finish a pay-after-use
+  /// credit order.
+  pub async fn zhima_credit_pay_after_use_credit_biz_order_finish(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaCreditPayAfterUseCreditBizOrderFinishResponse> {
+    validate_json_fields(&biz, &["out_request_no", "credit_biz_order_id"])?;
+    let (resp, _) = self
+      .call::<ZhimaCreditPayAfterUseCreditBizOrderFinishResponse>(
+        "zhima.credit.payafteruse.creditbizorder.finish",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zhima.customer.jobworth.adapter.query` — query job-worth adapter score.
+  pub async fn zhima_customer_jobworth_adapter_query(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaCustomerJobworthAdapterQueryResponse> {
+    let (resp, _) = self
+      .call::<ZhimaCustomerJobworthAdapterQueryResponse>(
+        "zhima.customer.jobworth.adapter.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zhima.customer.jobworth.scene.use` — report external channel job-worth
+  /// data.
+  pub async fn zhima_customer_jobworth_scene_use(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaCustomerJobworthSceneUseResponse> {
+    let (resp, _) = self
+      .call::<ZhimaCustomerJobworthSceneUseResponse>(
+        "zhima.customer.jobworth.scene.use",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zhima.customer.jobworth.authentication.query` — query job-worth identity
+  /// authentication.
+  pub async fn zhima_customer_jobworth_auth_query(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaCustomerJobworthAuthQueryResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "conn_key",
+        "once_token",
+        "query_type",
+        "identity_type",
+        "service_id",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<ZhimaCustomerJobworthAuthQueryResponse>(
+        "zhima.customer.jobworth.authentication.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `zhima.customer.jobworth.authentication.preconsult` — pre-consult
+  /// job-worth identity authentication.
+  pub async fn zhima_customer_jobworth_auth_preconsult(
+    &self,
+    biz: Value,
+  ) -> Result<ZhimaCustomerJobworthAuthPreConsultResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "out_agreement_no",
+        "once_token",
+        "identity_type",
+        "query_type",
+        "zm_service_id",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<ZhimaCustomerJobworthAuthPreConsultResponse>(
+        "zhima.customer.jobworth.authentication.preconsult",
         &biz,
         &BTreeMap::new(),
       )

@@ -25,6 +25,8 @@
 //!   `alipay.open.auth.userauth.relationship.query`, `alipay.user.deloauth.detail.query`,
 //!   `alipay.user.certify.open.*`, `alipay.user.agreement.*`, `alipay.user.alipaypoint.*`,
 //!   `alipay.user.charity.recordexist.query`, `alipay.user.family.*`, `koubei.member.data.isv.create` (会员 / 用户)
+//! - `zhima.credit.score.get`, `zhima.credit.ep.scene.*`, `zhima.merchant.zmgo.*`,
+//!   `zhima.credit.pe.zmgo.*`, `zhima.credit.payafteruse.*`, `zhima.customer.jobworth.*` (芝麻信用)
 //! - `alipay.fund.account.query` (账户查询), `alipay.fund.trans.payee.bind.query`
 //! - `alipay.fund.auth.order.freeze` / `voucher.create` / `unfreeze`,
 //!   `alipay.fund.auth.operation.detail.query` / `cancel` (资金授权 / 预授权)

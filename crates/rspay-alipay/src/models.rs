@@ -3284,3 +3284,973 @@ pub struct UserAlipaypointBudgetlibQueryResponse {
   #[serde(default)]
   pub end_time: Option<String>,
 }
+
+// ============================================================================
+// Zhima credit (芝麻信用) models
+// ============================================================================
+
+/// Response of `zhima.credit.score.get`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCreditScoreGetResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Biz no.
+  #[serde(default)]
+  pub biz_no: Option<String>,
+  /// Zhima score.
+  #[serde(default)]
+  pub zm_score: Option<String>,
+}
+
+/// Response of `zhima.credit.ep.scene.rating.initialize`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCreditEpSceneRatingInitializeResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Order no.
+  #[serde(default)]
+  pub order_no: Option<String>,
+}
+
+/// Response of `zhima.credit.ep.scene.fulfillment.sync`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCreditEpSceneFulfillmentSyncResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Fulfillment order no.
+  #[serde(default)]
+  pub fulfillment_order_no: Option<String>,
+}
+
+/// Response of `zhima.credit.ep.scene.agreement.use` and `cancel`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCreditEpSceneAgreementResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Credit order no.
+  #[serde(default)]
+  pub credit_order_no: Option<String>,
+}
+
+/// One fulfillment result.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaFulfillmentResult {
+  /// Fulfillment order no.
+  #[serde(default)]
+  pub fulfillment_order_no: String,
+  /// Merchant order no.
+  #[serde(default)]
+  pub out_order_no: String,
+}
+
+/// Response of `zhima.credit.ep.scene.fulfillmentlist.sync`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCreditEpSceneFulfillmentListSyncResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Fulfillment results.
+  #[serde(default)]
+  pub fulfillment_result_list: Vec<ZhimaFulfillmentResult>,
+}
+
+/// Response of `zhima.credit.pe.zmgo.cumulation.sync`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCreditPeZmgoCumulationSyncResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Out biz no.
+  #[serde(default)]
+  pub out_biz_no: Option<String>,
+  /// Agreement no.
+  #[serde(default)]
+  pub aagreement_no: Option<String>,
+  /// User id.
+  #[serde(default)]
+  pub user_id: Option<String>,
+  /// Open id.
+  #[serde(default)]
+  pub open_id: Option<String>,
+  /// Failure reason.
+  #[serde(default)]
+  pub fail_reason: Option<String>,
+}
+
+/// Response of `zhima.merchant.zmgo.cumulate.sync`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaMerchantZmgoCumulateSyncResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Agreement id.
+  #[serde(default)]
+  pub agreement_id: Option<String>,
+  /// Out biz no.
+  #[serde(default)]
+  pub out_biz_no: Option<String>,
+  /// Failure reason.
+  #[serde(default)]
+  pub fail_reason: Option<String>,
+}
+
+/// One cumulate data detail.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCumulateDataDetail {
+  /// Out biz no.
+  #[serde(default)]
+  pub out_biz_no: String,
+  /// Refer out biz no.
+  #[serde(default)]
+  pub refer_out_biz_no: String,
+  /// Biz time.
+  #[serde(default)]
+  pub biz_time: String,
+  /// Action type.
+  #[serde(default)]
+  pub action_type: String,
+  /// Data type.
+  #[serde(default)]
+  pub data_type: String,
+  /// Sub data type.
+  #[serde(default)]
+  pub sub_data_type: String,
+  /// Task description.
+  #[serde(default)]
+  pub task_desc: String,
+  /// Task amount.
+  #[serde(default)]
+  pub task_amount: String,
+  /// Task times.
+  #[serde(default)]
+  pub task_times: i64,
+  /// Discount description.
+  #[serde(default)]
+  pub discount_desc: String,
+  /// Discount amount.
+  #[serde(default)]
+  pub discount_amount: String,
+}
+
+/// Response of `zhima.merchant.zmgo.cumulate.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaMerchantZmgoCumulateQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Agreement id.
+  #[serde(default)]
+  pub agreement_id: Option<String>,
+  /// Aggregate amount.
+  #[serde(default)]
+  pub aggr_amount: Option<String>,
+  /// Aggregate times.
+  #[serde(default)]
+  pub aggr_times: Option<i64>,
+  /// Aggregate discount amount.
+  #[serde(default)]
+  pub aggr_discount_amount: Option<String>,
+  /// Page no.
+  #[serde(default)]
+  pub page_no: Option<i64>,
+  /// Page size.
+  #[serde(default)]
+  pub page_size: Option<i64>,
+  /// Detail list.
+  #[serde(default)]
+  pub detail_list: Vec<ZhimaCumulateDataDetail>,
+  /// Failure reason.
+  #[serde(default)]
+  pub fail_reason: Option<String>,
+}
+
+/// Response of `zhima.merchant.zmgo.template.create`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaMerchantZmgoTemplateCreateResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Template no.
+  #[serde(default)]
+  pub template_no: Option<String>,
+}
+
+/// Basic config of a Zhima Go template.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaZmgoBasicConfig {
+  /// Template name.
+  #[serde(default)]
+  pub template_name: String,
+  /// Partner id.
+  #[serde(default)]
+  pub partner_id: String,
+  /// ISV pid.
+  #[serde(default)]
+  pub isv_pid: String,
+  /// Biz type.
+  #[serde(default)]
+  pub biz_type: String,
+  /// Out biz no.
+  #[serde(default)]
+  pub out_biz_no: String,
+  /// Merchant custom logo.
+  #[serde(default)]
+  pub merchant_custom_logo: String,
+  /// Contact.
+  #[serde(default)]
+  pub contact: String,
+  /// Template no.
+  #[serde(default)]
+  pub template_no: String,
+}
+
+/// Obligation config of a Zhima Go template.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaZmgoObligationConfig {
+  /// Obligation template.
+  #[serde(default)]
+  pub obligation_template: String,
+  /// Obligation times.
+  #[serde(default)]
+  pub obligation_times: String,
+  /// Obligation amount in cents.
+  #[serde(default)]
+  pub obligation_amount: i64,
+  /// Promise type description.
+  #[serde(default)]
+  pub promise_type_desc: String,
+  /// Benefit URL.
+  #[serde(default)]
+  pub benefit_url: String,
+  /// Task progress redirect schema.
+  #[serde(default)]
+  pub task_progress_redirect_schema: String,
+}
+
+/// Right config of a Zhima Go template.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaZmgoRightConfig {
+  /// Custom benefit description.
+  #[serde(default)]
+  pub custom_benefit_desc: String,
+  /// Custom sub-benefit description.
+  #[serde(default)]
+  pub custom_sub_benefit_desc: String,
+  /// Cumulative preferential redirect schema.
+  #[serde(default)]
+  pub cumulative_preferential_redirect_schema: String,
+}
+
+/// Open config of a Zhima Go template.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[allow(clippy::struct_excessive_bools)]
+pub struct ZhimaZmgoOpenConfig {
+  /// Freeze amount.
+  #[serde(default)]
+  pub freeze_amount: String,
+  /// Period mode.
+  #[serde(default)]
+  pub period_mode: String,
+  /// Period time.
+  #[serde(default)]
+  pub period_time: String,
+  /// Appoint date.
+  #[serde(default)]
+  pub appoint_date: String,
+  /// Minimum sign interval.
+  #[serde(default)]
+  pub min_sign_interval: String,
+  /// Whether expire deferral is supported.
+  #[serde(default)]
+  pub support_expire_deferral: bool,
+  /// Custom open tip list.
+  #[serde(default)]
+  pub custom_open_tip_list: String,
+  /// Card color scheme.
+  #[serde(default)]
+  pub card_color_scheme: String,
+  /// Custom open tips.
+  #[serde(default)]
+  pub custom_open_tips: String,
+  /// Whether to show the sign success page.
+  #[serde(default)]
+  pub show_sign_success_page: bool,
+  /// Sign success task button description.
+  #[serde(default)]
+  pub sign_success_task_button_desc: String,
+  /// Sign again schema.
+  #[serde(default)]
+  pub sign_again_schema: String,
+  /// Apply button description.
+  #[serde(default)]
+  pub apply_button_desc: String,
+}
+
+/// Cycle flex withhold config.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaZmgoCycleFlexWithholdConfig {
+  /// Total period count.
+  #[serde(default)]
+  pub cycle_flex_withhold_total_period_count: i64,
+  /// Max price.
+  #[serde(default)]
+  pub cycle_flex_withhold_max_price: i64,
+  /// Fee name.
+  #[serde(default)]
+  pub cycle_flex_withhold_fee_name: String,
+}
+
+/// Cycle withhold config.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[allow(clippy::struct_excessive_bools)]
+pub struct ZhimaZmgoCycleWithholdConfig {
+  /// Withhold mode.
+  #[serde(default)]
+  pub withhold_mode: String,
+  /// Period type.
+  #[serde(default)]
+  pub period_type: String,
+  /// Period.
+  #[serde(default)]
+  pub period: String,
+  /// Whether high mode is supported.
+  #[serde(default)]
+  pub support_cycle_withhold_high_mode: bool,
+  /// Deduct plan.
+  #[serde(default)]
+  pub deduct_plan: Vec<String>,
+  /// Whether exemption period is supported.
+  #[serde(default)]
+  pub support_exemption_period: bool,
+  /// Exemption period.
+  #[serde(default)]
+  pub exemption_period: String,
+}
+
+/// Settlement config of a Zhima Go template.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaZmgoSettlementConfig {
+  /// Settlement type.
+  #[serde(default)]
+  pub settlement_type: String,
+  /// Custom fee name.
+  #[serde(default)]
+  pub custom_fee_name: String,
+  /// Cycle flex withhold config.
+  #[serde(default)]
+  pub cycle_flex_withhold_config: Option<ZhimaZmgoCycleFlexWithholdConfig>,
+  /// Fulfill times custom settlement plan.
+  #[serde(default)]
+  pub fulfilltimes_custom_settlement_plan: String,
+  /// Exp stop time mode.
+  #[serde(default)]
+  pub exp_stop_time_mode: String,
+  /// Exp stop time.
+  #[serde(default)]
+  pub exp_stop_time: String,
+  /// Exp stop delay days.
+  #[serde(default)]
+  pub exp_stop_delay_days: i64,
+  /// Cycle withhold config.
+  #[serde(default)]
+  pub cycle_withhold_config: Option<ZhimaZmgoCycleWithholdConfig>,
+}
+
+/// Quit config of a Zhima Go template.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaZmgoQuitConfig {
+  /// Quit type.
+  #[serde(default)]
+  pub quit_type: String,
+  /// Quit jump URL.
+  #[serde(default)]
+  pub quit_jump_url: String,
+  /// Quit description.
+  #[serde(default)]
+  pub quit_desc: String,
+}
+
+/// Ext config of a Zhima Go template.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaZmgoExtConfig {
+  /// Text content fill rule id.
+  #[serde(default)]
+  pub text_content_fill_rule_id: String,
+  /// Text content fill variable.
+  #[serde(default)]
+  pub text_content_fill_variable: String,
+}
+
+/// Response of `zhima.merchant.zmgo.template.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaMerchantZmgoTemplateQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Basic config.
+  #[serde(default)]
+  pub basic_config: Option<ZhimaZmgoBasicConfig>,
+  /// Obligation config.
+  #[serde(default)]
+  pub obligation_config: Option<ZhimaZmgoObligationConfig>,
+  /// Right config.
+  #[serde(default)]
+  pub right_config: Option<ZhimaZmgoRightConfig>,
+  /// Open config.
+  #[serde(default)]
+  pub open_config: Option<ZhimaZmgoOpenConfig>,
+  /// Settlement config.
+  #[serde(default)]
+  pub settlement_config: Option<ZhimaZmgoSettlementConfig>,
+  /// Quit config.
+  #[serde(default)]
+  pub quit_config: Option<ZhimaZmgoQuitConfig>,
+  /// Ext config.
+  #[serde(default)]
+  pub ext_config: Option<ZhimaZmgoExtConfig>,
+}
+
+/// Response of `zhima.credit.pe.zmgo.settle.apply`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCreditPeZmgoSettleApplyResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Out request no.
+  #[serde(default)]
+  pub out_request_no: Option<String>,
+  /// Agreement id.
+  #[serde(default)]
+  pub agreement_id: Option<String>,
+  /// Withhold plan no.
+  #[serde(default)]
+  pub withhold_plan_no: Option<String>,
+  /// Settle status.
+  #[serde(default)]
+  pub settle_status: Option<String>,
+  /// Failure reason.
+  #[serde(default)]
+  pub fail_reason: Option<String>,
+}
+
+/// Response of `zhima.credit.pe.zmgo.bizopt.close`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCreditPeZmgoBizoptCloseResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// User id.
+  #[serde(default)]
+  pub user_id: Option<String>,
+  /// Open id.
+  #[serde(default)]
+  pub open_id: Option<String>,
+  /// Biz opt no.
+  #[serde(default)]
+  pub biz_opt_no: Option<String>,
+  /// Partner id.
+  #[serde(default)]
+  pub partner_id: Option<String>,
+  /// Out request no.
+  #[serde(default)]
+  pub out_request_no: Option<String>,
+}
+
+/// Response of `zhima.credit.pe.zmgo.settle.refund`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCreditPeZmgoSettleRefundResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Out request no.
+  #[serde(default)]
+  pub out_request_no: Option<String>,
+  /// Withhold plan no.
+  #[serde(default)]
+  pub withhold_plan_no: Option<String>,
+  /// Refund amount.
+  #[serde(default)]
+  pub refund_amount: Option<String>,
+  /// Failure reason.
+  #[serde(default)]
+  pub fail_reason: Option<String>,
+  /// Whether retryable.
+  #[serde(default)]
+  pub retry: bool,
+}
+
+/// Response of `zhima.credit.pe.zmgo.preorder.create`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCreditPeZmgoPreorderCreateResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Preorder no.
+  #[serde(default)]
+  pub preorder_no: Option<String>,
+  /// Partner id.
+  #[serde(default)]
+  pub partner_id: Option<String>,
+  /// Biz type.
+  #[serde(default)]
+  pub biz_type: Option<String>,
+}
+
+/// Response of `zhima.credit.pe.zmgo.agreement.unsign`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCreditPeZmgoAgreementUnsignResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Agreement id.
+  #[serde(default)]
+  pub agreement_id: Option<String>,
+  /// Withhold plan no.
+  #[serde(default)]
+  pub withhold_plan_no: Option<String>,
+}
+
+/// Response of `zhima.credit.pe.zmgo.agreement.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCreditPeZmgoAgreementQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Agreement id.
+  #[serde(default)]
+  pub agreement_id: Option<String>,
+  /// Agreement name.
+  #[serde(default)]
+  pub agreement_name: Option<String>,
+  /// Alipay user id.
+  #[serde(default)]
+  pub alipay_user_id: Option<String>,
+  /// Open id.
+  #[serde(default)]
+  pub open_id: Option<String>,
+  /// Agreement status.
+  #[serde(default)]
+  pub agreement_status: Option<String>,
+}
+
+/// Response of `zhima.credit.pe.zmgo.settle.unfreeze`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCreditPeZmgoSettleUnfreezeResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Unfreeze status.
+  #[serde(default)]
+  pub unfreeze_status: Option<String>,
+  /// Failure reason.
+  #[serde(default)]
+  pub fail_reaseon: Option<String>,
+  /// Whether retryable.
+  #[serde(default)]
+  pub retry: Option<String>,
+  /// Unfreeze amount.
+  #[serde(default)]
+  pub unfreeze_amount: Option<String>,
+}
+
+/// Response of `zhima.credit.pe.zmgo.paysign.apply`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCreditPeZmgoPaysignApplyResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Biz type.
+  #[serde(default)]
+  pub biz_type: Option<String>,
+  /// Zmgo opt no.
+  #[serde(default)]
+  pub zmgo_opt_no: Option<String>,
+  /// Whether idempotent.
+  #[serde(default)]
+  pub idempotent: bool,
+  /// Agreement id.
+  #[serde(default)]
+  pub agreement_id: Option<String>,
+}
+
+/// Response of `zhima.credit.pe.zmgo.paysign.confirm`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCreditPeZmgoPaysignConfirmResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Agreement id.
+  #[serde(default)]
+  pub agreement_id: Option<String>,
+}
+
+/// Response of `zhima.credit.payafteruse.creditagreement.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCreditPayAfterUseAgreementQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Out agreement no.
+  #[serde(default)]
+  pub out_agreement_no: Option<String>,
+  /// Agreement status.
+  #[serde(default)]
+  pub agreement_status: Option<String>,
+  /// Credit agreement id.
+  #[serde(default)]
+  pub credit_agreement_id: Option<String>,
+  /// Biz time.
+  #[serde(default)]
+  pub biz_time: Option<String>,
+  /// Ext info.
+  #[serde(default)]
+  pub ext_info: Option<String>,
+  /// Alipay user id.
+  #[serde(default)]
+  pub alipay_user_id: Option<String>,
+  /// Open id.
+  #[serde(default)]
+  pub open_id: Option<String>,
+}
+
+/// Response of `zhima.credit.payafteruse.creditbizorder.order`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCreditPayAfterUseCreditBizOrderResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Out order no.
+  #[serde(default)]
+  pub out_order_no: Option<String>,
+  /// Credit biz order id.
+  #[serde(default)]
+  pub credit_biz_order_id: Option<String>,
+}
+
+/// Response of `zhima.credit.payafteruse.creditbizorder.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCreditPayAfterUseCreditBizOrderQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Credit biz order id.
+  #[serde(default)]
+  pub credit_biz_order_id: Option<String>,
+  /// Credit agreement id.
+  #[serde(default)]
+  pub credit_agreement_id: Option<String>,
+  /// Total amount.
+  #[serde(default)]
+  pub total_amount: Option<String>,
+  /// Create time.
+  #[serde(default)]
+  pub create_time: Option<String>,
+  /// Zm service id.
+  #[serde(default)]
+  pub zm_service_id: Option<String>,
+  /// Product code.
+  #[serde(default)]
+  pub product_code: Option<String>,
+  /// Order status.
+  #[serde(default)]
+  pub order_status: Option<String>,
+  /// Trade no.
+  #[serde(default)]
+  pub trade_no: Option<String>,
+}
+
+/// Response of `zhima.credit.payafteruse.creditbizorder.finish`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCreditPayAfterUseCreditBizOrderFinishResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Out request no.
+  #[serde(default)]
+  pub out_request_no: Option<String>,
+  /// Credit biz order id.
+  #[serde(default)]
+  pub credit_biz_order_id: Option<String>,
+  /// Order status.
+  #[serde(default)]
+  pub order_status: Option<String>,
+}
+
+/// Response of `zhima.customer.jobworth.adapter.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCustomerJobworthAdapterQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Adapter score.
+  #[serde(default)]
+  pub adapter_score: Option<String>,
+  /// URL.
+  #[serde(default)]
+  pub url: Option<String>,
+}
+
+/// Response of `zhima.customer.jobworth.scene.use`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCustomerJobworthSceneUseResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+}
+
+/// Response of `zhima.customer.jobworth.authentication.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCustomerJobworthAuthQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Identity result.
+  #[serde(default)]
+  pub identity_result: Option<String>,
+  /// Identity result skip URL.
+  #[serde(default)]
+  pub identity_result_skip_url: Option<String>,
+  /// Token status.
+  #[serde(default)]
+  pub token_status: Option<String>,
+  /// User id.
+  #[serde(default)]
+  pub user_id: Option<String>,
+  /// Open id.
+  #[serde(default)]
+  pub open_id: Option<String>,
+}
+
+/// Response of `zhima.customer.jobworth.authentication.preconsult`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ZhimaCustomerJobworthAuthPreConsultResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Whether pre-check succeeded.
+  #[serde(default)]
+  pub pre_check_success: bool,
+  /// Reason.
+  #[serde(default)]
+  pub reason: Option<String>,
+}
