@@ -2555,3 +2555,732 @@ pub struct MarketingCardQueryResponse {
   #[serde(default)]
   pub pass_id: Option<String>,
 }
+
+// ============================================================================
+// Member / user (会员 / 用户授权 / 协议) models
+// ============================================================================
+
+/// OAuth token info returned by `alipay.system.oauth.token`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AlipayOauthToken {
+  /// User id.
+  #[serde(default)]
+  pub user_id: String,
+  /// Open id.
+  #[serde(default)]
+  pub open_id: String,
+  /// Alipay user id.
+  #[serde(default)]
+  pub alipay_user_id: String,
+  /// Union id.
+  #[serde(default)]
+  pub union_id: String,
+  /// Access token.
+  #[serde(default)]
+  pub access_token: String,
+  /// Expiry in seconds.
+  #[serde(default)]
+  pub expires_in: i64,
+  /// Refresh token.
+  #[serde(default)]
+  pub refresh_token: String,
+  /// Refresh token expiry in seconds.
+  #[serde(default)]
+  pub re_expires_in: i64,
+  /// Authorization start time.
+  #[serde(default)]
+  pub auth_start: String,
+  /// Token type.
+  #[serde(default)]
+  pub auth_token_type: String,
+}
+
+/// Response of `alipay.system.oauth.token`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SystemOauthTokenResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Token info.
+  #[serde(flatten)]
+  pub token: AlipayOauthToken,
+}
+
+/// Response of `alipay.open.auth.userauth.relationship.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UserAuthRelationshipQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Query detail (JSON string).
+  #[serde(default)]
+  pub query_detail: Option<String>,
+}
+
+/// One de-authorized detail entry.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DelOAuthDetail {
+  /// De-authorization time.
+  #[serde(default)]
+  pub del_auth_time: String,
+  /// User id.
+  #[serde(default)]
+  pub user_id: String,
+  /// Open id.
+  #[serde(default)]
+  pub open_id: String,
+}
+
+/// Response of `alipay.user.deloauth.detail.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UserDelOAuthDetailQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Details.
+  #[serde(default)]
+  pub details: Vec<DelOAuthDetail>,
+}
+
+/// Response of `alipay.user.info.share`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UserInfoShareResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// User id.
+  #[serde(default)]
+  pub user_id: Option<String>,
+  /// Open id.
+  #[serde(default)]
+  pub open_id: Option<String>,
+  /// Avatar URL.
+  #[serde(default)]
+  pub avatar: Option<String>,
+  /// Province.
+  #[serde(default)]
+  pub province: Option<String>,
+  /// City.
+  #[serde(default)]
+  pub city: Option<String>,
+  /// Nick name.
+  #[serde(default)]
+  pub nick_name: Option<String>,
+  /// Whether the user is a student.
+  #[serde(default)]
+  pub is_student_certified: Option<String>,
+  /// User type.
+  #[serde(default)]
+  pub user_type: Option<String>,
+  /// User status.
+  #[serde(default)]
+  pub user_status: Option<String>,
+  /// Whether certified.
+  #[serde(default)]
+  pub is_certified: Option<String>,
+  /// Gender.
+  #[serde(default)]
+  pub gender: Option<String>,
+  /// Certificate type.
+  #[serde(default)]
+  pub cert_type: Option<String>,
+  /// Certificate number.
+  #[serde(default)]
+  pub cert_no: Option<String>,
+  /// Mobile number.
+  #[serde(default)]
+  pub mobile: Option<String>,
+  /// User name.
+  #[serde(default)]
+  pub user_name: Option<String>,
+}
+
+/// Response of `alipay.user.certify.open.initialize`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UserCertifyOpenInitResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Certify id.
+  #[serde(default)]
+  pub certify_id: Option<String>,
+}
+
+/// Response of `alipay.user.certify.open.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UserCertifyOpenQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Whether passed (`T` / `F`).
+  #[serde(default)]
+  pub passed: Option<String>,
+  /// Identity info (JSON string).
+  #[serde(default)]
+  pub identity_info: Option<String>,
+  /// Material info (JSON string).
+  #[serde(default)]
+  pub material_info: Option<String>,
+}
+
+/// Response of `alipay.user.agreement.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UserAgreementQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Principal id.
+  #[serde(default)]
+  pub principal_id: Option<String>,
+  /// Principal open id.
+  #[serde(default)]
+  pub principal_open_id: Option<String>,
+  /// Valid time.
+  #[serde(default)]
+  pub valid_time: Option<String>,
+  /// Alipay logon id.
+  #[serde(default)]
+  pub alipay_logon_id: Option<String>,
+  /// Invalid time.
+  #[serde(default)]
+  pub invalid_time: Option<String>,
+  /// Principal type.
+  #[serde(default)]
+  pub pricipal_type: Option<String>,
+  /// Device id.
+  #[serde(default)]
+  pub device_id: Option<String>,
+  /// Sign scene.
+  #[serde(default)]
+  pub sign_scene: Option<String>,
+  /// Agreement no.
+  #[serde(default)]
+  pub agreement_no: Option<String>,
+  /// Third party type.
+  #[serde(default)]
+  pub third_party_type: Option<String>,
+  /// Status.
+  #[serde(default)]
+  pub status: Option<String>,
+  /// Sign time.
+  #[serde(default)]
+  pub sign_time: Option<String>,
+  /// Personal product code.
+  #[serde(default)]
+  pub personal_product_code: Option<String>,
+  /// External agreement no.
+  #[serde(default)]
+  pub external_agreement_no: Option<String>,
+  /// Zhima open id.
+  #[serde(default)]
+  pub zm_open_id: Option<String>,
+  /// External logon id.
+  #[serde(default)]
+  pub external_logon_id: Option<String>,
+  /// Credit auth mode.
+  #[serde(default)]
+  pub credit_auth_mode: Option<String>,
+  /// Single quota.
+  #[serde(default)]
+  pub single_quota: Option<String>,
+  /// Last deduct time.
+  #[serde(default)]
+  pub last_deduct_time: Option<String>,
+  /// Next deduct time.
+  #[serde(default)]
+  pub next_deduct_time: Option<String>,
+}
+
+/// Response of `alipay.user.agreement.unsign`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UserAgreementUnsignResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+}
+
+/// Response of `alipay.user.agreement.executionplan.modify`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UserAgreementExecutionplanModifyResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Agreement no.
+  #[serde(default)]
+  pub agreement_no: Option<String>,
+  /// Deduct time.
+  #[serde(default)]
+  pub deduct_time: Option<String>,
+}
+
+/// Response of `alipay.user.agreement.transfer`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UserAgreementTransferResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Execute time.
+  #[serde(default)]
+  pub execute_time: Option<String>,
+  /// Period type.
+  #[serde(default)]
+  pub period_type: Option<String>,
+  /// Amount.
+  #[serde(default)]
+  pub amount: Option<String>,
+  /// Total amount.
+  #[serde(default)]
+  pub total_amount: Option<String>,
+  /// Total payments.
+  #[serde(default)]
+  pub total_payments: Option<String>,
+  /// Period.
+  #[serde(default)]
+  pub period: Option<String>,
+}
+
+/// School info of a two-stage common use response.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct HSchoolInfo {
+  /// School standard code.
+  #[serde(default)]
+  pub school_std_code: String,
+  /// Campus no.
+  #[serde(default)]
+  pub campus_no: String,
+}
+
+/// Identity info of a two-stage common use response.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UserIdentityInfo {
+  /// High school info.
+  #[serde(default)]
+  pub h_school_info: Vec<HSchoolInfo>,
+}
+
+/// Response of `alipay.user.twostage.common.use`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UserTwostageCommonUseResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// User id.
+  #[serde(default)]
+  pub user_id: Option<String>,
+  /// Open id.
+  #[serde(default)]
+  pub open_id: Option<String>,
+  /// User identity info.
+  #[serde(default)]
+  pub user_identity_info: Vec<UserIdentityInfo>,
+}
+
+/// Response of `alipay.user.auth.zhimaorg.identity.apply`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UserAuthZhimaorgIdentityApplyResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Access token.
+  #[serde(default)]
+  pub access_token: Option<String>,
+  /// Auth token type.
+  #[serde(default)]
+  pub auth_token_type: Option<String>,
+  /// Refresh token.
+  #[serde(default)]
+  pub refresh_token: Option<String>,
+}
+
+/// Response of `alipay.user.charity.recordexist.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UserCharityRecordexistQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Donation tag.
+  #[serde(default)]
+  pub donation_tag: Option<String>,
+}
+
+/// Response of `alipay.user.alipaypoint.send`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UserAlipaypointSendResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Record id.
+  #[serde(default)]
+  pub record_id: Option<String>,
+}
+
+/// Response of `koubei.member.data.isv.create`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MemberDataIsvCreateResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+}
+
+/// One family archive entry.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FamilyArchiveDetail {
+  /// Archive id.
+  #[serde(default)]
+  pub archive_id: String,
+  /// Real name.
+  #[serde(default)]
+  pub real_name: String,
+  /// Certificate number.
+  #[serde(default)]
+  pub cert_no: String,
+  /// Certificate type.
+  #[serde(default)]
+  pub cert_type: String,
+  /// Mobile.
+  #[serde(default)]
+  pub mobile: String,
+  /// Email.
+  #[serde(default)]
+  pub email: String,
+  /// Role.
+  #[serde(default)]
+  pub role: String,
+  /// Province.
+  #[serde(default)]
+  pub province: String,
+  /// City.
+  #[serde(default)]
+  pub city: String,
+  /// Desensitized logon id.
+  #[serde(default)]
+  pub desensitized_logon_id: String,
+  /// Area.
+  #[serde(default)]
+  pub area: String,
+  /// Desensitized real name.
+  #[serde(default)]
+  pub desensitized_real_name: String,
+  /// Address.
+  #[serde(default)]
+  pub address: String,
+  /// Zip code.
+  #[serde(default)]
+  pub zip: String,
+  /// Birthday.
+  #[serde(default)]
+  pub birthday: String,
+  /// Gender.
+  #[serde(default)]
+  pub gender: String,
+  /// Profession.
+  #[serde(default)]
+  pub profession: String,
+}
+
+/// Response of `alipay.user.family.archive.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UserFamilyArchiveQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Archive list.
+  #[serde(default)]
+  pub archive_list: Vec<FamilyArchiveDetail>,
+}
+
+/// Response of `alipay.user.family.archive.initialize`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UserFamilyArchiveInitializeResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Archive plugin URL.
+  #[serde(default)]
+  pub archive_plugin_url: Option<String>,
+}
+
+/// Response of `alipay.user.certdoc.certverify.preconsult`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UserCertdocCertverifyPreconsultResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Verify id.
+  #[serde(default)]
+  pub verify_id: Option<String>,
+}
+
+/// Response of `alipay.user.certdoc.certverify.consult`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UserCertdocCertverifyConsultResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Whether passed (`T` / `F`).
+  #[serde(default)]
+  pub passed: Option<String>,
+  /// Failure reason.
+  #[serde(default)]
+  pub fail_reason: Option<String>,
+  /// Failure params.
+  #[serde(default)]
+  pub fail_params: Option<String>,
+}
+
+/// Response of `alipay.user.family.share.zmgo.initialize`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UserFamilyShareZmgoInitializeResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Whether shareable.
+  #[serde(default)]
+  pub shareable: bool,
+  /// Whether already sharing.
+  #[serde(default)]
+  pub has_sharing: bool,
+  /// Family sharing link.
+  #[serde(default)]
+  pub family_sharing_link: Option<String>,
+}
+
+/// Response of `alipay.user.dtbank.qrcodedata.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UserDtbankQrcodedataQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Data date.
+  #[serde(default)]
+  pub data_date: Option<String>,
+  /// QR code id.
+  #[serde(default)]
+  pub qrcode_id: Option<String>,
+  /// QR code out id.
+  #[serde(default)]
+  pub qrcode_out_id: Option<String>,
+  /// Bind card count.
+  #[serde(default)]
+  pub bind_card: Option<String>,
+  /// Sent voucher count.
+  #[serde(default)]
+  pub send_voucher_cnt: Option<String>,
+  /// Sent voucher amount.
+  #[serde(default)]
+  pub send_voucher_amt: Option<String>,
+  /// Written-off voucher count.
+  #[serde(default)]
+  pub write_off_voucher_cnt: Option<String>,
+  /// Written-off voucher amount.
+  #[serde(default)]
+  pub write_off_voucher_amt: Option<String>,
+  /// Lead to follow.
+  #[serde(default)]
+  pub lead_to_follow: Option<String>,
+}
+
+/// Response of `alipay.user.alipaypoint.budgetlib.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UserAlipaypointBudgetlibQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Budget code.
+  #[serde(default)]
+  pub budget_code: Option<String>,
+  /// Budget description.
+  #[serde(default)]
+  pub budget_desc: Option<String>,
+  /// Whether enabled.
+  #[serde(default)]
+  pub enabled: bool,
+  /// Cumulative amount.
+  #[serde(default)]
+  pub cumulative_amount: Option<i64>,
+  /// Remaining amount.
+  #[serde(default)]
+  pub remain_amount: Option<i64>,
+  /// Start time.
+  #[serde(default)]
+  pub start_time: Option<String>,
+  /// End time.
+  #[serde(default)]
+  pub end_time: Option<String>,
+}

@@ -20,6 +20,9 @@ Alipay (支付宝) channel for rspay, covering openapi v2 and OpenAPI v3.
 - v2: 支付开票（`alipay.commerce.ec.industryinvoice.invoiceapply.*` / `company.query`）
 - v2: 营销（现金红包活动 `alipay.marketing.campaign.cash.*`、营销卡片 `alipay.marketing.card.*`、
   推广二维码 `alipay.open.app.qrcode.create`、订单券咨询 `alipay.marketing.campaign.order.voucher.consult`）
+- v2: 会员 / 用户（`alipay.system.oauth.token`、`alipay.user.info.share`、`alipay.open.auth.userauth.relationship.query`、
+  `alipay.user.deloauth.detail.query`、`alipay.user.certify.open.*`、`alipay.user.agreement.*`、
+  `alipay.user.alipaypoint.*`、`alipay.user.charity.recordexist.query`、`alipay.user.family.*`）
 - v2: `alipay.trade.order.settle` / `settle.query` (分账), `alipay.fund.trans.uni.transfer` /
   `common.query` / `order.query` / `refund` (转账), `alipay.fund.account.query` (账户查询),
   `alipay.fund.trans.payee.bind.query` (收款账号绑定查询),

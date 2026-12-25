@@ -32,16 +32,24 @@ use crate::models::{
   MarketingCampaignCashListQueryResponse, MarketingCampaignCashStatusModifyResponse,
   MarketingCampaignCashTriggerResponse, MarketingCampaignOrderVoucherConsultResponse,
   MarketingCardDeleteResponse, MarketingCardQueryResponse, MarketingCardTemplateQueryResponse,
-  MarketingCardTemplateResponse, MarketingCardUpdateResponse, OpenAppQrcodeCreateResponse, PayeeInfo,
-  RoyaltyParameter, TradeCancelBiz, TradeCancelResponse, TradeCloseBiz, TradeCloseResponse, TradeCreateBiz,
-  TradeCreateResponse, TradeCustomerCreateResponse, TradeCustomsDeclareBiz, TradeCustomsDeclareResponse,
+  MarketingCardTemplateResponse, MarketingCardUpdateResponse, MemberDataIsvCreateResponse,
+  OpenAppQrcodeCreateResponse, PayeeInfo, RoyaltyParameter, SystemOauthTokenResponse, TradeCancelBiz,
+  TradeCancelResponse, TradeCloseBiz, TradeCloseResponse, TradeCreateBiz, TradeCreateResponse,
+  TradeCustomerCreateResponse, TradeCustomsDeclareBiz, TradeCustomsDeclareResponse,
   TradeFastpayRefundQueryResponse, TradeOrderInfoSyncBiz, TradeOrderInfoSyncResponse, TradeOrderPayBiz,
   TradeOrderPayResponse, TradeOrderSettleBiz, TradeOrderSettleQueryBiz, TradeOrderSettleQueryResponse,
   TradeOrderSettleResponse, TradePageBiz, TradePageRefundBiz, TradePageRefundResponse, TradePayBiz,
   TradePayResponse, TradePrecreateBiz, TradePrecreateResponse, TradePriceCreateResponse,
   TradePriceQueryResponse, TradeProductQueryResponse, TradeProductResponse, TradeQueryBiz,
   TradeQueryResponse, TradeRefundBiz, TradeRefundQueryBiz, TradeRefundResponse,
-  TradeSubscriptionQueryResponse, TradeSubscriptionResponse,
+  TradeSubscriptionQueryResponse, TradeSubscriptionResponse, UserAgreementExecutionplanModifyResponse,
+  UserAgreementQueryResponse, UserAgreementTransferResponse, UserAgreementUnsignResponse,
+  UserAlipaypointBudgetlibQueryResponse, UserAlipaypointSendResponse, UserAuthRelationshipQueryResponse,
+  UserAuthZhimaorgIdentityApplyResponse, UserCertdocCertverifyConsultResponse,
+  UserCertdocCertverifyPreconsultResponse, UserCertifyOpenInitResponse, UserCertifyOpenQueryResponse,
+  UserCharityRecordexistQueryResponse, UserDelOAuthDetailQueryResponse, UserDtbankQrcodedataQueryResponse,
+  UserFamilyArchiveInitializeResponse, UserFamilyArchiveQueryResponse, UserFamilyShareZmgoInitializeResponse,
+  UserInfoShareResponse, UserTwostageCommonUseResponse,
 };
 use crate::sign::{SignType, canonicalize, encode_url_params, sign_params};
 
@@ -1065,6 +1073,388 @@ impl AlipayClient {
     )?;
     let (resp, _) = self
       .call::<MarketingCardDeleteResponse>("alipay.marketing.card.delete", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  // ------------------------------------------------------------------
+  // Member / user (会员 / 用户授权 / 协议)
+  // ------------------------------------------------------------------
+
+  /// `alipay.system.oauth.token` — exchange an authorization `code` or
+  /// `refresh_token` for an access token.
+  ///
+  /// `grant_type` must be `authorization_code` or `refresh_token`; exactly one
+  /// of `code` / `refresh_token` is required.
+  pub async fn system_oauth_token(&self, biz: Value) -> Result<SystemOauthTokenResponse> {
+    validate_json_fields(&biz, &["grant_type"])?;
+    let code = json_str(&biz, "code");
+    let refresh_token = json_str(&biz, "refresh_token");
+    if code.is_none() && refresh_token.is_none() {
+      return Err(Error::invalid_param(
+        "code and refresh_token are not allowed to be null at the same time",
+      ));
+    }
+    // OAuth token parameters are top-level gateway parameters, not biz_content.
+    let mut overrides = BTreeMap::new();
+    overrides.insert("notify_url".to_string(), String::new());
+    overrides.insert("return_url".to_string(), String::new());
+    for key in ["grant_type", "code", "refresh_token"] {
+      if let Some(value) = json_str(&biz, key) {
+        overrides.insert(key.to_string(), value);
+      }
+    }
+    let (value, _) = self
+      .execute(
+        "alipay.system.oauth.token",
+        None,
+        &overrides,
+        "alipay_system_oauth_token_response",
+      )
+      .await?;
+    Ok(serde_json::from_value(value)?)
+  }
+
+  /// `alipay.open.auth.userauth.relationship.query` — query a user's
+  /// authorization relationship.
+  pub async fn user_auth_relationship_query(&self, biz: Value) -> Result<UserAuthRelationshipQueryResponse> {
+    validate_json_fields(&biz, &["scopes"])?;
+    let (resp, _) = self
+      .call::<UserAuthRelationshipQueryResponse>(
+        "alipay.open.auth.userauth.relationship.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.user.deloauth.detail.query` — query de-authorization details.
+  pub async fn user_del_oauth_detail_query(&self, biz: Value) -> Result<UserDelOAuthDetailQueryResponse> {
+    validate_json_fields(&biz, &["date", "limit", "offset"])?;
+    let (resp, _) = self
+      .call::<UserDelOAuthDetailQueryResponse>("alipay.user.deloauth.detail.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.user.info.share` — query the authorized Alipay member profile.
+  ///
+  /// `auth_token` is the user access token obtained from
+  /// [`Self::system_oauth_token`].
+  pub async fn user_info_share(&self, auth_token: &str) -> Result<UserInfoShareResponse> {
+    if auth_token.trim().is_empty() {
+      return Err(Error::invalid_param("auth_token must not be empty"));
+    }
+    let mut overrides = BTreeMap::new();
+    overrides.insert("auth_token".to_string(), auth_token.to_string());
+    let (value, _) = self
+      .execute(
+        "alipay.user.info.share",
+        None,
+        &overrides,
+        "alipay_user_info_share_response",
+      )
+      .await?;
+    Ok(serde_json::from_value(value)?)
+  }
+
+  /// `alipay.user.info.auth` — build the user login authorization URL.
+  ///
+  /// Alipay returns an HTML redirect/JS page for this API rather than JSON; the
+  /// raw response body is returned.
+  pub async fn user_info_auth(&self, biz: Value) -> Result<Vec<u8>> {
+    validate_json_fields(&biz, &["scopes", "state"])?;
+    let params = self.build_params("alipay.user.info.auth", Some(&biz), &BTreeMap::new())?;
+    let body = encode_url_params(&params);
+    let request = HttpRequest::post(&self.config.gateway)
+      .header("content-type", "application/x-www-form-urlencoded;charset=utf-8")
+      .body(body.into_bytes());
+    let response = self.http.send(request).await?;
+    if !response.is_success() {
+      return Err(Error::UnexpectedResponse(format!(
+        "alipay gateway returned HTTP {}: {}",
+        response.status,
+        truncate(&response.text(), 512)
+      )));
+    }
+    Ok(response.body)
+  }
+
+  /// `alipay.user.certify.open.initialize` — initialize an identity
+  /// certification session.
+  pub async fn user_certify_open_init(&self, biz: Value) -> Result<UserCertifyOpenInitResponse> {
+    validate_json_fields(
+      &biz,
+      &["outer_order_no", "biz_code", "identity_param", "merchant_config"],
+    )?;
+    let (resp, _) = self
+      .call::<UserCertifyOpenInitResponse>("alipay.user.certify.open.initialize", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.user.certify.open.certify` — build the certification redirect URL
+  /// for a `certify_id`.
+  pub fn user_certify_open_certify(&self, biz: &Value) -> Result<String> {
+    validate_json_fields(biz, &["certify_id"])?;
+    let mut overrides = BTreeMap::new();
+    overrides.insert("notify_url".to_string(), String::new());
+    overrides.insert("return_url".to_string(), String::new());
+    build_redirect_url_with(&self.config, "alipay.user.certify.open.certify", biz, &overrides)
+  }
+
+  /// `alipay.user.certify.open.query` — query an identity certification result.
+  pub async fn user_certify_open_query(&self, biz: Value) -> Result<UserCertifyOpenQueryResponse> {
+    validate_json_fields(&biz, &["certify_id"])?;
+    let (resp, _) = self
+      .call::<UserCertifyOpenQueryResponse>("alipay.user.certify.open.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.user.agreement.page.sign` — build the signed parameter string for
+  /// a personal agreement signing page.
+  pub fn user_agreement_page_sign(&self, biz: &Value) -> Result<String> {
+    validate_json_fields(biz, &["personal_product_code"])?;
+    let params = self.build_params("alipay.user.agreement.page.sign", Some(biz), &BTreeMap::new())?;
+    Ok(encode_url_params(&params))
+  }
+
+  /// `alipay.user.agreement.page.sign` — build the `alipays://` link that opens
+  /// the agreement signing page inside the Alipay app (PC-to-QR-code flow).
+  pub fn user_agreement_page_sign_qrcode(&self, biz: &Value) -> Result<String> {
+    validate_json_fields(biz, &["personal_product_code", "access_params"])?;
+    let params = self.build_params("alipay.user.agreement.page.sign", Some(biz), &BTreeMap::new())?;
+    let encoded = encode_url_params(&params);
+    Ok(format!(
+      "alipays://platformapi/startapp?appId=60000157&appClearTop=false&startMultApp=YES&sign_params={encoded}"
+    ))
+  }
+
+  /// `alipay.user.agreement.unsign` — terminate a personal agreement.
+  pub async fn user_agreement_page_unsign(&self, biz: Value) -> Result<UserAgreementUnsignResponse> {
+    let (resp, _) = self
+      .call::<UserAgreementUnsignResponse>("alipay.user.agreement.unsign", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.user.agreement.query` — query a personal agreement.
+  pub async fn user_agreement_query(&self, biz: Value) -> Result<UserAgreementQueryResponse> {
+    let (resp, _) = self
+      .call::<UserAgreementQueryResponse>("alipay.user.agreement.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.user.agreement.executionplan.modify` — modify the execution plan
+  /// of a periodic deduction agreement.
+  pub async fn user_agreement_executionplan_modify(
+    &self,
+    biz: Value,
+  ) -> Result<UserAgreementExecutionplanModifyResponse> {
+    validate_json_fields(&biz, &["agreement_no", "deduct_time"])?;
+    let (resp, _) = self
+      .call::<UserAgreementExecutionplanModifyResponse>(
+        "alipay.user.agreement.executionplan.modify",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.user.agreement.transfer` — transfer an agreement to the periodic
+  /// deduction product.
+  pub async fn user_agreement_transfer(&self, biz: Value) -> Result<UserAgreementTransferResponse> {
+    validate_json_fields(
+      &biz,
+      &["agreement_no", "target_product_code", "period_rule_params"],
+    )?;
+    let (resp, _) = self
+      .call::<UserAgreementTransferResponse>("alipay.user.agreement.transfer", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.user.twostage.common.use` — two-stage common use API (e.g. campus
+  /// identity).
+  pub async fn user_twostage_common_use(&self, biz: Value) -> Result<UserTwostageCommonUseResponse> {
+    validate_json_fields(&biz, &["dynamic_id", "sence_no", "pay_pid"])?;
+    let (resp, _) = self
+      .call::<UserTwostageCommonUseResponse>("alipay.user.twostage.common.use", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.user.auth.zhimaorg.identity.apply` — apply for Zhima organization
+  /// identity authorization.
+  pub async fn user_auth_zhimaorg_identity_apply(
+    &self,
+    biz: Value,
+  ) -> Result<UserAuthZhimaorgIdentityApplyResponse> {
+    validate_json_fields(&biz, &["cert_type", "cert_no", "name"])?;
+    let (resp, _) = self
+      .call::<UserAuthZhimaorgIdentityApplyResponse>(
+        "alipay.user.auth.zhimaorg.identity.apply",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.user.charity.recordexist.query` — query whether a charity donation
+  /// record exists.
+  pub async fn user_charity_recordexist_query(
+    &self,
+    biz: Value,
+  ) -> Result<UserCharityRecordexistQueryResponse> {
+    validate_json_fields(&biz, &["partner_id", "user_id"])?;
+    let (resp, _) = self
+      .call::<UserCharityRecordexistQueryResponse>(
+        "alipay.user.charity.recordexist.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.user.alipaypoint.send` — send Alipay points to a user.
+  pub async fn user_alipaypoint_send(&self, biz: Value) -> Result<UserAlipaypointSendResponse> {
+    validate_json_fields(&biz, &["budget_code", "partner_biz_no", "point_amount"])?;
+    let (resp, _) = self
+      .call::<UserAlipaypointSendResponse>("alipay.user.alipaypoint.send", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `koubei.member.data.isv.create` — create an ISV member data record.
+  pub async fn member_data_isv_create(&self, biz: Value) -> Result<MemberDataIsvCreateResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "member_card_id",
+        "member_source",
+        "member_status",
+        "gmt_merber_card_create",
+        "parter_id",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<MemberDataIsvCreateResponse>("koubei.member.data.isv.create", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.user.family.archive.query` — query a family archive.
+  pub async fn user_family_archive_query(&self, biz: Value) -> Result<UserFamilyArchiveQueryResponse> {
+    validate_json_fields(&biz, &["archive_token"])?;
+    let (resp, _) = self
+      .call::<UserFamilyArchiveQueryResponse>("alipay.user.family.archive.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.user.family.archive.initialize` — initialize a family archive.
+  pub async fn user_family_archive_initialize(
+    &self,
+    biz: Value,
+  ) -> Result<UserFamilyArchiveInitializeResponse> {
+    validate_json_fields(&biz, &["out_biz_no", "template_id", "redirect_uri"])?;
+    let (resp, _) = self
+      .call::<UserFamilyArchiveInitializeResponse>(
+        "alipay.user.family.archive.initialize",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.user.certdoc.certverify.preconsult` — pre-consult certificate
+  /// verification.
+  pub async fn user_certdoc_certverify_preconsult(
+    &self,
+    biz: Value,
+  ) -> Result<UserCertdocCertverifyPreconsultResponse> {
+    validate_json_fields(&biz, &["user_name", "cert_type", "cert_no"])?;
+    let (resp, _) = self
+      .call::<UserCertdocCertverifyPreconsultResponse>(
+        "alipay.user.certdoc.certverify.preconsult",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.user.certdoc.certverify.consult` — consult certificate
+  /// verification result.
+  pub async fn user_certdoc_certverify_consult(
+    &self,
+    biz: Value,
+    auth_token: Option<&str>,
+  ) -> Result<UserCertdocCertverifyConsultResponse> {
+    let mut overrides = BTreeMap::new();
+    if let Some(token) = auth_token.filter(|value| !value.trim().is_empty()) {
+      overrides.insert("auth_token".to_string(), token.to_string());
+    }
+    let (resp, _) = self
+      .call::<UserCertdocCertverifyConsultResponse>(
+        "alipay.user.certdoc.certverify.consult",
+        &biz,
+        &overrides,
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.user.family.share.zmgo.initialize` — initialize a Zhima Go family
+  /// share.
+  pub async fn user_family_share_zmgo_initialize(
+    &self,
+    biz: Value,
+  ) -> Result<UserFamilyShareZmgoInitializeResponse> {
+    validate_json_fields(&biz, &["user_id", "scene_id", "template_id", "out_request_no"])?;
+    let (resp, _) = self
+      .call::<UserFamilyShareZmgoInitializeResponse>(
+        "alipay.user.family.share.zmgo.initialize",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.user.dtbank.qrcodedata.query` — query bank QR code promotion data.
+  pub async fn user_dtbank_qrcodedata_query(&self, biz: Value) -> Result<UserDtbankQrcodedataQueryResponse> {
+    validate_json_fields(&biz, &["data_date", "qrcode_id", "qrcode_out_id"])?;
+    let (resp, _) = self
+      .call::<UserDtbankQrcodedataQueryResponse>(
+        "alipay.user.dtbank.qrcodedata.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.user.alipaypoint.budgetlib.query` — query an Alipay point budget
+  /// library.
+  pub async fn user_alipaypoint_budgetlib_query(
+    &self,
+    biz: Value,
+  ) -> Result<UserAlipaypointBudgetlibQueryResponse> {
+    validate_json_fields(&biz, &["budget_code"])?;
+    let (resp, _) = self
+      .call::<UserAlipaypointBudgetlibQueryResponse>(
+        "alipay.user.alipaypoint.budgetlib.query",
+        &biz,
+        &BTreeMap::new(),
+      )
       .await?;
     Ok(resp)
   }
