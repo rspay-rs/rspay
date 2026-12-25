@@ -50,6 +50,8 @@ aggregation of Chinese payment channels.
     点金计划（开关、商家小票、同业过滤、广告展示）
   - v3: 电子发票：发票卡券模板、开发选项配置、抬头填写链接 / 用户抬头、商户开票基础信息 / 税收分类编码、
     开具 / 冲红 / 查询 / 下载信息 / 上传文件 / 插入卡包
+  - v3: 特约商户进件：提交申请单 / 查询申请状态、修改 / 查询结算账户、查询结算账户修改申请状态
+  - v3: 免确认收款授权：转账并授权、单独授权、查询授权结果、解除授权
   - v3: **Platform certificate auto-download** (`GET /v3/certificates`), AES-256-GCM decryption,
     newest-certificate selection and optional 12-hour background refresh
   - v3: Response and notification signature verification (platform certificate or WeChat Pay public key)

@@ -126,6 +126,15 @@ adheres to [Semantic Versioning](https://semver.org/).
     `invoice_create`, `invoice_reverse`, `invoice_file_url`,
     `invoice_upload_file`, `invoice_insert_card`
   - Fapiao models re-exported from the crate root
+- **WeChat Pay v3 merchant applyment and transfer authorization (`rspay-wechat`)**
+  - Applyment: `apply4_sub_submit`, `apply4_sub_query_by_business_code`,
+    `apply4_sub_query_by_apply_id`, `apply4_sub_modify_settlement`,
+    `apply4_sub_query_settlement`,
+    `apply4_sub_query_settlement_application`
+  - Transfer user confirmation authorization:
+    `transfer_pre_transfer_with_auth`, `transfer_user_confirm_auth`,
+    `transfer_user_confirm_auth_query`, `transfer_user_confirm_auth_close`
+  - Models re-exported from the crate root
 
 ## [0.1.0] - 2026-12-25
 

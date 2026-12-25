@@ -20,6 +20,8 @@
 //!   点金计划（开关、商家小票、同业过滤、广告展示）
 //! - 电子发票：发票卡券模板、开发选项配置、抬头填写链接 / 用户抬头、商户开票基础信息 / 税收分类编码、
 //!   开具 / 冲红 / 查询 / 下载信息 / 上传文件 / 插入卡包
+//! - 特约商户进件：提交申请单 / 查询申请状态、修改 / 查询结算账户、查询结算账户修改申请状态
+//! - 免确认收款授权：转账并授权、单独授权、查询授权结果、解除授权
 //! - 微信平台证书自动下载、解密、选择与定时刷新（`GET /v3/certificates`）
 //! - 响应与回调验签（微信平台证书 / 微信支付公钥）
 //! - 回调解密（AES-256-GCM）
@@ -85,6 +87,8 @@ mod ecommerce;
 mod fapiao;
 /// Marketing (营销) APIs: 代金券, 商家券 and 点金计划.
 mod marketing;
+/// Merchant applyment (特约商户进件) and transfer authorization APIs.
+mod merchant;
 /// Wire models for profit sharing and merchant transfer APIs.
 pub mod models;
 /// Papay scheduled deduction (委托代扣) APIs.
@@ -141,7 +145,9 @@ pub use models::{
   PrepayResponse, ScoreCollection, ScoreCollectionDetail, ScoreLocation, ScoreOrderCompleteRequest,
   ScoreOrderCreateRequest, ScoreOrderModifyRequest, ScoreOrderResponse, ScoreOrderSyncRequest,
   ScorePermissionQueryResponse, ScorePermissionRequest, ScorePermissionResponse, ScorePostDiscount,
-  ScorePostPayment, ScoreRiskFund, ScoreTimeRange, WxAmount,
+  ScorePostPayment, ScoreRiskFund, ScoreTimeRange, TransferAuthCloseInfo,
+  TransferPreTransferWithAuthResponse, TransferUserConfirmAuthCloseResponse,
+  TransferUserConfirmAuthQueryResponse, TransferUserConfirmAuthResponse, WxAmount,
 };
 pub use sign::{
   AUTH_SCHEMA, AppPayParams, JsapiPayParams, NotifyResource, SignatureHeaders, app_pay_params,

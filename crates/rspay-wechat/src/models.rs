@@ -4446,3 +4446,258 @@ pub struct PayGiftActivityMerchantDeleteResponse {
   #[serde(default)]
   pub delete_time: String,
 }
+
+// ============================================================================
+// Merchant applyment (特约商户进件 / 结算账户) models
+// ============================================================================
+
+/// Response of `POST /v3/applyment4sub/applyment/`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Apply4SubSubmitResponse {
+  /// WeChat application id.
+  #[serde(default)]
+  pub applyment_id: i64,
+}
+
+/// One audit rejection detail of an applyment.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Apply4SubAuditDetail {
+  /// Rejected field.
+  #[serde(default)]
+  pub field: String,
+  /// Field name.
+  #[serde(default)]
+  pub field_name: String,
+  /// Reject reason.
+  #[serde(default)]
+  pub reject_reason: String,
+}
+
+/// Response of the applyment status query APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Apply4SubQueryResponse {
+  /// Business application code.
+  #[serde(default)]
+  pub business_code: String,
+  /// WeChat application id.
+  #[serde(default)]
+  pub applyment_id: i64,
+  /// Sub-merchant id.
+  #[serde(default)]
+  pub sub_mchid: String,
+  /// Super administrator signing URL.
+  #[serde(default)]
+  pub sign_url: String,
+  /// Applyment state.
+  #[serde(default)]
+  pub applyment_state: String,
+  /// Applyment state message.
+  #[serde(default)]
+  pub applyment_state_msg: String,
+  /// Audit details.
+  #[serde(default)]
+  pub audit_detail: Vec<Apply4SubAuditDetail>,
+}
+
+/// Response of `POST /v3/apply4sub/sub_merchants/{sub_mchid}/modify-settlement`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Apply4SubModifySettlementResponse {
+  /// Settlement modification application number (async mode).
+  #[serde(default)]
+  pub application_no: String,
+}
+
+/// Response of `GET /v3/apply4sub/sub_merchants/{sub_mchid}/settlement`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Apply4SubQuerySettlementResponse {
+  /// Account type.
+  #[serde(default)]
+  pub account_type: String,
+  /// Account bank.
+  #[serde(default)]
+  pub account_bank: String,
+  /// Bank name (with branch).
+  #[serde(default)]
+  pub bank_name: String,
+  /// Bank branch id.
+  #[serde(default)]
+  pub bank_branch_id: String,
+  /// Bank account number.
+  #[serde(default)]
+  pub account_number: String,
+  /// Verification result.
+  #[serde(default)]
+  pub verify_result: String,
+  /// Verification failure reason.
+  #[serde(default)]
+  pub verify_fail_reason: String,
+}
+
+/// Response of `GET /v3/apply4sub/sub_merchants/{sub_mchid}/application/{application_no}`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Apply4SubSettlementApplicationResponse {
+  /// Account name.
+  #[serde(default)]
+  pub account_name: String,
+  /// Account type.
+  #[serde(default)]
+  pub account_type: String,
+  /// Account bank.
+  #[serde(default)]
+  pub account_bank: String,
+  /// Bank name (with branch).
+  #[serde(default)]
+  pub bank_name: String,
+  /// Bank branch id.
+  #[serde(default)]
+  pub bank_branch_id: String,
+  /// Bank account number.
+  #[serde(default)]
+  pub account_number: String,
+  /// Verification result.
+  #[serde(default)]
+  pub verify_result: String,
+  /// Verification failure reason.
+  #[serde(default)]
+  pub verify_fail_reason: String,
+  /// Verification finish time.
+  #[serde(default)]
+  pub verify_finish_time: String,
+}
+
+// ============================================================================
+// Transfer user confirmation authorization (免确认收款授权) models
+// ============================================================================
+
+/// Response of `POST /v3/fund-app/mch-transfer/transfer-bills/pre-transfer-with-authorization`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TransferPreTransferWithAuthResponse {
+  /// Merchant transfer bill number.
+  #[serde(default)]
+  pub out_bill_no: String,
+  /// WeChat transfer bill number.
+  #[serde(default)]
+  pub transfer_bill_no: String,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: String,
+  /// State.
+  #[serde(default)]
+  pub state: String,
+  /// Package string used to open the authorization page.
+  #[serde(default)]
+  pub package_info: String,
+  /// User display name.
+  #[serde(default)]
+  pub user_display_name: String,
+  /// Merchant authorization number.
+  #[serde(default)]
+  pub out_authorization_no: String,
+}
+
+/// Response of `POST /v3/fund-app/mch-transfer/user-confirm-authorization`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TransferUserConfirmAuthResponse {
+  /// Merchant authorization number.
+  #[serde(default)]
+  pub out_authorization_no: String,
+  /// State.
+  #[serde(default)]
+  pub state: String,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: String,
+  /// Package string used to open the authorization page.
+  #[serde(default)]
+  pub package_info: String,
+}
+
+/// Close info of a transfer authorization.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TransferAuthCloseInfo {
+  /// Close time.
+  #[serde(default)]
+  pub close_time: String,
+  /// Close reason.
+  #[serde(default)]
+  pub close_reason: String,
+}
+
+/// Response of `GET /v3/fund-app/mch-transfer/user-confirm-authorization/out-authorization-no/{no}`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TransferUserConfirmAuthQueryResponse {
+  /// Merchant authorization number.
+  #[serde(default)]
+  pub out_authorization_no: String,
+  /// Appid.
+  #[serde(default)]
+  pub appid: String,
+  /// User openid.
+  #[serde(default)]
+  pub openid: String,
+  /// User display name.
+  #[serde(default)]
+  pub user_display_name: String,
+  /// Authorization id.
+  #[serde(default)]
+  pub authorization_id: String,
+  /// State.
+  #[serde(default)]
+  pub state: String,
+  /// Authorization time.
+  #[serde(default)]
+  pub authorize_time: String,
+  /// Close info.
+  #[serde(default)]
+  pub close_info: Option<TransferAuthCloseInfo>,
+  /// Transfer scene id.
+  #[serde(default)]
+  pub transfer_scene_id: String,
+  /// User receive perception.
+  #[serde(default)]
+  pub user_recv_perception: String,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: String,
+  /// Package info (returned when `is_display_authorization=true`).
+  #[serde(default)]
+  pub package_info: String,
+}
+
+/// Response of `POST /v3/fund-app/mch-transfer/user-confirm-authorization/out-authorization-no/{no}/close`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TransferUserConfirmAuthCloseResponse {
+  /// Merchant authorization number.
+  #[serde(default)]
+  pub out_authorization_no: String,
+  /// Appid.
+  #[serde(default)]
+  pub appid: String,
+  /// User openid.
+  #[serde(default)]
+  pub openid: String,
+  /// User display name.
+  #[serde(default)]
+  pub user_display_name: String,
+  /// Authorization id.
+  #[serde(default)]
+  pub authorization_id: String,
+  /// State.
+  #[serde(default)]
+  pub state: String,
+  /// Authorization time.
+  #[serde(default)]
+  pub authorize_time: String,
+  /// Close info.
+  #[serde(default)]
+  pub close_info: Option<TransferAuthCloseInfo>,
+  /// Transfer scene id.
+  #[serde(default)]
+  pub transfer_scene_id: String,
+  /// User receive perception.
+  #[serde(default)]
+  pub user_recv_perception: String,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: String,
+}
