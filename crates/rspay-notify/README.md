@@ -16,6 +16,9 @@ acknowledgement via `PaymentChannel::notify_ack` / `notify_failure_ack`.
 - `NotifyRouter`: register channels by name with an async `NotifyEvent` handler
 - Verification, handler error handling and channel acknowledgement in one call
 - `handle_any` fallback for providers sharing a single callback URL
+- Optional idempotency: `with_idempotency(Arc<dyn IdempotencyStore>)` plus the built-in
+  `MemoryIdempotencyStore`; duplicate deliveries skip the handler and still receive the
+  success acknowledgement, while handler failures release the claim for provider retries
 - `register_typed` / `with_typed_channel`: optional handler receiving the original
   `NotifyRequest` alongside `NotifyEvent`, for channel-specific typed parsing
   (`WechatClient::parse_notify` + `decrypt_notify_*`, `DouyinClient::parse_notify`,
@@ -61,6 +64,8 @@ notify.register("alipay", alipay, |event: NotifyEvent| async move {
 });
 // Typed handler: also receives the original request for channel-specific parsing
 // notify.register_typed("wechat", wechat, |request, event| async move { ... });
+// Optional duplicate suppression (in-memory or a shared Redis/database store)
+// let notify = notify.with_idempotency(Arc::new(rspay_notify::MemoryIdempotencyStore::new()));
 let notify = Arc::new(notify);
 
 let mut app = Router::new();

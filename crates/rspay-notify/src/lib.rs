@@ -12,7 +12,9 @@
 //! verification, error handling and the acknowledgement body so a desirable
 //! (or any other) HTTP endpoint stays a few lines long. Use
 //! [`NotifyRouter::register_typed`] when the handler also needs the original
-//! [`NotifyRequest`] to decrypt or parse a channel-specific payload.
+//! [`NotifyRequest`] to decrypt or parse a channel-specific payload, and
+//! [`NotifyRouter::with_idempotency`] to skip duplicate deliveries with an
+//! [`IdempotencyStore`].
 //!
 //! ## Example
 //!
@@ -37,10 +39,15 @@
 use std::collections::HashMap;
 use std::future::Future;
 use std::sync::Arc;
+use std::time::Duration;
 
 use rspay_core::{Error, NotifyAck, NotifyEvent, NotifyRequest, PaymentChannel, Result};
 
 pub mod desirable_handler;
+/// Idempotency helpers for duplicate notification suppression.
+pub mod idempotency;
+
+pub use idempotency::{DEFAULT_IDEMPOTENCY_TTL, IdempotencyStore, MemoryIdempotencyStore, idempotency_key};
 
 pub use rspay_core::NotifyAck as Ack;
 
@@ -62,6 +69,8 @@ type TypedHandler = Arc<dyn Fn(NotifyRequest, NotifyEvent) -> HandlerFuture<'sta
 #[derive(Clone, Default)]
 pub struct NotifyRouter {
   channels: Arc<HashMap<String, RegisteredChannel>>,
+  idempotency: Option<Arc<dyn IdempotencyStore>>,
+  idempotency_ttl: Option<Duration>,
 }
 
 struct RegisteredChannel {
@@ -83,7 +92,11 @@ impl Clone for RegisteredChannel {
 impl std::fmt::Debug for NotifyRouter {
   fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
     let names: Vec<&str> = self.channels.keys().map(String::as_str).collect();
-    f.debug_struct("NotifyRouter").field("channels", &names).finish()
+    f.debug_struct("NotifyRouter")
+      .field("channels", &names)
+      .field("idempotency", &self.idempotency.is_some())
+      .field("idempotency_ttl", &self.effective_idempotency_ttl())
+      .finish()
   }
 }
 
@@ -197,6 +210,47 @@ impl NotifyRouter {
     self
   }
 
+  /// Enable duplicate notification suppression with `store`.
+  ///
+  /// After a notification has been verified, the router claims its
+  /// [`idempotency_key`] in `store`. Duplicate deliveries skip the handler and
+  /// still receive the channel's success acknowledgement; a handler failure
+  /// releases the claim so the provider's retry is processed again.
+  #[must_use]
+  pub fn with_idempotency(mut self, store: Arc<dyn IdempotencyStore>) -> Self {
+    self.idempotency = Some(store);
+    self
+  }
+
+  /// Set the idempotency store on an existing router.
+  pub fn set_idempotency(&mut self, store: Arc<dyn IdempotencyStore>) -> &mut Self {
+    self.idempotency = Some(store);
+    self
+  }
+
+  /// Override how long a processed notification key is remembered
+  /// (defaults to [`DEFAULT_IDEMPOTENCY_TTL`], 24 hours).
+  #[must_use]
+  pub fn idempotency_ttl(mut self, ttl: Duration) -> Self {
+    self.idempotency_ttl = Some(ttl);
+    self
+  }
+
+  /// Disable duplicate notification suppression.
+  pub fn clear_idempotency(&mut self) -> &mut Self {
+    self.idempotency = None;
+    self
+  }
+
+  /// Returns true when an idempotency store is configured.
+  pub fn has_idempotency(&self) -> bool {
+    self.idempotency.is_some()
+  }
+
+  fn effective_idempotency_ttl(&self) -> Duration {
+    self.idempotency_ttl.unwrap_or(DEFAULT_IDEMPOTENCY_TTL)
+  }
+
   /// Remove a channel by name.
   pub fn remove(&mut self, name: &str) -> Option<()> {
     self.channels_mut().remove(name).map(|_| ())
@@ -273,12 +327,33 @@ impl NotifyRouter {
 
   async fn dispatch_entry(&self, entry: &RegisteredChannel, request: &NotifyRequest) -> Result<NotifyAck> {
     let event = entry.channel.verify_notify_async(request).await?;
-    if let Some(handler) = &entry.typed_handler {
-      handler(request.clone(), event).await?;
+    let key = if let Some(store) = &self.idempotency {
+      let key = idempotency_key(&event);
+      let first_delivery = store.claim(&key, self.effective_idempotency_ttl()).await?;
+      if !first_delivery {
+        tracing::debug!("duplicate notification {} for channel {}", key, event.channel);
+        return Ok(entry.channel.notify_ack());
+      }
+      Some((Arc::clone(store), key))
+    } else {
+      None
+    };
+    let result = if let Some(handler) = &entry.typed_handler {
+      handler(request.clone(), event).await
     } else if let Some(handler) = &entry.handler {
-      handler(event).await?;
+      handler(event).await
+    } else {
+      Ok(())
+    };
+    match result {
+      Ok(()) => Ok(entry.channel.notify_ack()),
+      Err(err) => {
+        if let Some((store, key)) = key {
+          let _ = store.release(&key).await;
+        }
+        Err(err)
+      }
     }
-    Ok(entry.channel.notify_ack())
   }
 
   fn channels_mut(&mut self) -> &mut HashMap<String, RegisteredChannel> {

@@ -17,7 +17,9 @@ use rspay_douyin::sign::NotifyResource as DouyinNotifyResource;
 use rspay_douyin::{DouyinClient, DouyinConfig};
 use rspay_lakala::{LakalaClient, LakalaConfig};
 use rspay_notify::desirable_handler::notify_router;
-use rspay_notify::{NotifyRouter, channel_from_path};
+use rspay_notify::{
+  IdempotencyStore, MemoryIdempotencyStore, NotifyRouter, channel_from_path, idempotency_key,
+};
 use rspay_qq::sign::{SignType as QqSignType, sign_params as qq_sign_params};
 use rspay_qq::xml::to_xml;
 use rspay_qq::{QqClient, QqConfig};
@@ -985,4 +987,238 @@ async fn typed_handlers_receive_typed_payloads() {
   let ack = failing.handle("wechat", &wechat_v3_notify(false)).await;
   assert_eq!(ack.status, 500);
   assert_eq!(failing_seen.load(Ordering::SeqCst), 1);
+}
+
+#[tokio::test]
+async fn idempotency_store_skips_duplicate_notifications() {
+  let store = Arc::new(MemoryIdempotencyStore::new());
+  let calls = Arc::new(AtomicUsize::new(0));
+  let calls_for_handler = Arc::clone(&calls);
+  let router = NotifyRouter::new().with_idempotency(store.clone()).with_channel(
+    "wechat",
+    wechat_v3_client(),
+    move |_event| {
+      let calls = Arc::clone(&calls_for_handler);
+      async move {
+        calls.fetch_add(1, Ordering::SeqCst);
+        Ok(())
+      }
+    },
+  );
+  assert!(router.has_idempotency());
+
+  // First delivery runs the handler and returns the success ack.
+  let ack = router.handle("wechat", &wechat_v3_notify(false)).await;
+  assert_eq!(ack.status, 200);
+  assert_eq!(calls.load(Ordering::SeqCst), 1);
+  assert_eq!(store.len(), 1);
+
+  // Duplicate delivery skips the handler but still returns the success ack.
+  let ack = router.handle("wechat", &wechat_v3_notify(false)).await;
+  assert_eq!(ack.status, 200);
+  let body: serde_json::Value = serde_json::from_slice(&ack.body).unwrap();
+  assert_eq!(body["code"], "SUCCESS");
+  assert_eq!(calls.load(Ordering::SeqCst), 1);
+
+  // Tampered notification is rejected before claiming a key.
+  let ack = router.handle("wechat", &wechat_v3_notify(true)).await;
+  assert_eq!(ack.status, 500);
+  assert_eq!(calls.load(Ordering::SeqCst), 1);
+  assert_eq!(store.len(), 1);
+
+  // `dispatch` also honors idempotency and returns the success ack for a duplicate.
+  let ack = router.dispatch("wechat", &wechat_v3_notify(false)).await.unwrap();
+  assert_eq!(ack.status, 200);
+  assert_eq!(calls.load(Ordering::SeqCst), 1);
+}
+
+#[tokio::test]
+async fn idempotency_releases_key_when_handler_fails() {
+  let store = Arc::new(MemoryIdempotencyStore::new());
+  let attempts = Arc::new(AtomicUsize::new(0));
+  let attempts_for_handler = Arc::clone(&attempts);
+  let router = NotifyRouter::new().with_idempotency(store.clone()).with_channel(
+    "wechat",
+    wechat_v3_client(),
+    move |_event| {
+      let attempts = Arc::clone(&attempts_for_handler);
+      async move {
+        let attempt = attempts.fetch_add(1, Ordering::SeqCst) + 1;
+        if attempt == 1 {
+          Err(rspay_core::Error::invalid_param("temporary database error"))
+        } else {
+          Ok(())
+        }
+      }
+    },
+  );
+
+  // First delivery fails: the claim is released so the provider's retry runs.
+  let ack = router.handle("wechat", &wechat_v3_notify(false)).await;
+  assert_eq!(ack.status, 500);
+  assert_eq!(attempts.load(Ordering::SeqCst), 1);
+  assert!(store.is_empty());
+
+  // Retry succeeds and claims the key.
+  let ack = router.handle("wechat", &wechat_v3_notify(false)).await;
+  assert_eq!(ack.status, 200);
+  assert_eq!(attempts.load(Ordering::SeqCst), 2);
+  assert_eq!(store.len(), 1);
+
+  // Further duplicates are skipped.
+  let ack = router.handle("wechat", &wechat_v3_notify(false)).await;
+  assert_eq!(ack.status, 200);
+  assert_eq!(attempts.load(Ordering::SeqCst), 2);
+}
+
+#[tokio::test]
+async fn idempotency_works_across_channels_and_typed_handlers() {
+  let store = Arc::new(MemoryIdempotencyStore::new());
+  let wx_calls = Arc::new(AtomicUsize::new(0));
+  let ali_calls = Arc::new(AtomicUsize::new(0));
+
+  let wx_config = WechatConfig::new(
+    WX_MCH_ID,
+    WX_APP_ID,
+    WX_SERIAL_NO,
+    WX_API_V3_KEY,
+    WX_MERCHANT_PRIVATE,
+  )
+  .unwrap()
+  .with_platform_key(WX_PLATFORM_SERIAL, WX_PLATFORM_PUBLIC)
+  .unwrap();
+  let wx_typed = WechatClient::new(wx_config).unwrap();
+  let wx_typed_for_handler = wx_typed.clone();
+
+  let ali_config = AlipayConfig::new(ALIPAY_APP_ID, APP_PRIVATE, ALIPAY_PUBLIC).unwrap();
+  let ali_typed = AlipayClient::new(ali_config).unwrap();
+  let ali_typed_for_handler = ali_typed.clone();
+
+  let wx_calls_for_handler = Arc::clone(&wx_calls);
+  let ali_calls_for_handler = Arc::clone(&ali_calls);
+  let router = NotifyRouter::new()
+    .with_idempotency(store.clone())
+    .with_typed_channel("wechat", Arc::new(wx_typed), move |request, _event| {
+      let calls = Arc::clone(&wx_calls_for_handler);
+      let client = wx_typed_for_handler.clone();
+      async move {
+        let notify = client.parse_notify(&request)?;
+        let pay = client.decrypt_notify_pay(&notify)?;
+        assert_eq!(pay.out_trade_no, "ORDER_WX_V3");
+        calls.fetch_add(1, Ordering::SeqCst);
+        Ok(())
+      }
+    })
+    .with_typed_channel("alipay", Arc::new(ali_typed), move |request, _event| {
+      let calls = Arc::clone(&ali_calls_for_handler);
+      let client = ali_typed_for_handler.clone();
+      async move {
+        let notify = client.parse_notify(&request.body)?;
+        assert_eq!(notify.out_trade_no, "ORDER_ALI");
+        calls.fetch_add(1, Ordering::SeqCst);
+        Ok(())
+      }
+    });
+
+  assert!(
+    router
+      .handle("wechat", &wechat_v3_notify(false))
+      .await
+      .is_success()
+  );
+  assert!(
+    router
+      .handle("wechat", &wechat_v3_notify(false))
+      .await
+      .is_success()
+  );
+  assert!(router.handle("alipay", &alipay_notify(false)).await.is_success());
+  assert!(router.handle("alipay", &alipay_notify(false)).await.is_success());
+  assert_eq!(wx_calls.load(Ordering::SeqCst), 1);
+  assert_eq!(ali_calls.load(Ordering::SeqCst), 1);
+  assert_eq!(store.len(), 2);
+
+  // Different notification ids are tracked independently.
+  let mut other = alipay_notify(false);
+  let body = String::from_utf8(other.body.clone()).unwrap();
+  let mut params: BTreeMap<String, String> = form_urlencoded::parse(body.as_bytes())
+    .map(|(k, v)| (k.into_owned(), v.into_owned()))
+    .collect();
+  params.insert("notify_id".into(), "2024010100000010".into());
+  let signer = RsaSigner::from_pem(ALIPAY_PRIVATE).unwrap();
+  let mut sign_content = params.clone();
+  sign_content.remove("sign_type");
+  sign_content.remove("sign");
+  let sign = signer
+    .sign(
+      HashAlgorithm::Sha256,
+      rspay_alipay::canonicalize(&sign_content).as_bytes(),
+    )
+    .unwrap();
+  params.insert("sign".into(), sign);
+  let encoded = params
+    .iter()
+    .map(|(k, v)| format!("{}={}", urlencode(k), urlencode(v)))
+    .collect::<Vec<_>>()
+    .join("&");
+  other.body = encoded.into_bytes();
+  assert!(router.handle("alipay", &other).await.is_success());
+  assert_eq!(ali_calls.load(Ordering::SeqCst), 2);
+  assert_eq!(store.len(), 3);
+
+  // Key format is channel-scoped.
+  let store2 = MemoryIdempotencyStore::new();
+  assert!(
+    store2
+      .claim("alipay:NOTIFY_1", std::time::Duration::from_secs(60))
+      .await
+      .unwrap()
+  );
+  assert!(
+    !store2
+      .claim("alipay:NOTIFY_1", std::time::Duration::from_secs(60))
+      .await
+      .unwrap()
+  );
+  assert!(
+    store2
+      .claim("wechat:NOTIFY_1", std::time::Duration::from_secs(60))
+      .await
+      .unwrap()
+  );
+  let _ = idempotency_key;
+}
+
+#[tokio::test]
+async fn idempotency_ttl_and_clear() {
+  let store = Arc::new(MemoryIdempotencyStore::new());
+  let calls = Arc::new(AtomicUsize::new(0));
+  let calls_for_handler = Arc::clone(&calls);
+  let mut router = NotifyRouter::new()
+    .with_idempotency(store.clone())
+    .idempotency_ttl(std::time::Duration::from_millis(20))
+    .with_channel("wechat", wechat_v3_client(), move |_event| {
+      let calls = Arc::clone(&calls_for_handler);
+      async move {
+        calls.fetch_add(1, Ordering::SeqCst);
+        Ok(())
+      }
+    });
+
+  let request = wechat_v3_notify(false);
+  assert!(router.handle("wechat", &request).await.is_success());
+  assert!(router.handle("wechat", &request).await.is_success());
+  assert_eq!(calls.load(Ordering::SeqCst), 1);
+
+  // Once the TTL expires the same notification is processed again.
+  tokio::time::sleep(std::time::Duration::from_millis(30)).await;
+  assert!(router.handle("wechat", &request).await.is_success());
+  assert_eq!(calls.load(Ordering::SeqCst), 2);
+
+  // Clearing idempotency disables duplicate suppression.
+  router.clear_idempotency();
+  assert!(!router.has_idempotency());
+  assert!(router.handle("wechat", &request).await.is_success());
+  assert!(router.handle("wechat", &request).await.is_success());
+  assert_eq!(calls.load(Ordering::SeqCst), 4);
 }

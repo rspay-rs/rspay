@@ -203,7 +203,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
   };
   register(&mut notify, "qq", qq);
 
-  let notify = Arc::new(notify);
+  // Skip duplicate deliveries with the built-in in-memory store.
+  let notify = Arc::new(notify.with_idempotency(Arc::new(rspay::notify::MemoryIdempotencyStore::new())));
   let mut app = Router::new();
   app.merge(notify_router("/notify", notify));
 

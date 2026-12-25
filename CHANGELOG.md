@@ -25,6 +25,11 @@ adheres to [Semantic Versioning](https://semver.org/).
     `parse_notify_data` on `AllinpayClient` / `SaobeiClient` (verifies the signature and keeps
     all url-decoded / JSON fields in `fields`)
 - **Notification dispatch (`rspay-notify`)**
+  - Idempotency support: `IdempotencyStore` trait, built-in `MemoryIdempotencyStore`
+    (TTL + size bound), `idempotency_key`, `NotifyRouter::with_idempotency` /
+    `set_idempotency` / `idempotency_ttl` / `clear_idempotency` / `has_idempotency`;
+    duplicates skip the handler and still return the channel success ack, handler failures
+    release the claim for provider retries
   - `NotifyRouter::register_typed` / `with_typed_channel` register a handler that receives
     both the verified `NotifyEvent` and the original `NotifyRequest`, enabling
     channel-specific typed payloads (`WechatClient::parse_notify` + `decrypt_notify_*`,
