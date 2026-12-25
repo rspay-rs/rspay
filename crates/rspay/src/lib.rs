@@ -17,6 +17,8 @@
 //! | `rspay-allinpay` | Allinpay (通联支付) — RSA signing, unified/scan/native pay |
 //! | `rspay-saobei` | Saobei (扫呗) — MD5 signing, mini program/barcode pay |
 //! | `rspay-cmbpay` | CMB (招商银行) — SM2/SM3/SM4 signing, aggregated payment |
+//! | `rspay-jdpay` | JD Pay (京东支付) — XML envelope, 3DES field encryption, raw RSA PKCS#1 v1.5 signing |
+//! | `rspay-meituan` | Meituan Pay (美团支付) — SHA-256 JSON API signing, precreate/query/refund |
 //! | `rspay-notify` | Unified notification HTTP dispatch (`NotifyRouter`, desirable integration) |
 //!
 //! This umbrella crate re-exports everything behind feature flags:
@@ -157,6 +159,12 @@ pub use rspay_saobei as saobei;
 
 #[cfg(feature = "cmbpay")]
 pub use rspay_cmbpay as cmbpay;
+
+#[cfg(feature = "jdpay")]
+pub use rspay_jdpay as jdpay;
+
+#[cfg(feature = "meituan")]
+pub use rspay_meituan as meituan;
 
 #[cfg(feature = "notify")]
 pub use rspay_notify as notify;

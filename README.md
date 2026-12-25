@@ -99,6 +99,17 @@ aggregation of Chinese payment channels.
   - SM2/SM3 signing, SM4-ECB sensitive-field encryption and SM2 digital envelope
   - QR code apply, WeChat unified order, barcode pay, order query, refund, close
   - Notification verification, parsing and signed acknowledgement
+- **JD Pay (京东支付)**
+  - V2.0 XML envelope with 3DES-ECB field encryption and raw RSA PKCS#1 v1.5 SHA-256 signing
+  - Unified order (`uniorder`), barcode pay (`fkmPay`), query, refund, revoke, refund query,
+    user relation endpoints
+  - PC / H5 `saveOrder` signed and encrypted form generation
+  - APP SDK parameters (`signData` MD5) and notification decryption / verification
+- **Meituan Pay (美团支付)**
+  - JSON API with SHA-256 signing (`sorted k=v&...&key=APP_SECRET`)
+  - Precreate for Native / JSAPI / App / H5, barcode pay, query, refund, refund query,
+    cancel and close
+  - JSAPI cashier URL + SDK parameters; notification verification (form or JSON)
 - **Unified abstraction**
   - `PaymentChannel` trait implemented by every channel
   - Optional capability traits: `SettlementChannel` (分账 + 转账) and `BillChannel` (对账单)
@@ -119,7 +130,7 @@ aggregation of Chinese payment channels.
 
 | Crate | Description |
 |-------|-------------|
-| [`rspay`](crates/rspay) | Umbrella crate with feature flags `alipay`, `wechat`, `douyin`, `qq`, `apple`, `paypal`, `lakala`, `allinpay`, `saobei`, `cmbpay`, `notify` |
+| [`rspay`](crates/rspay) | Umbrella crate with feature flags `alipay`, `wechat`, `douyin`, `qq`, `apple`, `paypal`, `lakala`, `allinpay`, `saobei`, `cmbpay`, `jdpay`, `meituan`, `notify` |
 | [`rspay-core`](crates/rspay-core) | Shared types, cryptography, HTTP client, `PaymentChannel` trait |
 | [`rspay-alipay`](crates/rspay-alipay) | Alipay openapi v2 & OpenAPI v3 channel |
 | [`rspay-wechat`](crates/rspay-wechat) | WeChat Pay v3 & v2 (XML) channel |
@@ -131,13 +142,15 @@ aggregation of Chinese payment channels.
 | [`rspay-allinpay`](crates/rspay-allinpay) | Allinpay (通联支付) channel |
 | [`rspay-saobei`](crates/rspay-saobei) | Saobei (扫呗) channel |
 | [`rspay-cmbpay`](crates/rspay-cmbpay) | CMB (招商银行) aggregated payment channel |
+| [`rspay-jdpay`](crates/rspay-jdpay) | JD Pay (京东支付) channel |
+| [`rspay-meituan`](crates/rspay-meituan) | Meituan Pay (美团支付) channel |
 | [`rspay-notify`](crates/rspay-notify) | Unified notification dispatch (`NotifyRouter`, desirable integration) |
 
 ## Installation
 
 ```toml
 [dependencies]
-rspay = { version = "0.1", features = ["alipay", "wechat", "douyin", "qq", "apple", "paypal", "lakala", "allinpay", "saobei", "cmbpay", "notify"] }
+rspay = { version = "0.1", features = ["alipay", "wechat", "douyin", "qq", "apple", "paypal", "lakala", "allinpay", "saobei", "cmbpay", "jdpay", "meituan", "notify"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 

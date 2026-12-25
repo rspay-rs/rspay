@@ -139,6 +139,24 @@ impl RsaSigner {
     Ok(BASE64.encode(self.sign_bytes(alg, data)?))
   }
 
+  /// Sign `data` with raw PKCS#1 v1.5 padding (no `DigestInfo` prefix).
+  ///
+  /// This is the legacy "private-key encrypt the hex digest" scheme used by
+  /// JD Pay: `RSA/ECB/PKCS1Padding` over the lowercase hex digest of the
+  /// signed string. Prefer [`Self::sign_bytes`] for standard signatures.
+  pub fn sign_raw_pkcs1v15(&self, alg: HashAlgorithm, data: &[u8]) -> Result<Vec<u8>> {
+    let digest_hex = hex::encode(alg.digest(data));
+    self
+      .key
+      .sign(Pkcs1v15Sign::new_unprefixed(), digest_hex.as_bytes())
+      .map_err(|e| Error::crypto(format!("RSA raw PKCS#1 v1.5 sign failed: {e}")))
+  }
+
+  /// Sign `data` with raw PKCS#1 v1.5 padding and return the base64 signature.
+  pub fn sign_raw_pkcs1v15_b64(&self, alg: HashAlgorithm, data: &[u8]) -> Result<String> {
+    Ok(BASE64.encode(self.sign_raw_pkcs1v15(alg, data)?))
+  }
+
   /// Derive the corresponding public key verifier.
   pub fn verifier(&self) -> RsaVerifier {
     RsaVerifier {
@@ -233,6 +251,27 @@ impl RsaVerifier {
     self.verify_bytes(alg, data, &signature)
   }
 
+  /// Verify a raw PKCS#1 v1.5 signature (no `DigestInfo` prefix) over `data`.
+  ///
+  /// JD Pay signs the lowercase hex digest of the signed string by encrypting
+  /// it with the merchant private key; verification decrypts the signature
+  /// with the platform public key and compares the recovered digest.
+  pub fn verify_raw_pkcs1v15_bytes(&self, alg: HashAlgorithm, data: &[u8], signature: &[u8]) -> Result<()> {
+    let digest_hex = hex::encode(alg.digest(data));
+    self
+      .key
+      .verify(Pkcs1v15Sign::new_unprefixed(), digest_hex.as_bytes(), signature)
+      .map_err(|_| Error::signature("RSA raw PKCS#1 v1.5 signature mismatch"))
+  }
+
+  /// Verify a base64 raw PKCS#1 v1.5 signature over `data`.
+  pub fn verify_raw_pkcs1v15(&self, alg: HashAlgorithm, data: &[u8], signature_b64: &str) -> Result<()> {
+    let signature = BASE64
+      .decode(signature_b64.trim())
+      .map_err(|e| Error::signature(format!("invalid base64 signature: {e}")))?;
+    self.verify_raw_pkcs1v15_bytes(alg, data, &signature)
+  }
+
   /// Encrypt `plaintext` with RSA-OAEP (SHA-1, MGF1-SHA-1, no label) and return base64.
   pub fn encrypt_oaep_sha1(&self, plaintext: &[u8]) -> Result<String> {
     let ciphertext = self
@@ -289,6 +328,37 @@ mod tests {
       .join("");
     let verifier = RsaVerifier::from_pem(&bare).unwrap();
     assert_eq!(verifier.bits(), signer.bits());
+  }
+
+  #[test]
+  fn raw_pkcs1v15_sign_and_verify() {
+    let signer = test_key();
+    let verifier = signer.verifier();
+    for alg in [HashAlgorithm::Sha1, HashAlgorithm::Sha256] {
+      let sig = signer.sign_raw_pkcs1v15(alg, b"jdpay raw").unwrap();
+      verifier
+        .verify_raw_pkcs1v15_bytes(alg, b"jdpay raw", &sig)
+        .unwrap();
+      assert!(
+        verifier
+          .verify_raw_pkcs1v15_bytes(alg, b"tampered", &sig)
+          .is_err()
+      );
+      // Standard PKCS#1 v1.5 signatures carry a DigestInfo prefix and must not
+      // verify as raw signatures.
+      let standard = signer.sign_bytes(alg, b"jdpay raw").unwrap();
+      assert!(
+        verifier
+          .verify_raw_pkcs1v15_bytes(alg, b"jdpay raw", &standard)
+          .is_err()
+      );
+    }
+    let b64 = signer
+      .sign_raw_pkcs1v15_b64(HashAlgorithm::Sha256, b"jdpay raw")
+      .unwrap();
+    verifier
+      .verify_raw_pkcs1v15(HashAlgorithm::Sha256, b"jdpay raw", &b64)
+      .unwrap();
   }
 
   #[test]

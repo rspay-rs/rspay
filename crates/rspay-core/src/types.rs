@@ -115,6 +115,14 @@ pub enum PaymentPayload {
     /// Channel prepay id.
     prepay_id: String,
   },
+  /// HTML form that the browser must POST to the channel gateway (e.g. JD Pay
+  /// PC / H5 `saveOrder`).
+  FormPost {
+    /// Form action URL.
+    url: String,
+    /// Hidden form fields.
+    fields: std::collections::BTreeMap<String, String>,
+  },
 }
 
 /// Response to [`CreatePaymentRequest`].
