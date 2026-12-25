@@ -204,7 +204,8 @@ aggregation of Chinese payment channels.
 - **Notification HTTP dispatch (`rspay-notify`)**
   - `NotifyRouter`: register channels by name with an async `NotifyEvent` handler
   - Verification, handler error handling and channel acknowledgement in one call
-  - `handle_any` fallback for providers sharing a single callback URL
+  - `handle_any` fallback for providers sharing a single callback URL (idempotency + retry
+    aware; desirable `notify_any_router` / `notify_any_handler` catch-all endpoints)
   - `register_typed` / `with_typed_channel` handlers receive the original `NotifyRequest` for
     channel-specific typed parsing (`parse_notify` / `decrypt_notify_*`)
   - Optional idempotency (`IdempotencyStore` / `MemoryIdempotencyStore`): duplicate deliveries

@@ -25,6 +25,9 @@ adheres to [Semantic Versioning](https://semver.org/).
     `parse_notify_data` on `AllinpayClient` / `SaobeiClient` (verifies the signature and keeps
     all url-decoded / JSON fields in `fields`)
 - **Notification dispatch (`rspay-notify`)**
+  - `handle_any` now applies the configured idempotency store and retry policy and returns the
+    verifying channel's failure ack when its handler fails instead of falling through to other
+    channels; desirable catch-all endpoints `notify_any_router` / `notify_any_handler`
   - Handler retry support: `RetryPolicy` (max attempts, exponential backoff + jitter, custom
     retry predicate), `NotifyRouter::with_retry` / `set_retry` / `clear_retry` / `has_retry`;
     transient handler failures are retried, verification errors and `InvalidParam` / `Config`

@@ -15,7 +15,10 @@ acknowledgement via `PaymentChannel::notify_ack` / `notify_failure_ack`.
 
 - `NotifyRouter`: register channels by name with an async `NotifyEvent` handler
 - Verification, handler error handling and channel acknowledgement in one call
-- `handle_any` fallback for providers sharing a single callback URL
+- `handle_any` fallback for providers sharing a single callback URL (honors idempotency and
+  retry; a handler failure returns that channel's failure ack instead of falling through)
+- desirable catch-all endpoints: `notify_any_router("/notify/any", router)` and
+  `notify_any_handler(router)` dispatch via `handle_any`
 - Optional idempotency: `with_idempotency(Arc<dyn IdempotencyStore>)` plus the built-in
   `MemoryIdempotencyStore`; duplicate deliveries skip the handler and still receive the
   success acknowledgement, while handler failures release the claim for provider retries

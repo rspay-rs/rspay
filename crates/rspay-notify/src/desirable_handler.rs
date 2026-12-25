@@ -99,6 +99,59 @@ async fn dynamic_notify_handler(mut req: Request) -> Result<Response> {
   ack_into_response(ack)
 }
 
+/// A desirable endpoint that dispatches any registered channel through
+/// [`NotifyRouter::handle_any`] (for providers sharing a single callback URL).
+#[derive(Clone)]
+pub struct NotifyAnyHandler {
+  router: Arc<NotifyRouter>,
+}
+
+impl NotifyAnyHandler {
+  /// Create a handler for a single catch-all callback URL.
+  pub fn new(router: Arc<NotifyRouter>) -> Self {
+    Self { router }
+  }
+}
+
+#[async_trait]
+impl Endpoint for NotifyAnyHandler {
+  async fn call(&self, mut req: Request) -> Result<Response> {
+    let headers = req.hyper().headers().clone();
+    let body = req.bytes().await?;
+    let request = notify_request_from_parts(&headers, body);
+    let (_, ack) = self.router.handle_any(&request).await;
+    ack_into_response(ack)
+  }
+}
+
+/// Build a desirable endpoint that tries every registered channel
+/// ([`NotifyRouter::handle_any`]).
+pub fn notify_any_handler(router: Arc<NotifyRouter>) -> NotifyAnyHandler {
+  NotifyAnyHandler::new(router)
+}
+
+/// Build a desirable router with a single `POST {prefix}` route that
+/// dispatches any registered channel via [`NotifyRouter::handle_any`].
+///
+/// Unlike [`notify_router`] (which expects `{prefix}/:channel`), this is for
+/// providers that share one callback URL across channels.
+pub fn notify_any_router(prefix: &str, router: Arc<NotifyRouter>) -> Router {
+  let prefix = prefix.trim_end_matches('/');
+  let path = if prefix.is_empty() { "/" } else { prefix };
+  let mut app = Router::new().with_state(router);
+  app.post(path, any_notify_handler);
+  app
+}
+
+async fn any_notify_handler(mut req: Request) -> Result<Response> {
+  let router = req.require_state::<Arc<NotifyRouter>>()?;
+  let headers = req.hyper().headers().clone();
+  let body = req.bytes().await?;
+  let request = notify_request_from_parts(&headers, body);
+  let (_, ack) = router.handle_any(&request).await;
+  ack_into_response(ack)
+}
+
 /// Dispatch a notification and return the handler result directly (without
 /// converting errors to an acknowledgement).
 pub async fn dispatch(

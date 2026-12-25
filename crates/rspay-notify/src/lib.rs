@@ -15,7 +15,10 @@
 //! [`NotifyRequest`] to decrypt or parse a channel-specific payload,
 //! [`NotifyRouter::with_idempotency`] to skip duplicate deliveries with an
 //! [`IdempotencyStore`], and [`NotifyRouter::with_retry`] to retry transient
-//! handler failures with exponential backoff.
+//! handler failures with exponential backoff. For providers that share a
+//! single callback URL, [`NotifyRouter::handle_any`] tries every registered
+//! channel (exposed over HTTP by `desirable_handler::notify_any_router` /
+//! `notify_any_handler`).
 //!
 //! ## Example
 //!
@@ -341,17 +344,30 @@ impl NotifyRouter {
   /// Try every registered channel in turn until one verifies the request.
   ///
   /// Useful when a provider does not give a distinct URL per channel. Returns
-  /// `(channel_name, ack)`; when no channel accepts the notification the
-  /// failure acknowledgement of the last attempted channel is returned with
-  /// `None`.
+  /// `(channel_name, ack)`. Once a channel verifies the request its handler
+  /// runs; a handler failure returns that channel's failure acknowledgement
+  /// instead of falling through to the remaining channels. When no channel
+  /// accepts the notification the failure acknowledgement of the last
+  /// attempted channel is returned with `None`.
   pub async fn handle_any(&self, request: &NotifyRequest) -> (Option<String>, NotifyAck) {
     let mut names: Vec<&String> = self.channels.keys().collect();
     names.sort();
     let mut last_ack = NotifyAck::text(400, "failure");
     for name in names {
       let entry = &self.channels[name];
-      match self.dispatch_entry(entry, request).await {
-        Ok(ack) => return (Some(name.clone()), ack),
+      match entry.channel.verify_notify_async(request).await {
+        Ok(event) => {
+          return match self.process_event(entry, request, event).await {
+            Ok(ack) => (Some(name.clone()), ack),
+            Err(err) => {
+              tracing::warn!("notification handler for {name:?} failed: {err}");
+              (
+                Some(name.clone()),
+                entry.channel.notify_failure_ack(&err.to_string()),
+              )
+            }
+          };
+        }
         Err(err) => {
           tracing::debug!("notification channel {name:?} rejected request: {err}");
           last_ack = entry.channel.notify_failure_ack(&err.to_string());
@@ -363,6 +379,16 @@ impl NotifyRouter {
 
   async fn dispatch_entry(&self, entry: &RegisteredChannel, request: &NotifyRequest) -> Result<NotifyAck> {
     let event = entry.channel.verify_notify_async(request).await?;
+    self.process_event(entry, request, event).await
+  }
+
+  /// Apply idempotency and retry to an already verified event and run the handler.
+  async fn process_event(
+    &self,
+    entry: &RegisteredChannel,
+    request: &NotifyRequest,
+    event: NotifyEvent,
+  ) -> Result<NotifyAck> {
     let key = if let Some(store) = &self.idempotency {
       let key = idempotency_key(&event);
       let first_delivery = store.claim(&key, self.effective_idempotency_ttl()).await?;
@@ -374,8 +400,7 @@ impl NotifyRouter {
     } else {
       None
     };
-    let result = self.run_handler(entry, request, event).await;
-    match result {
+    match self.run_handler(entry, request, event).await {
       Ok(()) => Ok(entry.channel.notify_ack()),
       Err(err) => {
         if let Some((store, key)) = key {

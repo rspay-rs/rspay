@@ -16,7 +16,7 @@ use rspay_core::{Amount, NotifyEvent, NotifyRequest, PaymentChannel, TradeState}
 use rspay_douyin::sign::NotifyResource as DouyinNotifyResource;
 use rspay_douyin::{DouyinClient, DouyinConfig};
 use rspay_lakala::{LakalaClient, LakalaConfig};
-use rspay_notify::desirable_handler::notify_router;
+use rspay_notify::desirable_handler::{notify_any_handler, notify_any_router, notify_router};
 use rspay_notify::{
   IdempotencyStore, MemoryIdempotencyStore, NotifyRouter, RetryPolicy, channel_from_path, idempotency_key,
 };
@@ -1394,4 +1394,156 @@ async fn retry_with_idempotency_releases_claim_between_attempts() {
   let ack = router.handle("wechat", &wechat_v3_notify(false)).await;
   assert_eq!(ack.status, 200);
   assert_eq!(attempts.load(Ordering::SeqCst), 2);
+}
+
+#[tokio::test]
+async fn handle_any_honors_idempotency_and_retry() {
+  let store = Arc::new(MemoryIdempotencyStore::new());
+  let attempts = Arc::new(AtomicUsize::new(0));
+  let attempts_for_handler = Arc::clone(&attempts);
+  let router = NotifyRouter::new()
+    .with_idempotency(store.clone())
+    .with_retry(
+      RetryPolicy::new(2)
+        .initial_backoff(std::time::Duration::from_millis(1))
+        .jitter(false),
+    )
+    .with_channel("wechat", wechat_v3_client(), move |_event| {
+      let attempts = Arc::clone(&attempts_for_handler);
+      async move {
+        let attempt = attempts.fetch_add(1, Ordering::SeqCst) + 1;
+        if attempt == 1 {
+          Err(rspay_core::Error::UnexpectedResponse("transient".into()))
+        } else {
+          Ok(())
+        }
+      }
+    })
+    .with_channel("alipay", alipay_client(), |_event| async { Ok(()) });
+
+  // First delivery retries once and succeeds.
+  let (name, ack) = router.handle_any(&wechat_v3_notify(false)).await;
+  assert_eq!(name.as_deref(), Some("wechat"));
+  assert!(ack.is_success());
+  assert_eq!(attempts.load(Ordering::SeqCst), 2);
+  assert_eq!(store.len(), 1);
+
+  // Duplicate delivery is skipped by idempotency.
+  let (name, ack) = router.handle_any(&wechat_v3_notify(false)).await;
+  assert_eq!(name.as_deref(), Some("wechat"));
+  assert!(ack.is_success());
+  assert_eq!(attempts.load(Ordering::SeqCst), 2);
+
+  // Other channels still route normally.
+  let (name, ack) = router.handle_any(&alipay_notify(false)).await;
+  assert_eq!(name.as_deref(), Some("alipay"));
+  assert_eq!(ack.body, b"success");
+}
+
+#[tokio::test]
+async fn handle_any_returns_channel_failure_ack_when_handler_fails() {
+  let router = NotifyRouter::new()
+    .with_channel("wechat", wechat_v3_client(), |_event| async {
+      Err(rspay_core::Error::UnexpectedResponse("business failure".into()))
+    })
+    .with_channel("alipay", alipay_client(), |_event| async {
+      Err(rspay_core::Error::UnexpectedResponse("alipay failure".into()))
+    });
+
+  // WeChat verifies; its handler fails, so the WeChat failure ack is returned
+  // instead of falling through to Alipay.
+  let (name, ack) = router.handle_any(&wechat_v3_notify(false)).await;
+  assert_eq!(name.as_deref(), Some("wechat"));
+  assert_eq!(ack.status, 500);
+
+  // No channel verifies the garbage body.
+  let (name, _ack) = router
+    .handle_any(&NotifyRequest::new(HashMap::new(), b"garbage".to_vec()))
+    .await;
+  assert_eq!(name, None);
+}
+
+#[tokio::test]
+async fn desirable_any_router_dispatches_shared_callback_url() {
+  let calls = Arc::new(AtomicUsize::new(0));
+  let calls_for_handler = Arc::clone(&calls);
+  let mut notify = NotifyRouter::new();
+  notify.register_channel("wechat", wechat_v3_client());
+  notify.register_channel("alipay", alipay_client());
+  notify.register_channel("cmbpay", cmbpay_client());
+  notify.register_typed("douyin", douyin_client(), move |request, event| {
+    let calls = Arc::clone(&calls_for_handler);
+    async move {
+      assert_eq!(event.out_trade_no, "ORDER_DY");
+      let _ = request;
+      calls.fetch_add(1, Ordering::SeqCst);
+      Ok(())
+    }
+  });
+  let notify = Arc::new(notify);
+
+  let mut app = desirable::Router::new();
+  app.merge(notify_any_router("/notify/any", Arc::clone(&notify)));
+  app.post("/notify/handler", notify_any_handler(Arc::clone(&notify)));
+  let server = desirable::test::TestServer::spawn(app).await;
+  let base = format!("http://{}", server.addr());
+  let client = reqwest::Client::builder().no_proxy().build().unwrap();
+
+  // WeChat v3 notification (signed headers) through the shared URL.
+  let request = wechat_v3_notify(false);
+  let mut builder = client.post(format!("{base}/notify/any"));
+  for (name, value) in &request.headers {
+    builder = builder.header(name, value);
+  }
+  let resp = builder.body(request.body.clone()).send().await.unwrap();
+  assert_eq!(resp.status(), 200);
+  let body: serde_json::Value = serde_json::from_str(&resp.text().await.unwrap()).unwrap();
+  assert_eq!(body["code"], "SUCCESS");
+
+  // Alipay form notification through the shared URL.
+  let resp = client
+    .post(format!("{base}/notify/any"))
+    .header("content-type", "application/x-www-form-urlencoded")
+    .body(alipay_notify(false).body)
+    .send()
+    .await
+    .unwrap();
+  assert_eq!(resp.status(), 200);
+  assert_eq!(resp.text().await.unwrap(), "success");
+
+  // Douyin notification via the dedicated notify_any_handler endpoint runs the
+  // typed handler.
+  let douyin = douyin_notify(false);
+  let mut builder = client.post(format!("{base}/notify/handler"));
+  for (name, value) in &douyin.headers {
+    builder = builder.header(name, value);
+  }
+  let resp = builder.body(douyin.body.clone()).send().await.unwrap();
+  let status = resp.status();
+  let text = resp.text().await.unwrap();
+  assert_eq!(status, 200, "body={text}");
+  assert_eq!(calls.load(Ordering::SeqCst), 1);
+
+  // CMB form notification through the shared URL returns the signed JSON ack.
+  let resp = client
+    .post(format!("{base}/notify/any"))
+    .header("content-type", "application/x-www-form-urlencoded")
+    .body(cmbpay_notify(false).body)
+    .send()
+    .await
+    .unwrap();
+  assert_eq!(resp.status(), 200);
+  let body: serde_json::Value = serde_json::from_str(&resp.text().await.unwrap()).unwrap();
+  assert_eq!(body["returnCode"], "SUCCESS");
+
+  // Garbage body returns a failure ack (not 2xx).
+  let resp = client
+    .post(format!("{base}/notify/any"))
+    .body("garbage")
+    .send()
+    .await
+    .unwrap();
+  assert_ne!(resp.status(), 200);
+
+  server.shutdown().await.unwrap();
 }
