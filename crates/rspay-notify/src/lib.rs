@@ -12,9 +12,10 @@
 //! verification, error handling and the acknowledgement body so a desirable
 //! (or any other) HTTP endpoint stays a few lines long. Use
 //! [`NotifyRouter::register_typed`] when the handler also needs the original
-//! [`NotifyRequest`] to decrypt or parse a channel-specific payload, and
+//! [`NotifyRequest`] to decrypt or parse a channel-specific payload,
 //! [`NotifyRouter::with_idempotency`] to skip duplicate deliveries with an
-//! [`IdempotencyStore`].
+//! [`IdempotencyStore`], and [`NotifyRouter::with_retry`] to retry transient
+//! handler failures with exponential backoff.
 //!
 //! ## Example
 //!
@@ -46,8 +47,11 @@ use rspay_core::{Error, NotifyAck, NotifyEvent, NotifyRequest, PaymentChannel, R
 pub mod desirable_handler;
 /// Idempotency helpers for duplicate notification suppression.
 pub mod idempotency;
+/// Retry policy for notification handlers.
+pub mod retry;
 
 pub use idempotency::{DEFAULT_IDEMPOTENCY_TTL, IdempotencyStore, MemoryIdempotencyStore, idempotency_key};
+pub use retry::{DEFAULT_INITIAL_BACKOFF, DEFAULT_MAX_ATTEMPTS, DEFAULT_MAX_BACKOFF, RetryPolicy};
 
 pub use rspay_core::NotifyAck as Ack;
 
@@ -71,6 +75,7 @@ pub struct NotifyRouter {
   channels: Arc<HashMap<String, RegisteredChannel>>,
   idempotency: Option<Arc<dyn IdempotencyStore>>,
   idempotency_ttl: Option<Duration>,
+  retry: Option<RetryPolicy>,
 }
 
 struct RegisteredChannel {
@@ -96,6 +101,7 @@ impl std::fmt::Debug for NotifyRouter {
       .field("channels", &names)
       .field("idempotency", &self.idempotency.is_some())
       .field("idempotency_ttl", &self.effective_idempotency_ttl())
+      .field("retry", &self.retry)
       .finish()
   }
 }
@@ -251,6 +257,36 @@ impl NotifyRouter {
     self.idempotency_ttl.unwrap_or(DEFAULT_IDEMPOTENCY_TTL)
   }
 
+  /// Enable retrying transient handler failures with `policy`.
+  ///
+  /// Verification errors are never retried; only handler failures selected by
+  /// [`RetryPolicy::should_retry`] are retried with the policy's exponential
+  /// backoff. When all attempts fail, the last error is returned (and mapped
+  /// to the channel's failure acknowledgement by
+  /// [`Self::handle`]).
+  #[must_use]
+  pub fn with_retry(mut self, policy: RetryPolicy) -> Self {
+    self.retry = Some(policy);
+    self
+  }
+
+  /// Set the retry policy on an existing router.
+  pub fn set_retry(&mut self, policy: RetryPolicy) -> &mut Self {
+    self.retry = Some(policy);
+    self
+  }
+
+  /// Disable handler retries.
+  pub fn clear_retry(&mut self) -> &mut Self {
+    self.retry = None;
+    self
+  }
+
+  /// Returns true when a retry policy is configured.
+  pub fn has_retry(&self) -> bool {
+    self.retry.is_some()
+  }
+
   /// Remove a channel by name.
   pub fn remove(&mut self, name: &str) -> Option<()> {
     self.channels_mut().remove(name).map(|_| ())
@@ -338,13 +374,7 @@ impl NotifyRouter {
     } else {
       None
     };
-    let result = if let Some(handler) = &entry.typed_handler {
-      handler(request.clone(), event).await
-    } else if let Some(handler) = &entry.handler {
-      handler(event).await
-    } else {
-      Ok(())
-    };
+    let result = self.run_handler(entry, request, event).await;
     match result {
       Ok(()) => Ok(entry.channel.notify_ack()),
       Err(err) => {
@@ -356,9 +386,55 @@ impl NotifyRouter {
     }
   }
 
+  async fn run_handler(
+    &self,
+    entry: &RegisteredChannel,
+    request: &NotifyRequest,
+    event: NotifyEvent,
+  ) -> Result<()> {
+    let Some(policy) = &self.retry else {
+      return invoke_handler(entry, request, event).await;
+    };
+    let mut attempt = 1u32;
+    loop {
+      let attempt_event = event.clone();
+      match invoke_handler(entry, request, attempt_event).await {
+        Ok(()) => return Ok(()),
+        Err(err) if policy.should_retry(attempt, &err) => {
+          let backoff = policy.backoff(attempt);
+          tracing::warn!(
+            "notification handler for channel {} failed on attempt {}/{}: {err}; retrying in {:?}",
+            event.channel,
+            attempt,
+            policy.max_attempts(),
+            backoff
+          );
+          tokio::time::sleep(backoff).await;
+          attempt += 1;
+        }
+        Err(err) => return Err(err),
+      }
+    }
+  }
+
   fn channels_mut(&mut self) -> &mut HashMap<String, RegisteredChannel> {
     // Copy-on-write so clones of the router do not observe mutations.
     Arc::make_mut(&mut self.channels)
+  }
+}
+
+/// Invoke the registered handler for a channel (typed handler takes precedence).
+async fn invoke_handler(
+  entry: &RegisteredChannel,
+  request: &NotifyRequest,
+  event: NotifyEvent,
+) -> Result<()> {
+  if let Some(handler) = &entry.typed_handler {
+    handler(request.clone(), event).await
+  } else if let Some(handler) = &entry.handler {
+    handler(event).await
+  } else {
+    Ok(())
   }
 }
 

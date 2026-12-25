@@ -25,6 +25,10 @@ adheres to [Semantic Versioning](https://semver.org/).
     `parse_notify_data` on `AllinpayClient` / `SaobeiClient` (verifies the signature and keeps
     all url-decoded / JSON fields in `fields`)
 - **Notification dispatch (`rspay-notify`)**
+  - Handler retry support: `RetryPolicy` (max attempts, exponential backoff + jitter, custom
+    retry predicate), `NotifyRouter::with_retry` / `set_retry` / `clear_retry` / `has_retry`;
+    transient handler failures are retried, verification errors and `InvalidParam` / `Config`
+    errors are not
   - Idempotency support: `IdempotencyStore` trait, built-in `MemoryIdempotencyStore`
     (TTL + size bound), `idempotency_key`, `NotifyRouter::with_idempotency` /
     `set_idempotency` / `idempotency_ttl` / `clear_idempotency` / `has_idempotency`;

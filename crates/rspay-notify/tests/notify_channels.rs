@@ -18,7 +18,7 @@ use rspay_douyin::{DouyinClient, DouyinConfig};
 use rspay_lakala::{LakalaClient, LakalaConfig};
 use rspay_notify::desirable_handler::notify_router;
 use rspay_notify::{
-  IdempotencyStore, MemoryIdempotencyStore, NotifyRouter, channel_from_path, idempotency_key,
+  IdempotencyStore, MemoryIdempotencyStore, NotifyRouter, RetryPolicy, channel_from_path, idempotency_key,
 };
 use rspay_qq::sign::{SignType as QqSignType, sign_params as qq_sign_params};
 use rspay_qq::xml::to_xml;
@@ -1221,4 +1221,177 @@ async fn idempotency_ttl_and_clear() {
   assert!(router.handle("wechat", &request).await.is_success());
   assert!(router.handle("wechat", &request).await.is_success());
   assert_eq!(calls.load(Ordering::SeqCst), 4);
+}
+
+#[tokio::test]
+async fn retry_policy_retries_transient_handler_failures() {
+  let attempts = Arc::new(AtomicUsize::new(0));
+  let attempts_for_handler = Arc::clone(&attempts);
+  let router = NotifyRouter::new()
+    .with_retry(
+      RetryPolicy::new(3)
+        .initial_backoff(std::time::Duration::from_millis(1))
+        .jitter(false),
+    )
+    .with_channel("wechat", wechat_v3_client(), move |_event| {
+      let attempts = Arc::clone(&attempts_for_handler);
+      async move {
+        let attempt = attempts.fetch_add(1, Ordering::SeqCst) + 1;
+        if attempt < 3 {
+          Err(rspay_core::Error::UnexpectedResponse(
+            "temporary database error".into(),
+          ))
+        } else {
+          Ok(())
+        }
+      }
+    });
+  assert!(router.has_retry());
+
+  // Fails twice, succeeds on the third attempt.
+  let ack = router.handle("wechat", &wechat_v3_notify(false)).await;
+  assert_eq!(ack.status, 200);
+  let body: serde_json::Value = serde_json::from_slice(&ack.body).unwrap();
+  assert_eq!(body["code"], "SUCCESS");
+  assert_eq!(attempts.load(Ordering::SeqCst), 3);
+}
+
+#[tokio::test]
+async fn retry_policy_exhausts_and_returns_failure_ack() {
+  let attempts = Arc::new(AtomicUsize::new(0));
+  let attempts_for_handler = Arc::clone(&attempts);
+  let router = NotifyRouter::new()
+    .with_retry(
+      RetryPolicy::new(2)
+        .initial_backoff(std::time::Duration::from_millis(1))
+        .jitter(false),
+    )
+    .with_channel("wechat", wechat_v3_client(), move |_event| {
+      let attempts = Arc::clone(&attempts_for_handler);
+      async move {
+        attempts.fetch_add(1, Ordering::SeqCst);
+        Err(rspay_core::Error::UnexpectedResponse("still failing".into()))
+      }
+    });
+
+  let ack = router.handle("wechat", &wechat_v3_notify(false)).await;
+  assert_eq!(ack.status, 500);
+  assert_eq!(attempts.load(Ordering::SeqCst), 2);
+
+  let err = router
+    .dispatch("wechat", &wechat_v3_notify(false))
+    .await
+    .unwrap_err();
+  assert!(
+    matches!(err, rspay_core::Error::UnexpectedResponse(_)),
+    "got {err:?}"
+  );
+  assert_eq!(attempts.load(Ordering::SeqCst), 4);
+}
+
+#[tokio::test]
+async fn retry_policy_does_not_retry_invalid_param_or_verification_errors() {
+  // InvalidParam handler errors are not retried by default.
+  let attempts = Arc::new(AtomicUsize::new(0));
+  let attempts_for_handler = Arc::clone(&attempts);
+  let router = NotifyRouter::new()
+    .with_retry(
+      RetryPolicy::new(3)
+        .initial_backoff(std::time::Duration::from_millis(1))
+        .jitter(false),
+    )
+    .with_channel("wechat", wechat_v3_client(), move |_event| {
+      let attempts = Arc::clone(&attempts_for_handler);
+      async move {
+        attempts.fetch_add(1, Ordering::SeqCst);
+        Err(rspay_core::Error::invalid_param("business validation failed"))
+      }
+    });
+  let ack = router.handle("wechat", &wechat_v3_notify(false)).await;
+  assert_eq!(ack.status, 500);
+  assert_eq!(attempts.load(Ordering::SeqCst), 1);
+
+  // Verification failures never reach the handler, so there is nothing to retry.
+  let verification_attempts = Arc::new(AtomicUsize::new(0));
+  let verification_attempts_for_handler = Arc::clone(&verification_attempts);
+  let router = NotifyRouter::new()
+    .with_retry(
+      RetryPolicy::new(3)
+        .initial_backoff(std::time::Duration::from_millis(1))
+        .jitter(false),
+    )
+    .with_channel("wechat", wechat_v3_client(), move |_event| {
+      let attempts = Arc::clone(&verification_attempts_for_handler);
+      async move {
+        attempts.fetch_add(1, Ordering::SeqCst);
+        Ok(())
+      }
+    });
+  let ack = router.handle("wechat", &wechat_v3_notify(true)).await;
+  assert_eq!(ack.status, 500);
+  assert_eq!(verification_attempts.load(Ordering::SeqCst), 0);
+}
+
+#[tokio::test]
+async fn retry_policy_custom_predicate_and_clear() {
+  let attempts = Arc::new(AtomicUsize::new(0));
+  let attempts_for_handler = Arc::clone(&attempts);
+  let policy = RetryPolicy::new(2)
+    .initial_backoff(std::time::Duration::from_millis(1))
+    .jitter(false)
+    .retry_if(|err| matches!(err, rspay_core::Error::InvalidParam(_)));
+  let mut router = NotifyRouter::new().with_channel("wechat", wechat_v3_client(), move |_event| {
+    let attempts = Arc::clone(&attempts_for_handler);
+    async move {
+      attempts.fetch_add(1, Ordering::SeqCst);
+      Err(rspay_core::Error::invalid_param("retry me"))
+    }
+  });
+  router.set_retry(policy);
+  let ack = router.handle("wechat", &wechat_v3_notify(false)).await;
+  assert_eq!(ack.status, 500);
+  assert_eq!(attempts.load(Ordering::SeqCst), 2);
+
+  // Clearing the retry policy disables retries.
+  router.clear_retry();
+  assert!(!router.has_retry());
+  let ack = router.handle("wechat", &wechat_v3_notify(false)).await;
+  assert_eq!(ack.status, 500);
+  assert_eq!(attempts.load(Ordering::SeqCst), 3);
+}
+
+#[tokio::test]
+async fn retry_with_idempotency_releases_claim_between_attempts() {
+  let store = Arc::new(MemoryIdempotencyStore::new());
+  let attempts = Arc::new(AtomicUsize::new(0));
+  let attempts_for_handler = Arc::clone(&attempts);
+  let router = NotifyRouter::new()
+    .with_idempotency(store.clone())
+    .with_retry(
+      RetryPolicy::new(3)
+        .initial_backoff(std::time::Duration::from_millis(1))
+        .jitter(false),
+    )
+    .with_channel("wechat", wechat_v3_client(), move |_event| {
+      let attempts = Arc::clone(&attempts_for_handler);
+      async move {
+        let attempt = attempts.fetch_add(1, Ordering::SeqCst) + 1;
+        if attempt == 1 {
+          Err(rspay_core::Error::UnexpectedResponse("transient".into()))
+        } else {
+          Ok(())
+        }
+      }
+    });
+
+  // The retry succeeds on attempt 2; the key remains claimed once handled.
+  let ack = router.handle("wechat", &wechat_v3_notify(false)).await;
+  assert_eq!(ack.status, 200);
+  assert_eq!(attempts.load(Ordering::SeqCst), 2);
+  assert_eq!(store.len(), 1);
+
+  // Duplicate delivery is skipped.
+  let ack = router.handle("wechat", &wechat_v3_notify(false)).await;
+  assert_eq!(ack.status, 200);
+  assert_eq!(attempts.load(Ordering::SeqCst), 2);
 }

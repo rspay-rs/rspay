@@ -19,6 +19,9 @@ acknowledgement via `PaymentChannel::notify_ack` / `notify_failure_ack`.
 - Optional idempotency: `with_idempotency(Arc<dyn IdempotencyStore>)` plus the built-in
   `MemoryIdempotencyStore`; duplicate deliveries skip the handler and still receive the
   success acknowledgement, while handler failures release the claim for provider retries
+- Optional handler retry: `with_retry(RetryPolicy)` retries transient handler failures with
+  exponential backoff + jitter; verification errors and `InvalidParam` / `Config` errors are
+  never retried
 - `register_typed` / `with_typed_channel`: optional handler receiving the original
   `NotifyRequest` alongside `NotifyEvent`, for channel-specific typed parsing
   (`WechatClient::parse_notify` + `decrypt_notify_*`, `DouyinClient::parse_notify`,
@@ -66,6 +69,8 @@ notify.register("alipay", alipay, |event: NotifyEvent| async move {
 // notify.register_typed("wechat", wechat, |request, event| async move { ... });
 // Optional duplicate suppression (in-memory or a shared Redis/database store)
 // let notify = notify.with_idempotency(Arc::new(rspay_notify::MemoryIdempotencyStore::new()));
+// Optional handler retry with exponential backoff
+// let notify = notify.with_retry(rspay_notify::RetryPolicy::new(3));
 let notify = Arc::new(notify);
 
 let mut app = Router::new();

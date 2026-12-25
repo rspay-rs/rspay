@@ -209,6 +209,8 @@ aggregation of Chinese payment channels.
     channel-specific typed parsing (`parse_notify` / `decrypt_notify_*`)
   - Optional idempotency (`IdempotencyStore` / `MemoryIdempotencyStore`): duplicate deliveries
     skip the handler and still return the channel success ack; handler failures release the claim
+  - Optional handler retry (`RetryPolicy`): exponential backoff + jitter for transient handler
+    failures; verification errors and `InvalidParam` / `Config` errors are never retried
   - Built-in desirable integration (`notify_router("/notify", router)`, `notify_handler`)
   - End-to-end tests cover Alipay v2/v3, WeChat v3/v2, Douyin, CMB (signed ack), Lakala and QQ
 - **Capability trait coverage**
