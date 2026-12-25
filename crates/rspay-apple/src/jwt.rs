@@ -5,7 +5,6 @@ use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
 use p256::ecdsa::signature::{Signer, Verifier};
 use p256::ecdsa::{Signature, SigningKey, VerifyingKey};
 use p256::pkcs8::{DecodePrivateKey, DecodePublicKey};
-use sec1::DecodeEcPrivateKey;
 use serde_json::{Value, json};
 
 use rspay_core::{Error, Result};
@@ -36,8 +35,8 @@ pub fn parse_ec_private_key(pem: &str) -> Result<SigningKey> {
   if let Ok(key) = SigningKey::from_pkcs8_pem(trimmed) {
     return Ok(key);
   }
-  if let Ok(key) = SigningKey::from_sec1_pem(trimmed) {
-    return Ok(key);
+  if let Ok(secret) = p256::SecretKey::from_sec1_pem(trimmed) {
+    return Ok(SigningKey::from(secret));
   }
   Err(Error::crypto(
     "failed to parse Apple EC private key (expected PKCS#8 or SEC1 PEM)",
@@ -210,8 +209,8 @@ mod tests {
     let k1 = parse_ec_private_key(sec1).unwrap();
     let k2 = parse_ec_private_key(pkcs8).unwrap();
     assert_eq!(
-      k1.verifying_key().to_encoded_point(true).as_bytes(),
-      k2.verifying_key().to_encoded_point(true).as_bytes()
+      k1.verifying_key().to_sec1_point(true).as_bytes(),
+      k2.verifying_key().to_sec1_point(true).as_bytes()
     );
     let claims = AppleJwtClaims {
       iss: "issuer-1".into(),

@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use async_trait::async_trait;
 use chrono::Utc;
-use rand::Rng;
+use rand::RngExt;
 use rspay_core::{
   Amount, BillChannel, BillRequest, BillResponse, BillType, ClosePaymentRequest, CreatePaymentRequest,
   CreatePaymentResponse, Error, HttpClient, HttpRequest, NotifyAck, NotifyEvent, NotifyRequest,
@@ -573,9 +573,9 @@ fn encode_query(query: &BTreeMap<String, String>) -> String {
 
 fn random_string(len: usize) -> String {
   const CHARSET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-  let mut rng = rand::thread_rng();
+  let mut rng = rand::rng();
   (0..len)
-    .map(|_| CHARSET[rng.gen_range(0..CHARSET.len())] as char)
+    .map(|_| CHARSET[rng.random_range(0..CHARSET.len())] as char)
     .collect()
 }
 

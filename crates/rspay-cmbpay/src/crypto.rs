@@ -10,13 +10,12 @@
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as BASE64;
 use md5::{Digest as _, Md5};
-use rand::RngCore;
+use rand::Rng;
 use sm2::dsa::signature::{Signer, Verifier};
 use sm2::dsa::{Signature, SigningKey, VerifyingKey};
 use sm2::pkcs8::DecodePublicKey;
 use sm4::Sm4;
-use sm4::cipher::generic_array::GenericArray;
-use sm4::cipher::{BlockDecrypt, BlockEncrypt, KeyInit};
+use sm4::cipher::{Array, BlockCipherDecrypt, BlockCipherEncrypt, KeyInit, consts::U16};
 
 use rspay_core::{Error, Result};
 
@@ -92,14 +91,14 @@ pub fn sm4_encrypt_base64(key: &[u8], plaintext: &[u8]) -> Result<String> {
       key.len()
     )));
   }
-  let cipher = Sm4::new(GenericArray::from_slice(key));
+  let cipher = Sm4::new_from_slice(key).map_err(|e| Error::crypto(format!("invalid SM4 key: {e}")))?;
   let mut data = plaintext.to_vec();
   let pad = 16 - (data.len() % 16);
   let pad_byte = u8::try_from(pad).map_err(|_| Error::crypto("invalid SM4 padding length"))?;
   data.extend(std::iter::repeat_n(pad_byte, pad));
   let (chunks, _) = data.as_chunks_mut::<16>();
   for chunk in chunks {
-    let block = GenericArray::from_mut_slice(chunk);
+    let block: &mut Array<u8, U16> = chunk.into();
     cipher.encrypt_block(block);
   }
   Ok(BASE64.encode(data))
@@ -119,10 +118,10 @@ pub fn sm4_decrypt_base64(key: &[u8], ciphertext_b64: &str) -> Result<Vec<u8>> {
   if data.is_empty() || data.len() % 16 != 0 {
     return Err(Error::crypto("CMB SM4 ciphertext length is not a multiple of 16"));
   }
-  let cipher = Sm4::new(GenericArray::from_slice(key));
+  let cipher = Sm4::new_from_slice(key).map_err(|e| Error::crypto(format!("invalid SM4 key: {e}")))?;
   let (chunks, _) = data.as_chunks_mut::<16>();
   for chunk in chunks {
-    let block = GenericArray::from_mut_slice(chunk);
+    let block: &mut Array<u8, U16> = chunk.into();
     cipher.decrypt_block(block);
   }
   let pad = *data.last().unwrap_or(&0) as usize;
@@ -136,7 +135,7 @@ pub fn sm4_decrypt_base64(key: &[u8], ciphertext_b64: &str) -> Result<Vec<u8>> {
 /// Generate a random 16-byte SM4 key for one request.
 pub fn random_sm4_key() -> [u8; 16] {
   let mut key = [0u8; 16];
-  rand::thread_rng().fill_bytes(&mut key);
+  rand::rng().fill_bytes(&mut key);
   key
 }
 

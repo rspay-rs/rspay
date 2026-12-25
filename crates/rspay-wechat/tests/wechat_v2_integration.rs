@@ -1202,7 +1202,7 @@ async fn refund_notify_decryption() {
 /// key = lowercase hex md5(api_key), PKCS#7 padding).
 fn encrypt_refund_notify_req_info(plaintext: &str, api_key: &str) -> String {
   use aes::Aes256;
-  use aes::cipher::{BlockEncrypt, KeyInit};
+  use aes::cipher::{Array, BlockCipherEncrypt, KeyInit, consts::U16};
   use base64::Engine as _;
   let key_hex = hex::encode(md5::Md5::digest(api_key.as_bytes()));
   let cipher = Aes256::new_from_slice(key_hex.as_bytes()).unwrap();
@@ -1211,7 +1211,8 @@ fn encrypt_refund_notify_req_info(plaintext: &str, api_key: &str) -> String {
   data.extend(std::iter::repeat_n(u8::try_from(pad).unwrap(), pad));
   let (chunks, _) = data.as_chunks_mut::<16>();
   for chunk in chunks {
-    cipher.encrypt_block(chunk.into());
+    let block: &mut Array<u8, U16> = chunk.into();
+    cipher.encrypt_block(block);
   }
   base64::engine::general_purpose::STANDARD.encode(&data)
 }

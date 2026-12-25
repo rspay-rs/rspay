@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit as _, Mac};
 use md5::{Digest as _, Md5};
 use sha2::Sha256;
 

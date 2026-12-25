@@ -2,7 +2,7 @@
 
 use async_trait::async_trait;
 use chrono::Utc;
-use rand::Rng;
+use rand::RngExt;
 use rspay_core::{
   Amount, BillChannel, BillRequest, BillResponse, BillType, ChannelError, ClosePaymentRequest,
   CreatePaymentRequest, CreatePaymentResponse, Error, HttpClient, HttpRequest, NotifyAck, NotifyEvent,
@@ -919,9 +919,9 @@ fn merge_extra(body: &mut Value, extra: Option<&Value>) {
 
 fn random_nonce() -> String {
   const CHARSET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-  let mut rng = rand::thread_rng();
+  let mut rng = rand::rng();
   (0..32)
-    .map(|_| CHARSET[rng.gen_range(0..CHARSET.len())] as char)
+    .map(|_| CHARSET[rng.random_range(0..CHARSET.len())] as char)
     .collect()
 }
 

@@ -1,10 +1,10 @@
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as BASE64;
-use rand::thread_rng;
 use rsa::pkcs1::{DecodeRsaPrivateKey, DecodeRsaPublicKey};
+use rsa::pkcs1v15::Pkcs1v15Sign;
 use rsa::pkcs8::{DecodePrivateKey, DecodePublicKey};
 use rsa::traits::PublicKeyParts;
-use rsa::{Oaep, Pkcs1v15Encrypt, Pkcs1v15Sign, RsaPrivateKey, RsaPublicKey};
+use rsa::{BoxedUint, PrivateKey, PublicKey};
 use sha1::Sha1;
 
 use super::cert::Certificate;
@@ -31,26 +31,26 @@ fn wrap_bare_base64(key: &str, label: &str) -> String {
   out
 }
 
-fn parse_private_key(key: &str) -> Result<RsaPrivateKey> {
+fn parse_private_key(key: &str) -> Result<PrivateKey> {
   let trimmed = key.trim();
   if trimmed.is_empty() {
     return Err(Error::crypto("private key is empty"));
   }
   let has_pem_header = trimmed.contains("-----BEGIN");
   if has_pem_header {
-    if let Ok(k) = RsaPrivateKey::from_pkcs8_pem(trimmed) {
+    if let Ok(k) = PrivateKey::from_pkcs8_pem(trimmed) {
       return Ok(k);
     }
-    if let Ok(k) = RsaPrivateKey::from_pkcs1_pem(trimmed) {
+    if let Ok(k) = PrivateKey::from_pkcs1_pem(trimmed) {
       return Ok(k);
     }
   } else {
     let pkcs8 = wrap_bare_base64(trimmed, "PRIVATE KEY");
-    if let Ok(k) = RsaPrivateKey::from_pkcs8_pem(&pkcs8) {
+    if let Ok(k) = PrivateKey::from_pkcs8_pem(&pkcs8) {
       return Ok(k);
     }
     let pkcs1 = wrap_bare_base64(trimmed, "RSA PRIVATE KEY");
-    if let Ok(k) = RsaPrivateKey::from_pkcs1_pem(&pkcs1) {
+    if let Ok(k) = PrivateKey::from_pkcs1_pem(&pkcs1) {
       return Ok(k);
     }
   }
@@ -59,7 +59,7 @@ fn parse_private_key(key: &str) -> Result<RsaPrivateKey> {
   ))
 }
 
-fn parse_public_key(key: &str) -> Result<RsaPublicKey> {
+fn parse_public_key(key: &str) -> Result<PublicKey> {
   let trimmed = key.trim();
   if trimmed.is_empty() {
     return Err(Error::crypto("public key is empty"));
@@ -72,19 +72,19 @@ fn parse_public_key(key: &str) -> Result<RsaPublicKey> {
       let cert = Certificate::from_pem(trimmed.as_bytes())?;
       return Ok(cert.rsa_public_key()?.key);
     }
-    if let Ok(k) = RsaPublicKey::from_public_key_pem(trimmed) {
+    if let Ok(k) = PublicKey::from_public_key_pem(trimmed) {
       return Ok(k);
     }
-    if let Ok(k) = RsaPublicKey::from_pkcs1_pem(trimmed) {
+    if let Ok(k) = PublicKey::from_pkcs1_pem(trimmed) {
       return Ok(k);
     }
   } else {
     let spki = wrap_bare_base64(trimmed, "PUBLIC KEY");
-    if let Ok(k) = RsaPublicKey::from_public_key_pem(&spki) {
+    if let Ok(k) = PublicKey::from_public_key_pem(&spki) {
       return Ok(k);
     }
     let pkcs1 = wrap_bare_base64(trimmed, "RSA PUBLIC KEY");
-    if let Ok(k) = RsaPublicKey::from_pkcs1_pem(&pkcs1) {
+    if let Ok(k) = PublicKey::from_pkcs1_pem(&pkcs1) {
       return Ok(k);
     }
   }
@@ -103,14 +103,12 @@ fn padding(alg: HashAlgorithm) -> Pkcs1v15Sign {
 /// An RSA private key capable of signing data (RSASSA-PKCS1-v1_5).
 #[derive(Clone)]
 pub struct RsaSigner {
-  key: RsaPrivateKey,
+  key: PrivateKey,
 }
 
 impl std::fmt::Debug for RsaSigner {
   fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-    f.debug_struct("RsaSigner")
-      .field("bits", &self.key.n().bits())
-      .finish()
+    f.debug_struct("RsaSigner").field("bits", &self.bits()).finish()
   }
 }
 
@@ -124,7 +122,7 @@ impl RsaSigner {
 
   /// Modulus size in bits.
   pub fn bits(&self) -> usize {
-    self.key.n().bits()
+    usize::try_from(self.key.n().bit_width()).unwrap_or(0)
   }
 
   /// Sign `data` and return the raw signature bytes.
@@ -144,7 +142,7 @@ impl RsaSigner {
   /// Derive the corresponding public key verifier.
   pub fn verifier(&self) -> RsaVerifier {
     RsaVerifier {
-      key: RsaPublicKey::from(&self.key),
+      key: self.key.to_public_key(),
     }
   }
 
@@ -157,7 +155,7 @@ impl RsaSigner {
       .map_err(|e| Error::crypto(format!("invalid base64 ciphertext: {e}")))?;
     self
       .key
-      .decrypt(Oaep::new::<Sha1>(), &ciphertext)
+      .oaep_decrypt::<Sha1>(&ciphertext)
       .map_err(|e| Error::crypto(format!("RSA-OAEP decrypt failed: {e}")))
   }
 
@@ -168,9 +166,12 @@ impl RsaSigner {
     let ciphertext = BASE64
       .decode(ciphertext_b64.trim())
       .map_err(|e| Error::crypto(format!("invalid base64 ciphertext: {e}")))?;
+    // rsa 0.10 uses implicit rejection: malformed padding yields a deterministic
+    // synthetic plaintext rather than an error. Callers must authenticate the
+    // decrypted value (Douyin sensitive fields are validated as UTF-8).
     self
       .key
-      .decrypt(Pkcs1v15Encrypt, &ciphertext)
+      .pkcs1v15_decrypt(&ciphertext)
       .map_err(|e| Error::crypto(format!("RSA PKCS#1 v1.5 decrypt failed: {e}")))
   }
 }
@@ -178,14 +179,12 @@ impl RsaSigner {
 /// An RSA public key capable of verifying RSASSA-PKCS1-v1_5 signatures.
 #[derive(Clone)]
 pub struct RsaVerifier {
-  key: RsaPublicKey,
+  key: PublicKey,
 }
 
 impl std::fmt::Debug for RsaVerifier {
   fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-    f.debug_struct("RsaVerifier")
-      .field("bits", &self.key.n().bits())
-      .finish()
+    f.debug_struct("RsaVerifier").field("bits", &self.bits()).finish()
   }
 }
 
@@ -199,23 +198,22 @@ impl RsaVerifier {
 
   /// Parse a public key from a SubjectPublicKeyInfo DER blob.
   pub fn from_spki_der(der: &[u8]) -> Result<Self> {
-    let key = RsaPublicKey::from_public_key_der(der)
+    let key = PublicKey::from_public_key_der(der)
       .map_err(|e| Error::crypto(format!("invalid SPKI public key: {e}")))?;
     Ok(Self { key })
   }
 
   /// Construct a public key from raw modulus / exponent big-endian bytes.
   pub fn from_components(modulus: &[u8], exponent: &[u8]) -> Result<Self> {
-    let n = rsa::BigUint::from_bytes_be(modulus);
-    let e = rsa::BigUint::from_bytes_be(exponent);
-    let key =
-      RsaPublicKey::new(n, e).map_err(|err| Error::crypto(format!("invalid RSA public key: {err}")))?;
+    let n = BoxedUint::from_be_slice_vartime(modulus);
+    let e = BoxedUint::from_be_slice_vartime(exponent);
+    let key = PublicKey::new(n, e).map_err(|err| Error::crypto(format!("invalid RSA public key: {err}")))?;
     Ok(Self { key })
   }
 
   /// Modulus size in bits.
   pub fn bits(&self) -> usize {
-    self.key.n().bits()
+    usize::try_from(self.key.n().bit_width()).unwrap_or(0)
   }
 
   /// Verify a raw signature over `data`.
@@ -237,10 +235,9 @@ impl RsaVerifier {
 
   /// Encrypt `plaintext` with RSA-OAEP (SHA-1, MGF1-SHA-1, no label) and return base64.
   pub fn encrypt_oaep_sha1(&self, plaintext: &[u8]) -> Result<String> {
-    let mut rng = thread_rng();
     let ciphertext = self
       .key
-      .encrypt(&mut rng, Oaep::new::<Sha1>(), plaintext)
+      .oaep_encrypt::<Sha1>(plaintext)
       .map_err(|e| Error::crypto(format!("RSA-OAEP encrypt failed: {e}")))?;
     Ok(BASE64.encode(ciphertext))
   }
@@ -249,10 +246,9 @@ impl RsaVerifier {
   ///
   /// Douyin Pay uses this scheme for sensitive-field encryption.
   pub fn encrypt_pkcs1v15(&self, plaintext: &[u8]) -> Result<String> {
-    let mut rng = thread_rng();
     let ciphertext = self
       .key
-      .encrypt(&mut rng, Pkcs1v15Encrypt, plaintext)
+      .pkcs1v15_encrypt(plaintext)
       .map_err(|e| Error::crypto(format!("RSA PKCS#1 v1.5 encrypt failed: {e}")))?;
     Ok(BASE64.encode(ciphertext))
   }

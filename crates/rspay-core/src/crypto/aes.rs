@@ -1,7 +1,7 @@
 use aes::Aes256;
+use aes::cipher::{Array, BlockCipherEncrypt, InnerIvInit, KeyInit, StreamCipherCore, consts::U16};
 use aes_gcm::aead::{Aead, Payload};
-use aes_gcm::{Aes256Gcm, KeyInit, Nonce};
-use ctr::cipher::{BlockEncrypt, InnerIvInit, StreamCipherCore, consts::U16, generic_array::GenericArray};
+use aes_gcm::{Aes256Gcm, Nonce};
 use ctr::{CtrCore, flavors::Ctr32BE};
 use ghash::GHash;
 use ghash::universal_hash::UniversalHash;
@@ -16,7 +16,7 @@ pub const AES_GCM_NONCE_LEN: usize = 12;
 /// AES-GCM authentication tag length in bytes.
 pub const AES_GCM_TAG_LEN: usize = 16;
 
-type Block = GenericArray<u8, U16>;
+type Block = Array<u8, U16>;
 
 fn validate_key(key: &[u8]) -> Result<()> {
   if key.len() != AES_256_KEY_LEN {
@@ -45,8 +45,9 @@ fn validate(key: &[u8], nonce: &[u8]) -> Result<()> {
 pub fn aes256_gcm_encrypt(key: &[u8], nonce: &[u8], aad: &[u8], plaintext: &[u8]) -> Result<Vec<u8>> {
   validate(key, nonce)?;
   let cipher = Aes256Gcm::new_from_slice(key).map_err(|e| Error::crypto(e.to_string()))?;
+  let nonce = Nonce::try_from(nonce).map_err(|_| Error::crypto("invalid AES-GCM nonce length"))?;
   cipher
-    .encrypt(Nonce::from_slice(nonce), Payload { msg: plaintext, aad })
+    .encrypt(&nonce, Payload { msg: plaintext, aad })
     .map_err(|_| Error::crypto("AES-256-GCM encryption failed"))
 }
 
@@ -55,8 +56,9 @@ pub fn aes256_gcm_encrypt(key: &[u8], nonce: &[u8], aad: &[u8], plaintext: &[u8]
 pub fn aes256_gcm_decrypt(key: &[u8], nonce: &[u8], aad: &[u8], ciphertext: &[u8]) -> Result<Vec<u8>> {
   validate(key, nonce)?;
   let cipher = Aes256Gcm::new_from_slice(key).map_err(|e| Error::crypto(e.to_string()))?;
+  let nonce = Nonce::try_from(nonce).map_err(|_| Error::crypto("invalid AES-GCM nonce length"))?;
   cipher
-    .decrypt(Nonce::from_slice(nonce), Payload { msg: ciphertext, aad })
+    .decrypt(&nonce, Payload { msg: ciphertext, aad })
     .map_err(|_| Error::crypto("AES-256-GCM decryption failed (bad key, nonce, aad or ciphertext)"))
 }
 
@@ -152,7 +154,7 @@ pub fn aes256_gcm_decrypt_any_nonce(
 
   let (data, tag) = ciphertext.split_at(ciphertext.len() - AES_GCM_TAG_LEN);
   let expected = gcm_tag(&ghash, &mask, aad, data);
-  if !bool::from(expected.ct_eq(tag)) {
+  if !bool::from(expected.as_slice().ct_eq(tag)) {
     return Err(Error::crypto(
       "AES-256-GCM decryption failed (bad key, nonce, aad or ciphertext)",
     ));

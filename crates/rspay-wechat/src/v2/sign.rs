@@ -7,7 +7,7 @@
 use std::collections::BTreeMap;
 
 use aes::Aes256;
-use aes::cipher::{BlockDecrypt, KeyInit};
+use aes::cipher::{BlockCipherDecrypt, KeyInit};
 use base64::Engine as _;
 use hmac::{Hmac, Mac};
 use md5::{Digest as _, Md5};
@@ -84,7 +84,7 @@ pub fn sign_content(content: &str, sign_type: SignType, api_key: &str) -> Result
   match sign_type {
     SignType::Md5 => Ok(hex::encode_upper(Md5::digest(content.as_bytes()))),
     SignType::HmacSha256 => {
-      let mut mac = <Hmac<Sha256> as Mac>::new_from_slice(api_key.as_bytes())
+      let mut mac = Hmac::<Sha256>::new_from_slice(api_key.as_bytes())
         .map_err(|e| Error::crypto(format!("invalid WeChat api_key: {e}")))?;
       mac.update(content.as_bytes());
       Ok(hex::encode_upper(mac.finalize().into_bytes()))
