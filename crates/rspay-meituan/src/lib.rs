@@ -21,3 +21,7 @@ pub use client::MeituanClient;
 pub use config::{CASHIER_BASE_URL, MeituanConfig, PROD_BASE_URL, TEST_BASE_URL};
 pub use models::*;
 pub use sign::{canonicalize, sign, verify};
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+mod readme {}

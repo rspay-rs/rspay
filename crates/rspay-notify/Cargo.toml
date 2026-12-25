@@ -7,9 +7,9 @@ rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-documentation.workspace = true
-readme.workspace = true
-keywords.workspace = true
+documentation = "https://docs.rs/rspay-notify"
+readme = "README.md"
+keywords = ["payment", "notify", "webhook", "desirable", "sdk"]
 categories.workspace = true
 
 [dependencies]

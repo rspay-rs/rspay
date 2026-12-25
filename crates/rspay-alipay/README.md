@@ -1,0 +1,53 @@
+# rspay-alipay
+
+[![Crates.io](https://img.shields.io/crates/v/rspay-alipay.svg)](https://crates.io/crates/rspay-alipay)
+[![docs.rs](https://img.shields.io/docsrs/rspay-alipay)](https://docs.rs/rspay-alipay)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/rspay-rs/rspay/blob/main/LICENSE)
+
+Alipay (支付宝) channel for rspay, covering openapi v2 and OpenAPI v3.
+
+## Features
+
+- RSA2 / RSA request signing, PKCS#1 and PKCS#8 keys, bare base64 keys
+- Public-key mode and public-key certificate mode (`app_cert_sn`, `alipay_root_cert_sn`)
+- v2: `alipay.trade.precreate`, `alipay.trade.create`, `alipay.trade.app.pay`,
+  `alipay.trade.wap.pay`, `alipay.trade.page.pay`
+- v2: `alipay.trade.query`, `alipay.trade.close`, `alipay.trade.cancel`, `alipay.trade.refund`,
+  `alipay.trade.page.refund`, `alipay.trade.fastpay.refund.query`
+- v2: `alipay.trade.order.settle` / `settle.query` (分账), `alipay.fund.trans.uni.transfer` /
+  `common.query` (转账), `alipay.data.dataservice.bill.downloadurl.query` (对账单)
+- Synchronous response verification over the exact raw JSON response node
+- Asynchronous notification verification and parsing
+- **OpenAPI v3** (`v3::AlipayV3Client`): `ALIPAY-SHA256withRSA` Authorization header signing,
+  `alipay-timestamp` / `alipay-nonce` / `alipay-signature` response verification,
+  `/v3/alipay/trade/*`, settlement, transfer and bill endpoints
+
+## Example
+
+```rust,no_run
+use rspay_alipay::{AlipayClient, AlipayConfig};
+use rspay_core::{Amount, CreatePaymentRequest, PaymentChannel, PaymentScene};
+
+# async fn demo() -> rspay_core::Result<()> {
+let config = AlipayConfig::new(
+  "2021000000000000",
+  std::fs::read_to_string("app_private_key.pem").unwrap(),
+  std::fs::read_to_string("alipay_public_key.pem").unwrap(),
+)?;
+let client = AlipayClient::new(config)?;
+
+let resp = client
+  .create_payment(
+    &CreatePaymentRequest::new(
+      "ORDER_0001",
+      Amount::from_yuan_str("0.01")?,
+      "Demo order",
+      PaymentScene::Native,
+    )
+    .with_notify_url("https://example.com/alipay/notify"),
+  )
+  .await?;
+println!("{resp:?}");
+# Ok(())
+# }
+```

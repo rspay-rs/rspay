@@ -33,3 +33,7 @@ pub use models::{
   TransactionHistoryResponse, TransactionInfo, TransactionInfoResponse, VerifyReceiptRequest,
   VerifyReceiptResponse,
 };
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+mod readme {}

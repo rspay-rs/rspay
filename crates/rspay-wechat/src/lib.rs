@@ -78,3 +78,7 @@ pub use sign::{
   AUTH_SCHEMA, AppPayParams, JsapiPayParams, NotifyResource, SignatureHeaders, app_pay_params,
   authorization_header, decrypt_notify_resource, jsapi_pay_params, verify_signature,
 };
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+mod readme {}

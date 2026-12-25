@@ -13,10 +13,10 @@ use rspay_core::{
   QueryPaymentRequest, RefundRequest, RefundState, TradeState,
 };
 
-const APP_PRIVATE: &str = include_str!("../../rspay-alipay/tests/fixtures/app_private.pem");
-const APP_PUBLIC: &str = include_str!("../../rspay-alipay/tests/fixtures/app_public.pem");
-const ALLINPAY_PRIVATE: &str = include_str!("../../rspay-alipay/tests/fixtures/alipay_private.pem");
-const ALLINPAY_PUBLIC: &str = include_str!("../../rspay-alipay/tests/fixtures/alipay_public.pem");
+const APP_PRIVATE: &str = include_str!("fixtures/app_private.pem");
+const APP_PUBLIC: &str = include_str!("fixtures/app_public.pem");
+const ALLINPAY_PRIVATE: &str = include_str!("fixtures/alipay_private.pem");
+const ALLINPAY_PUBLIC: &str = include_str!("fixtures/alipay_public.pem");
 const CUS_ID: &str = "1900000001";
 const APP_ID: &str = "app_001";
 

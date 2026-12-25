@@ -24,3 +24,7 @@ pub use models::{
   PayoutBatchDetail, PayoutItem, PayoutItemDetail, PaypalError, PaypalErrorDetail, PurchaseUnit,
   RefundDetail, VerifyWebhookResponse, Webhook, WebhookEvent, WebhookEventType,
 };
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+mod readme {}

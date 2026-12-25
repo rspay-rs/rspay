@@ -1,0 +1,43 @@
+# rspay-cmbpay
+
+[![Crates.io](https://img.shields.io/crates/v/rspay-cmbpay.svg)](https://crates.io/crates/rspay-cmbpay)
+[![docs.rs](https://img.shields.io/docsrs/rspay-cmbpay)](https://docs.rs/rspay-cmbpay)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/rspay-rs/rspay/blob/main/LICENSE)
+
+CMB (招商银行) aggregated payment channel for rspay.
+
+## Features
+
+- SM2/SM3 signing and verification (default distinguishing identifier)
+- SM4-ECB sensitive-field encryption and SM2 digital envelope
+- QR code apply / online pay / barcode pay / order query / refund / close
+- Notification verification, parsing and signed acknowledgement
+
+## Example
+
+```rust,no_run
+use rspay_cmbpay::{CmbpayClient, CmbpayConfig};
+use rspay_core::{Amount, CreatePaymentRequest, PaymentChannel, PaymentScene};
+
+# async fn demo() -> rspay_core::Result<()> {
+let config = CmbpayConfig::new(
+  "APP_ID",
+  "APP_SECRET",
+  "MER_ID",
+  std::fs::read_to_string("sm2_private.hex").unwrap(),
+  std::fs::read_to_string("cmb_public.b64").unwrap(),
+)?;
+let client = CmbpayClient::new(config)?;
+
+let resp = client
+  .create_payment(&CreatePaymentRequest::new(
+    "ORDER_0001",
+    Amount::from_cents(100),
+    "Demo order",
+    PaymentScene::Native,
+  ))
+  .await?;
+println!("{resp:?}");
+# Ok(())
+# }
+```

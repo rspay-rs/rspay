@@ -24,3 +24,7 @@ pub mod xml;
 pub use client::QqClient;
 pub use config::{PROD_BASE_URL, PROD_TLS_BASE_URL, QqConfig};
 pub use sign::{SignType, canonicalize, sign_params, verify_params, verify_params_with_default};
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+mod readme {}

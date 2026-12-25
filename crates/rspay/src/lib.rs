@@ -168,3 +168,7 @@ pub use rspay_meituan as meituan;
 
 #[cfg(feature = "notify")]
 pub use rspay_notify as notify;
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+mod readme {}

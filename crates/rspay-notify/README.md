@@ -1,0 +1,47 @@
+# rspay-notify
+
+[![Crates.io](https://img.shields.io/crates/v/rspay-notify.svg)](https://crates.io/crates/rspay-notify)
+[![docs.rs](https://img.shields.io/docsrs/rspay-notify)](https://docs.rs/rspay-notify)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/rspay-rs/rspay/blob/main/LICENSE)
+
+Unified asynchronous payment notification dispatch for rspay.
+
+A `NotifyRouter` maps a channel name (or URL path segment) to any type implementing
+`PaymentChannel`, verifies the incoming notification through
+`PaymentChannel::verify_notify_async` and produces the channel-specific HTTP
+acknowledgement via `PaymentChannel::notify_ack` / `notify_failure_ack`.
+
+## Features
+
+- `NotifyRouter`: register channels by name with an async `NotifyEvent` handler
+- Verification, handler error handling and channel acknowledgement in one call
+- `handle_any` fallback for providers sharing a single callback URL
+- Built-in [desirable](https://crates.io/crates/desirable) integration
+  (`desirable_handler::{notify_router, notify_handler}`)
+
+## Example
+
+```rust,no_run
+use std::sync::Arc;
+
+use desirable::Router;
+use rspay_core::{NotifyEvent, PaymentChannel};
+use rspay_notify::NotifyRouter;
+use rspay_notify::desirable_handler::{notify_handler, notify_router};
+
+# fn demo(alipay: Arc<dyn PaymentChannel>) -> Router {
+let mut notify = NotifyRouter::new();
+notify.register("alipay", alipay, |event: NotifyEvent| async move {
+  println!("paid: {}", event.out_trade_no);
+  Ok(())
+});
+let notify = Arc::new(notify);
+
+let mut app = Router::new();
+// POST /notify/alipay
+app.merge(notify_router("/notify", notify.clone()));
+// or a dedicated route
+app.post("/alipay/notify", notify_handler("alipay", notify));
+app
+# }
+```

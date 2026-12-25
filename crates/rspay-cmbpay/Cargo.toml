@@ -7,9 +7,9 @@ rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-documentation.workspace = true
-readme.workspace = true
-keywords.workspace = true
+documentation = "https://docs.rs/rspay-cmbpay"
+readme = "README.md"
+keywords = ["payment", "cmb", "sm2", "sm4", "sdk"]
 categories.workspace = true
 
 [dependencies]

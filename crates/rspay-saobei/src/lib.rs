@@ -20,3 +20,7 @@ pub use client::SaobeiClient;
 pub use config::{PROD_BASE_URL, SANDBOX_BASE_URL, SaobeiConfig};
 pub use models::*;
 pub use sign::{sign, verify};
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+mod readme {}

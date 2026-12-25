@@ -10,9 +10,9 @@ use rspay_notify::NotifyRouter;
 use rspay_notify::desirable_handler::{notify_handler, notify_router};
 use rspay_wechat::v2::{SignType, WechatV2Client, WechatV2Config, sign_params, to_xml};
 
-const APP_PRIVATE: &str = include_str!("../../rspay-alipay/tests/fixtures/app_private.pem");
-const ALIPAY_PUBLIC: &str = include_str!("../../rspay-alipay/tests/fixtures/alipay_public.pem");
-const ALIPAY_PRIVATE: &str = include_str!("../../rspay-alipay/tests/fixtures/alipay_private.pem");
+const APP_PRIVATE: &str = include_str!("fixtures/app_private.pem");
+const ALIPAY_PUBLIC: &str = include_str!("fixtures/alipay_public.pem");
+const ALIPAY_PRIVATE: &str = include_str!("fixtures/alipay_private.pem");
 
 const WX_APP_ID: &str = "wx1234567890abcdef";
 const WX_MCH_ID: &str = "1900000001";

@@ -7,9 +7,9 @@ rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-documentation.workspace = true
-readme.workspace = true
-keywords.workspace = true
+documentation = "https://docs.rs/rspay-paypal"
+readme = "README.md"
+keywords = ["payment", "paypal", "payouts", "webhooks", "sdk"]
 categories.workspace = true
 
 [dependencies]

@@ -7,9 +7,9 @@ rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-documentation.workspace = true
-readme.workspace = true
-keywords.workspace = true
+documentation = "https://docs.rs/rspay-wechat"
+readme = "README.md"
+keywords = ["payment", "wechatpay", "wxpay", "wechat", "sdk"]
 categories.workspace = true
 
 [dependencies]

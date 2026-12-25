@@ -1,0 +1,57 @@
+# rspay-wechat
+
+[![Crates.io](https://img.shields.io/crates/v/rspay-wechat.svg)](https://crates.io/crates/rspay-wechat)
+[![docs.rs](https://img.shields.io/docsrs/rspay-wechat)](https://docs.rs/rspay-wechat)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/rspay-rs/rspay/blob/main/LICENSE)
+
+WeChat Pay (微信支付) channel for rspay, covering API v3 and the legacy v2 XML protocol.
+
+## API v3 (`WechatClient`)
+
+- `WECHATPAY2-SHA256-RSA2048` request signing
+- JSAPI / 小程序、Native、H5、App 下单；订单查询、关单、退款、退款查询
+- 分账（申请 / 查询 / 回退 / 解冻 / 接收方管理）、商家转账（批次 + 新版单笔）、对账单
+- 平台证书自动下载、解密、选择与定时刷新（`GET /v3/certificates`）
+- 响应与回调验签（平台证书 / 微信支付公钥）、AES-256-GCM 回调解密、RSA-OAEP 敏感字段加解密
+
+## API v2 XML (`v2::WechatV2Client`)
+
+- MD5 / HMAC-SHA256 signing (`k=v&...&key=API_KEY`, uppercase hex)
+- 统一下单、付款码支付、订单查询、关单、撤销、退款、退款查询
+- 企业付款 / 付款到银行卡、分账、现金红包 / 裂变红包 / 小程序红包、账单下载
+- 支付回调验签、退款回调解密（AES-256-ECB）、JSAPI / App `paySign`
+- Sandbox mode (`/sandboxnew` path rewriting + sandbox sign key), optional client certificate
+
+## Example
+
+```rust,no_run
+use rspay_core::{Amount, CreatePaymentRequest, PaymentChannel, PaymentScene};
+use rspay_wechat::{WechatClient, WechatConfig};
+
+# async fn demo() -> rspay_core::Result<()> {
+let config = WechatConfig::new(
+  "1900000001",
+  "wx1234567890abcdef",
+  "MERCHANT_CERT_SERIAL",
+  "0123456789ABCDEF0123456789ABCDEF",
+  std::fs::read_to_string("apiclient_key.pem").unwrap(),
+)?
+.auto_refresh_platform_certs(true);
+let client = WechatClient::new(config)?;
+client.init_platform_certificates().await?;
+
+let resp = client
+  .create_payment(
+    &CreatePaymentRequest::new(
+      "ORDER_0001",
+      Amount::from_cents(1),
+      "Demo order",
+      PaymentScene::Native,
+    )
+    .with_notify_url("https://example.com/wechat/notify"),
+  )
+  .await?;
+println!("{resp:?}");
+# Ok(())
+# }
+```

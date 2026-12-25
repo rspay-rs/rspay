@@ -42,3 +42,7 @@ pub use types::{
   SettleResponse, SettleState, TradeState, TransferPayee, TransferQueryResponse, TransferRequest,
   TransferResponse, TransferState,
 };
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+mod readme {}

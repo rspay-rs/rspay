@@ -25,3 +25,7 @@ pub use crypto::{
   sm4_encrypt_base64, verify_base64, verify_hex,
 };
 pub use models::*;
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+mod readme {}

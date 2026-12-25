@@ -25,9 +25,6 @@ rust-version = "1.88"
 license = "Apache-2.0"
 authors = ["Mankong <siwilizhao@gmail.com>"]
 repository = "https://github.com/rspay-rs/rspay"
-documentation = "https://docs.rs/rspay"
-readme = "README.md"
-keywords = ["payment", "alipay", "wechatpay", "gopay", "sdk"]
 categories = ["api-bindings", "asynchronous", "web-programming"]
 
 [workspace.dependencies]

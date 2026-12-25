@@ -18,3 +18,7 @@ pub mod models;
 pub use client::{AllinpayClient, canonicalize};
 pub use config::{AllinpayConfig, PROD_BASE_URL, SANDBOX_BASE_URL};
 pub use models::*;
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+mod readme {}

@@ -410,6 +410,71 @@ async fn main() -> rspay::Result<()> {
 }
 ```
 
+### JD Pay Native payment
+
+```rust
+use rspay::jdpay::{JdpayClient, JdpayConfig};
+use rspay::{Amount, CreatePaymentRequest, PaymentChannel, PaymentScene};
+
+#[tokio::main]
+async fn main() -> rspay::Result<()> {
+  let config = JdpayConfig::new(
+    "22294531",
+    std::fs::read_to_string("des_key.txt").unwrap(),
+    std::fs::read_to_string("merchant_private.pem").unwrap(),
+    std::fs::read_to_string("jdpay_public.pem").unwrap(),
+  )?
+  .notify_url("https://example.com/jdpay/notify");
+  let client = JdpayClient::new(config)?;
+
+  let resp = client
+    .create_payment(&CreatePaymentRequest::new(
+      "ORDER_0001",
+      Amount::from_cents(100),
+      "Demo order",
+      PaymentScene::Native,
+    ))
+    .await?;
+  println!("{resp:?}");
+  Ok(())
+}
+```
+
+Requests are `<jdpay>` XML envelopes: the inner document is signed with raw RSA PKCS#1 v1.5
+over its lowercase SHA-256 hex digest, 3DES-ECB encrypted with the merchant DES key and
+base64-wrapped in `<encrypt>`. `PaymentScene::Page` / `H5` produce a signed and encrypted
+`saveOrder` form (`PaymentPayload::FormPost`); `App` returns `orderId` / `merchant` / `appId` /
+`signData` SDK parameters.
+
+### Meituan Pay Native payment
+
+```rust
+use rspay::meituan::{MeituanClient, MeituanConfig};
+use rspay::{Amount, CreatePaymentRequest, PaymentChannel, PaymentScene};
+
+#[tokio::main]
+async fn main() -> rspay::Result<()> {
+  let config = MeituanConfig::new("APP_ID", "APP_SECRET", "MERCHANT_ID")?
+    .notify_url("https://example.com/meituan/notify");
+  let client = MeituanClient::new(config)?;
+
+  let resp = client
+    .create_payment(&CreatePaymentRequest::new(
+      "ORDER_0001",
+      Amount::from_cents(100),
+      "Demo order",
+      PaymentScene::Native,
+    ))
+    .await?;
+  println!("{resp:?}");
+  Ok(())
+}
+```
+
+Meituan Pay uses JSON APIs signed with SHA-256 (`sorted k=v&...&key=APP_SECRET`, lower-case
+hex). `PaymentScene::Jsapi` returns the cashier URL and SDK parameters; notifications arrive
+form-urlencoded (or JSON) and are verified with the same signature scheme.
+
 ### Unified channel
 
 ```rust
@@ -536,9 +601,13 @@ match client.query_payment(&req).await {
 
 ```bash
 cargo fmt --all --check
-cargo clippy --workspace --all-targets
+cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
+RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 ```
+
+MSRV is Rust 1.88 (edition 2024). Each crate has its own README and can be packaged
+independently; see [CHANGELOG.md](CHANGELOG.md) for the release history.
 
 ## License
 

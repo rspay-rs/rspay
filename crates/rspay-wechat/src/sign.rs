@@ -208,8 +208,7 @@ mod tests {
 
   #[test]
   fn authorization_header_shape() {
-    let signer =
-      RsaSigner::from_pem(include_str!("../../rspay-core/tests/fixtures/test_private.pem")).unwrap();
+    let signer = RsaSigner::from_pem(include_str!("../tests/fixtures/test_private.pem")).unwrap();
     let header = authorization_header(
       &signer,
       "1900000001",
@@ -231,8 +230,7 @@ mod tests {
 
   #[test]
   fn verify_roundtrip() {
-    let signer =
-      RsaSigner::from_pem(include_str!("../../rspay-core/tests/fixtures/test_private.pem")).unwrap();
+    let signer = RsaSigner::from_pem(include_str!("../tests/fixtures/test_private.pem")).unwrap();
     let verifier = signer.verifier();
     let body = r#"{"code":"SUCCESS"}"#;
     let message = format!("1700000000\nnonce\n{body}\n");
@@ -250,8 +248,7 @@ mod tests {
 
   #[test]
   fn jsapi_params_signature() {
-    let signer =
-      RsaSigner::from_pem(include_str!("../../rspay-core/tests/fixtures/test_private.pem")).unwrap();
+    let signer = RsaSigner::from_pem(include_str!("../tests/fixtures/test_private.pem")).unwrap();
     let params = jsapi_pay_params(&signer, "wx123", "prepay_1", 1_700_000_000, "abc").unwrap();
     let message = "wx123\n1700000000\nabc\nprepay_id=prepay_1\n";
     signer

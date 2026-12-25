@@ -65,3 +65,7 @@ pub use config::{AlipayConfig, PROD_GATEWAY, PROD_V3_BASE_URL, SANDBOX_GATEWAY, 
 pub use models::*;
 pub use sign::{SignType, canonicalize, encode_url_params, sign_params, verify_params};
 pub use v3::AlipayV3Client;
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+mod readme {}

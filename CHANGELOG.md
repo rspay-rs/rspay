@@ -1,0 +1,73 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
+adheres to [Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-12-25
+
+First public release of the rspay workspace.
+
+### Added
+
+- **Core (`rspay-core`)**
+  - Unified types: `Amount` (integer cents, exact decimal parsing), `PaymentScene`,
+    `TradeState`, `RefundState`, `NotifyEvent`, `NotifyAck`, `ChannelError`, `Error`
+  - `PaymentChannel`, `SettlementChannel` and `BillChannel` traits with per-channel
+    `notify_ack()` / `notify_failure_ack()`
+  - Cryptography: RSA (PKCS#1 v1.5, raw PKCS#1 v1.5, OAEP), AES-256-GCM (standard and
+    arbitrary nonce), X.509 certificate parsing and Alipay-compatible certificate serial numbers
+  - `HttpClient` built on `reqwest` (rustls) with environment-only proxy configuration
+  - Bill helpers: GZIP decompression and SHA1/SHA256/MD5 hash verification
+- **Alipay (`rspay-alipay`)**
+  - openapi v2: RSA2 signing, public-key and certificate modes, precreate / create / app /
+    wap / page pay, query / close / cancel / refund / page refund / refund query,
+    settlement, transfer and bill download URL APIs
+  - OpenAPI v3 (`v3::AlipayV3Client`): `ALIPAY-SHA256withRSA` Authorization header signing,
+    response header verification, `/v3/alipay/trade/*` and settlement / transfer / bill endpoints
+- **WeChat Pay (`rspay-wechat`)**
+  - API v3: `WECHATPAY2-SHA256-RSA2048` signing, JSAPI / Native / H5 / App payments,
+    query / close / refund / refund query, profit sharing, transfers, bills, platform
+    certificate auto-download and refresh, AES-256-GCM notify decryption, RSA-OAEP
+  - API v2 XML (`v2::WechatV2Client`): MD5 / HMAC-SHA256 signing, unified order, micropay,
+    query, close, reverse, refund, refund query, transfers, bank payouts, profit sharing,
+    red packets, bills, AES-256-ECB refund notify decryption, paySign, sandbox mode
+- **Douyin Pay (`rspay-douyin`)**
+  - `DouyinPay-RSA` signing, App / JSAPI / Native / H5 payments, query / close / refund,
+    notify decryption, bills, profit sharing, transfers, RSA PKCS#1 v1.5 field encryption
+- **QQ Pay (`rspay-qq`)**
+  - XML protocol with MD5 / HMAC-SHA256 signing, micropay / unified order / query / close /
+    reverse / refund / refund query, bills, red packets, optional client certificate
+- **Apple App Store Server API (`rspay-apple`)**
+  - ES256 JWT tokens, transaction / subscription / refund / consumption APIs, notification v2
+    JWS verification, legacy `verifyReceipt`
+- **PayPal (`rspay-paypal`)**
+  - OAuth2 token with auto refresh, Orders v2, Payments v2, Payouts, Webhooks and
+    `verify-webhook-signature`
+- **Lakala (`rspay-lakala`)**
+  - SHA-256 signing, QR / Native / H5 / JSAPI / mini program orders, query / close / refund,
+    exchange rate, encryption key, order and transaction lists, settlements, coupons
+- **Allinpay (`rspay-allinpay`)**
+  - RSA-SHA1 signing, unified / scan / native pay, query, query confirm, refund, cancel, close
+- **Saobei (`rspay-saobei`)**
+  - MD5 signing with `access_token`, mini program / barcode pay, query, refund, refund query
+- **CMB (`rspay-cmbpay`)**
+  - SM2/SM3/SM4 signing and encryption, QR code apply, online pay, barcode pay, query, refund,
+    close, signed notification acknowledgement
+- **JD Pay (`rspay-jdpay`)**
+  - V2.0 XML envelope with 3DES-ECB field encryption and raw RSA PKCS#1 v1.5 SHA-256 signing,
+    unified order, barcode pay, query, refund, revoke, refund query, user relation,
+    PC / H5 `saveOrder` forms, APP `signData`, notification decryption and verification
+- **Meituan Pay (`rspay-meituan`)**
+  - SHA-256 JSON API signing, precreate for Native / JSAPI / App / H5, barcode pay, query,
+    refund, refund query, cancel, close, JSAPI cashier URL, form / JSON notify verification
+- **Notification dispatch (`rspay-notify`)**
+  - `NotifyRouter` with named channels, async `NotifyEvent` handlers, `dispatch` / `handle` /
+    `handle_any`, built-in desirable integration (`notify_router`, `notify_handler`)
+- **Umbrella crate (`rspay`)**
+  - Feature flags for every channel and `notify`, all enabled by default
+- **Workspace**
+  - Edition 2024, MSRV 1.88, GitHub Actions CI (fmt, clippy, tests, docs, per-feature matrix)
+
+[0.1.0]: https://github.com/rspay-rs/rspay/releases/tag/v0.1.0

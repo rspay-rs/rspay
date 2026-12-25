@@ -26,3 +26,7 @@ pub mod xml;
 pub use client::JdpayClient;
 pub use config::{H5_SAVE_ORDER_URL, JdpayConfig, PC_SAVE_ORDER_URL, PROD_BASE_URL};
 pub use models::*;
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+mod readme {}

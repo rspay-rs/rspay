@@ -22,3 +22,7 @@ pub use client::LakalaClient;
 pub use config::{LakalaConfig, PROD_BASE_URL};
 pub use models::*;
 pub use sign::{sign, verify};
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+mod readme {}

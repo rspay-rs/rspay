@@ -259,3 +259,7 @@ mod tests {
     assert_eq!(channel_from_path("/").as_deref(), None);
   }
 }
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+mod readme {}
