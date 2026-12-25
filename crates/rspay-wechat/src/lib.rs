@@ -1,14 +1,29 @@
 //! # rspay-wechat
 //!
-//! WeChat Pay v3 (微信支付 API v3) channel for rspay:
+//! WeChat Pay (微信支付) channel for rspay, covering API v3 and the legacy v2
+//! XML protocol:
+//!
+//! ## API v3 ([`WechatClient`])
 //!
 //! - `WECHATPAY2-SHA256-RSA2048` request signing
 //! - JSAPI / 小程序、Native、H5、App 下单
 //! - 订单查询、关单、退款、退款查询
+//! - 分账、商家转账、对账单
 //! - 微信平台证书自动下载、解密、选择与定时刷新（`GET /v3/certificates`）
 //! - 响应与回调验签（微信平台证书 / 微信支付公钥）
 //! - 回调解密（AES-256-GCM）
 //! - 敏感字段 RSA-OAEP 加密与解密
+//!
+//! ## API v2 XML ([`v2::WechatV2Client`])
+//!
+//! - MD5 / HMAC-SHA256 signing (`k=v&...&key=API_KEY`, uppercase hex)
+//! - 统一下单、付款码支付、订单查询、关单、撤销
+//! - 退款、退款查询、交易账单 / 资金账单下载
+//! - 企业付款、企业付款查询、付款到银行卡、RSA 公钥获取
+//! - 分账（单次 / 多次 / 查询 / 完结 / 回退 / 接收方管理）
+//! - 现金红包 / 裂变红包 / 小程序红包
+//! - 支付回调验签、退款回调解密（AES-256-ECB）
+//! - JSAPI / App `paySign` 计算
 //!
 //! ## Example
 //!
@@ -53,6 +68,8 @@ pub mod config;
 pub mod models;
 /// API v3 signing, verification, SDK parameter generation and notify decryption.
 pub mod sign;
+/// WeChat Pay v2 (XML protocol) client, models, signing and notify helpers.
+pub mod v2;
 
 pub use cert::{PlatformCertificate, decrypt_certificates_response, select_newest};
 pub use client::WechatClient;

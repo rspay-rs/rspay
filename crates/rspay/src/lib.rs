@@ -8,7 +8,7 @@
 //! |-------|---------|
 //! | [`rspay_core`] | Shared types, cryptography, HTTP client, [`PaymentChannel`] trait |
 //! | `rspay-alipay` | Alipay openapi v2 & OpenAPI v3 (RSA2, public-key and certificate modes) |
-//! | `rspay-wechat` | WeChat Pay v3 (API v3 signing, AEAD notify decryption) |
+//! | `rspay-wechat` | WeChat Pay v3 & v2 XML (API v3 signing, AEAD notify decryption, XML MD5/HMAC signing) |
 //! | `rspay-douyin` | Douyin Pay (DouyinPay-RSA signing, AEAD notify decryption) |
 //! | `rspay-qq` | QQ Pay (XML protocol, MD5 / HMAC-SHA256 signing) |
 //! | `rspay-apple` | Apple App Store Server API & notification v2 verification |

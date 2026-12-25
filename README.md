@@ -27,19 +27,28 @@ aggregation of Chinese payment channels.
     refund query), `alipay.trade.order.settle` + query, `alipay.fund.trans.uni.transfer` +
     common query, bill download URL query; App / H5 / Page payments reuse the v2 signed
     URL format
-- **WeChat Pay v3 (微信支付 API v3)**
-  - `WECHATPAY2-SHA256-RSA2048` request signing
-  - JSAPI / 小程序、Native、H5、App 下单
-  - 订单查询、关单、退款、退款查询
-  - 分账：`POST /v3/profitsharing/orders`、查询、回退、解冻、添加/删除接收方
-  - 商家转账：`POST /v3/transfer/batches` 批次 + 新版 `/v3/fund-app/mch-transfer/transfer-bills`
+- **WeChat Pay (微信支付 API v3 & v2 XML)**
+  - v3: `WECHATPAY2-SHA256-RSA2048` request signing
+  - v3: JSAPI / 小程序、Native、H5、App 下单
+  - v3: 订单查询、关单、退款、退款查询
+  - v3: 分账：`POST /v3/profitsharing/orders`、查询、回退、解冻、添加/删除接收方
+  - v3: 商家转账：`POST /v3/transfer/batches` 批次 + 新版 `/v3/fund-app/mch-transfer/transfer-bills`
     单笔转账 / 撤销 / 查询、转账电子回单
-  - 对账单：交易账单 / 资金账单 / 分账账单申请与下载
-  - **Platform certificate auto-download** (`GET /v3/certificates`), AES-256-GCM decryption,
+  - v3: 对账单：交易账单 / 资金账单 / 分账账单申请与下载
+  - v3: **Platform certificate auto-download** (`GET /v3/certificates`), AES-256-GCM decryption,
     newest-certificate selection and optional 12-hour background refresh
-  - Response and notification signature verification (platform certificate or WeChat Pay public key)
-  - Notification decryption with AES-256-GCM
-  - Sensitive-field RSA-OAEP encryption / decryption
+  - v3: Response and notification signature verification (platform certificate or WeChat Pay public key)
+  - v3: Notification decryption with AES-256-GCM
+  - v3: Sensitive-field RSA-OAEP encryption / decryption
+  - **v2 XML** (`WechatV2Client`): MD5 / HMAC-SHA256 signing (`k=v&...&key=API_KEY`, uppercase hex)
+  - v2: 统一下单、付款码支付、订单查询、关单、撤销
+  - v2: 退款、退款查询、交易账单 / 资金账单下载、订单评价拉取
+  - v2: 企业付款、企业付款查询、付款到银行卡、RSA 加密公钥获取
+  - v2: 分账（单次 / 多次 / 查询 / 完结 / 回退 / 接收方管理）
+  - v2: 现金红包 / 裂变红包 / 小程序红包发放与查询
+  - v2: 支付回调验签、退款回调解密（AES-256-ECB）、JSAPI / App `paySign`
+  - v2: Sandbox mode (`/sandboxnew` path rewriting + sandbox sign key), optional client certificate
+    for refund / reverse / transfer / profit-sharing / red-packet APIs
 - **Douyin Pay (抖音支付)**
   - `DouyinPay-RSA` request signing, response verification with timestamp window
   - App / JSAPI / Native / H5 下单，订单查询、关单、退款、退款查询
@@ -106,7 +115,7 @@ aggregation of Chinese payment channels.
 | [`rspay`](crates/rspay) | Umbrella crate with feature flags `alipay`, `wechat`, `douyin`, `qq`, `apple`, `paypal`, `lakala`, `allinpay`, `saobei`, `cmbpay` |
 | [`rspay-core`](crates/rspay-core) | Shared types, cryptography, HTTP client, `PaymentChannel` trait |
 | [`rspay-alipay`](crates/rspay-alipay) | Alipay openapi v2 & OpenAPI v3 channel |
-| [`rspay-wechat`](crates/rspay-wechat) | WeChat Pay v3 channel |
+| [`rspay-wechat`](crates/rspay-wechat) | WeChat Pay v3 & v2 (XML) channel |
 | [`rspay-douyin`](crates/rspay-douyin) | Douyin Pay channel |
 | [`rspay-qq`](crates/rspay-qq) | QQ Pay channel (XML protocol) |
 | [`rspay-apple`](crates/rspay-apple) | Apple App Store Server API & notification channel |
@@ -297,6 +306,49 @@ assert_eq!(event.out_trade_no, "ORDER_0001");
 Alipay notifications arrive as `application/x-www-form-urlencoded`; WeChat Pay v3
 notifications arrive as JSON with `Wechatpay-*` signature headers and an
 AES-256-GCM encrypted `resource`. Both are normalized into `NotifyEvent`.
+
+### WeChat Pay v2 (XML)
+
+`WechatV2Client` implements the legacy XML protocol for APIs not yet available in v3
+(refunds, transfers, profit sharing, red packets, bills, etc.):
+
+```rust
+use rspay::wechat::v2::{UnifiedOrderRequest, WechatV2Client, WechatV2Config};
+
+let config = WechatV2Config::new(
+  "wx1234567890abcdef",
+  "1900000001",
+  "0123456789ABCDEF0123456789ABCDEF",
+)?
+.base_url("https://api.mch.weixin.qq.com")
+.notify_url("https://example.com/wechat/notify")
+.client_certificate(
+  std::fs::read("apiclient_cert.pem").unwrap(),
+  std::fs::read("apiclient_key.pem").unwrap(),
+);
+let client = WechatV2Client::new(config)?;
+
+let resp = client
+  .unified_order(&UnifiedOrderRequest {
+    out_trade_no: "ORDER_0001".into(),
+    body: "Demo order".into(),
+    total_fee: 1,
+    spbill_create_ip: "127.0.0.1".into(),
+    notify_url: "https://example.com/wechat/notify".into(),
+    trade_type: "NATIVE".into(),
+    ..UnifiedOrderRequest::default()
+  })
+  .await?;
+println!("code_url = {}", resp.code_url);
+```
+
+Requests are flat `<xml>` documents signed with MD5 or HMAC-SHA256
+(`k=v&...&key=API_KEY`, uppercase hex). Refund, reverse, transfer, profit-sharing and
+red-packet APIs require the merchant client certificate; profit-sharing APIs always use
+HMAC-SHA256. Enable `sandbox(true)` to rewrite supported payment paths to `/sandboxnew/...`
+and sign with the sandbox API key. Payment notifications are verified via
+`parse_notify`/`verify_notify`; refund notifications (`req_info`) are decrypted with
+AES-256-ECB via `parse_refund_notify`.
 
 ### Douyin Pay Native payment
 
