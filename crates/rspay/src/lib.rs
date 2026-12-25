@@ -13,6 +13,7 @@
 //! | `rspay-qq` | QQ Pay (XML protocol, MD5 / HMAC-SHA256 signing) |
 //! | `rspay-apple` | Apple App Store Server API & notification v2 verification (subscription/notification client, not a `PaymentChannel`) |
 //! | `rspay-paypal` | PayPal REST API (OAuth2, Orders v2, Payments v2, Payouts, Webhooks) |
+//! | `rspay-stripe` | Stripe REST API (form-encoded PaymentIntents, Checkout Sessions, Refunds, Payouts, webhooks, reporting) |
 //! | `rspay-lakala` | Lakala (拉卡拉) — SHA-256 signing, QR/H5/JSAPI orders |
 //! | `rspay-allinpay` | Allinpay (通联支付) — RSA signing, unified/scan/native pay |
 //! | `rspay-saobei` | Saobei (扫呗) — MD5 signing, mini program/barcode pay |
@@ -147,6 +148,9 @@ pub use rspay_apple as apple;
 
 #[cfg(feature = "paypal")]
 pub use rspay_paypal as paypal;
+
+#[cfg(feature = "stripe")]
+pub use rspay_stripe as stripe;
 
 #[cfg(feature = "lakala")]
 pub use rspay_lakala as lakala;

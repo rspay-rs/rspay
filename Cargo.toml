@@ -8,6 +8,7 @@ members = [
   "crates/rspay-qq",
   "crates/rspay-apple",
   "crates/rspay-paypal",
+  "crates/rspay-stripe",
   "crates/rspay-lakala",
   "crates/rspay-allinpay",
   "crates/rspay-saobei",
@@ -81,6 +82,7 @@ rspay-douyin = { version = "0.2.0", path = "crates/rspay-douyin" }
 rspay-qq = { version = "0.2.0", path = "crates/rspay-qq" }
 rspay-apple = { version = "0.2.0", path = "crates/rspay-apple" }
 rspay-paypal = { version = "0.2.0", path = "crates/rspay-paypal" }
+rspay-stripe = { version = "0.2.0", path = "crates/rspay-stripe" }
 rspay-lakala = { version = "0.2.0", path = "crates/rspay-lakala" }
 rspay-allinpay = { version = "0.2.0", path = "crates/rspay-allinpay" }
 rspay-saobei = { version = "0.2.0", path = "crates/rspay-saobei" }

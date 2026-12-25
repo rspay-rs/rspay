@@ -1,0 +1,38 @@
+[package]
+name = "rspay-stripe"
+description = "Stripe payment channel for rspay — form-encoded REST API, PaymentIntents, Checkout Sessions, Refunds, Payouts, webhook signature verification and reporting bills"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+documentation = "https://docs.rs/rspay-stripe"
+readme = "README.md"
+keywords = ["payment", "stripe", "payment-intent", "checkout", "sdk"]
+categories.workspace = true
+
+[dependencies]
+rspay-core.workspace = true
+tokio.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+form_urlencoded.workspace = true
+base64.workspace = true
+hmac.workspace = true
+sha2.workspace = true
+hex.workspace = true
+subtle.workspace = true
+chrono.workspace = true
+thiserror.workspace = true
+async-trait.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+desirable.workspace = true
+form_urlencoded.workspace = true
+
+[lints]
+workspace = true

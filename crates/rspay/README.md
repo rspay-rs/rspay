@@ -15,6 +15,7 @@ aggregation of Chinese payment channels.
 - **QQ Pay** (XML) — `qq` feature
 - **Apple App Store Server API** — `apple` feature
 - **PayPal REST API** — `paypal` feature
+- **Stripe REST API** — `stripe` feature
 - **Lakala (拉卡拉)** — `lakala` feature
 - **Allinpay (通联支付)** — `allinpay` feature
 - **Saobei (扫呗)** — `saobei` feature
@@ -27,7 +28,7 @@ aggregation of Chinese payment channels.
 
 ```toml
 [dependencies]
-rspay = { version = "0.2", features = ["alipay", "wechat", "douyin", "qq", "apple", "paypal", "lakala", "allinpay", "saobei", "cmbpay", "jdpay", "meituan", "notify"] }
+rspay = { version = "0.2", features = ["alipay", "wechat", "douyin", "qq", "apple", "paypal", "stripe", "lakala", "allinpay", "saobei", "cmbpay", "jdpay", "meituan", "notify"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 

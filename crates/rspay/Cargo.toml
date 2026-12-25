@@ -1,6 +1,6 @@
 [package]
 name = "rspay"
-description = "A Rust payment SDK comparable to go-pay/gopay — Alipay, WeChat Pay v3/v2, Douyin, QQ, Apple, PayPal, Lakala, Allinpay, Saobei, CMB, JD Pay, Meituan Pay and unified notification dispatch"
+description = "A Rust payment SDK comparable to go-pay/gopay — Alipay, WeChat Pay v3/v2, Douyin, QQ, Apple, PayPal, Stripe, Lakala, Allinpay, Saobei, CMB, JD Pay, Meituan Pay and unified notification dispatch"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -20,6 +20,7 @@ rspay-douyin = { workspace = true, optional = true }
 rspay-qq = { workspace = true, optional = true }
 rspay-apple = { workspace = true, optional = true }
 rspay-paypal = { workspace = true, optional = true }
+rspay-stripe = { workspace = true, optional = true }
 rspay-lakala = { workspace = true, optional = true }
 rspay-allinpay = { workspace = true, optional = true }
 rspay-saobei = { workspace = true, optional = true }
@@ -29,13 +30,14 @@ rspay-meituan = { workspace = true, optional = true }
 rspay-notify = { workspace = true, optional = true }
 
 [features]
-default = ["alipay", "wechat", "douyin", "qq", "apple", "paypal", "lakala", "allinpay", "saobei", "cmbpay", "jdpay", "meituan", "notify"]
+default = ["alipay", "wechat", "douyin", "qq", "apple", "paypal", "stripe", "lakala", "allinpay", "saobei", "cmbpay", "jdpay", "meituan", "notify"]
 alipay = ["dep:rspay-alipay"]
 wechat = ["dep:rspay-wechat"]
 douyin = ["dep:rspay-douyin"]
 qq = ["dep:rspay-qq"]
 apple = ["dep:rspay-apple"]
 paypal = ["dep:rspay-paypal"]
+stripe = ["dep:rspay-stripe"]
 lakala = ["dep:rspay-lakala"]
 allinpay = ["dep:rspay-allinpay"]
 saobei = ["dep:rspay-saobei"]

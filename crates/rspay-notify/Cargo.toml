@@ -37,6 +37,7 @@ rspay-saobei = { workspace = true }
 rspay-jdpay = { workspace = true }
 rspay-meituan = { workspace = true }
 rspay-paypal = { workspace = true }
+rspay-stripe = { workspace = true }
 
 [lints]
 workspace = true

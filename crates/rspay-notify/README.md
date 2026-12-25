@@ -51,6 +51,7 @@ Any `PaymentChannel` can be registered; the end-to-end tests in
 | `jdpay` | 3DES envelope + raw RSA-SHA256 signature | `text/plain` `success` |
 | `meituan` | SHA-256 form/JSON signature | JSON `{"status":"SUCCESS"}` |
 | `paypal` | `verify-webhook-signature` API call (`PaypalClient::verify_notify_async`) | `text/plain` `OK` |
+| `stripe` | `Stripe-Signature` HMAC-SHA256 (`StripeClient::parse_webhook`) | `text/plain` `OK` |
 
 `wechat_v2` is the name used in the tests to distinguish the v2 client from the
 v3 client; both `WechatClient::name()` and `WechatV2Client::name()` return
@@ -61,6 +62,11 @@ PayPal webhook verification is asynchronous (`verify_notify_async` makes a
 `verify-webhook-signature` API call), so the router's async dispatch handles it
 automatically; `dispatch` returns the signature error when verification fails
 and `handle` returns PayPal's failure ack (`FAIL`, HTTP 400).
+
+Stripe webhooks are verified locally with HMAC-SHA256 (`Stripe-Signature`
+header, 5-minute timestamp tolerance, multiple `v1` signatures for secret
+rotation) using `StripeConfig::webhook_secret`; failures return Stripe's
+failure ack (`FAIL`, HTTP 400).
 
 ## Example
 

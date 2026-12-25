@@ -10,6 +10,7 @@
   feature = "qq",
   feature = "apple",
   feature = "paypal",
+  feature = "stripe",
   feature = "lakala",
   feature = "allinpay",
   feature = "saobei",
@@ -94,6 +95,11 @@ fn paypal_client() -> Arc<dyn PaymentChannel> {
   Arc::new(rspay::paypal::PaypalClient::new_lazy(config).unwrap())
 }
 
+fn stripe_client() -> Arc<dyn PaymentChannel> {
+  let config = rspay::stripe::StripeConfig::new("sk_test_123").unwrap();
+  Arc::new(rspay::stripe::StripeClient::new(config).unwrap())
+}
+
 fn lakala_client() -> Arc<dyn PaymentChannel> {
   let config = rspay::lakala::LakalaConfig::new("PARTNER123", "cred123").unwrap();
   Arc::new(rspay::lakala::LakalaClient::new(config).unwrap())
@@ -149,6 +155,7 @@ fn every_channel_exposes_payment_channel_trait() {
     (douyin_client(), "douyin"),
     (qq_client(), "qq"),
     (paypal_client(), "paypal"),
+    (stripe_client(), "stripe"),
     (lakala_client(), "lakala"),
     (allinpay_client(), "allinpay"),
     (saobei_client(), "saobei"),
@@ -288,12 +295,15 @@ fn capability_traits_are_implemented_where_expected() {
       )
       .unwrap(),
     ),
+    Arc::new(
+      rspay::stripe::StripeClient::new(rspay::stripe::StripeConfig::new("sk_test_123").unwrap()).unwrap(),
+    ),
   ];
   let names: Vec<&str> = bill_channels.iter().map(|channel| channel.name()).collect();
   assert_eq!(
     names,
     vec![
-      "alipay", "alipay", "wechat", "wechat", "douyin", "cmbpay", "lakala", "qq"
+      "alipay", "alipay", "wechat", "wechat", "douyin", "cmbpay", "lakala", "qq", "stripe"
     ]
   );
 }
@@ -309,6 +319,7 @@ fn notify_router_registers_every_channel() {
     ("douyin", douyin_client()),
     ("qq", qq_client()),
     ("paypal", paypal_client()),
+    ("stripe", stripe_client()),
     ("lakala", lakala_client()),
     ("allinpay", allinpay_client()),
     ("saobei", saobei_client()),
@@ -319,7 +330,7 @@ fn notify_router_registers_every_channel() {
   for (name, channel) in channels {
     router.register(name, channel, |_event: NotifyEvent| async { Ok(()) });
   }
-  assert_eq!(router.channel_names().len(), 13);
+  assert_eq!(router.channel_names().len(), 14);
   for name in [
     "alipay",
     "alipay_v3",
@@ -328,6 +339,7 @@ fn notify_router_registers_every_channel() {
     "douyin",
     "qq",
     "paypal",
+    "stripe",
     "lakala",
     "allinpay",
     "saobei",

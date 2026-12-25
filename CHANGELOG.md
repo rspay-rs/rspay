@@ -7,6 +7,31 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Stripe (`rspay-stripe`)** — new Stripe REST API channel crate
+  - Form-encoded API with HTTP Basic secret-key authentication and the `Stripe-Version` header;
+    bracketed form encoding (`metadata[order_id]`, `line_items[0][price_data][unit_amount]`)
+    with `extra` merging and `Idempotency-Key` support
+  - PaymentIntents (create / retrieve / confirm / capture / cancel / search / list),
+    Checkout Sessions (create / retrieve / expire / list / line items), Refunds (create /
+    retrieve / list / cancel), SetupIntents, Customers, Events and Webhook Endpoints
+  - Payouts, Balance, Balance Transactions, Products and Prices
+  - Reporting report runs and authenticated file downloads (`files.stripe.com`)
+  - Webhook signature verification (`Stripe-Signature`, HMAC-SHA256 over `{timestamp}.{raw_body}`,
+    5-minute tolerance, multiple `v1` signatures for secret rotation) and typed
+    `StripeClient::parse_webhook` / `parse_webhook_with_tolerance`
+  - `PaymentChannel` implementation (Checkout Sessions for Native / Page / H5, PaymentIntents
+    with `client_secret` SDK params for App / Jsapi, query by PaymentIntent id or metadata search,
+    close via cancel, refund / refund query, webhook `verify_notify` with `OK` / `FAIL` acks)
+  - `BillChannel` implementation (report runs for `balance_change_from_activity.itemized.7` /
+    `payouts.itemized.5` / custom report types, polling and authenticated download)
+  - Optional retries on 429 / 5xx / transport errors with exponential backoff
+  - Mock-server integration tests, webhook reference vector tests, umbrella-crate and
+    `rspay-notify` dispatch coverage, `stripe` feature flag and CI feature-matrix entry
+- **CI**
+  - `stripe` added to the umbrella feature-matrix check
+
 ## [0.2.0] - 2026-12-26
 
 ### Added

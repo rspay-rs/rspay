@@ -18,6 +18,7 @@ use rspay_meituan::{MeituanClient, MeituanConfig};
 use rspay_notify::NotifyRouter;
 use rspay_paypal::{PaypalClient, PaypalConfig};
 use rspay_saobei::{SaobeiClient, SaobeiConfig};
+use rspay_stripe::{StripeClient, StripeConfig, sign_payload};
 
 const APP_PRIVATE: &str = include_str!("fixtures/app_private.pem");
 const ALIPAY_PRIVATE: &str = include_str!("fixtures/alipay_private.pem");
@@ -564,4 +565,94 @@ async fn paypal_webhook_dispatch_via_router() {
   }
 
   server.shutdown().await.unwrap();
+}
+
+const STRIPE_WEBHOOK_SECRET: &str = "whsec_test_secret";
+
+fn stripe_notify(event_id: &str, out_trade_no: &str, tamper: bool) -> NotifyRequest {
+  let event = serde_json::json!({
+    "id": event_id,
+    "object": "event",
+    "api_version": "2026-09-30.endive",
+    "created": 1_735_689_900,
+    "type": "payment_intent.succeeded",
+    "livemode": false,
+    "pending_webhooks": 1,
+    "data": {
+      "object": {
+        "id": "pi_3Notify",
+        "object": "payment_intent",
+        "amount": 800,
+        "amount_received": 800,
+        "currency": "usd",
+        "status": "succeeded",
+        "metadata": { "out_trade_no": out_trade_no },
+        "created": 1_735_689_600
+      }
+    }
+  });
+  let body = serde_json::to_vec(&event).unwrap();
+  let header = sign_payload(chrono::Utc::now().timestamp(), &body, STRIPE_WEBHOOK_SECRET);
+  let body = if tamper {
+    let mut forged = event.clone();
+    forged["data"]["object"]["amount"] = serde_json::json!(1);
+    serde_json::to_vec(&forged).unwrap()
+  } else {
+    body
+  };
+  let mut headers = std::collections::HashMap::new();
+  headers.insert("Stripe-Signature".to_string(), header);
+  NotifyRequest::new(headers, body)
+}
+
+#[tokio::test]
+async fn stripe_webhook_dispatch_via_router() {
+  let config = StripeConfig::new("sk_test_123")
+    .unwrap()
+    .webhook_secret(STRIPE_WEBHOOK_SECRET);
+  let client = StripeClient::new(config).unwrap();
+
+  let seen: Arc<Mutex<Vec<NotifyEvent>>> = Arc::new(Mutex::new(Vec::new()));
+  let seen_clone = Arc::clone(&seen);
+  let mut router = NotifyRouter::new();
+  router.register("stripe", Arc::new(client), move |event: NotifyEvent| {
+    let seen = Arc::clone(&seen_clone);
+    async move {
+      seen.lock().unwrap().push(event);
+      Ok(())
+    }
+  });
+
+  // Valid signature: handler runs, Stripe receives HTTP 200 "OK".
+  let ack = router
+    .handle("stripe", &stripe_notify("evt_stripe_1", "ORDER_STRIPE", false))
+    .await;
+  assert_eq!(ack.status, 200);
+  assert_eq!(ack.body, b"OK");
+  {
+    let events = seen.lock().unwrap();
+    assert_eq!(events.len(), 1);
+    assert_eq!(events[0].channel, "stripe");
+    assert_eq!(events[0].event_type, "payment_intent.succeeded");
+    assert_eq!(events[0].out_trade_no, "ORDER_STRIPE");
+    assert_eq!(events[0].trade_no.as_deref(), Some("pi_3Notify"));
+    assert_eq!(events[0].state, TradeState::Paid);
+    assert_eq!(events[0].total_amount, Some(Amount::from_cents(800)));
+    assert_eq!(events[0].notify_id.as_deref(), Some("evt_stripe_1"));
+  }
+
+  // Tampered body: rejected with HTTP 400 "FAIL" and the handler is not called.
+  let ack = router
+    .handle("stripe", &stripe_notify("evt_stripe_2", "ORDER_STRIPE", true))
+    .await;
+  assert_eq!(ack.status, 400);
+  assert_eq!(ack.body, b"FAIL");
+  assert_eq!(seen.lock().unwrap().len(), 1);
+
+  // `dispatch` surfaces the signature error.
+  let err = router
+    .dispatch("stripe", &stripe_notify("evt_stripe_3", "ORDER_STRIPE", true))
+    .await
+    .unwrap_err();
+  assert!(matches!(err, rspay_core::Error::Signature(_)), "got {err:?}");
 }

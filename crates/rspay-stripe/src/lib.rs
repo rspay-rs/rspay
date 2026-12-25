@@ -1,0 +1,41 @@
+//! # rspay-stripe
+//!
+//! Stripe payment channel for rspay:
+//!
+//! - Form-encoded REST API (`application/x-www-form-urlencoded`) with HTTP Basic
+//!   secret-key authentication and the `Stripe-Version` header
+//! - PaymentIntents: create / retrieve / confirm / capture / cancel / search /
+//!   list, with `Idempotency-Key` support and optional network retries
+//! - Checkout Sessions: create / retrieve / expire / list / line items
+//! - Refunds: create / retrieve / list / cancel
+//! - SetupIntents, Customers, Events, Webhook Endpoints
+//! - Payouts, Balance, Balance Transactions, Products and Prices
+//! - Reporting report runs and authenticated file downloads (`BillChannel`)
+//! - Webhook signature verification (`Stripe-Signature`, HMAC-SHA256 over
+//!   `{timestamp}.{raw_body}`) with timestamp tolerance and secret rotation
+//! - Unified `PaymentChannel` and `BillChannel` implementations
+
+#![doc(html_root_url = "https://docs.rs/rspay-stripe/0.2.0")]
+
+mod client;
+/// Client configuration.
+pub mod config;
+/// Stripe bracketed form encoding.
+pub mod form;
+/// Wire models for Stripe REST API objects.
+pub mod models;
+/// Stripe webhook signature verification.
+pub mod webhook;
+
+pub use client::StripeClient;
+pub use config::{FILES_BASE_URL, PROD_BASE_URL, STRIPE_API_VERSION, StripeConfig};
+pub use form::{FormField, encode_fields, fields_map, flatten_value, merge_extra};
+pub use models::*;
+pub use webhook::{
+  DEFAULT_TOLERANCE_SECONDS, SignatureHeader, compute_signature, parse_signature_header, sign_payload,
+  verify_webhook_signature,
+};
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+mod readme {}

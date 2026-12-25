@@ -159,6 +159,19 @@ aggregation of Chinese payment channels.
     signature verification via `verify-webhook-signature`
   - Typed webhook notifications: `verify_webhook_notify` returns the decoded `WebhookEvent`
   - `PaymentChannel` implementation (create/query/refund/notify async verification)
+- **Stripe REST API**
+  - Form-encoded API with HTTP Basic secret-key auth and the `Stripe-Version` header;
+    bracketed nested parameters (`metadata[order_id]`, `line_items[0][...]`) with `extra` merging
+  - PaymentIntents (create / retrieve / confirm / capture / cancel / search / list, with
+    `Idempotency-Key` support and optional retries on 429 / 5xx / transport errors)
+  - Checkout Sessions (create / retrieve / expire / list / line items)
+  - Refunds (create / retrieve / list / cancel), SetupIntents, Customers, Events, Webhook Endpoints
+  - Payouts, Balance, Balance Transactions, Products and Prices
+  - Reporting report runs and authenticated file downloads (`files.stripe.com`)
+  - Webhook signature verification (`Stripe-Signature`, HMAC-SHA256 over
+    `{timestamp}.{raw_body}`, 5-minute tolerance, secret rotation) and typed `parse_webhook`
+  - `PaymentChannel` (Checkout Sessions for Native/Page/H5, PaymentIntents with `client_secret`
+    SDK params for App/Jsapi) and `BillChannel` (report runs + file download)
 - **Lakala (拉卡拉)**
   - SHA-256 signing (`{partner_code}&{time}&{nonce_str}&{credential_code}`)
   - QR code / Native / H5 / JSAPI / mini program / Native JSAPI / retail / web gateway / SDK orders
@@ -220,19 +233,20 @@ aggregation of Chinese payment channels.
     failures; verification errors and `InvalidParam` / `Config` errors are never retried
   - Built-in desirable integration (`notify_router("/notify", router)`, `notify_handler`)
   - End-to-end tests cover Alipay v2/v3, WeChat v3/v2, Douyin, CMB (signed ack), Lakala, QQ,
-    Allinpay, Saobei, JD Pay, Meituan and PayPal (async webhook verification)
+    Allinpay, Saobei, JD Pay, Meituan, PayPal (async webhook verification) and Stripe
+    (`Stripe-Signature` HMAC verification)
 - **Capability trait coverage**
-  - `PaymentChannel`: Alipay v2/v3, WeChat v3/v2, Douyin, QQ, PayPal, Lakala, Allinpay, Saobei,
-    CMB, JD Pay, Meituan (Apple is a subscription/notification client)
+  - `PaymentChannel`: Alipay v2/v3, WeChat v3/v2, Douyin, QQ, PayPal, Stripe, Lakala, Allinpay,
+    Saobei, CMB, JD Pay, Meituan (Apple is a subscription/notification client)
   - `SettlementChannel`: Alipay v2/v3, WeChat v3/v2, Douyin
-  - `BillChannel`: Alipay v2/v3, WeChat v3/v2, Douyin, CMB, Lakala, QQ
+  - `BillChannel`: Alipay v2/v3, WeChat v3/v2, Douyin, CMB, Lakala, QQ, Stripe
 - **No C toolchain needed** — uses pure-Rust `rsa`, `aes-gcm`, `x509-parser` and rustls
 
 ## Workspace layout
 
 | Crate | Description |
 |-------|-------------|
-| [`rspay`](crates/rspay) | Umbrella crate with feature flags `alipay`, `wechat`, `douyin`, `qq`, `apple`, `paypal`, `lakala`, `allinpay`, `saobei`, `cmbpay`, `jdpay`, `meituan`, `notify` |
+| [`rspay`](crates/rspay) | Umbrella crate with feature flags `alipay`, `wechat`, `douyin`, `qq`, `apple`, `paypal`, `stripe`, `lakala`, `allinpay`, `saobei`, `cmbpay`, `jdpay`, `meituan`, `notify` |
 | [`rspay-core`](crates/rspay-core) | Shared types, cryptography, HTTP client, `PaymentChannel` trait |
 | [`rspay-alipay`](crates/rspay-alipay) | Alipay openapi v2 & OpenAPI v3 channel |
 | [`rspay-wechat`](crates/rspay-wechat) | WeChat Pay v3 & v2 (XML) channel |
@@ -240,6 +254,7 @@ aggregation of Chinese payment channels.
 | [`rspay-qq`](crates/rspay-qq) | QQ Pay channel (XML protocol) |
 | [`rspay-apple`](crates/rspay-apple) | Apple App Store Server API & notification channel |
 | [`rspay-paypal`](crates/rspay-paypal) | PayPal REST API channel |
+| [`rspay-stripe`](crates/rspay-stripe) | Stripe REST API channel |
 | [`rspay-lakala`](crates/rspay-lakala) | Lakala (拉卡拉) channel |
 | [`rspay-allinpay`](crates/rspay-allinpay) | Allinpay (通联支付) channel |
 | [`rspay-saobei`](crates/rspay-saobei) | Saobei (扫呗) channel |
@@ -252,7 +267,7 @@ aggregation of Chinese payment channels.
 
 ```toml
 [dependencies]
-rspay = { version = "0.2", features = ["alipay", "wechat", "douyin", "qq", "apple", "paypal", "lakala", "allinpay", "saobei", "cmbpay", "jdpay", "meituan", "notify"] }
+rspay = { version = "0.2", features = ["alipay", "wechat", "douyin", "qq", "apple", "paypal", "stripe", "lakala", "allinpay", "saobei", "cmbpay", "jdpay", "meituan", "notify"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -271,6 +286,8 @@ rspay-qq = "0.2"
 rspay-apple = "0.2"
 # or
 rspay-paypal = "0.2"
+# or
+rspay-stripe = "0.2"
 # or
 rspay-lakala = "0.2"
 # or
@@ -749,6 +766,7 @@ cargo publish -p rspay-douyin
 cargo publish -p rspay-qq
 cargo publish -p rspay-apple
 cargo publish -p rspay-paypal
+cargo publish -p rspay-stripe
 cargo publish -p rspay-lakala
 cargo publish -p rspay-allinpay
 cargo publish -p rspay-saobei
