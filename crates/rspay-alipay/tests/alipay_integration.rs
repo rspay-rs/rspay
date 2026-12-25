@@ -7,12 +7,9 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
-use axum::Router;
-use axum::body::Bytes;
-use axum::extract::State;
-use axum::http::{HeaderMap, StatusCode};
-use axum::response::Response;
-use axum::routing::any;
+use desirable::http::StatusCode;
+use desirable::test::TestServer;
+use desirable::{Request, Response, Router};
 use rspay_alipay::{
   AlipayClient, AlipayConfig, FundTransCommonQueryBiz, FundTransUniTransferBiz, PayeeInfo, RoyaltyParameter,
   TradeCancelBiz, TradeOrderSettleBiz, TradeOrderSettleQueryBiz, TradePageRefundBiz, TradePrecreateBiz,
@@ -45,7 +42,9 @@ struct MockState {
   response_node: Arc<Mutex<String>>,
 }
 
-async fn mock_gateway(State(state): State<MockState>, _headers: HeaderMap, body: Bytes) -> Response {
+async fn mock_gateway(mut req: Request) -> Response {
+  let state = req.require_state::<MockState>().unwrap();
+  let body = req.bytes().await.unwrap();
   let params: BTreeMap<String, String> = form_urlencoded::parse(&body)
     .map(|(k, v)| (k.into_owned(), v.into_owned()))
     .collect();
@@ -79,19 +78,16 @@ async fn mock_gateway(State(state): State<MockState>, _headers: HeaderMap, body:
 
   Response::builder()
     .status(StatusCode::OK)
-    .header("content-type", "application/json")
-    .body(axum::body::Body::from(body))
+    .header_str("content-type", "application/json")
+    .body(desirable::Body::from(body))
     .unwrap()
 }
 
 async fn spawn_mock(state: MockState) -> String {
-  let app = Router::new().fallback(any(mock_gateway)).with_state(state);
-  let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-  let addr = listener.local_addr().unwrap();
-  tokio::spawn(async move {
-    axum::serve(listener, app).await.unwrap();
-  });
-  format!("http://{addr}/gateway.do")
+  let mut app = Router::new().with_state(state);
+  app.fallback(mock_gateway);
+  let server = TestServer::spawn(app).await;
+  format!("http://{}/gateway.do", server.addr())
 }
 
 fn public_key_mode_state(node: &str) -> (MockState, Captured) {
@@ -245,21 +241,18 @@ async fn tampered_sync_response_fails_verification() {
   };
   let _ = bad_state;
   // Directly exercise parse via an HTTP server returning the tampered body.
-  let app = Router::new().fallback(any(move || {
+  let mut app = Router::new();
+  app.fallback(move |_req: Request| {
     let body = body.clone();
     async move {
       Response::builder()
         .status(StatusCode::OK)
-        .body(axum::body::Body::from(body))
+        .body(desirable::Body::from(body))
         .unwrap()
     }
-  }));
-  let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-  let addr = listener.local_addr().unwrap();
-  tokio::spawn(async move {
-    axum::serve(listener, app).await.unwrap();
   });
-  let bad_client = client_for(&format!("http://{addr}/gateway.do"));
+  let server = TestServer::spawn(app).await;
+  let bad_client = client_for(&format!("http://{}/gateway.do", server.addr()));
   let err = bad_client
     .trade_precreate(&TradePrecreateBiz {
       out_trade_no: "ORDER_3".into(),

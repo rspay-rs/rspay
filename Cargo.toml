@@ -37,7 +37,7 @@ reqwest = { version = "0.13", default-features = false, features = [
   "charset",
   "http2",
 ] }
-axum = "0.8"
+desirable = "7"
 
 # serialization
 serde = { version = "1.0", features = ["derive"] }

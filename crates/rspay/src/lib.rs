@@ -17,7 +17,7 @@
 //! | `rspay-allinpay` | Allinpay (通联支付) — RSA signing, unified/scan/native pay |
 //! | `rspay-saobei` | Saobei (扫呗) — MD5 signing, mini program/barcode pay |
 //! | `rspay-cmbpay` | CMB (招商银行) — SM2/SM3/SM4 signing, aggregated payment |
-//! | `rspay-notify` | Unified notification HTTP dispatch (`NotifyRouter`, optional Axum integration) |
+//! | `rspay-notify` | Unified notification HTTP dispatch (`NotifyRouter`, desirable integration) |
 //!
 //! This umbrella crate re-exports everything behind feature flags:
 //!

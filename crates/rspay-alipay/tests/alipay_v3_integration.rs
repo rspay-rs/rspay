@@ -8,12 +8,9 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
-use axum::Router;
-use axum::body::Bytes;
-use axum::extract::State;
-use axum::http::{HeaderMap, Method, StatusCode, Uri};
-use axum::response::Response;
-use axum::routing::any;
+use desirable::http::StatusCode;
+use desirable::test::TestServer;
+use desirable::{Request, Response, Router};
 use rspay_alipay::v3::{
   AUTH_SCHEMA, AlipayV3Client, BillDownloadUrlQueryRequest, RoyaltyParameter, TradeCancelRequest,
   TradeFastPayRefundQueryRequest, TradeOrderSettleQueryRequest, TradeOrderSettleRequest, TradePayRequest,
@@ -57,13 +54,12 @@ struct MockState {
   response_status: u16,
 }
 
-async fn mock_server(
-  State(state): State<MockState>,
-  method: Method,
-  uri: Uri,
-  headers: HeaderMap,
-  body: Bytes,
-) -> Response {
+async fn mock_server(mut req: Request) -> Response {
+  let state = req.require_state::<MockState>().unwrap();
+  let method = req.method().clone();
+  let uri = req.uri().clone();
+  let headers = req.hyper().headers().clone();
+  let body = req.bytes().await.unwrap();
   let path_and_query = uri
     .path_and_query()
     .map_or_else(|| uri.path().to_string(), |pq| pq.as_str().to_string());
@@ -128,22 +124,19 @@ async fn mock_server(
 
   Response::builder()
     .status(StatusCode::from_u16(state.response_status).unwrap())
-    .header("content-type", "application/json")
-    .header("alipay-timestamp", timestamp)
-    .header("alipay-nonce", nonce)
-    .header("alipay-signature", response_signature)
-    .body(axum::body::Body::from(response_body))
+    .header_str("content-type", "application/json")
+    .header_str("alipay-timestamp", timestamp)
+    .header_str("alipay-nonce", nonce)
+    .header_str("alipay-signature", response_signature)
+    .body(desirable::Body::from(response_body))
     .unwrap()
 }
 
 async fn spawn_mock(state: MockState) -> String {
-  let app = Router::new().fallback(any(mock_server)).with_state(state);
-  let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-  let addr = listener.local_addr().unwrap();
-  tokio::spawn(async move {
-    axum::serve(listener, app).await.unwrap();
-  });
-  format!("http://{addr}")
+  let mut app = Router::new().with_state(state);
+  app.fallback(mock_server);
+  let server = TestServer::spawn(app).await;
+  format!("http://{}", server.addr())
 }
 
 fn mock_state(response: &str) -> (MockState, Captured, Arc<Mutex<String>>) {
@@ -712,19 +705,16 @@ async fn tampered_response_fails_verification() {
 
 #[tokio::test]
 async fn missing_signature_headers_fail_verification() {
-  let app = Router::new().fallback(any(|| async {
+  let mut app = Router::new();
+  app.fallback(|_req: Request| async {
     Response::builder()
       .status(StatusCode::OK)
-      .header("content-type", "application/json")
-      .body(axum::body::Body::from(r#"{"out_trade_no":"ORDER_N"}"#))
+      .header_str("content-type", "application/json")
+      .body(desirable::Body::from(r#"{"out_trade_no":"ORDER_N"}"#))
       .unwrap()
-  }));
-  let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-  let addr = listener.local_addr().unwrap();
-  tokio::spawn(async move {
-    axum::serve(listener, app).await.unwrap();
   });
-  let client = client_for(&format!("http://{addr}"));
+  let server = TestServer::spawn(app).await;
+  let client = client_for(&format!("http://{}", server.addr()));
   let err = client
     .trade_query(&TradeQueryRequest {
       out_trade_no: Some("ORDER_N".into()),

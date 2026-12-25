@@ -3,12 +3,9 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use axum::Router;
-use axum::body::Bytes;
-use axum::extract::State;
-use axum::http::{HeaderMap, Method, StatusCode, Uri};
-use axum::response::Response;
-use axum::routing::any;
+use desirable::http::StatusCode;
+use desirable::test::TestServer;
+use desirable::{Request, Response, Router};
 use rspay_core::crypto::{HashAlgorithm, RsaSigner, RsaVerifier, aes256_gcm_encrypt_any_nonce};
 use rspay_core::{
   Amount, BillChannel, BillRequest, BillType, CreatePaymentRequest, Error, NotifyRequest, PaymentChannel,
@@ -49,13 +46,12 @@ struct MockState {
   binary_body: Arc<Mutex<Option<Vec<u8>>>>,
 }
 
-async fn mock_api(
-  State(state): State<MockState>,
-  method: Method,
-  uri: Uri,
-  headers: HeaderMap,
-  body: Bytes,
-) -> Response {
+async fn mock_api(mut req: Request) -> Response {
+  let state = req.require_state::<MockState>().unwrap();
+  let method = req.method().clone();
+  let uri = req.uri().clone();
+  let headers = req.hyper().headers().clone();
+  let body = req.bytes().await.unwrap();
   let body_text = String::from_utf8_lossy(&body).into_owned();
   let path = uri
     .path_and_query()
@@ -81,8 +77,8 @@ async fn mock_api(
   if let Some(binary) = state.binary_body.lock().unwrap().clone() {
     return Response::builder()
       .status(StatusCode::OK)
-      .header("content-type", "application/octet-stream")
-      .body(axum::body::Body::from(binary))
+      .header_str("content-type", "application/octet-stream")
+      .body(desirable::Body::from(binary))
       .unwrap();
   }
 
@@ -91,7 +87,7 @@ async fn mock_api(
   let nonce = "mocknonce";
   let mut builder = Response::builder()
     .status(StatusCode::from_u16(state.response_status).unwrap())
-    .header("content-type", "application/json");
+    .header_str("content-type", "application/json");
   if state.sign_responses {
     let message = format!("{timestamp}\n{nonce}\n{response_body}\n");
     let signature = state
@@ -99,12 +95,12 @@ async fn mock_api(
       .sign(HashAlgorithm::Sha256, message.as_bytes())
       .unwrap();
     builder = builder
-      .header("Douyinpay-Timestamp", &timestamp)
-      .header("Douyinpay-Nonce", nonce)
-      .header("Douyinpay-Signature", signature)
-      .header("Douyinpay-Serial", PLATFORM_SERIAL);
+      .header_str("Douyinpay-Timestamp", &timestamp)
+      .header_str("Douyinpay-Nonce", nonce)
+      .header_str("Douyinpay-Signature", signature)
+      .header_str("Douyinpay-Serial", PLATFORM_SERIAL);
   }
-  builder.body(axum::body::Body::from(response_body)).unwrap()
+  builder.body(desirable::Body::from(response_body)).unwrap()
 }
 
 fn verify_authorization(verifier: &RsaVerifier, method: &str, path: &str, body: &str, header: &str) {
@@ -128,13 +124,10 @@ fn verify_authorization(verifier: &RsaVerifier, method: &str, path: &str, body: 
 }
 
 async fn spawn_mock(state: MockState) -> String {
-  let app = Router::new().fallback(any(mock_api)).with_state(state);
-  let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-  let addr = listener.local_addr().unwrap();
-  tokio::spawn(async move {
-    axum::serve(listener, app).await.unwrap();
-  });
-  format!("http://{addr}")
+  let mut app = Router::new().with_state(state);
+  app.fallback(mock_api);
+  let server = TestServer::spawn(app).await;
+  format!("http://{}", server.addr())
 }
 
 fn setup(response_body: &str) -> (MockState, Captured, Arc<Mutex<String>>) {
@@ -386,29 +379,26 @@ async fn expired_timestamp_is_rejected() {
   let message = format!("{old_ts}\nmocknonce\n{body_text}\n");
   let signature = signer.sign(HashAlgorithm::Sha256, message.as_bytes()).unwrap();
 
-  let app = Router::new().fallback(any(move |_headers: HeaderMap| {
+  let mut app = Router::new();
+  app.fallback(move |_req: Request| {
     let body = body_text.clone();
     let ts = old_ts.clone();
     let sig = signature.clone();
     async move {
       Response::builder()
         .status(StatusCode::OK)
-        .header("content-type", "application/json")
-        .header("Douyinpay-Timestamp", ts)
-        .header("Douyinpay-Nonce", "mocknonce")
-        .header("Douyinpay-Signature", sig)
-        .header("Douyinpay-Serial", PLATFORM_SERIAL)
-        .body(axum::body::Body::from(body))
+        .header_str("content-type", "application/json")
+        .header_str("Douyinpay-Timestamp", ts)
+        .header_str("Douyinpay-Nonce", "mocknonce")
+        .header_str("Douyinpay-Signature", sig)
+        .header_str("Douyinpay-Serial", PLATFORM_SERIAL)
+        .body(desirable::Body::from(body))
         .unwrap()
     }
-  }));
-  let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-  let addr = listener.local_addr().unwrap();
-  tokio::spawn(async move {
-    axum::serve(listener, app).await.unwrap();
   });
+  let server = TestServer::spawn(app).await;
   let _ = (state_body, captured);
-  let client = client_for(&format!("http://{addr}"));
+  let client = client_for(&format!("http://{}", server.addr()));
   let err = client
     .create_payment(&CreatePaymentRequest::new(
       "ORDER_7",

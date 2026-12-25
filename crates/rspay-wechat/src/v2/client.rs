@@ -217,10 +217,7 @@ impl WechatV2Client {
         pem.extend_from_slice(key);
         let identity = reqwest::Identity::from_pem(&pem)
           .map_err(|e| Error::config(format!("invalid WeChat client certificate: {e}")))?;
-        let client = reqwest::Client::builder()
-          .timeout(config.timeout)
-          .connect_timeout(std::time::Duration::from_secs(10))
-          .user_agent(concat!("rspay/", env!("CARGO_PKG_VERSION")))
+        let client = HttpClient::builder(config.timeout)
           .identity(identity)
           .build()
           .map_err(Error::Http)?;

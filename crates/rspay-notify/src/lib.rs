@@ -9,8 +9,8 @@
 //! [`PaymentChannel::notify_failure_ack`].
 //!
 //! Business logic is supplied as an async handler; the router takes care of
-//! verification, error handling and the acknowledgement body so an Axum (or
-//! any other) HTTP endpoint stays a few lines long.
+//! verification, error handling and the acknowledgement body so a desirable
+//! (or any other) HTTP endpoint stays a few lines long.
 //!
 //! ## Example
 //!
@@ -38,8 +38,7 @@ use std::sync::Arc;
 
 use rspay_core::{Error, NotifyAck, NotifyEvent, NotifyRequest, PaymentChannel, Result};
 
-#[cfg(feature = "axum")]
-pub mod axum_handler;
+pub mod desirable_handler;
 
 pub use rspay_core::NotifyAck as Ack;
 

@@ -3,12 +3,9 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use axum::Router;
-use axum::body::Bytes;
-use axum::extract::State;
-use axum::http::{HeaderMap, Method, StatusCode, Uri};
-use axum::response::Response;
-use axum::routing::any;
+use desirable::http::StatusCode;
+use desirable::test::TestServer;
+use desirable::{Request, Response, Router};
 use rspay_core::crypto::{HashAlgorithm, RsaSigner, RsaVerifier, aes256_gcm_encrypt};
 use rspay_core::{Amount, CreatePaymentRequest, PaymentChannel, PaymentPayload, PaymentScene};
 use rspay_wechat::cert::{PlatformCertificate, decrypt_certificates_response, select_newest};
@@ -31,13 +28,10 @@ struct MockState {
   requests: Arc<Mutex<Vec<String>>>,
 }
 
-async fn mock_api(
-  State(state): State<MockState>,
-  method: Method,
-  uri: Uri,
-  _headers: HeaderMap,
-  _body: Bytes,
-) -> Response {
+async fn mock_api(req: Request) -> Response {
+  let state = req.require_state::<MockState>().unwrap();
+  let method = req.method().clone();
+  let uri = req.uri().clone();
   let path = uri
     .path_and_query()
     .map_or_else(|| uri.path().to_string(), |pq| pq.as_str().to_string());
@@ -52,8 +46,8 @@ async fn mock_api(
     // encrypted with the merchant APIv3 key instead.
     return Response::builder()
       .status(StatusCode::OK)
-      .header("content-type", "application/json")
-      .body(axum::body::Body::from(state.certs_body.clone()))
+      .header_str("content-type", "application/json")
+      .body(desirable::Body::from(state.certs_body.clone()))
       .unwrap();
   }
 
@@ -67,24 +61,21 @@ async fn mock_api(
     .unwrap();
   Response::builder()
     .status(StatusCode::OK)
-    .header("content-type", "application/json")
-    .header("Wechatpay-Timestamp", timestamp)
-    .header("Wechatpay-Nonce", nonce)
-    .header("Wechatpay-Signature", signature)
-    .header("Wechatpay-Serial", PLATFORM_SERIAL)
-    .header("Wechatpay-Signature-Type", "WECHATPAY2-SHA256-RSA2048")
-    .body(axum::body::Body::from(body))
+    .header_str("content-type", "application/json")
+    .header_str("Wechatpay-Timestamp", timestamp)
+    .header_str("Wechatpay-Nonce", nonce)
+    .header_str("Wechatpay-Signature", signature)
+    .header_str("Wechatpay-Serial", PLATFORM_SERIAL)
+    .header_str("Wechatpay-Signature-Type", "WECHATPAY2-SHA256-RSA2048")
+    .body(desirable::Body::from(body))
     .unwrap()
 }
 
 async fn spawn_mock(state: MockState) -> String {
-  let app = Router::new().fallback(any(mock_api)).with_state(state);
-  let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-  let addr = listener.local_addr().unwrap();
-  tokio::spawn(async move {
-    axum::serve(listener, app).await.unwrap();
-  });
-  format!("http://{addr}")
+  let mut app = Router::new().with_state(state);
+  app.fallback(mock_api);
+  let server = TestServer::spawn(app).await;
+  format!("http://{}", server.addr())
 }
 
 fn encrypted_certificates_body() -> String {

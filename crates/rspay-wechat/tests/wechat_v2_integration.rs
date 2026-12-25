@@ -8,12 +8,9 @@ use std::collections::BTreeMap;
 use md5::Digest as _;
 use std::sync::{Arc, Mutex};
 
-use axum::Router;
-use axum::body::Bytes;
-use axum::extract::State;
-use axum::http::{HeaderMap, Method, StatusCode, Uri};
-use axum::response::Response;
-use axum::routing::any;
+use desirable::http::StatusCode;
+use desirable::test::TestServer;
+use desirable::{Request, Response, Router};
 use rspay_core::{
   Amount, BillChannel, BillRequest, BillType, CreatePaymentRequest, NotifyRequest, PaymentChannel,
   PaymentPayload, PaymentScene, QueryPaymentRequest, QuerySettleRequest, QueryTransferRequest, RefundState,
@@ -50,13 +47,11 @@ struct MockState {
   raw_response: bool,
 }
 
-async fn mock_server(
-  State(state): State<MockState>,
-  method: Method,
-  uri: Uri,
-  _headers: HeaderMap,
-  body: Bytes,
-) -> Response {
+async fn mock_server(mut req: Request) -> Response {
+  let state = req.require_state::<MockState>().unwrap();
+  let method = req.method().clone();
+  let uri = req.uri().clone();
+  let body = req.bytes().await.unwrap();
   assert_eq!(method.as_str(), "POST");
   let text = String::from_utf8_lossy(&body).into_owned();
   let fields = parse_xml(&text).expect("request body must be XML");
@@ -91,7 +86,7 @@ async fn mock_server(
   };
   Response::builder()
     .status(StatusCode::from_u16(state.response_status).unwrap())
-    .header(
+    .header_str(
       "content-type",
       if state.raw_response {
         "text/plain"
@@ -99,18 +94,15 @@ async fn mock_server(
         "text/xml"
       },
     )
-    .body(axum::body::Body::from(body))
+    .body(desirable::Body::from(body))
     .unwrap()
 }
 
 async fn spawn_mock(state: MockState) -> String {
-  let app = Router::new().fallback(any(mock_server)).with_state(state);
-  let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-  let addr = listener.local_addr().unwrap();
-  tokio::spawn(async move {
-    axum::serve(listener, app).await.unwrap();
-  });
-  format!("http://{addr}")
+  let mut app = Router::new().with_state(state);
+  app.fallback(mock_server);
+  let server = TestServer::spawn(app).await;
+  format!("http://{}", server.addr())
 }
 
 fn mock_state(response: &str) -> (MockState, Captured, Arc<Mutex<String>>) {
@@ -1271,13 +1263,10 @@ async fn sandbox_mode_rewrites_path_and_uses_sandbox_key() {
     captured: captured.clone(),
     response_body: response_body.clone(),
   };
-  let app = Router::new().fallback(any(sandbox_mock)).with_state(state);
-  let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-  let addr = listener.local_addr().unwrap();
-  tokio::spawn(async move {
-    axum::serve(listener, app).await.unwrap();
-  });
-  let base = format!("http://{addr}");
+  let mut app = Router::new().with_state(state);
+  app.fallback(sandbox_mock);
+  let server = TestServer::spawn(app).await;
+  let base = format!("http://{}", server.addr());
 
   let config = WechatV2Config::new(APP_ID, MCH_ID, API_KEY)
     .unwrap()
@@ -1317,7 +1306,10 @@ struct SandboxMock {
   response_body: Arc<Mutex<String>>,
 }
 
-async fn sandbox_mock(State(state): State<SandboxMock>, uri: Uri, body: Bytes) -> Response {
+async fn sandbox_mock(mut req: Request) -> Response {
+  let state = req.require_state::<SandboxMock>().unwrap();
+  let uri = req.uri().clone();
+  let body = req.bytes().await.unwrap();
   let text = String::from_utf8_lossy(&body).into_owned();
   let fields = parse_xml(&text).unwrap();
   state.captured.lock().unwrap().push(CapturedRequest {
@@ -1348,8 +1340,8 @@ async fn sandbox_mock(State(state): State<SandboxMock>, uri: Uri, body: Bytes) -
   state.response_body.lock().unwrap().clone_from(&response);
   Response::builder()
     .status(StatusCode::OK)
-    .header("content-type", "text/xml")
-    .body(axum::body::Body::from(response))
+    .header_str("content-type", "text/xml")
+    .body(desirable::Body::from(response))
     .unwrap()
 }
 

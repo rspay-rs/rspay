@@ -3,12 +3,9 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use axum::Router;
-use axum::body::Bytes;
-use axum::extract::State;
-use axum::http::{HeaderMap, Method, StatusCode, Uri};
-use axum::response::Response;
-use axum::routing::any;
+use desirable::http::StatusCode;
+use desirable::test::TestServer;
+use desirable::{Request, Response, Router};
 use rspay_core::crypto::{HashAlgorithm, RsaSigner, RsaVerifier};
 use rspay_core::{
   Amount, BillChannel, BillRequest, BillType, QueryTransferRequest, SettleRequest, SettleState,
@@ -47,13 +44,12 @@ struct MockState {
   response_body: Arc<Mutex<String>>,
 }
 
-async fn mock_api(
-  State(state): State<MockState>,
-  method: Method,
-  uri: Uri,
-  headers: HeaderMap,
-  body: Bytes,
-) -> Response {
+async fn mock_api(mut req: Request) -> Response {
+  let state = req.require_state::<MockState>().unwrap();
+  let method = req.method().clone();
+  let uri = req.uri().clone();
+  let headers = req.hyper().headers().clone();
+  let body = req.bytes().await.unwrap();
   let body_text = String::from_utf8_lossy(&body).into_owned();
   let path = uri
     .path_and_query()
@@ -86,13 +82,13 @@ async fn mock_api(
     .unwrap();
   Response::builder()
     .status(StatusCode::OK)
-    .header("content-type", "application/json")
-    .header("Wechatpay-Timestamp", timestamp)
-    .header("Wechatpay-Nonce", nonce)
-    .header("Wechatpay-Signature", signature)
-    .header("Wechatpay-Serial", PLATFORM_SERIAL)
-    .header("Wechatpay-Signature-Type", "WECHATPAY2-SHA256-RSA2048")
-    .body(axum::body::Body::from(response_body))
+    .header_str("content-type", "application/json")
+    .header_str("Wechatpay-Timestamp", timestamp)
+    .header_str("Wechatpay-Nonce", nonce)
+    .header_str("Wechatpay-Signature", signature)
+    .header_str("Wechatpay-Serial", PLATFORM_SERIAL)
+    .header_str("Wechatpay-Signature-Type", "WECHATPAY2-SHA256-RSA2048")
+    .body(desirable::Body::from(response_body))
     .unwrap()
 }
 
@@ -117,13 +113,10 @@ fn verify_authorization(verifier: &RsaVerifier, method: &str, path: &str, body: 
 }
 
 async fn spawn_mock(state: MockState) -> String {
-  let app = Router::new().fallback(any(mock_api)).with_state(state);
-  let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-  let addr = listener.local_addr().unwrap();
-  tokio::spawn(async move {
-    axum::serve(listener, app).await.unwrap();
-  });
-  format!("http://{addr}")
+  let mut app = Router::new().with_state(state);
+  app.fallback(mock_api);
+  let server = TestServer::spawn(app).await;
+  format!("http://{}", server.addr())
 }
 
 fn setup(response_body: &str) -> (MockState, Captured, Arc<Mutex<String>>) {

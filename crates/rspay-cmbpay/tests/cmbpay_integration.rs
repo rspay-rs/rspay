@@ -2,12 +2,9 @@
 
 use std::sync::{Arc, Mutex};
 
-use axum::Router;
-use axum::body::Bytes;
-use axum::extract::State;
-use axum::http::{HeaderMap, StatusCode};
-use axum::response::Response;
-use axum::routing::any;
+use desirable::http::StatusCode;
+use desirable::test::TestServer;
+use desirable::{Request, Response, Router};
 use rspay_cmbpay::crypto::{
   build_sign_string, load_private_key_hex, load_public_key_base64, sign_base64, verify_base64,
 };
@@ -37,12 +34,11 @@ struct CapturedRequest {
   body: String,
 }
 
-async fn mock_api(
-  State(state): State<MockState>,
-  uri: axum::http::Uri,
-  headers: HeaderMap,
-  body: Bytes,
-) -> Response {
+async fn mock_api(mut req: Request) -> Response {
+  let state = req.require_state::<MockState>().unwrap();
+  let uri = req.uri().clone();
+  let headers = req.hyper().headers().clone();
+  let body = req.bytes().await.unwrap();
   let text = String::from_utf8_lossy(&body).into_owned();
   let envelope: serde_json::Value = serde_json::from_str(&text).unwrap();
   // Verify header apisign.
@@ -103,19 +99,16 @@ async fn mock_api(
   response["sign"] = serde_json::json!(response_sign);
   Response::builder()
     .status(StatusCode::OK)
-    .header("content-type", "application/json")
-    .body(axum::body::Body::from(response.to_string()))
+    .header_str("content-type", "application/json")
+    .body(desirable::Body::from(response.to_string()))
     .unwrap()
 }
 
 async fn spawn_mock(state: MockState) -> String {
-  let app = Router::new().fallback(any(mock_api)).with_state(state);
-  let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-  let addr = listener.local_addr().unwrap();
-  tokio::spawn(async move {
-    axum::serve(listener, app).await.unwrap();
-  });
-  format!("http://{addr}")
+  let mut app = Router::new().with_state(state);
+  app.fallback(mock_api);
+  let server = TestServer::spawn(app).await;
+  format!("http://{}", server.addr())
 }
 
 fn client_for(base_url: &str) -> CmbpayClient {

@@ -1,15 +1,13 @@
-//! Integration tests for `rspay-notify` using real channel clients and Axum.
+//! Integration tests for `rspay-notify` using real channel clients and desirable.
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use axum::Router;
-use axum::routing::post;
 use rspay_alipay::{AlipayClient, AlipayConfig};
 use rspay_core::crypto::{HashAlgorithm, RsaSigner};
 use rspay_core::{Amount, Error, NotifyEvent, NotifyRequest, PaymentChannel, TradeState};
 use rspay_notify::NotifyRouter;
-use rspay_notify::axum_handler::{notify_handler, notify_router};
+use rspay_notify::desirable_handler::{notify_handler, notify_router};
 use rspay_wechat::v2::{SignType, WechatV2Client, WechatV2Config, sign_params, to_xml};
 
 const APP_PRIVATE: &str = include_str!("../../rspay-alipay/tests/fixtures/app_private.pem");
@@ -240,7 +238,7 @@ async fn router_register_and_remove() {
 }
 
 #[tokio::test]
-async fn axum_router_dispatches_by_path_and_fixed_handler() {
+async fn desirable_router_dispatches_by_path_and_fixed_handler() {
   let mut notify = NotifyRouter::new();
   notify.register("alipay", alipay_client(), |_event: NotifyEvent| async { Ok(()) });
   notify.register("wechat", wechat_v2_client(), |_event: NotifyEvent| async {
@@ -248,20 +246,12 @@ async fn axum_router_dispatches_by_path_and_fixed_handler() {
   });
   let notify = Arc::new(notify);
 
-  let app = Router::new()
-    .merge(notify_router("/notify", Arc::clone(&notify)))
-    .route(
-      "/fixed/alipay",
-      post(notify_handler("alipay", Arc::clone(&notify))),
-    );
-
-  let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-  let addr = listener.local_addr().unwrap();
-  tokio::spawn(async move {
-    axum::serve(listener, app).await.unwrap();
-  });
-  let base = format!("http://{addr}");
-  let client = reqwest::Client::new();
+  let mut app = desirable::Router::new();
+  app.merge(notify_router("/notify", Arc::clone(&notify)));
+  app.post("/fixed/alipay", notify_handler("alipay", Arc::clone(&notify)));
+  let server = desirable::test::TestServer::spawn(app).await;
+  let base = format!("http://{}", server.addr());
+  let client = reqwest::Client::builder().no_proxy().build().unwrap();
 
   // Dynamic path dispatch: /notify/alipay
   let resp = client
@@ -314,4 +304,6 @@ async fn axum_router_dispatches_by_path_and_fixed_handler() {
     .await
     .unwrap();
   assert_eq!(resp.status(), 404);
+
+  server.shutdown().await.unwrap();
 }

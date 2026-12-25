@@ -3,12 +3,9 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
-use axum::Router;
-use axum::body::Bytes;
-use axum::extract::State;
-use axum::http::{HeaderMap, StatusCode};
-use axum::response::Response;
-use axum::routing::any;
+use desirable::http::StatusCode;
+use desirable::test::TestServer;
+use desirable::{Request, Response, Router};
 use rspay_core::{
   Amount, CreatePaymentRequest, NotifyRequest, PaymentChannel, PaymentPayload, PaymentScene,
   QueryPaymentRequest, RefundRequest, RefundState, TradeState,
@@ -30,7 +27,9 @@ struct MockState {
   response: Arc<Mutex<BTreeMap<String, String>>>,
 }
 
-async fn mock_gateway(State(state): State<MockState>, _headers: HeaderMap, body: Bytes) -> Response {
+async fn mock_gateway(mut req: Request) -> Response {
+  let state = req.require_state::<MockState>().unwrap();
+  let body = req.bytes().await.unwrap();
   let text = String::from_utf8_lossy(&body).into_owned();
   let params = parse_xml(&text).expect("valid QQ XML request");
   state.captured.lock().unwrap().push(params.clone());
@@ -54,19 +53,16 @@ async fn mock_gateway(State(state): State<MockState>, _headers: HeaderMap, body:
   let xml = to_xml(&response);
   Response::builder()
     .status(StatusCode::OK)
-    .header("content-type", "text/xml")
-    .body(axum::body::Body::from(xml))
+    .header_str("content-type", "text/xml")
+    .body(desirable::Body::from(xml))
     .unwrap()
 }
 
 async fn spawn_mock(state: MockState) -> String {
-  let app = Router::new().fallback(any(mock_gateway)).with_state(state);
-  let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-  let addr = listener.local_addr().unwrap();
-  tokio::spawn(async move {
-    axum::serve(listener, app).await.unwrap();
-  });
-  format!("http://{addr}")
+  let mut app = Router::new().with_state(state);
+  app.fallback(mock_gateway);
+  let server = TestServer::spawn(app).await;
+  format!("http://{}", server.addr())
 }
 
 fn setup(response: &[(&str, &str)]) -> (MockState, Captured, Arc<Mutex<BTreeMap<String, String>>>) {

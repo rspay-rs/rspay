@@ -112,7 +112,7 @@ aggregation of Chinese payment channels.
   - `NotifyRouter`: register channels by name with an async `NotifyEvent` handler
   - Verification, handler error handling and channel acknowledgement in one call
   - `handle_any` fallback for providers sharing a single callback URL
-  - Optional Axum integration (`notify_router("/notify", router)`, `notify_handler`)
+  - Built-in desirable integration (`notify_router("/notify", router)`, `notify_handler`)
 - **No C toolchain needed** — uses pure-Rust `rsa`, `aes-gcm`, `x509-parser` and rustls
 
 ## Workspace layout
@@ -131,7 +131,7 @@ aggregation of Chinese payment channels.
 | [`rspay-allinpay`](crates/rspay-allinpay) | Allinpay (通联支付) channel |
 | [`rspay-saobei`](crates/rspay-saobei) | Saobei (扫呗) channel |
 | [`rspay-cmbpay`](crates/rspay-cmbpay) | CMB (招商银行) aggregated payment channel |
-| [`rspay-notify`](crates/rspay-notify) | Unified notification dispatch (`NotifyRouter`, optional Axum integration) |
+| [`rspay-notify`](crates/rspay-notify) | Unified notification dispatch (`NotifyRouter`, desirable integration) |
 
 ## Installation
 
@@ -304,7 +304,7 @@ let config = WechatConfig::new(/* ... */)?
 ```rust
 use rspay::{NotifyRequest, PaymentChannel};
 
-// Axum handler body example:
+// Handler body example:
 let notify = NotifyRequest::new(
   headers.into_iter().map(|(k, v)| (k.to_string(), v.to_str().unwrap().to_string())).collect(),
   body_bytes,
@@ -462,7 +462,7 @@ async fn bill(channel: &dyn BillChannel) -> rspay::Result<()> {
 }
 ```
 
-### Notification HTTP service (Axum)
+### Notification HTTP service (desirable)
 
 `rspay-notify` verifies incoming notifications, invokes your handler and replies with the
 channel's expected acknowledgement (Alipay `success`, WeChat XML, CMB signed JSON, ...).
@@ -470,10 +470,9 @@ channel's expected acknowledgement (Alipay `success`, WeChat XML, CMB signed JSO
 ```rust
 use std::sync::Arc;
 
-use axum::Router;
-use axum::routing::post;
+use desirable::Router;
 use rspay::notify::NotifyRouter;
-use rspay::notify::axum_handler::{notify_handler, notify_router};
+use rspay::notify::desirable_handler::{notify_handler, notify_router};
 use rspay::{NotifyEvent, PaymentChannel};
 
 async fn build(alipay: Arc<dyn PaymentChannel>, wechat: Arc<dyn PaymentChannel>) -> Router {
@@ -485,11 +484,12 @@ async fn build(alipay: Arc<dyn PaymentChannel>, wechat: Arc<dyn PaymentChannel>)
   notify.register("wechat", wechat, |_event: NotifyEvent| async { Ok(()) });
   let notify = Arc::new(notify);
 
-  Router::new()
-    // POST /notify/alipay, POST /notify/wechat
-    .merge(notify_router("/notify", notify.clone()))
-    // or a dedicated route
-    .route("/alipay/notify", post(notify_handler("alipay", notify)))
+  let mut app = Router::new();
+  // POST /notify/alipay, POST /notify/wechat
+  app.merge(notify_router("/notify", notify.clone()));
+  // or a dedicated route
+  app.post("/alipay/notify", notify_handler("alipay", notify));
+  app
 }
 ```
 

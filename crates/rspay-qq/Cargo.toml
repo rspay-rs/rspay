@@ -31,7 +31,7 @@ quick-xml.workspace = true
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
-axum.workspace = true
+desirable.workspace = true
 
 [lints]
 workspace = true

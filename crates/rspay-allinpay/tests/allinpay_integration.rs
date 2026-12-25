@@ -3,12 +3,9 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
-use axum::Router;
-use axum::body::Bytes;
-use axum::extract::State;
-use axum::http::{HeaderMap, StatusCode};
-use axum::response::Response;
-use axum::routing::any;
+use desirable::http::StatusCode;
+use desirable::test::TestServer;
+use desirable::{Request, Response, Router};
 use rspay_allinpay::{AllinpayClient, AllinpayConfig};
 use rspay_core::crypto::{HashAlgorithm, RsaSigner, RsaVerifier};
 use rspay_core::{
@@ -33,7 +30,9 @@ struct MockState {
   response: Arc<Mutex<BTreeMap<String, String>>>,
 }
 
-async fn mock_api(State(state): State<MockState>, _headers: HeaderMap, body: Bytes) -> Response {
+async fn mock_api(mut req: Request) -> Response {
+  let state = req.require_state::<MockState>().unwrap();
+  let body = req.bytes().await.unwrap();
   let params: BTreeMap<String, String> = form_urlencoded::parse(&body)
     .map(|(k, v)| (k.into_owned(), v.into_owned()))
     .collect();
@@ -62,19 +61,16 @@ async fn mock_api(State(state): State<MockState>, _headers: HeaderMap, body: Byt
   let json = serde_json::to_string(&response).unwrap();
   Response::builder()
     .status(StatusCode::OK)
-    .header("content-type", "application/json")
-    .body(axum::body::Body::from(json))
+    .header_str("content-type", "application/json")
+    .body(desirable::Body::from(json))
     .unwrap()
 }
 
 async fn spawn_mock(state: MockState) -> String {
-  let app = Router::new().fallback(any(mock_api)).with_state(state);
-  let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-  let addr = listener.local_addr().unwrap();
-  tokio::spawn(async move {
-    axum::serve(listener, app).await.unwrap();
-  });
-  format!("http://{addr}")
+  let mut app = Router::new().with_state(state);
+  app.fallback(mock_api);
+  let server = TestServer::spawn(app).await;
+  format!("http://{}", server.addr())
 }
 
 fn setup(response: &[(&str, &str)]) -> (MockState, Captured, Arc<Mutex<BTreeMap<String, String>>>) {

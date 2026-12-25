@@ -93,14 +93,26 @@ pub struct HttpClient {
 }
 
 impl HttpClient {
-  /// Build a client with the given timeout.
-  pub fn new(timeout: Duration) -> Result<Self> {
-    let inner = reqwest::Client::builder()
+  /// Returns a [`reqwest::ClientBuilder`] preconfigured with rspay defaults:
+  /// request timeout, connect timeout, user agent and environment-only proxy
+  /// configuration.
+  ///
+  /// Proxy settings are read from the standard `HTTP_PROXY`, `HTTPS_PROXY`,
+  /// `ALL_PROXY` and `NO_PROXY` environment variables (matching Go's
+  /// `net/http`), never from OS-level proxy settings. This keeps behavior
+  /// predictable regardless of which optional dependencies are compiled into
+  /// the final binary.
+  pub fn builder(timeout: Duration) -> reqwest::ClientBuilder {
+    let builder = reqwest::Client::builder()
       .timeout(timeout)
       .connect_timeout(Duration::from_secs(10))
-      .user_agent(concat!("rspay/", env!("CARGO_PKG_VERSION")))
-      .build()
-      .map_err(Error::Http)?;
+      .user_agent(concat!("rspay/", env!("CARGO_PKG_VERSION")));
+    configure_env_proxy(builder)
+  }
+
+  /// Build a client with the given timeout.
+  pub fn new(timeout: Duration) -> Result<Self> {
+    let inner = Self::builder(timeout).build().map_err(Error::Http)?;
     Ok(Self { inner })
   }
 
@@ -145,4 +157,47 @@ impl Default for HttpClient {
   fn default() -> Self {
     Self::new(DEFAULT_TIMEOUT).expect("failed to build default HTTP client")
   }
+}
+
+/// Read the first non-empty environment variable from `names`.
+fn env_var(names: &[&str]) -> Option<String> {
+  names.iter().find_map(|name| {
+    std::env::var(name)
+      .ok()
+      .map(|value| value.trim().to_string())
+      .filter(|value| !value.is_empty())
+  })
+}
+
+/// Configure environment-only proxy settings on `builder`.
+///
+/// Disables reqwest's automatic OS proxy detection so behavior only depends on
+/// `HTTP_PROXY` / `HTTPS_PROXY` / `ALL_PROXY` / `NO_PROXY` (matching Go's
+/// `net/http`).
+fn configure_env_proxy(builder: reqwest::ClientBuilder) -> reqwest::ClientBuilder {
+  let mut builder = builder.no_proxy();
+  let no_proxy = reqwest::NoProxy::from_env();
+  let normalize = |value: String| -> String {
+    if value.contains("://") {
+      value
+    } else {
+      format!("http://{value}")
+    }
+  };
+  let all = env_var(&["ALL_PROXY", "all_proxy"]).map(normalize);
+  let http = env_var(&["HTTP_PROXY", "http_proxy"])
+    .map(normalize)
+    .or_else(|| all.clone());
+  let https = env_var(&["HTTPS_PROXY", "https_proxy"]).map(normalize).or(all);
+  if let Some(http) = http
+    && let Ok(proxy) = reqwest::Proxy::http(http)
+  {
+    builder = builder.proxy(proxy.no_proxy(no_proxy.clone()));
+  }
+  if let Some(https) = https
+    && let Ok(proxy) = reqwest::Proxy::https(https)
+  {
+    builder = builder.proxy(proxy.no_proxy(no_proxy));
+  }
+  builder
 }

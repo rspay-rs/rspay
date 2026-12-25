@@ -2,12 +2,9 @@
 
 use std::sync::{Arc, Mutex};
 
-use axum::Router;
-use axum::body::Bytes;
-use axum::extract::State;
-use axum::http::{HeaderMap, Method, StatusCode, Uri};
-use axum::response::Response;
-use axum::routing::any;
+use desirable::http::StatusCode;
+use desirable::test::TestServer;
+use desirable::{Request, Response, Router};
 use rspay_core::{
   Amount, CreatePaymentRequest, NotifyRequest, PaymentChannel, PaymentPayload, PaymentScene,
   QueryPaymentRequest, RefundRequest, RefundState, TradeState,
@@ -35,13 +32,11 @@ struct MockState {
   response_status: u16,
 }
 
-async fn mock_api(
-  State(state): State<MockState>,
-  method: Method,
-  uri: Uri,
-  _headers: HeaderMap,
-  body: Bytes,
-) -> Response {
+async fn mock_api(mut req: Request) -> Response {
+  let state = req.require_state::<MockState>().unwrap();
+  let method = req.method().clone();
+  let uri = req.uri().clone();
+  let body = req.bytes().await.unwrap();
   let path = uri
     .path_and_query()
     .map_or_else(|| uri.path().to_string(), |pq| pq.as_str().to_string());
@@ -63,8 +58,8 @@ async fn mock_api(
   let body = state.response_body.lock().unwrap().clone();
   Response::builder()
     .status(StatusCode::from_u16(state.response_status).unwrap())
-    .header("content-type", "application/json")
-    .body(axum::body::Body::from(body))
+    .header_str("content-type", "application/json")
+    .body(desirable::Body::from(body))
     .unwrap()
 }
 
@@ -98,13 +93,10 @@ fn decode(s: &str) -> String {
 }
 
 async fn spawn_mock(state: MockState) -> String {
-  let app = Router::new().fallback(any(mock_api)).with_state(state);
-  let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-  let addr = listener.local_addr().unwrap();
-  tokio::spawn(async move {
-    axum::serve(listener, app).await.unwrap();
-  });
-  format!("http://{addr}")
+  let mut app = Router::new().with_state(state);
+  app.fallback(mock_api);
+  let server = TestServer::spawn(app).await;
+  format!("http://{}", server.addr())
 }
 
 fn setup(response_body: &str) -> (MockState, Captured, Arc<Mutex<String>>) {

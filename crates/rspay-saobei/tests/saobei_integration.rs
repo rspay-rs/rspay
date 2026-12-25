@@ -3,12 +3,9 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
-use axum::Router;
-use axum::body::Bytes;
-use axum::extract::State;
-use axum::http::{HeaderMap, Method, StatusCode, Uri};
-use axum::response::Response;
-use axum::routing::any;
+use desirable::http::StatusCode;
+use desirable::test::TestServer;
+use desirable::{Request, Response, Router};
 use rspay_core::{
   Amount, CreatePaymentRequest, NotifyRequest, PaymentChannel, PaymentPayload, PaymentScene,
   QueryPaymentRequest, RefundRequest, RefundState, TradeState,
@@ -34,13 +31,10 @@ struct MockState {
   response: Arc<Mutex<BTreeMap<String, String>>>,
 }
 
-async fn mock_api(
-  State(state): State<MockState>,
-  _method: Method,
-  uri: Uri,
-  _headers: HeaderMap,
-  body: Bytes,
-) -> Response {
+async fn mock_api(mut req: Request) -> Response {
+  let state = req.require_state::<MockState>().unwrap();
+  let uri = req.uri().clone();
+  let body = req.bytes().await.unwrap();
   let text = String::from_utf8_lossy(&body).into_owned();
   let params: BTreeMap<String, String> = serde_json::from_str(&text).unwrap_or_default();
   // Verify request signature.
@@ -63,19 +57,16 @@ async fn mock_api(
   let json = serde_json::to_string(&response).unwrap();
   Response::builder()
     .status(StatusCode::OK)
-    .header("content-type", "application/json")
-    .body(axum::body::Body::from(json))
+    .header_str("content-type", "application/json")
+    .body(desirable::Body::from(json))
     .unwrap()
 }
 
 async fn spawn_mock(state: MockState) -> String {
-  let app = Router::new().fallback(any(mock_api)).with_state(state);
-  let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-  let addr = listener.local_addr().unwrap();
-  tokio::spawn(async move {
-    axum::serve(listener, app).await.unwrap();
-  });
-  format!("http://{addr}")
+  let mut app = Router::new().with_state(state);
+  app.fallback(mock_api);
+  let server = TestServer::spawn(app).await;
+  format!("http://{}", server.addr())
 }
 
 fn setup(response: &[(&str, &str)]) -> (MockState, Captured, Arc<Mutex<BTreeMap<String, String>>>) {
