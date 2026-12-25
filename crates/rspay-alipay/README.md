@@ -14,8 +14,14 @@ Alipay (支付宝) channel for rspay, covering openapi v2 and OpenAPI v3.
   `alipay.trade.wap.pay`, `alipay.trade.page.pay`
 - v2: `alipay.trade.query`, `alipay.trade.close`, `alipay.trade.cancel`, `alipay.trade.refund`,
   `alipay.trade.page.refund`, `alipay.trade.fastpay.refund.query`
+- v2: `alipay.trade.pay` (条码支付), `alipay.trade.order.pay`, `alipay.trade.orderinfo.sync`
+- v2: `alipay.trade.customs.declare` (报关)
 - v2: `alipay.trade.order.settle` / `settle.query` (分账), `alipay.fund.trans.uni.transfer` /
-  `common.query` (转账), `alipay.data.dataservice.bill.downloadurl.query` (对账单)
+  `common.query` / `order.query` / `refund` (转账), `alipay.fund.account.query` (账户查询),
+  `alipay.fund.trans.payee.bind.query` (收款账号绑定查询),
+  `alipay.fund.auth.order.freeze` / `voucher.create` / `unfreeze`,
+  `alipay.fund.auth.operation.detail.query` / `cancel` (资金授权 / 预授权),
+  `alipay.data.dataservice.bill.downloadurl.query` (对账单)
 - Synchronous response verification over the exact raw JSON response node
 - Asynchronous notification verification and parsing
 - **OpenAPI v3** (`v3::AlipayV3Client`): `ALIPAY-SHA256withRSA` Authorization header signing,

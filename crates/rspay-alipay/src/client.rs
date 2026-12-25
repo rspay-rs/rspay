@@ -19,13 +19,21 @@ use serde_json::{Value, json};
 
 use crate::config::AlipayConfig;
 use crate::models::{
-  BillDownloadUrlQueryBiz, BillDownloadUrlQueryResponse, FundTransCommonQueryBiz,
-  FundTransCommonQueryResponse, FundTransUniTransferBiz, FundTransUniTransferResponse, PayeeInfo,
-  RoyaltyParameter, TradeCancelBiz, TradeCancelResponse, TradeCloseBiz, TradeCloseResponse, TradeCreateBiz,
-  TradeCreateResponse, TradeFastpayRefundQueryResponse, TradeOrderSettleBiz, TradeOrderSettleQueryBiz,
-  TradeOrderSettleQueryResponse, TradeOrderSettleResponse, TradePageBiz, TradePageRefundBiz,
-  TradePageRefundResponse, TradePrecreateBiz, TradePrecreateResponse, TradeQueryBiz, TradeQueryResponse,
-  TradeRefundBiz, TradeRefundQueryBiz, TradeRefundResponse,
+  BillDownloadUrlQueryBiz, BillDownloadUrlQueryResponse, FundAccountQueryBiz, FundAccountQueryResponse,
+  FundAuthOperationCancelBiz, FundAuthOperationCancelResponse, FundAuthOperationDetailQueryBiz,
+  FundAuthOperationDetailQueryResponse, FundAuthOrderFreezeBiz, FundAuthOrderFreezeResponse,
+  FundAuthOrderUnfreezeBiz, FundAuthOrderUnfreezeResponse, FundAuthOrderVoucherCreateBiz,
+  FundAuthOrderVoucherCreateResponse, FundTransCommonQueryBiz, FundTransCommonQueryResponse,
+  FundTransOrderQueryBiz, FundTransOrderQueryResponse, FundTransPayeeBindQueryBiz,
+  FundTransPayeeBindQueryResponse, FundTransRefundBiz, FundTransRefundResponse, FundTransUniTransferBiz,
+  FundTransUniTransferResponse, PayeeInfo, RoyaltyParameter, TradeCancelBiz, TradeCancelResponse,
+  TradeCloseBiz, TradeCloseResponse, TradeCreateBiz, TradeCreateResponse, TradeCustomsDeclareBiz,
+  TradeCustomsDeclareResponse, TradeFastpayRefundQueryResponse, TradeOrderInfoSyncBiz,
+  TradeOrderInfoSyncResponse, TradeOrderPayBiz, TradeOrderPayResponse, TradeOrderSettleBiz,
+  TradeOrderSettleQueryBiz, TradeOrderSettleQueryResponse, TradeOrderSettleResponse, TradePageBiz,
+  TradePageRefundBiz, TradePageRefundResponse, TradePayBiz, TradePayResponse, TradePrecreateBiz,
+  TradePrecreateResponse, TradeQueryBiz, TradeQueryResponse, TradeRefundBiz, TradeRefundQueryBiz,
+  TradeRefundResponse,
 };
 use crate::sign::{SignType, canonicalize, encode_url_params, sign_params};
 
@@ -200,6 +208,90 @@ impl AlipayClient {
     Ok(resp)
   }
 
+  /// `alipay.trade.pay` — pay with a buyer payment barcode (当面付 / 条码支付).
+  pub async fn trade_pay(&self, biz: &TradePayBiz) -> Result<TradePayResponse> {
+    if biz.out_trade_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_trade_no must not be empty"));
+    }
+    if biz.subject.trim().is_empty() {
+      return Err(Error::invalid_param("subject must not be empty"));
+    }
+    if biz.total_amount.trim().is_empty() {
+      return Err(Error::invalid_param("total_amount must not be empty"));
+    }
+    if biz.auth_code.as_deref().is_none_or(|s| s.trim().is_empty()) {
+      return Err(Error::invalid_param("auth_code must not be empty"));
+    }
+    let value = serde_json::to_value(biz)?;
+    let (resp, _) = self
+      .call::<TradePayResponse>("alipay.trade.pay", &value, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.trade.order.pay` — pay an existing trade order.
+  pub async fn trade_order_pay(&self, biz: &TradeOrderPayBiz) -> Result<TradeOrderPayResponse> {
+    if biz.trade_no.trim().is_empty() {
+      return Err(Error::invalid_param("trade_no must not be empty"));
+    }
+    let value = serde_json::to_value(biz)?;
+    let (resp, _) = self
+      .call::<TradeOrderPayResponse>("alipay.trade.order.pay", &value, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.trade.orderinfo.sync` — sync order business info (e.g. credit auth).
+  pub async fn trade_order_info_sync(
+    &self,
+    biz: &TradeOrderInfoSyncBiz,
+  ) -> Result<TradeOrderInfoSyncResponse> {
+    if biz.out_request_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_request_no must not be empty"));
+    }
+    if biz.trade_no.trim().is_empty() {
+      return Err(Error::invalid_param("trade_no must not be empty"));
+    }
+    if biz.biz_type.trim().is_empty() {
+      return Err(Error::invalid_param("biz_type must not be empty"));
+    }
+    let value = serde_json::to_value(biz)?;
+    let (resp, _) = self
+      .call::<TradeOrderInfoSyncResponse>("alipay.trade.orderinfo.sync", &value, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.trade.customs.declare` — declare a trade to customs (统一收单报关).
+  pub async fn trade_customs_declare(
+    &self,
+    biz: &TradeCustomsDeclareBiz,
+  ) -> Result<TradeCustomsDeclareResponse> {
+    if biz.out_request_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_request_no must not be empty"));
+    }
+    if biz.trade_no.trim().is_empty() {
+      return Err(Error::invalid_param("trade_no must not be empty"));
+    }
+    if biz.merchant_customs_code.trim().is_empty() {
+      return Err(Error::invalid_param("merchant_customs_code must not be empty"));
+    }
+    if biz.merchant_customs_name.trim().is_empty() {
+      return Err(Error::invalid_param("merchant_customs_name must not be empty"));
+    }
+    if biz.amount.trim().is_empty() {
+      return Err(Error::invalid_param("amount must not be empty"));
+    }
+    if biz.customs_place.trim().is_empty() {
+      return Err(Error::invalid_param("customs_place must not be empty"));
+    }
+    let value = serde_json::to_value(biz)?;
+    let (resp, _) = self
+      .call::<TradeCustomsDeclareResponse>("alipay.trade.customs.declare", &value, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
   /// `alipay.trade.create` — create a trade and return its `trade_no`.
   pub async fn trade_create(&self, biz: &TradeCreateBiz) -> Result<TradeCreateResponse> {
     let value = serde_json::to_value(biz)?;
@@ -345,6 +437,202 @@ impl AlipayClient {
     let value = serde_json::to_value(biz)?;
     let (resp, _) = self
       .call::<FundTransCommonQueryResponse>("alipay.fund.trans.common.query", &value, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.fund.account.query` — query an Alipay user's fund account balance.
+  pub async fn fund_account_query(&self, biz: &FundAccountQueryBiz) -> Result<FundAccountQueryResponse> {
+    if biz.alipay_user_id.trim().is_empty() {
+      return Err(Error::invalid_param("alipay_user_id must not be empty"));
+    }
+    let value = serde_json::to_value(biz)?;
+    let (resp, _) = self
+      .call::<FundAccountQueryResponse>("alipay.fund.account.query", &value, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.fund.trans.order.query` — query a transfer order (legacy API).
+  pub async fn fund_trans_order_query(
+    &self,
+    biz: &FundTransOrderQueryBiz,
+  ) -> Result<FundTransOrderQueryResponse> {
+    if biz.out_biz_no.is_none() && biz.order_id.is_none() {
+      return Err(Error::invalid_param(
+        "out_biz_no and order_id must not both be empty",
+      ));
+    }
+    let value = serde_json::to_value(biz)?;
+    let (resp, _) = self
+      .call::<FundTransOrderQueryResponse>("alipay.fund.trans.order.query", &value, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.fund.trans.refund` — return funds for a transfer order (资金退回).
+  pub async fn fund_trans_refund(&self, biz: &FundTransRefundBiz) -> Result<FundTransRefundResponse> {
+    if biz.order_id.trim().is_empty() {
+      return Err(Error::invalid_param("order_id must not be empty"));
+    }
+    if biz.out_request_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_request_no must not be empty"));
+    }
+    if biz.refund_amount.trim().is_empty() {
+      return Err(Error::invalid_param("refund_amount must not be empty"));
+    }
+    let value = serde_json::to_value(biz)?;
+    let (resp, _) = self
+      .call::<FundTransRefundResponse>("alipay.fund.trans.refund", &value, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.fund.trans.payee.bind.query` — query whether a payee account is
+  /// bound for transfer.
+  pub async fn fund_trans_payee_bind_query(
+    &self,
+    biz: &FundTransPayeeBindQueryBiz,
+  ) -> Result<FundTransPayeeBindQueryResponse> {
+    if biz.identity.trim().is_empty() {
+      return Err(Error::invalid_param("identity must not be empty"));
+    }
+    if biz.identity_type.trim().is_empty() {
+      return Err(Error::invalid_param("identity_type must not be empty"));
+    }
+    let value = serde_json::to_value(biz)?;
+    let (resp, _) = self
+      .call::<FundTransPayeeBindQueryResponse>("alipay.fund.trans.payee.bind.query", &value, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.fund.auth.order.freeze` — freeze funds (资金授权冻结) with a
+  /// buyer barcode.
+  pub async fn fund_auth_order_freeze(
+    &self,
+    biz: &FundAuthOrderFreezeBiz,
+  ) -> Result<FundAuthOrderFreezeResponse> {
+    if biz.auth_code.trim().is_empty() {
+      return Err(Error::invalid_param("auth_code must not be empty"));
+    }
+    if biz.auth_code_type.trim().is_empty() {
+      return Err(Error::invalid_param("auth_code_type must not be empty"));
+    }
+    if biz.out_order_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_order_no must not be empty"));
+    }
+    if biz.out_request_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_request_no must not be empty"));
+    }
+    if biz.order_title.trim().is_empty() {
+      return Err(Error::invalid_param("order_title must not be empty"));
+    }
+    if biz.amount.trim().is_empty() {
+      return Err(Error::invalid_param("amount must not be empty"));
+    }
+    let value = serde_json::to_value(biz)?;
+    let (resp, _) = self
+      .call::<FundAuthOrderFreezeResponse>("alipay.fund.auth.order.freeze", &value, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.fund.auth.order.voucher.create` — create a freeze voucher
+  /// (资金授权发码).
+  pub async fn fund_auth_order_voucher_create(
+    &self,
+    biz: &FundAuthOrderVoucherCreateBiz,
+  ) -> Result<FundAuthOrderVoucherCreateResponse> {
+    if biz.out_order_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_order_no must not be empty"));
+    }
+    if biz.out_request_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_request_no must not be empty"));
+    }
+    if biz.order_title.trim().is_empty() {
+      return Err(Error::invalid_param("order_title must not be empty"));
+    }
+    if biz.amount.trim().is_empty() {
+      return Err(Error::invalid_param("amount must not be empty"));
+    }
+    if biz.product_code.trim().is_empty() {
+      return Err(Error::invalid_param("product_code must not be empty"));
+    }
+    let value = serde_json::to_value(biz)?;
+    let (resp, _) = self
+      .call::<FundAuthOrderVoucherCreateResponse>(
+        "alipay.fund.auth.order.voucher.create",
+        &value,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.fund.auth.order.unfreeze` — unfreeze funds (资金授权解冻).
+  pub async fn fund_auth_order_unfreeze(
+    &self,
+    biz: &FundAuthOrderUnfreezeBiz,
+  ) -> Result<FundAuthOrderUnfreezeResponse> {
+    if biz.auth_no.trim().is_empty() {
+      return Err(Error::invalid_param("auth_no must not be empty"));
+    }
+    if biz.out_request_no.trim().is_empty() {
+      return Err(Error::invalid_param("out_request_no must not be empty"));
+    }
+    if biz.amount.trim().is_empty() {
+      return Err(Error::invalid_param("amount must not be empty"));
+    }
+    if biz.remark.trim().is_empty() {
+      return Err(Error::invalid_param("remark must not be empty"));
+    }
+    let value = serde_json::to_value(biz)?;
+    let (resp, _) = self
+      .call::<FundAuthOrderUnfreezeResponse>("alipay.fund.auth.order.unfreeze", &value, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.fund.auth.operation.detail.query` — query an authorization
+  /// operation (资金授权操作查询).
+  pub async fn fund_auth_operation_detail_query(
+    &self,
+    biz: &FundAuthOperationDetailQueryBiz,
+  ) -> Result<FundAuthOperationDetailQueryResponse> {
+    if biz.auth_no.is_none() && biz.out_order_no.is_none() && biz.operation_id.is_none() {
+      return Err(Error::invalid_param(
+        "one of auth_no, out_order_no or operation_id is required",
+      ));
+    }
+    let value = serde_json::to_value(biz)?;
+    let (resp, _) = self
+      .call::<FundAuthOperationDetailQueryResponse>(
+        "alipay.fund.auth.operation.detail.query",
+        &value,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.fund.auth.operation.cancel` — cancel an authorization operation
+  /// (资金授权撤销).
+  pub async fn fund_auth_operation_cancel(
+    &self,
+    biz: &FundAuthOperationCancelBiz,
+  ) -> Result<FundAuthOperationCancelResponse> {
+    if biz.remark.trim().is_empty() {
+      return Err(Error::invalid_param("remark must not be empty"));
+    }
+    if biz.auth_no.is_none() && biz.out_order_no.is_none() && biz.operation_id.is_none() {
+      return Err(Error::invalid_param(
+        "one of auth_no, out_order_no or operation_id is required",
+      ));
+    }
+    let value = serde_json::to_value(biz)?;
+    let (resp, _) = self
+      .call::<FundAuthOperationCancelResponse>("alipay.fund.auth.operation.cancel", &value, &BTreeMap::new())
       .await?;
     Ok(resp)
   }

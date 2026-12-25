@@ -47,6 +47,15 @@ adheres to [Semantic Versioning](https://semver.org/).
     `papay_contract_query`, `papay_contract_terminate`, `papay_schedule`,
     `papay_schedule_query`, `papay_apply`
   - Models for combine, partner and papay APIs, re-exported from the crate root
+- **Alipay (`rspay-alipay`)**
+  - Barcode payment: `trade_pay`, `trade_order_pay`, `trade_order_info_sync`
+  - Customs declaration: `trade_customs_declare`
+  - Fund APIs: `fund_account_query`, `fund_trans_order_query`, `fund_trans_refund`,
+    `fund_trans_payee_bind_query`
+  - Fund authorization (预授权): `fund_auth_order_freeze`,
+    `fund_auth_order_voucher_create`, `fund_auth_order_unfreeze`,
+    `fund_auth_operation_detail_query`, `fund_auth_operation_cancel`
+  - Request/response models for all of the above
 
 ## [0.1.0] - 2026-12-25
 

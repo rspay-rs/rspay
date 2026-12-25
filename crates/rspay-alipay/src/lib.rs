@@ -5,10 +5,16 @@
 //! - RSA2 / RSA request signing (public-key mode and public-key certificate mode)
 //! - `alipay.trade.precreate`, `alipay.trade.create`, `alipay.trade.app.pay`,
 //!   `alipay.trade.wap.pay`, `alipay.trade.page.pay`
+//! - `alipay.trade.pay` (条码支付), `alipay.trade.order.pay`, `alipay.trade.orderinfo.sync`
+//! - `alipay.trade.customs.declare` (报关)
 //! - `alipay.trade.query`, `alipay.trade.close`, `alipay.trade.cancel`,
 //!   `alipay.trade.refund`, `alipay.trade.page.refund`, `alipay.trade.fastpay.refund.query`
 //! - `alipay.trade.order.settle`, `alipay.trade.order.settle.query` (分账)
-//! - `alipay.fund.trans.uni.transfer`, `alipay.fund.trans.common.query` (转账)
+//! - `alipay.fund.trans.uni.transfer`, `alipay.fund.trans.common.query`,
+//!   `alipay.fund.trans.order.query`, `alipay.fund.trans.refund` (转账)
+//! - `alipay.fund.account.query` (账户查询), `alipay.fund.trans.payee.bind.query`
+//! - `alipay.fund.auth.order.freeze` / `voucher.create` / `unfreeze`,
+//!   `alipay.fund.auth.operation.detail.query` / `cancel` (资金授权 / 预授权)
 //! - `alipay.data.dataservice.bill.downloadurl.query` (对账单下载)
 //! - Synchronous response signature verification (raw JSON node extraction)
 //! - Asynchronous notification verification and parsing

@@ -669,3 +669,823 @@ pub struct BillDownloadUrlQueryResponse {
   #[serde(default)]
   pub bill_download_url: Option<String>,
 }
+
+// ============================================================================
+// Barcode / face payment (alipay.trade.pay)
+// ============================================================================
+
+/// Request body of `alipay.trade.pay`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TradePayBiz {
+  /// Merchant order number.
+  pub out_trade_no: String,
+  /// Order subject.
+  pub subject: String,
+  /// Total amount as a yuan string.
+  pub total_amount: String,
+  /// Payment barcode (`auth_code`) scanned from the buyer's wallet.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub auth_code: Option<String>,
+  /// Product code, e.g. `FACE_TO_FACE_PAYMENT`.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub product_code: Option<String>,
+  /// Payment scene, e.g. `bar_code`, `wave_code`.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub scene: Option<String>,
+  /// Buyer id (Alipay user id / openid).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub buyer_id: Option<String>,
+  /// Buyer openid (new openid model).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub buyer_open_id: Option<String>,
+  /// Order description.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub body: Option<String>,
+  /// Relative expiry, e.g. `30m`.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub timeout_express: Option<String>,
+  /// Merchant settlement request number.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub out_request_no: Option<String>,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+/// One fund channel breakdown in a payment response.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TradeFundBill {
+  /// Fund channel, e.g. `ALIPAYACCOUNT`, `BANKCARD`.
+  #[serde(default)]
+  pub fund_channel: String,
+  /// Amount paid through this channel.
+  #[serde(default)]
+  pub amount: String,
+  /// Real amount after discount.
+  #[serde(default)]
+  pub real_amount: Option<String>,
+  /// Fund type.
+  #[serde(default)]
+  pub fund_type: Option<String>,
+}
+
+/// Response of `alipay.trade.pay`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TradePayResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Alipay trade number.
+  #[serde(default)]
+  pub trade_no: Option<String>,
+  /// Merchant order number.
+  #[serde(default)]
+  pub out_trade_no: Option<String>,
+  /// Buyer logon id.
+  #[serde(default)]
+  pub buyer_logon_id: Option<String>,
+  /// Total amount.
+  #[serde(default)]
+  pub total_amount: Option<String>,
+  /// Receipt amount.
+  #[serde(default)]
+  pub receipt_amount: Option<String>,
+  /// Buyer-paid amount.
+  #[serde(default)]
+  pub buyer_pay_amount: Option<String>,
+  /// Point amount.
+  #[serde(default)]
+  pub point_amount: Option<String>,
+  /// Invoice amount.
+  #[serde(default)]
+  pub invoice_amount: Option<String>,
+  /// Fund channel breakdown.
+  #[serde(default)]
+  pub fund_bill_list: Vec<TradeFundBill>,
+  /// Store name.
+  #[serde(default)]
+  pub store_name: Option<String>,
+  /// Buyer user id.
+  #[serde(default)]
+  pub buyer_user_id: Option<String>,
+  /// Buyer openid.
+  #[serde(default)]
+  pub buyer_open_id: Option<String>,
+  /// Discount amount.
+  #[serde(default)]
+  pub discount_amount: Option<String>,
+  /// Async payment mode (for pre-authorization payments).
+  #[serde(default)]
+  pub async_payment_mode: Option<String>,
+}
+
+/// Request body of `alipay.trade.order.pay`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TradeOrderPayBiz {
+  /// Alipay trade number.
+  pub trade_no: String,
+  /// Merchant order number.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub out_trade_no: Option<String>,
+  /// Buyer id.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub buyer_id: Option<String>,
+  /// Buyer openid.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub buyer_open_id: Option<String>,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+/// Response of `alipay.trade.order.pay`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TradeOrderPayResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Alipay trade number.
+  #[serde(default)]
+  pub trade_no: Option<String>,
+  /// Merchant order number.
+  #[serde(default)]
+  pub out_trade_no: Option<String>,
+  /// Fulfillment amount.
+  #[serde(default)]
+  pub fulfillment_amount: Option<String>,
+  /// Merchant request number.
+  #[serde(default)]
+  pub out_request_no: Option<String>,
+  /// Total amount.
+  #[serde(default)]
+  pub total_amount: Option<String>,
+  /// Payment time.
+  #[serde(default)]
+  pub gmt_payment: Option<String>,
+  /// Async payment mode.
+  #[serde(default)]
+  pub async_payment_mode: Option<String>,
+}
+
+/// Request body of `alipay.trade.orderinfo.sync`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TradeOrderInfoSyncBiz {
+  /// Merchant request number.
+  pub out_request_no: String,
+  /// Alipay trade number.
+  pub trade_no: String,
+  /// Business type, e.g. `CREDIT_AUTH`.
+  pub biz_type: String,
+  /// Order business info (JSON string).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub order_biz_info: Option<String>,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+/// Response of `alipay.trade.orderinfo.sync`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TradeOrderInfoSyncResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Alipay trade number.
+  #[serde(default)]
+  pub trade_no: Option<String>,
+  /// Merchant order number.
+  #[serde(default)]
+  pub out_trade_no: Option<String>,
+  /// Buyer user id.
+  #[serde(default)]
+  pub buyer_user_id: Option<String>,
+  /// Buyer openid.
+  #[serde(default)]
+  pub buyer_open_id: Option<String>,
+}
+
+// ============================================================================
+// Customs declaration (alipay.trade.customs.declare)
+// ============================================================================
+
+/// Request body of `alipay.trade.customs.declare`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TradeCustomsDeclareBiz {
+  /// Merchant customs request number.
+  pub out_request_no: String,
+  /// Alipay trade number.
+  pub trade_no: String,
+  /// Merchant customs code.
+  pub merchant_customs_code: String,
+  /// Merchant customs name.
+  pub merchant_customs_name: String,
+  /// Declaration amount as a yuan string.
+  pub amount: String,
+  /// Customs place, e.g. `HANGZHOU_ZS`.
+  pub customs_place: String,
+  /// Buyer name (required by some customs).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub buyer_name: Option<String>,
+  /// Buyer id.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub buyer_id: Option<String>,
+  /// Buyer phone.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub buyer_phone: Option<String>,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+/// Response of `alipay.trade.customs.declare`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TradeCustomsDeclareResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Alipay trade number.
+  #[serde(default)]
+  pub trade_no: Option<String>,
+  /// Alipay declaration number.
+  #[serde(default)]
+  pub alipay_declare_no: Option<String>,
+  /// Customs pay code.
+  #[serde(default)]
+  pub pay_code: Option<String>,
+  /// Customs pay transaction id.
+  #[serde(default)]
+  pub pay_transaction_id: Option<String>,
+  /// Total amount.
+  #[serde(default)]
+  pub total_amount: Option<String>,
+  /// Currency.
+  #[serde(default)]
+  pub currency: Option<String>,
+  /// Verification department.
+  #[serde(default)]
+  pub ver_dept: Option<String>,
+  /// Identity verification result.
+  #[serde(default)]
+  pub identity_check: Option<String>,
+}
+
+// ============================================================================
+// Fund account, transfer query/refund and payee binding
+// ============================================================================
+
+/// Request body of `alipay.fund.account.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundAccountQueryBiz {
+  /// Alipay user id.
+  pub alipay_user_id: String,
+  /// Account type, e.g. `ACCT_TRANSFER`.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub account_type: Option<String>,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+/// Response of `alipay.fund.account.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundAccountQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Available amount.
+  #[serde(default)]
+  pub available_amount: Option<String>,
+  /// Frozen amount.
+  #[serde(default)]
+  pub freeze_amount: Option<String>,
+}
+
+/// Request body of `alipay.fund.trans.order.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundTransOrderQueryBiz {
+  /// Merchant transfer order number.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub out_biz_no: Option<String>,
+  /// Alipay transfer order id.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub order_id: Option<String>,
+}
+
+/// Response of `alipay.fund.trans.order.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundTransOrderQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Alipay transfer order id.
+  #[serde(default)]
+  pub order_id: Option<String>,
+  /// Merchant transfer order number.
+  #[serde(default)]
+  pub out_biz_no: Option<String>,
+  /// Transfer status.
+  #[serde(default)]
+  pub status: Option<String>,
+  /// Payment time.
+  #[serde(default)]
+  pub pay_date: Option<String>,
+  /// Arrival time.
+  #[serde(default)]
+  pub arrival_time_end: Option<String>,
+  /// Fee.
+  #[serde(default)]
+  pub order_fee: Option<String>,
+  /// Failure reason.
+  #[serde(default)]
+  pub fail_reason: Option<String>,
+  /// Error code.
+  #[serde(default)]
+  pub error_code: Option<String>,
+}
+
+/// Request body of `alipay.fund.trans.refund`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundTransRefundBiz {
+  /// Alipay transfer order id.
+  pub order_id: String,
+  /// Merchant refund request number.
+  pub out_request_no: String,
+  /// Refund amount as a yuan string.
+  pub refund_amount: String,
+  /// Transfer remark.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub remark: Option<String>,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+/// Response of `alipay.fund.trans.refund`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundTransRefundResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Refund order id.
+  #[serde(default)]
+  pub refund_order_id: Option<String>,
+  /// Alipay transfer order id.
+  #[serde(default)]
+  pub order_id: Option<String>,
+  /// Merchant refund request number.
+  #[serde(default)]
+  pub out_request_no: Option<String>,
+  /// Refund status.
+  #[serde(default)]
+  pub status: Option<String>,
+  /// Refund amount.
+  #[serde(default)]
+  pub refund_amount: Option<String>,
+  /// Refund date.
+  #[serde(default)]
+  pub refund_date: Option<String>,
+}
+
+/// Request body of `alipay.fund.trans.payee.bind.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundTransPayeeBindQueryBiz {
+  /// Payee account (user id, login id or openid).
+  pub identity: String,
+  /// Account type, e.g. `ALIPAY_USER_ID`, `ALIPAY_LOGON_ID`, `ALIPAY_OPEN_ID`.
+  pub identity_type: String,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+/// Response of `alipay.fund.trans.payee.bind.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundTransPayeeBindQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Whether the payee account is bound (`true` / `false`).
+  #[serde(default)]
+  pub bind: Option<String>,
+}
+
+// ============================================================================
+// Fund authorization (资金授权 / 预授权)
+// ============================================================================
+
+/// Request body of `alipay.fund.auth.order.freeze`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundAuthOrderFreezeBiz {
+  /// Payment barcode (`auth_code`).
+  pub auth_code: String,
+  /// Barcode type, e.g. `bar_code`, `wave_code`.
+  pub auth_code_type: String,
+  /// Merchant authorization order number.
+  pub out_order_no: String,
+  /// Merchant freeze request number.
+  pub out_request_no: String,
+  /// Order title.
+  pub order_title: String,
+  /// Freeze amount as a yuan string.
+  pub amount: String,
+  /// Product code, e.g. `PRE_AUTH_ONLINE`.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub product_code: Option<String>,
+  /// Payee user id.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub payee_user_id: Option<String>,
+  /// Payee logon id.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub payee_logon_id: Option<String>,
+  /// Payee openid.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub payee_open_id: Option<String>,
+  /// Extra parameters (JSON string).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub extra_param: Option<String>,
+  /// Business parameters (JSON string).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub business_params: Option<String>,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+/// Response of `alipay.fund.auth.order.freeze`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundAuthOrderFreezeResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Alipay authorization number.
+  #[serde(default)]
+  pub auth_no: Option<String>,
+  /// Merchant authorization order number.
+  #[serde(default)]
+  pub out_order_no: Option<String>,
+  /// Alipay operation id.
+  #[serde(default)]
+  pub operation_id: Option<String>,
+  /// Merchant freeze request number.
+  #[serde(default)]
+  pub out_request_no: Option<String>,
+  /// Frozen amount.
+  #[serde(default)]
+  pub amount: Option<String>,
+  /// Operation status, e.g. `SUCCESS`, `INIT`, `CLOSED`.
+  #[serde(default)]
+  pub status: Option<String>,
+  /// Payer user id.
+  #[serde(default)]
+  pub payer_user_id: Option<String>,
+  /// Payer openid.
+  #[serde(default)]
+  pub payer_open_id: Option<String>,
+  /// Payer logon id.
+  #[serde(default)]
+  pub payer_logon_id: Option<String>,
+  /// Operation time.
+  #[serde(default)]
+  pub gmt_trans: Option<String>,
+}
+
+/// Request body of `alipay.fund.auth.order.voucher.create`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundAuthOrderVoucherCreateBiz {
+  /// Merchant authorization order number.
+  pub out_order_no: String,
+  /// Merchant freeze request number.
+  pub out_request_no: String,
+  /// Order title.
+  pub order_title: String,
+  /// Freeze amount as a yuan string.
+  pub amount: String,
+  /// Product code.
+  pub product_code: String,
+  /// Payee user id.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub payee_user_id: Option<String>,
+  /// Payee logon id.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub payee_logon_id: Option<String>,
+  /// Extra parameters (JSON string).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub extra_param: Option<String>,
+  /// Business parameters (JSON string).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub business_params: Option<String>,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+/// Response of `alipay.fund.auth.order.voucher.create`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundAuthOrderVoucherCreateResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Merchant authorization order number.
+  #[serde(default)]
+  pub out_order_no: Option<String>,
+  /// Merchant freeze request number.
+  #[serde(default)]
+  pub out_request_no: Option<String>,
+  /// Voucher code type (`qr_code`, `bar_code`, ...).
+  #[serde(default)]
+  pub code_type: Option<String>,
+  /// Voucher code value.
+  #[serde(default)]
+  pub code_value: Option<String>,
+  /// Voucher QR code URL.
+  #[serde(default)]
+  pub code_url: Option<String>,
+}
+
+/// Request body of `alipay.fund.auth.order.unfreeze`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundAuthOrderUnfreezeBiz {
+  /// Alipay authorization number.
+  pub auth_no: String,
+  /// Merchant unfreeze request number.
+  pub out_request_no: String,
+  /// Unfreeze amount as a yuan string.
+  pub amount: String,
+  /// Unfreeze remark.
+  pub remark: String,
+  /// Extra parameters (JSON string).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub extra_param: Option<String>,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+/// Response of `alipay.fund.auth.order.unfreeze`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundAuthOrderUnfreezeResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Alipay authorization number.
+  #[serde(default)]
+  pub auth_no: Option<String>,
+  /// Merchant authorization order number.
+  #[serde(default)]
+  pub out_order_no: Option<String>,
+  /// Alipay operation id.
+  #[serde(default)]
+  pub operation_id: Option<String>,
+  /// Merchant unfreeze request number.
+  #[serde(default)]
+  pub out_request_no: Option<String>,
+  /// Unfrozen amount.
+  #[serde(default)]
+  pub amount: Option<String>,
+  /// Operation status.
+  #[serde(default)]
+  pub status: Option<String>,
+  /// Operation time.
+  #[serde(default)]
+  pub gmt_trans: Option<String>,
+  /// Credit amount.
+  #[serde(default)]
+  pub credit_amount: Option<String>,
+  /// Fund amount.
+  #[serde(default)]
+  pub fund_amount: Option<String>,
+}
+
+/// Request body of `alipay.fund.auth.operation.detail.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundAuthOperationDetailQueryBiz {
+  /// Alipay authorization number.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub auth_no: Option<String>,
+  /// Merchant authorization order number.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub out_order_no: Option<String>,
+  /// Alipay operation id.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub operation_id: Option<String>,
+  /// Merchant request number.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub out_request_no: Option<String>,
+}
+
+/// Response of `alipay.fund.auth.operation.detail.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundAuthOperationDetailQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Alipay authorization number.
+  #[serde(default)]
+  pub auth_no: Option<String>,
+  /// Merchant authorization order number.
+  #[serde(default)]
+  pub out_order_no: Option<String>,
+  /// Authorization order status.
+  #[serde(default)]
+  pub order_status: Option<String>,
+  /// Total frozen amount.
+  #[serde(default)]
+  pub total_freeze_amount: Option<String>,
+  /// Remaining amount.
+  #[serde(default)]
+  pub rest_amount: Option<String>,
+  /// Total paid amount.
+  #[serde(default)]
+  pub total_pay_amount: Option<String>,
+  /// Order title.
+  #[serde(default)]
+  pub order_title: Option<String>,
+  /// Payer logon id.
+  #[serde(default)]
+  pub payer_logon_id: Option<String>,
+  /// Payer user id.
+  #[serde(default)]
+  pub payer_user_id: Option<String>,
+  /// Payer openid.
+  #[serde(default)]
+  pub payer_open_id: Option<String>,
+  /// Alipay operation id.
+  #[serde(default)]
+  pub operation_id: Option<String>,
+  /// Merchant request number.
+  #[serde(default)]
+  pub out_request_no: Option<String>,
+  /// Operation amount.
+  #[serde(default)]
+  pub amount: Option<String>,
+  /// Operation type (`FREEZE`, `UNFREEZE`, `PAY`).
+  #[serde(default)]
+  pub operation_type: Option<String>,
+  /// Operation status.
+  #[serde(default)]
+  pub status: Option<String>,
+  /// Remark.
+  #[serde(default)]
+  pub remark: Option<String>,
+  /// Operation creation time.
+  #[serde(default)]
+  pub gmt_create: Option<String>,
+  /// Operation time.
+  #[serde(default)]
+  pub gmt_trans: Option<String>,
+  /// Rest credit amount.
+  #[serde(default)]
+  pub rest_credit_amount: Option<String>,
+  /// Rest fund amount.
+  #[serde(default)]
+  pub rest_fund_amount: Option<String>,
+}
+
+/// Request body of `alipay.fund.auth.operation.cancel`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundAuthOperationCancelBiz {
+  /// Alipay authorization number.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub auth_no: Option<String>,
+  /// Merchant authorization order number.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub out_order_no: Option<String>,
+  /// Alipay operation id.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub operation_id: Option<String>,
+  /// Merchant request number.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub out_request_no: Option<String>,
+  /// Cancel remark.
+  pub remark: String,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+/// Response of `alipay.fund.auth.operation.cancel`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FundAuthOperationCancelResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Alipay authorization number.
+  #[serde(default)]
+  pub auth_no: Option<String>,
+  /// Merchant authorization order number.
+  #[serde(default)]
+  pub out_order_no: Option<String>,
+  /// Alipay operation id.
+  #[serde(default)]
+  pub operation_id: Option<String>,
+  /// Merchant request number.
+  #[serde(default)]
+  pub out_request_no: Option<String>,
+  /// Cancel action result.
+  #[serde(default)]
+  pub action: Option<String>,
+}
