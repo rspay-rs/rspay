@@ -8,6 +8,15 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+// The v3 marketing APIs reuse the v2 voucher/campaign model shapes.
+use crate::models::{
+  ActivityBaseInfo, ActivityLiteInfo, AppInfo, AppItemInfo, CashCampaignInfo, ConsultResultInfo,
+  DeliveryActivityContent, DeliveryCityCodeRule, FailVoucherCodeDetail, GoodsInfo, ShopInfo,
+  UserVoucherBaseInfo, UserVoucherInfo, VoucherAvailableScopeInfo, VoucherAvailableScopeResultInfo,
+  VoucherCustomerGuideInfo, VoucherDeductInfo, VoucherDisplayPatternInfo, VoucherInventoryInfo,
+  VoucherSendModeInfo, VoucherUseDetailResultInfo, VoucherUseRuleInfo,
+};
+
 /// Error payload returned by Alipay OpenAPI v3.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ErrorResponse {
@@ -1140,4 +1149,965 @@ pub struct BillDownloadUrlQueryResponse {
   /// Bill file code.
   #[serde(default)]
   pub bill_file_code: Option<String>,
+}
+
+// ============================================================================
+// Marketing — order voucher activities (商家券活动 / v3)
+// ============================================================================
+
+/// Response of `POST /v3/alipay/marketing/ordervoucher/activity`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityOrderVoucherCreateResponse {
+  /// Activity id.
+  #[serde(default)]
+  pub activity_id: Option<String>,
+  /// Available scope result info.
+  #[serde(default)]
+  pub voucher_available_scope_result_info: Option<VoucherAvailableScopeResultInfo>,
+  /// Voucher use rule result (raw JSON).
+  #[serde(default)]
+  pub voucher_use_rule_result: Option<Value>,
+}
+
+/// Response of `POST /v3/alipay/marketing/ordervoucher/activity/{activity_id}/voucher/codedeposit`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityOrderVoucherCodeDepositResponse {
+  /// Success count.
+  #[serde(default)]
+  pub success_count: i64,
+  /// Fail count.
+  #[serde(default)]
+  pub fail_count: i64,
+  /// Successfully deposited voucher codes.
+  #[serde(default)]
+  pub success_voucher_code_list: Vec<String>,
+  /// Failed voucher code details.
+  #[serde(default)]
+  pub fail_voucher_code_detail_list: Vec<FailVoucherCodeDetail>,
+}
+
+/// Response of `PATCH /v3/alipay/marketing/ordervoucher/activity/{activity_id}`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityOrderVoucherModifyResponse {
+  /// Available scope result info.
+  #[serde(default)]
+  pub voucher_available_scope_result_info: Option<VoucherAvailableScopeResultInfo>,
+}
+
+/// Response of `PATCH /v3/alipay/marketing/ordervoucher/activity/{activity_id}/stop`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityOrderVoucherStopResponse {}
+
+/// Response of `PATCH /v3/alipay/marketing/ordervoucher/activity/{activity_id}/append`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityOrderVoucherAppendResponse {}
+
+/// Response of `POST /v3/alipay/marketing/ordervoucher/activity/{activity_id}/voucher/{voucher_code}/use`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityOrderVoucherUseResponse {
+  /// Activity id.
+  #[serde(default)]
+  pub activity_id: Option<String>,
+  /// Voucher use detail result info.
+  #[serde(default)]
+  pub voucher_use_detail_result_info: Option<VoucherUseDetailResultInfo>,
+}
+
+/// Response of `POST /v3/alipay/marketing/ordervoucher/activity/{activity_id}/voucher/{voucher_code}/refund`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityOrderVoucherRefundResponse {
+  /// Activity id.
+  #[serde(default)]
+  pub activity_id: Option<String>,
+  /// Voucher use detail result info.
+  #[serde(default)]
+  pub voucher_use_detail_result_info: Option<VoucherUseDetailResultInfo>,
+}
+
+/// Response of `POST /v3/alipay/marketing/activity/consult`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityConsultResponse {
+  /// User id.
+  #[serde(default)]
+  pub user_id: Option<String>,
+  /// Open id.
+  #[serde(default)]
+  pub open_id: Option<String>,
+  /// Consult result list.
+  #[serde(default)]
+  pub consult_result_info_list: Vec<ConsultResultInfo>,
+}
+
+/// Response of `GET /v3/alipay/marketing/activity/ordervoucher/query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityOrderVoucherQueryResponse {
+  /// Activity id.
+  #[serde(default)]
+  pub activity_id: Option<String>,
+  /// Activity name.
+  #[serde(default)]
+  pub activity_name: Option<String>,
+  /// Activity operation status.
+  #[serde(default)]
+  pub activity_operation_status: Option<String>,
+  /// Activity status.
+  #[serde(default)]
+  pub activity_status: Option<String>,
+  /// Publish start time.
+  #[serde(default)]
+  pub publish_start_time: Option<String>,
+  /// Publish end time.
+  #[serde(default)]
+  pub publish_end_time: Option<String>,
+  /// Activity base info.
+  #[serde(default)]
+  pub activity_base_info: Option<ActivityBaseInfo>,
+  /// Voucher send mode info.
+  #[serde(default)]
+  pub voucher_send_mode_info: Option<VoucherSendModeInfo>,
+  /// Voucher deduct info.
+  #[serde(default)]
+  pub voucher_deduct_info: Option<VoucherDeductInfo>,
+  /// Voucher available scope info.
+  #[serde(default)]
+  pub voucher_available_scope_info: Option<VoucherAvailableScopeInfo>,
+  /// Voucher use rule info.
+  #[serde(default)]
+  pub voucher_use_rule_info: Option<VoucherUseRuleInfo>,
+  /// Voucher display pattern info.
+  #[serde(default)]
+  pub voucher_display_pattern_info: Option<VoucherDisplayPatternInfo>,
+  /// Voucher customer guide info.
+  #[serde(default)]
+  pub voucher_customer_guide_info: Option<VoucherCustomerGuideInfo>,
+  /// Voucher inventory info.
+  #[serde(default)]
+  pub voucher_inventory_info: Option<VoucherInventoryInfo>,
+  /// Audit result info (raw JSON).
+  #[serde(default)]
+  pub audit_result_info: Option<Value>,
+  /// Summary (raw JSON).
+  #[serde(default)]
+  pub summary: Option<Value>,
+}
+
+/// Response of `GET /v3/alipay/marketing/activity/{activity_id}`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityQueryResponse {
+  /// Activity id.
+  #[serde(default)]
+  pub activity_id: Option<String>,
+  /// Activity name.
+  #[serde(default)]
+  pub activity_name: Option<String>,
+  /// Activity status.
+  #[serde(default)]
+  pub activity_status: Option<String>,
+  /// Belong merchant id.
+  #[serde(default)]
+  pub belong_merchant_id: Option<String>,
+  /// Publish start time.
+  #[serde(default)]
+  pub publish_start_time: Option<String>,
+  /// Publish end time.
+  #[serde(default)]
+  pub publish_end_time: Option<String>,
+  /// Activity base info.
+  #[serde(default)]
+  pub activity_base_info: Option<ActivityBaseInfo>,
+  /// Voucher send mode info.
+  #[serde(default)]
+  pub voucher_send_mode_info: Option<VoucherSendModeInfo>,
+  /// Voucher deduct info.
+  #[serde(default)]
+  pub voucher_deduct_info: Option<VoucherDeductInfo>,
+  /// Voucher use rule info.
+  #[serde(default)]
+  pub voucher_use_rule_info: Option<VoucherUseRuleInfo>,
+  /// Voucher display pattern info.
+  #[serde(default)]
+  pub voucher_display_pattern_info: Option<VoucherDisplayPatternInfo>,
+  /// Voucher available scope info.
+  #[serde(default)]
+  pub voucher_available_scope_info: Option<VoucherAvailableScopeInfo>,
+  /// Voucher customer guide info.
+  #[serde(default)]
+  pub voucher_customer_guide_info: Option<VoucherCustomerGuideInfo>,
+  /// Audit result info (raw JSON).
+  #[serde(default)]
+  pub audit_result_info: Option<Value>,
+}
+
+/// Response of `GET /v3/alipay/marketing/ordervoucher/activity/{activity_id}/voucher/codecount`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityOrderVoucherCodeCountResponse {
+  /// Success count.
+  #[serde(default)]
+  pub success_count: i64,
+}
+
+/// Response of `POST /v3/alipay/marketing/activity/batchquery`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityBatchQueryResponse {
+  /// Activity lite infos.
+  #[serde(default)]
+  pub activity_lite_infos: Vec<ActivityLiteInfo>,
+  /// Page number.
+  #[serde(default)]
+  pub page_num: i64,
+  /// Page size.
+  #[serde(default)]
+  pub page_size: i64,
+  /// Total size.
+  #[serde(default)]
+  pub total_size: String,
+}
+
+/// Response of `GET /v3/alipay/marketing/activity/ordervoucher/user/batchqueryvoucher`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityQueryUserBatchQueryVoucherResponse {
+  /// User voucher infos.
+  #[serde(default)]
+  pub user_voucher_infos: Vec<UserVoucherInfo>,
+  /// Page number.
+  #[serde(default)]
+  pub page_num: i64,
+  /// Page size.
+  #[serde(default)]
+  pub page_size: i64,
+  /// Total size.
+  #[serde(default)]
+  pub total_size: i64,
+}
+
+/// Response of `GET /v3/alipay/marketing/activity/ordervoucher/user/voucher`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityQueryUserQueryVoucherResponse {
+  /// User voucher base info.
+  #[serde(default)]
+  pub user_voucher_base_info: Option<UserVoucherBaseInfo>,
+  /// Activity base info.
+  #[serde(default)]
+  pub activity_base_info: Option<ActivityBaseInfo>,
+  /// Voucher send mode info.
+  #[serde(default)]
+  pub voucher_send_mode_info: Option<VoucherSendModeInfo>,
+  /// Voucher use rule info.
+  #[serde(default)]
+  pub voucher_use_rule_info: Option<VoucherUseRuleInfo>,
+  /// Voucher deduct info.
+  #[serde(default)]
+  pub voucher_deduct_info: Option<VoucherDeductInfo>,
+  /// Voucher display pattern info.
+  #[serde(default)]
+  pub voucher_display_pattern_info: Option<VoucherDisplayPatternInfo>,
+  /// Voucher customer guide info.
+  #[serde(default)]
+  pub voucher_customer_guide_info: Option<VoucherCustomerGuideInfo>,
+}
+
+/// Response of `GET /v3/alipay/marketing/activity/{activity_id}/app/batchquery`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityQueryAppBatchQueryResponse {
+  /// Activity id.
+  #[serde(default)]
+  pub activity_id: Option<String>,
+  /// App infos.
+  #[serde(default)]
+  pub app_infos: Vec<AppInfo>,
+  /// Page number.
+  #[serde(default)]
+  pub page_num: i64,
+  /// Page size.
+  #[serde(default)]
+  pub page_size: i64,
+  /// Total size.
+  #[serde(default)]
+  pub total_size: i64,
+}
+
+/// Response of `GET /v3/alipay/marketing/activity/{activity_id}/shop/batchquery`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityQueryShopBatchQueryResponse {
+  /// Activity id.
+  #[serde(default)]
+  pub activity_id: Option<String>,
+  /// Shop infos.
+  #[serde(default)]
+  pub shop_infos: Vec<ShopInfo>,
+  /// Page number.
+  #[serde(default)]
+  pub page_num: i64,
+  /// Page size.
+  #[serde(default)]
+  pub page_size: i64,
+  /// Total size.
+  #[serde(default)]
+  pub total_size: i64,
+}
+
+/// Response of `GET /v3/alipay/marketing/activity/{activity_id}/goods/batchquery`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityQueryGoodsBatchQueryResponse {
+  /// Activity id.
+  #[serde(default)]
+  pub activity_id: Option<String>,
+  /// App item infos.
+  #[serde(default)]
+  pub app_item_infos: Vec<AppItemInfo>,
+  /// Goods infos.
+  #[serde(default)]
+  pub goods_infos: Vec<GoodsInfo>,
+  /// Page number.
+  #[serde(default)]
+  pub page_num: i64,
+  /// Page size.
+  #[serde(default)]
+  pub page_size: i64,
+  /// Total size.
+  #[serde(default)]
+  pub total_size: i64,
+}
+
+// ============================================================================
+// Marketing — activity delivery & material upload (v3)
+// ============================================================================
+
+/// Response of `POST /v3/alipay/marketing/delivery`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityDeliveryCreateResponse {
+  /// Delivery id.
+  #[serde(default)]
+  pub delivery_id: Option<String>,
+  /// Delivery guide preview URL.
+  #[serde(default)]
+  pub delivery_guide_preview_url: Option<String>,
+}
+
+/// Response of `POST /v3/alipay/marketing/delivery/{delivery_id}/query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityDeliveryQueryResponse {
+  /// Delivery id.
+  #[serde(default)]
+  pub delivery_id: Option<String>,
+  /// Delivery status.
+  #[serde(default)]
+  pub delivery_status: Option<String>,
+  /// Delivery booth code.
+  #[serde(default)]
+  pub delivery_booth_code: Option<String>,
+  /// Delivery error message.
+  #[serde(default)]
+  pub delivery_error_msg: Option<String>,
+  /// Delivery base info.
+  #[serde(default)]
+  pub delivery_base_info: Option<V3DeliveryBaseInfo>,
+  /// Delivery play config.
+  #[serde(default)]
+  pub delivery_play_config: Option<V3DeliveryPlayConfig>,
+  /// Delivery target rule.
+  #[serde(default)]
+  pub delivery_target_rule: Option<V3DeliveryTargetRule>,
+}
+
+/// Response of `PATCH /v3/alipay/marketing/delivery/{delivery_id}/stop`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityDeliveryStopResponse {
+  /// Delivery id.
+  #[serde(default)]
+  pub delivery_id: Option<String>,
+}
+
+/// Response of `POST /v3/alipay/marketing/material/image`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingMaterialImageUploadResponse {
+  /// Resource id.
+  #[serde(default)]
+  pub resource_id: Option<String>,
+  /// Whether the resource needs enhancement.
+  #[serde(default)]
+  pub resource_enhance: bool,
+  /// Resource URL.
+  #[serde(default)]
+  pub resource_url: Option<String>,
+}
+
+/// v3 delivery base info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct V3DeliveryBaseInfo {
+  /// Delivery name.
+  #[serde(default)]
+  pub delivery_name: String,
+  /// Delivery begin time.
+  #[serde(default)]
+  pub delivery_begin_time: String,
+  /// Delivery end time.
+  #[serde(default)]
+  pub delivery_end_time: String,
+  /// Delivery material.
+  #[serde(default)]
+  pub delivery_material: Option<V3DeliveryMaterial>,
+}
+
+/// v3 delivery material.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct V3DeliveryMaterial {
+  /// Single material.
+  #[serde(default)]
+  pub delivery_single_material: Option<V3DeliverySingleMaterial>,
+}
+
+/// v3 delivery single material.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct V3DeliverySingleMaterial {
+  /// Delivery image.
+  #[serde(default)]
+  pub delivery_image: String,
+}
+
+/// v3 delivery play config.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct V3DeliveryPlayConfig {
+  /// Delivery single-send config.
+  #[serde(default)]
+  pub delivery_single_send_config: Option<V3DeliverySingleSendConfig>,
+}
+
+/// v3 delivery single-send config.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct V3DeliverySingleSendConfig {
+  /// Delivery content info.
+  #[serde(default)]
+  pub delivery_content_info: Option<V3DeliveryContentInfo>,
+  /// Delivery content config.
+  #[serde(default)]
+  pub delivery_content_config: Option<V3DeliveryContentConfig>,
+}
+
+/// v3 delivery content info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct V3DeliveryContentInfo {
+  /// Delivery content type.
+  #[serde(default)]
+  pub delivery_content_type: String,
+  /// Delivery activity content.
+  #[serde(default)]
+  pub delivery_activity_content: Option<DeliveryActivityContent>,
+}
+
+/// v3 delivery content config.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct V3DeliveryContentConfig {
+  /// Delivery send guide.
+  #[serde(default)]
+  pub delivery_send_guide: Option<V3DeliverySendGuide>,
+}
+
+/// v3 delivery send guide.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct V3DeliverySendGuide {
+  /// Delivery guide URL.
+  #[serde(default)]
+  pub delivery_guide_url: String,
+}
+
+/// v3 delivery target rule.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct V3DeliveryTargetRule {
+  /// Delivery city code rule.
+  #[serde(default)]
+  pub delivery_city_code_rule: Option<DeliveryCityCodeRule>,
+  /// Delivery recall mode.
+  #[serde(default)]
+  pub delivery_recall_mode: String,
+}
+
+// ============================================================================
+// Marketing — cash campaigns (现金红包 / v3)
+// ============================================================================
+
+/// Response of `POST /v3/alipay/marketing/campaign/cash/create`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCampaignCashCreateResponse {
+  /// Crowd no.
+  #[serde(default)]
+  pub crowd_no: Option<String>,
+  /// Pay URL.
+  #[serde(default)]
+  pub pay_url: Option<String>,
+  /// Original crowd no.
+  #[serde(default)]
+  pub origin_crowd_no: Option<String>,
+}
+
+/// Response of `POST /v3/alipay/marketing/campaign/cash/trigger`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCampaignCashTriggerResponse {
+  /// Trigger result.
+  #[serde(default)]
+  pub trigger_result: Option<String>,
+  /// Prize amount.
+  #[serde(default)]
+  pub prize_amount: Option<String>,
+  /// Repeat trigger flag.
+  #[serde(default)]
+  pub repeat_trigger_flag: Option<String>,
+  /// Partner id.
+  #[serde(default)]
+  pub partner_id: Option<String>,
+  /// Error message.
+  #[serde(default)]
+  pub error_msg: Option<String>,
+  /// Coupon name.
+  #[serde(default)]
+  pub coupon_name: Option<String>,
+  /// Prize message.
+  #[serde(default)]
+  pub prize_msg: Option<String>,
+  /// Merchant logo.
+  #[serde(default)]
+  pub merchant_logo: Option<String>,
+  /// Biz no.
+  #[serde(default)]
+  pub biz_no: Option<String>,
+  /// Out biz no.
+  #[serde(default)]
+  pub out_biz_no: Option<String>,
+}
+
+/// Response of `POST /v3/alipay/marketing/campaign/cash/status/modify`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCampaignCashStatusModifyResponse {}
+
+/// Response of `GET /v3/alipay/marketing/campaign/cash/list/query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCampaignCashListQueryResponse {
+  /// Page size.
+  #[serde(default)]
+  pub page_size: String,
+  /// Campaign list.
+  #[serde(default)]
+  pub camp_list: Vec<CashCampaignInfo>,
+  /// Page index.
+  #[serde(default)]
+  pub page_index: String,
+  /// Total size.
+  #[serde(default)]
+  pub total_size: String,
+}
+
+/// Response of `GET /v3/alipay/marketing/campaign/cash/detail/query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCampaignCashDetailQueryResponse {
+  /// Crowd no.
+  #[serde(default)]
+  pub crowd_no: String,
+  /// Coupon name.
+  #[serde(default)]
+  pub coupon_name: String,
+  /// Prize message.
+  #[serde(default)]
+  pub prize_msg: String,
+  /// Prize type.
+  #[serde(default)]
+  pub prize_type: String,
+  /// Start time.
+  #[serde(default)]
+  pub start_time: String,
+  /// End time.
+  #[serde(default)]
+  pub end_time: String,
+  /// Total amount.
+  #[serde(default)]
+  pub total_amount: f64,
+  /// Sent amount.
+  #[serde(default)]
+  pub send_amount: f64,
+  /// Total count.
+  #[serde(default)]
+  pub total_num: i64,
+  /// Sent count.
+  #[serde(default)]
+  pub total_count: i64,
+  /// Original crowd no.
+  #[serde(default)]
+  pub origin_crowd_no: String,
+  /// Campaign status.
+  #[serde(default)]
+  pub camp_status: String,
+}
+
+/// Response of `POST /v3/alipay/marketing/campaign/order/voucher/consult`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCampaignOrderVoucherConsultResponse {
+  /// Optimal total promotion amount.
+  #[serde(default)]
+  pub optimal_total_promo_amount: Option<String>,
+  /// Voucher consult list.
+  #[serde(default)]
+  pub voucher_consult_list: Vec<VoucherConsultInfo>,
+}
+
+/// Voucher consult info (v3).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VoucherConsultInfo {
+  /// Voucher id.
+  #[serde(default)]
+  pub voucher_id: String,
+  /// Voucher name.
+  #[serde(default)]
+  pub voucher_name: String,
+  /// Voucher type.
+  #[serde(default)]
+  pub voucher_type: String,
+  /// Promotion type.
+  #[serde(default)]
+  pub promo_type: String,
+  /// Promotion amount.
+  #[serde(default)]
+  pub promo_amount: String,
+  /// Whether optimal.
+  #[serde(default)]
+  pub optimal: bool,
+  /// Threshold amount.
+  #[serde(default)]
+  pub threshold_amount: String,
+  /// Reduction amount.
+  #[serde(default)]
+  pub reduction_amount: String,
+  /// Specified amount.
+  #[serde(default)]
+  pub specified_amount: String,
+  /// Reduction ratio.
+  #[serde(default)]
+  pub reduction_ratio: String,
+  /// Ceiling amount.
+  #[serde(default)]
+  pub ceiling_amount: String,
+  /// Promotion text.
+  #[serde(default)]
+  pub promo_text: String,
+  /// Item promotion info.
+  #[serde(default)]
+  pub item_promo_info: Option<ItemPromoInfo>,
+}
+
+/// Item promotion info (v3).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ItemPromoInfo {
+  /// Item name.
+  #[serde(default)]
+  pub item_name: String,
+  /// Item consult list.
+  #[serde(default)]
+  pub item_consult_list: Vec<ItemConsultInfo>,
+  /// Item description.
+  #[serde(default)]
+  pub item_desc: String,
+  /// Item cover picture.
+  #[serde(default)]
+  pub item_cover_pic: String,
+  /// Item detail picture list.
+  #[serde(default)]
+  pub item_detail_pic_list: Vec<String>,
+}
+
+/// Item consult info (v3).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ItemConsultInfo {
+  /// Item id.
+  #[serde(default)]
+  pub item_id: String,
+  /// Promotion amount.
+  #[serde(default)]
+  pub promo_amount: String,
+  /// Promotion count.
+  #[serde(default)]
+  pub promo_count: String,
+}
+
+// ============================================================================
+// Marketing — member card (会员卡 / v3)
+// ============================================================================
+
+/// Response of `POST /v3/alipay/marketing/card/template/create`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCardTemplateCreateResponse {
+  /// Template id.
+  #[serde(default)]
+  pub template_id: Option<String>,
+}
+
+/// Response of `GET /v3/alipay/marketing/card/template/query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCardTemplateQueryResponse {
+  /// Access version.
+  #[serde(default)]
+  pub access_version: String,
+  /// Template style info.
+  #[serde(default)]
+  pub template_style_info: Option<V3CardTemplateStyleInfo>,
+  /// Card level configs.
+  #[serde(default)]
+  pub card_level_confs: Vec<V3CardLevelConf>,
+  /// Template form config.
+  #[serde(default)]
+  pub template_form_config: Option<V3CardTemplateFormConfig>,
+  /// SPI app id.
+  #[serde(default)]
+  pub spi_app_id: String,
+}
+
+/// v3 card template style info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct V3CardTemplateStyleInfo {
+  /// Card show name.
+  #[serde(default)]
+  pub card_show_name: String,
+  /// Logo id.
+  #[serde(default)]
+  pub logo_id: String,
+  /// Background id.
+  #[serde(default)]
+  pub background_id: String,
+  /// Brand name.
+  #[serde(default)]
+  pub brand_name: String,
+}
+
+/// v3 card level config.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct V3CardLevelConf {
+  /// Level.
+  #[serde(default)]
+  pub level: String,
+  /// Level show name.
+  #[serde(default)]
+  pub level_show_name: String,
+  /// Level icon.
+  #[serde(default)]
+  pub level_icon: String,
+  /// Level description.
+  #[serde(default)]
+  pub level_desc: String,
+}
+
+/// v3 card template form config.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct V3CardTemplateFormConfig {
+  /// Fields.
+  #[serde(default)]
+  pub fields: Option<V3CardTemplateFormFields>,
+  /// Open card mini app id.
+  #[serde(default)]
+  pub open_card_mini_app_id: String,
+}
+
+/// v3 card template form fields.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct V3CardTemplateFormFields {
+  /// Required fields.
+  #[serde(default)]
+  pub required: Vec<String>,
+  /// Optional fields.
+  #[serde(default)]
+  pub optional: Vec<String>,
+}
+
+/// Response of `POST /v3/alipay/marketing/card/template/modify`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCardTemplateModifyResponse {
+  /// Template id.
+  #[serde(default)]
+  pub template_id: Option<String>,
+}
+
+/// Response of `POST /v3/alipay/marketing/card/formtemplate/set`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCardFormTemplateSetResponse {}
+
+/// Response of `POST /v3/alipay/marketing/card/query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCardQueryResponse {
+  /// Card info.
+  #[serde(default)]
+  pub card_info: Option<V3CardInfo>,
+  /// Schema URL.
+  #[serde(default)]
+  pub schema_url: String,
+  /// Pass id.
+  #[serde(default)]
+  pub pass_id: String,
+  /// Paid outer card info.
+  #[serde(default)]
+  pub paid_outer_card_info: Option<V3PaidOuterCardInfo>,
+}
+
+/// v3 card info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct V3CardInfo {
+  /// Biz card no.
+  #[serde(default)]
+  pub biz_card_no: String,
+  /// External card no.
+  #[serde(default)]
+  pub external_card_no: String,
+  /// Open date.
+  #[serde(default)]
+  pub open_date: String,
+  /// Valid date.
+  #[serde(default)]
+  pub valid_date: String,
+  /// Level.
+  #[serde(default)]
+  pub level: String,
+  /// Point.
+  #[serde(default)]
+  pub point: String,
+  /// Balance.
+  #[serde(default)]
+  pub balance: String,
+  /// Template id.
+  #[serde(default)]
+  pub template_id: String,
+  /// Mdcode info.
+  #[serde(default)]
+  pub mdcode_info: Option<V3CardMdcodeInfo>,
+  /// Front text list.
+  #[serde(default)]
+  pub front_text_list: Vec<V3CardFrontText>,
+  /// Front image id.
+  #[serde(default)]
+  pub front_image_id: String,
+}
+
+/// v3 card mdcode info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct V3CardMdcodeInfo {
+  /// Code status.
+  #[serde(default)]
+  pub code_status: String,
+  /// Code value.
+  #[serde(default)]
+  pub code_value: String,
+  /// Expire time.
+  #[serde(default)]
+  pub expire_time: String,
+  /// Timestamp.
+  #[serde(default)]
+  pub time_stamp: i64,
+}
+
+/// v3 card front text.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct V3CardFrontText {
+  /// Label.
+  #[serde(default)]
+  pub label: String,
+  /// Value.
+  #[serde(default)]
+  pub value: String,
+}
+
+/// v3 paid outer card info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct V3PaidOuterCardInfo {
+  /// Action.
+  #[serde(default)]
+  pub action: String,
+  /// Purchase info.
+  #[serde(default)]
+  pub purchase_info: Option<V3PaidOuterCardPurchaseInfo>,
+  /// Cycle info.
+  #[serde(default)]
+  pub cycle_info: Option<V3PaidOuterCardCycleInfo>,
+}
+
+/// v3 paid outer card purchase info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct V3PaidOuterCardPurchaseInfo {
+  /// Source.
+  #[serde(default)]
+  pub source: String,
+  /// Price.
+  #[serde(default)]
+  pub price: String,
+  /// Action date.
+  #[serde(default)]
+  pub action_date: String,
+  /// Out trade no.
+  #[serde(default)]
+  pub out_trade_no: String,
+  /// Alipay trade no.
+  #[serde(default)]
+  pub alipay_trade_no: String,
+}
+
+/// v3 paid outer card cycle info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct V3PaidOuterCardCycleInfo {
+  /// Open status.
+  #[serde(default)]
+  pub open_status: String,
+  /// Close reason.
+  #[serde(default)]
+  pub close_reason: String,
+  /// Cycle type.
+  #[serde(default)]
+  pub cycle_type: String,
+  /// Alipay deduct scene.
+  #[serde(default)]
+  pub alipay_deduct_scene: String,
+  /// Alipay deduct product code.
+  #[serde(default)]
+  pub alipay_deduct_product_code: String,
+  /// Alipay deduct agreement.
+  #[serde(default)]
+  pub alipay_deduct_agreement: String,
+}
+
+/// Response of `POST /v3/alipay/marketing/card/update`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCardUpdateResponse {
+  /// Result code.
+  #[serde(default)]
+  pub result_code: Option<String>,
+}
+
+/// Response of `DELETE /v3/alipay/marketing/card/delete`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCardDeleteResponse {
+  /// Biz serial no.
+  #[serde(default)]
+  pub biz_serial_no: Option<String>,
+}
+
+/// Response of `POST /v3/alipay/marketing/card/message/notify`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingCardMessageNotifyResponse {
+  /// Result code.
+  #[serde(default)]
+  pub result_code: Option<String>,
+}
+
+/// Response of `POST /v3/alipay/offline/material/image/upload`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OfflineMaterialImageUploadResponse {
+  /// Image id.
+  #[serde(default)]
+  pub image_id: Option<String>,
+  /// Image URL.
+  #[serde(default)]
+  pub image_url: Option<String>,
+}
+
+/// Response of `POST /v3/alipay/merchant/item/file/upload`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MerchantItemFileUploadResponse {
+  /// Material id.
+  #[serde(default)]
+  pub material_id: Option<String>,
+  /// Material key.
+  #[serde(default)]
+  pub material_key: Option<String>,
 }

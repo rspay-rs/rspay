@@ -41,6 +41,8 @@ aggregation of Chinese payment channels.
     refund query), `alipay.trade.order.settle` + query, `alipay.fund.trans.uni.transfer` +
     common query, bill download URL query; App / H5 / Page payments reuse the v2 signed
     URL format
+  - OpenAPI v3 营销：商家券活动、活动咨询 / 查询、推广计划、multipart 素材上传（营销图片 / 门店素材 /
+    商品图片）、现金红包、订单券咨询、会员卡模板 / 开卡表单 / 查询 / 更新 / 删卡 / 消息通知
 - **WeChat Pay (微信支付 API v3 & v2 XML)**
   - v3: `WECHATPAY2-SHA256-RSA2048` request signing
   - v3: JSAPI / 小程序、Native、H5、App 下单

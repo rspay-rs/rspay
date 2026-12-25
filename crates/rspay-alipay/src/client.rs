@@ -3145,7 +3145,7 @@ pub(crate) fn truncate(s: &str, max: usize) -> String {
   }
 }
 
-fn json_str(value: &Value, key: &str) -> Option<String> {
+pub(crate) fn json_str(value: &Value, key: &str) -> Option<String> {
   value
     .get(key)
     .and_then(Value::as_str)
@@ -3154,7 +3154,7 @@ fn json_str(value: &Value, key: &str) -> Option<String> {
     .map(str::to_string)
 }
 
-fn validate_json_fields(body: &Value, required: &[&str]) -> Result<()> {
+pub(crate) fn validate_json_fields(body: &Value, required: &[&str]) -> Result<()> {
   let Some(map) = body.as_object() else {
     return Err(Error::invalid_param("biz_content must be a JSON object"));
   };

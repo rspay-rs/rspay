@@ -50,6 +50,14 @@
 //!   header signing, `alipay-timestamp` / `alipay-nonce` / `alipay-signature`
 //!   response verification, `/v3/alipay/trade/*`, settlement, transfer and bill
 //!   endpoints (App / H5 / Page payments reuse the v2 signed URL format)
+//! - **OpenAPI v3 marketing**: `/v3/alipay/marketing/ordervoucher/activity*`
+//!   (商家券活动创建 / 改码 / 发券数量 / 核销 / 退券 / 查询 / 统计 / 可用小程序、门店、商品),
+//!   `/v3/alipay/marketing/activity/*` (咨询 / 批量查询 / 详情 / 用户券查询),
+//!   `/v3/alipay/marketing/delivery*` (推广计划创建 / 查询 / 停止),
+//!   `/v3/alipay/marketing/material/image`、`/v3/alipay/offline/material/image/upload`、
+//!   `/v3/alipay/merchant/item/file/upload` (multipart 上传),
+//!   `/v3/alipay/marketing/campaign/cash/*`、`order/voucher/consult` (现金红包 / 订单券咨询),
+//!   `/v3/alipay/marketing/card/*` (会员卡模板 / 开卡表单 / 查询 / 更新 / 删卡 / 消息通知)
 //!
 //! ## Example
 //!

@@ -81,6 +81,20 @@ adheres to [Semantic Versioning](https://semver.org/).
     `marketing_campaign_order_voucher_consult`,
     `marketing_card_template_create` / `modify` / `query`,
     `marketing_card_update` / `query` / `delete`
+  - OpenAPI v3 marketing: `marketing_activity_order_voucher_create` /
+    `code_deposit` / `modify` / `stop` / `append` / `use` / `refund` / `query` /
+    `code_count`, `marketing_activity_consult` / `batch_query` / `query` /
+    `query_user_batch_query_voucher` / `query_user_query_voucher` /
+    `query_app_batch_query` / `query_shop_batch_query` /
+    `query_goods_batch_query`, `marketing_activity_delivery_create` / `query` /
+    `stop`, `marketing_material_image_upload` (v3 multipart),
+    `offline_material_image_upload`, `merchant_item_file_upload`,
+    `marketing_campaign_cash_create` / `trigger` / `status_modify` /
+    `list_query` / `detail_query`,
+    `marketing_campaign_order_voucher_consult`,
+    `marketing_card_template_create` / `query` / `modify`,
+    `marketing_card_form_template_set`, `marketing_card_query` / `update` /
+    `delete` / `message_notify`
   - Member / user: `system_oauth_token`, `user_auth_relationship_query`,
     `user_del_oauth_detail_query`, `user_info_share`, `user_info_auth`,
     `user_certify_open_init` / `certify` / `query`, `user_agreement_page_sign` /

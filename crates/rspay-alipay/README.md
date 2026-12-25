@@ -47,6 +47,16 @@ Alipay (支付宝) channel for rspay, covering openapi v2 and OpenAPI v3.
 - **OpenAPI v3** (`v3::AlipayV3Client`): `ALIPAY-SHA256withRSA` Authorization header signing,
   `alipay-timestamp` / `alipay-nonce` / `alipay-signature` response verification,
   `/v3/alipay/trade/*`, settlement, transfer and bill endpoints
+- **OpenAPI v3 营销**：商家券活动（`marketing_activity_order_voucher_create` / `code_deposit` / `modify` /
+  `stop` / `append` / `use` / `refund` / `query` / `code_count`）、活动咨询与查询
+  （`marketing_activity_consult` / `batch_query` / `query` / `query_user_batch_query_voucher` /
+  `query_user_query_voucher` / `query_app_batch_query` / `query_shop_batch_query` / `query_goods_batch_query`）、
+  推广计划（`marketing_activity_delivery_create` / `query` / `stop`）、
+  multipart 上传（`marketing_material_image_upload`、`offline_material_image_upload`、
+  `merchant_item_file_upload`）、现金红包与订单券咨询（`marketing_campaign_cash_create` / `trigger` /
+  `status_modify` / `list_query` / `detail_query`、`marketing_campaign_order_voucher_consult`）、
+  会员卡（`marketing_card_template_create` / `query` / `modify`、`marketing_card_form_template_set`、
+  `marketing_card_query` / `update` / `delete` / `message_notify`）
 
 ## Example
 

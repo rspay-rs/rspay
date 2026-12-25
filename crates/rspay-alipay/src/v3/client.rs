@@ -18,16 +18,33 @@ use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 
 use crate::client::{
-  alipay_settle_state, build_redirect_url_with, build_v2_params, download_bill_file, merge_extra,
-  notify_override, page_biz, truncate, verify_notify_params_with, verify_notify_with,
+  alipay_settle_state, build_redirect_url_with, build_v2_params, download_bill_file, json_str, merge_extra,
+  notify_override, page_biz, truncate, validate_json_fields, verify_notify_params_with, verify_notify_with,
 };
 use crate::config::AlipayConfig;
 use crate::models::TradePageBiz;
 use crate::v3::models::{
   BillDownloadUrlQueryRequest, BillDownloadUrlQueryResponse, ErrorResponse, FundTransCommonQueryRequest,
-  FundTransCommonQueryResponse, FundTransUniTransferRequest, FundTransUniTransferResponse, PayeeInfo,
-  RoyaltyParameter, TradeCancelRequest, TradeCancelResponse, TradeCloseRequest, TradeCloseResponse,
-  TradeCreateRequest, TradeCreateResponse, TradeFastPayRefundQueryRequest, TradeFastPayRefundQueryResponse,
+  FundTransCommonQueryResponse, FundTransUniTransferRequest, FundTransUniTransferResponse,
+  MarketingActivityBatchQueryResponse, MarketingActivityConsultResponse,
+  MarketingActivityDeliveryCreateResponse, MarketingActivityDeliveryQueryResponse,
+  MarketingActivityDeliveryStopResponse, MarketingActivityOrderVoucherAppendResponse,
+  MarketingActivityOrderVoucherCodeCountResponse, MarketingActivityOrderVoucherCodeDepositResponse,
+  MarketingActivityOrderVoucherCreateResponse, MarketingActivityOrderVoucherModifyResponse,
+  MarketingActivityOrderVoucherQueryResponse, MarketingActivityOrderVoucherRefundResponse,
+  MarketingActivityOrderVoucherStopResponse, MarketingActivityOrderVoucherUseResponse,
+  MarketingActivityQueryAppBatchQueryResponse, MarketingActivityQueryGoodsBatchQueryResponse,
+  MarketingActivityQueryResponse, MarketingActivityQueryShopBatchQueryResponse,
+  MarketingActivityQueryUserBatchQueryVoucherResponse, MarketingActivityQueryUserQueryVoucherResponse,
+  MarketingCampaignCashCreateResponse, MarketingCampaignCashDetailQueryResponse,
+  MarketingCampaignCashListQueryResponse, MarketingCampaignCashStatusModifyResponse,
+  MarketingCampaignCashTriggerResponse, MarketingCampaignOrderVoucherConsultResponse,
+  MarketingCardDeleteResponse, MarketingCardFormTemplateSetResponse, MarketingCardMessageNotifyResponse,
+  MarketingCardQueryResponse, MarketingCardTemplateCreateResponse, MarketingCardTemplateModifyResponse,
+  MarketingCardTemplateQueryResponse, MarketingCardUpdateResponse, MarketingMaterialImageUploadResponse,
+  MerchantItemFileUploadResponse, OfflineMaterialImageUploadResponse, PayeeInfo, RoyaltyParameter,
+  TradeCancelRequest, TradeCancelResponse, TradeCloseRequest, TradeCloseResponse, TradeCreateRequest,
+  TradeCreateResponse, TradeFastPayRefundQueryRequest, TradeFastPayRefundQueryResponse,
   TradeOrderSettleQueryRequest, TradeOrderSettleQueryResponse, TradeOrderSettleRequest,
   TradeOrderSettleResponse, TradePayRequest, TradePayResponse, TradePrecreateRequest, TradePrecreateResponse,
   TradeQueryRequest, TradeQueryResponse, TradeRefundRequest, TradeRefundResponse,
@@ -67,6 +84,59 @@ pub const PATH_FUND_TRANS_UNI_TRANSFER: &str = "/v3/alipay/fund/trans/uni/transf
 pub const PATH_FUND_TRANS_COMMON_QUERY: &str = "/v3/alipay/fund/trans/common/query";
 /// `GET /v3/alipay/data/dataservice/bill/downloadurl/query`
 pub const PATH_BILL_DOWNLOAD_URL_QUERY: &str = "/v3/alipay/data/dataservice/bill/downloadurl/query";
+/// `POST /v3/alipay/marketing/ordervoucher/activity`
+pub const PATH_MARKETING_ORDERVOUCHER_ACTIVITY: &str = "/v3/alipay/marketing/ordervoucher/activity";
+/// `POST /v3/alipay/marketing/activity/consult`
+pub const PATH_MARKETING_ACTIVITY_CONSULT: &str = "/v3/alipay/marketing/activity/consult";
+/// `GET /v3/alipay/marketing/activity/ordervoucher/query`
+pub const PATH_MARKETING_ACTIVITY_ORDERVOUCHER_QUERY: &str =
+  "/v3/alipay/marketing/activity/ordervoucher/query";
+/// `POST /v3/alipay/marketing/activity/batchquery`
+pub const PATH_MARKETING_ACTIVITY_BATCH_QUERY: &str = "/v3/alipay/marketing/activity/batchquery";
+/// `GET /v3/alipay/marketing/activity/ordervoucher/user/batchqueryvoucher`
+pub const PATH_MARKETING_ACTIVITY_USER_BATCH_QUERY_VOUCHER: &str =
+  "/v3/alipay/marketing/activity/ordervoucher/user/batchqueryvoucher";
+/// `GET /v3/alipay/marketing/activity/ordervoucher/user/voucher`
+pub const PATH_MARKETING_ACTIVITY_USER_QUERY_VOUCHER: &str =
+  "/v3/alipay/marketing/activity/ordervoucher/user/voucher";
+/// `POST /v3/alipay/marketing/delivery`
+pub const PATH_MARKETING_DELIVERY: &str = "/v3/alipay/marketing/delivery";
+/// `POST /v3/alipay/marketing/material/image`
+pub const PATH_MARKETING_MATERIAL_IMAGE: &str = "/v3/alipay/marketing/material/image";
+/// `POST /v3/alipay/marketing/campaign/cash/create`
+pub const PATH_MARKETING_CAMPAIGN_CASH_CREATE: &str = "/v3/alipay/marketing/campaign/cash/create";
+/// `POST /v3/alipay/marketing/campaign/cash/trigger`
+pub const PATH_MARKETING_CAMPAIGN_CASH_TRIGGER: &str = "/v3/alipay/marketing/campaign/cash/trigger";
+/// `POST /v3/alipay/marketing/campaign/cash/status/modify`
+pub const PATH_MARKETING_CAMPAIGN_CASH_STATUS_MODIFY: &str =
+  "/v3/alipay/marketing/campaign/cash/status/modify";
+/// `GET /v3/alipay/marketing/campaign/cash/list/query`
+pub const PATH_MARKETING_CAMPAIGN_CASH_LIST_QUERY: &str = "/v3/alipay/marketing/campaign/cash/list/query";
+/// `GET /v3/alipay/marketing/campaign/cash/detail/query`
+pub const PATH_MARKETING_CAMPAIGN_CASH_DETAIL_QUERY: &str = "/v3/alipay/marketing/campaign/cash/detail/query";
+/// `POST /v3/alipay/marketing/campaign/order/voucher/consult`
+pub const PATH_MARKETING_CAMPAIGN_ORDER_VOUCHER_CONSULT: &str =
+  "/v3/alipay/marketing/campaign/order/voucher/consult";
+/// `POST /v3/alipay/marketing/card/template/create`
+pub const PATH_MARKETING_CARD_TEMPLATE_CREATE: &str = "/v3/alipay/marketing/card/template/create";
+/// `GET /v3/alipay/marketing/card/template/query`
+pub const PATH_MARKETING_CARD_TEMPLATE_QUERY: &str = "/v3/alipay/marketing/card/template/query";
+/// `POST /v3/alipay/marketing/card/template/modify`
+pub const PATH_MARKETING_CARD_TEMPLATE_MODIFY: &str = "/v3/alipay/marketing/card/template/modify";
+/// `POST /v3/alipay/marketing/card/formtemplate/set`
+pub const PATH_MARKETING_CARD_FORM_TEMPLATE_SET: &str = "/v3/alipay/marketing/card/formtemplate/set";
+/// `POST /v3/alipay/marketing/card/query`
+pub const PATH_MARKETING_CARD_QUERY: &str = "/v3/alipay/marketing/card/query";
+/// `POST /v3/alipay/marketing/card/update`
+pub const PATH_MARKETING_CARD_UPDATE: &str = "/v3/alipay/marketing/card/update";
+/// `DELETE /v3/alipay/marketing/card/delete`
+pub const PATH_MARKETING_CARD_DELETE: &str = "/v3/alipay/marketing/card/delete";
+/// `POST /v3/alipay/marketing/card/message/notify`
+pub const PATH_MARKETING_CARD_MESSAGE_NOTIFY: &str = "/v3/alipay/marketing/card/message/notify";
+/// `POST /v3/alipay/offline/material/image/upload`
+pub const PATH_OFFLINE_MATERIAL_IMAGE_UPLOAD: &str = "/v3/alipay/offline/material/image/upload";
+/// `POST /v3/alipay/merchant/item/file/upload`
+pub const PATH_MERCHANT_ITEM_FILE_UPLOAD: &str = "/v3/alipay/merchant/item/file/upload";
 
 /// Alipay OpenAPI v3 client.
 ///
@@ -149,6 +219,125 @@ impl AlipayV3Client {
 
   async fn get_query<T: DeserializeOwned>(&self, path: &str, query: &BTreeMap<String, String>) -> Result<T> {
     self.call("GET", path, query, None).await
+  }
+
+  async fn patch_json<T: DeserializeOwned>(&self, path: &str, body: &Value) -> Result<T> {
+    let query = BTreeMap::new();
+    self.call("PATCH", path, &query, Some(body)).await
+  }
+
+  async fn post_query<T: DeserializeOwned>(
+    &self,
+    path: &str,
+    query: &BTreeMap<String, String>,
+    body: &Value,
+  ) -> Result<T> {
+    self.call("POST", path, query, Some(body)).await
+  }
+
+  /// Send a signed `multipart/form-data` POST with a JSON `data` part and a
+  /// binary file part.
+  ///
+  /// The `data` JSON text is what gets signed (matching the official SDKs);
+  /// the multipart body carries `data` as an `application/json` part and the
+  /// file as the named binary part.
+  async fn post_multipart<T: DeserializeOwned>(
+    &self,
+    path: &str,
+    data: &Value,
+    file_field: &str,
+    file_name: &str,
+    content_type: &str,
+    file_bytes: &[u8],
+  ) -> Result<T> {
+    let mut app_auth_token = self.config.app_auth_token.clone();
+    let data = match data.clone() {
+      Value::Object(mut map) => {
+        if let Some(token) = map
+          .remove(HEADER_APP_AUTH_TOKEN)
+          .and_then(|value| value.as_str().map(str::to_string))
+        {
+          app_auth_token = Some(token);
+        }
+        Value::Object(map)
+      }
+      other => other,
+    };
+    let data_text = serde_json::to_string(&data)?;
+    let uri = path.to_string();
+    let timestamp = Utc::now().timestamp_millis().to_string();
+    let nonce = random_string(32);
+    let authorization = Authorization::new(&self.config.app_id, "POST", &uri, &data_text, &timestamp, &nonce)
+      .app_cert_sn(self.config.app_cert_sn.as_deref())
+      .app_auth_token(app_auth_token.as_deref());
+    let header = authorization_header(&self.config.signer, &authorization)?;
+
+    let boundary = format!("rspay{}", random_string(24));
+    let mut body = Vec::new();
+    body.extend_from_slice(format!("--{boundary}\r\n").as_bytes());
+    body.extend_from_slice(b"Content-Disposition: form-data; name=\"data\"\r\n");
+    body.extend_from_slice(b"Content-Type: application/json\r\n\r\n");
+    body.extend_from_slice(data_text.as_bytes());
+    body.extend_from_slice(b"\r\n");
+    body.extend_from_slice(format!("--{boundary}\r\n").as_bytes());
+    body.extend_from_slice(
+      format!("Content-Disposition: form-data; name=\"{file_field}\"; filename=\"{file_name}\"\r\n")
+        .as_bytes(),
+    );
+    body.extend_from_slice(format!("Content-Type: {content_type}\r\n\r\n").as_bytes());
+    body.extend_from_slice(file_bytes);
+    body.extend_from_slice(b"\r\n");
+    body.extend_from_slice(format!("--{boundary}--\r\n").as_bytes());
+
+    let mut headers = vec![
+      (HEADER_AUTHORIZATION.to_string(), header),
+      (
+        HEADER_REQUEST_ID.to_string(),
+        format!("{}-{}", random_string(21), Utc::now().timestamp()),
+      ),
+      (
+        HEADER_SDK_VERSION.to_string(),
+        format!("rspay/{}", env!("CARGO_PKG_VERSION")),
+      ),
+      ("Accept".to_string(), "application/json".to_string()),
+      (
+        "Content-Type".to_string(),
+        format!("multipart/form-data; boundary={boundary}"),
+      ),
+    ];
+    if let Some(token) = app_auth_token.as_deref().filter(|token| !token.is_empty()) {
+      headers.push((HEADER_APP_AUTH_TOKEN.to_string(), token.to_string()));
+    }
+    let request = HttpRequest {
+      method: reqwest::Method::POST,
+      url: format!("{}{}", self.config.v3_base_url, uri),
+      headers,
+      body: Some(body),
+    };
+    let response = self.http.send(request).await?;
+    let timestamp = response.header(HEADER_TIMESTAMP).unwrap_or_default().to_string();
+    let nonce = response.header(HEADER_NONCE).unwrap_or_default().to_string();
+    let signature = response.header(HEADER_SIGNATURE).unwrap_or_default().to_string();
+    let text = response.text();
+    if response.is_success() {
+      if self.config.verify_sync_response && !(response.status == 204 && text.trim().is_empty()) {
+        verify_response(&self.config.verifier, &timestamp, &nonce, &text, &signature)?;
+      }
+      if text.trim().is_empty() {
+        return Ok(serde_json::from_value(Value::Null)?);
+      }
+      let value: Value = serde_json::from_str(&text)?;
+      return Ok(serde_json::from_value(value)?);
+    }
+    if self.config.verify_sync_response && !signature.is_empty() {
+      verify_response(&self.config.verifier, &timestamp, &nonce, &text, &signature)?;
+    }
+    let error: ErrorResponse = serde_json::from_str(&text).unwrap_or_else(|_| ErrorResponse {
+      code: format!("HTTP_{}", response.status),
+      message: truncate(&text, 512),
+      ..ErrorResponse::default()
+    });
+    Err(Error::Channel(error.into_channel_error()))
   }
 
   async fn send(
@@ -537,6 +726,564 @@ impl AlipayV3Client {
   }
 
   // ------------------------------------------------------------------
+  // Business APIs — marketing: order voucher activities (商家券活动)
+  // ------------------------------------------------------------------
+
+  /// `POST /v3/alipay/marketing/ordervoucher/activity` — create an order
+  /// voucher activity.
+  pub async fn marketing_activity_order_voucher_create(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityOrderVoucherCreateResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "out_biz_no",
+        "merchant_access_mode",
+        "activity_base_info",
+        "voucher_send_mode_info",
+        "voucher_deduct_info",
+        "voucher_available_scope_info",
+        "voucher_use_rule_info",
+        "voucher_customer_guide_info",
+        "voucher_display_pattern_info",
+      ],
+    )?;
+    self.post_json(PATH_MARKETING_ORDERVOUCHER_ACTIVITY, &biz).await
+  }
+
+  /// `POST /v3/alipay/marketing/ordervoucher/activity/{activity_id}/voucher/codedeposit`
+  /// — deposit voucher codes into an order voucher activity.
+  pub async fn marketing_activity_order_voucher_code_deposit(
+    &self,
+    activity_id: &str,
+    biz: Value,
+  ) -> Result<MarketingActivityOrderVoucherCodeDepositResponse> {
+    let activity_id = require_path_segment(activity_id, "activity_id")?;
+    validate_json_fields(&biz, &["voucher_codes", "out_biz_no", "merchant_access_mode"])?;
+    let path = format!("{PATH_MARKETING_ORDERVOUCHER_ACTIVITY}/{activity_id}/voucher/codedeposit");
+    self.post_json(&path, &biz).await
+  }
+
+  /// `PATCH /v3/alipay/marketing/ordervoucher/activity/{activity_id}` — modify
+  /// an order voucher activity.
+  pub async fn marketing_activity_order_voucher_modify(
+    &self,
+    activity_id: &str,
+    biz: Value,
+  ) -> Result<MarketingActivityOrderVoucherModifyResponse> {
+    let activity_id = require_path_segment(activity_id, "activity_id")?;
+    validate_json_fields(
+      &biz,
+      &["out_biz_no", "merchant_access_mode", "activity_base_info"],
+    )?;
+    let path = format!("{PATH_MARKETING_ORDERVOUCHER_ACTIVITY}/{activity_id}");
+    self.patch_json(&path, &biz).await
+  }
+
+  /// `PATCH /v3/alipay/marketing/ordervoucher/activity/{activity_id}/stop` —
+  /// stop an order voucher activity.
+  pub async fn marketing_activity_order_voucher_stop(
+    &self,
+    activity_id: &str,
+    biz: Value,
+  ) -> Result<MarketingActivityOrderVoucherStopResponse> {
+    let activity_id = require_path_segment(activity_id, "activity_id")?;
+    validate_json_fields(&biz, &["out_biz_no", "merchant_access_mode"])?;
+    let path = format!("{PATH_MARKETING_ORDERVOUCHER_ACTIVITY}/{activity_id}/stop");
+    self.patch_json(&path, &biz).await
+  }
+
+  /// `PATCH /v3/alipay/marketing/ordervoucher/activity/{activity_id}/append` —
+  /// increase the voucher quantity of an order voucher activity.
+  pub async fn marketing_activity_order_voucher_append(
+    &self,
+    activity_id: &str,
+    biz: Value,
+  ) -> Result<MarketingActivityOrderVoucherAppendResponse> {
+    let activity_id = require_path_segment(activity_id, "activity_id")?;
+    validate_json_fields(&biz, &["out_biz_no", "merchant_access_mode", "voucher_quantity"])?;
+    let path = format!("{PATH_MARKETING_ORDERVOUCHER_ACTIVITY}/{activity_id}/append");
+    self.patch_json(&path, &biz).await
+  }
+
+  /// `POST /v3/alipay/marketing/ordervoucher/activity/{activity_id}/voucher/{voucher_code}/use`
+  /// — mark a voucher code as used.
+  pub async fn marketing_activity_order_voucher_use(
+    &self,
+    activity_id: &str,
+    voucher_code: &str,
+    biz: Value,
+  ) -> Result<MarketingActivityOrderVoucherUseResponse> {
+    let activity_id = require_path_segment(activity_id, "activity_id")?;
+    let voucher_code = require_path_segment(voucher_code, "voucher_code")?;
+    validate_json_fields(&biz, &["biz_dt", "trade_channel", "total_fee", "out_biz_no"])?;
+    let path = format!("{PATH_MARKETING_ORDERVOUCHER_ACTIVITY}/{activity_id}/voucher/{voucher_code}/use");
+    self.post_json(&path, &biz).await
+  }
+
+  /// `POST /v3/alipay/marketing/ordervoucher/activity/{activity_id}/voucher/{voucher_code}/refund`
+  /// — refund a voucher code.
+  pub async fn marketing_activity_order_voucher_refund(
+    &self,
+    activity_id: &str,
+    voucher_code: &str,
+    biz: Value,
+  ) -> Result<MarketingActivityOrderVoucherRefundResponse> {
+    let activity_id = require_path_segment(activity_id, "activity_id")?;
+    let voucher_code = require_path_segment(voucher_code, "voucher_code")?;
+    validate_json_fields(&biz, &["biz_dt", "total_fee", "out_biz_no"])?;
+    let path = format!("{PATH_MARKETING_ORDERVOUCHER_ACTIVITY}/{activity_id}/voucher/{voucher_code}/refund");
+    self.post_json(&path, &biz).await
+  }
+
+  /// `POST /v3/alipay/marketing/activity/consult` — consult whether a user
+  /// can receive activities.
+  pub async fn marketing_activity_consult(&self, biz: Value) -> Result<MarketingActivityConsultResponse> {
+    validate_json_fields(&biz, &["consult_activity_info_list", "merchant_access_mode"])?;
+    self.post_json(PATH_MARKETING_ACTIVITY_CONSULT, &biz).await
+  }
+
+  /// `GET /v3/alipay/marketing/activity/ordervoucher/query` — query an order
+  /// voucher activity.
+  pub async fn marketing_activity_order_voucher_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<MarketingActivityOrderVoucherQueryResponse> {
+    require_query_field(query, "activity_id")?;
+    require_query_field(query, "merchant_access_mode")?;
+    self
+      .get_query(PATH_MARKETING_ACTIVITY_ORDERVOUCHER_QUERY, query)
+      .await
+  }
+
+  /// `GET /v3/alipay/marketing/activity/{activity_id}` — query activity
+  /// details.
+  pub async fn marketing_activity_query(
+    &self,
+    activity_id: &str,
+    query: &BTreeMap<String, String>,
+  ) -> Result<MarketingActivityQueryResponse> {
+    let activity_id = require_path_segment(activity_id, "activity_id")?;
+    require_query_field(query, "merchant_access_mode")?;
+    let path = format!("/v3/alipay/marketing/activity/{activity_id}");
+    self.get_query(&path, query).await
+  }
+
+  /// `GET /v3/alipay/marketing/ordervoucher/activity/{activity_id}/voucher/codecount`
+  /// — count the deposited voucher codes.
+  pub async fn marketing_activity_order_voucher_code_count(
+    &self,
+    activity_id: &str,
+    query: &BTreeMap<String, String>,
+  ) -> Result<MarketingActivityOrderVoucherCodeCountResponse> {
+    let activity_id = require_path_segment(activity_id, "activity_id")?;
+    require_query_field(query, "merchant_access_mode")?;
+    let path = format!("{PATH_MARKETING_ORDERVOUCHER_ACTIVITY}/{activity_id}/voucher/codecount");
+    self.get_query(&path, query).await
+  }
+
+  /// `POST /v3/alipay/marketing/activity/batchquery` — list activities.
+  pub async fn marketing_activity_batch_query(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityBatchQueryResponse> {
+    validate_json_fields(&biz, &["page_num", "page_size", "merchant_access_mode"])?;
+    self.post_json(PATH_MARKETING_ACTIVITY_BATCH_QUERY, &biz).await
+  }
+
+  /// `GET /v3/alipay/marketing/activity/ordervoucher/user/batchqueryvoucher`
+  /// — list a user's vouchers.
+  ///
+  /// Either `user_id` or `open_id` is required, and either `belong_merchant_id`
+  /// or `sender_merchant_id` is required.
+  pub async fn marketing_activity_query_user_batch_query_voucher(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<MarketingActivityQueryUserBatchQueryVoucherResponse> {
+    require_query_field(query, "auth_token")?;
+    require_query_field(query, "page_num")?;
+    require_query_field(query, "page_size")?;
+    require_query_field(query, "merchant_access_mode")?;
+    require_any_query_field(query, &["user_id", "open_id"])?;
+    require_any_query_field(query, &["belong_merchant_id", "sender_merchant_id"])?;
+    self
+      .get_query(PATH_MARKETING_ACTIVITY_USER_BATCH_QUERY_VOUCHER, query)
+      .await
+  }
+
+  /// `GET /v3/alipay/marketing/activity/ordervoucher/user/voucher` — query a
+  /// user's voucher detail.
+  ///
+  /// Either `user_id` or `open_id` is required, and either `voucher_id` or
+  /// `voucher_code` is required.
+  pub async fn marketing_activity_query_user_query_voucher(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<MarketingActivityQueryUserQueryVoucherResponse> {
+    require_any_query_field(query, &["user_id", "open_id"])?;
+    require_any_query_field(query, &["voucher_id", "voucher_code"])?;
+    self
+      .get_query(PATH_MARKETING_ACTIVITY_USER_QUERY_VOUCHER, query)
+      .await
+  }
+
+  /// `GET /v3/alipay/marketing/activity/{activity_id}/app/batchquery` — list
+  /// mini programs available to an activity.
+  pub async fn marketing_activity_query_app_batch_query(
+    &self,
+    activity_id: &str,
+    query: &BTreeMap<String, String>,
+  ) -> Result<MarketingActivityQueryAppBatchQueryResponse> {
+    let activity_id = require_path_segment(activity_id, "activity_id")?;
+    require_query_field(query, "page_num")?;
+    require_query_field(query, "page_size")?;
+    require_query_field(query, "merchant_access_mode")?;
+    let path = format!("/v3/alipay/marketing/activity/{activity_id}/app/batchquery");
+    self.get_query(&path, query).await
+  }
+
+  /// `GET /v3/alipay/marketing/activity/{activity_id}/shop/batchquery` — list
+  /// shops available to an activity.
+  pub async fn marketing_activity_query_shop_batch_query(
+    &self,
+    activity_id: &str,
+    query: &BTreeMap<String, String>,
+  ) -> Result<MarketingActivityQueryShopBatchQueryResponse> {
+    let activity_id = require_path_segment(activity_id, "activity_id")?;
+    require_query_field(query, "page_num")?;
+    require_query_field(query, "page_size")?;
+    let path = format!("/v3/alipay/marketing/activity/{activity_id}/shop/batchquery");
+    self.get_query(&path, query).await
+  }
+
+  /// `GET /v3/alipay/marketing/activity/{activity_id}/goods/batchquery` — list
+  /// goods available to an activity.
+  pub async fn marketing_activity_query_goods_batch_query(
+    &self,
+    activity_id: &str,
+    query: &BTreeMap<String, String>,
+  ) -> Result<MarketingActivityQueryGoodsBatchQueryResponse> {
+    let activity_id = require_path_segment(activity_id, "activity_id")?;
+    require_query_field(query, "page_num")?;
+    require_query_field(query, "page_size")?;
+    let path = format!("/v3/alipay/marketing/activity/{activity_id}/goods/batchquery");
+    self.get_query(&path, query).await
+  }
+
+  // ------------------------------------------------------------------
+  // Business APIs — marketing: activity delivery & material upload (v3)
+  // ------------------------------------------------------------------
+
+  /// `POST /v3/alipay/marketing/delivery` — create an activity delivery plan.
+  pub async fn marketing_activity_delivery_create(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityDeliveryCreateResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "delivery_booth_code",
+        "out_biz_no",
+        "delivery_base_info",
+        "delivery_play_config",
+        "delivery_target_rule",
+        "merchant_access_mode",
+      ],
+    )?;
+    self.post_json(PATH_MARKETING_DELIVERY, &biz).await
+  }
+
+  /// `POST /v3/alipay/marketing/delivery/{delivery_id}/query` — query an
+  /// activity delivery plan.
+  pub async fn marketing_activity_delivery_query(
+    &self,
+    delivery_id: &str,
+    biz: Value,
+  ) -> Result<MarketingActivityDeliveryQueryResponse> {
+    let delivery_id = require_path_segment(delivery_id, "delivery_id")?;
+    validate_json_fields(&biz, &["merchant_access_mode"])?;
+    let path = format!("{PATH_MARKETING_DELIVERY}/{delivery_id}/query");
+    self.post_json(&path, &biz).await
+  }
+
+  /// `PATCH /v3/alipay/marketing/delivery/{delivery_id}/stop` — stop an
+  /// activity delivery plan.
+  pub async fn marketing_activity_delivery_stop(
+    &self,
+    delivery_id: &str,
+    biz: Value,
+  ) -> Result<MarketingActivityDeliveryStopResponse> {
+    let delivery_id = require_path_segment(delivery_id, "delivery_id")?;
+    validate_json_fields(&biz, &["out_biz_no"])?;
+    let path = format!("{PATH_MARKETING_DELIVERY}/{delivery_id}/stop");
+    self.patch_json(&path, &biz).await
+  }
+
+  /// `POST /v3/alipay/marketing/material/image` — upload a marketing image
+  /// resource as `multipart/form-data`.
+  pub async fn marketing_material_image_upload(
+    &self,
+    data: Value,
+    file_name: &str,
+    content_type: &str,
+    file_content: &[u8],
+  ) -> Result<MarketingMaterialImageUploadResponse> {
+    validate_json_fields(&data, &["file_key"])?;
+    if file_name.trim().is_empty() {
+      return Err(Error::invalid_param("file_name must not be empty"));
+    }
+    if file_content.is_empty() {
+      return Err(Error::invalid_param("file_content must not be empty"));
+    }
+    self
+      .post_multipart(
+        PATH_MARKETING_MATERIAL_IMAGE,
+        &data,
+        "file_content",
+        file_name,
+        content_type,
+        file_content,
+      )
+      .await
+  }
+
+  /// `POST /v3/alipay/offline/material/image/upload` — upload an offline
+  /// store photo or video as `multipart/form-data`.
+  pub async fn offline_material_image_upload(
+    &self,
+    data: Value,
+    file_name: &str,
+    content_type: &str,
+    image_content: &[u8],
+  ) -> Result<OfflineMaterialImageUploadResponse> {
+    validate_json_fields(&data, &["image_type", "image_name"])?;
+    if file_name.trim().is_empty() {
+      return Err(Error::invalid_param("file_name must not be empty"));
+    }
+    if image_content.is_empty() {
+      return Err(Error::invalid_param("image_content must not be empty"));
+    }
+    self
+      .post_multipart(
+        PATH_OFFLINE_MATERIAL_IMAGE_UPLOAD,
+        &data,
+        "image_content",
+        file_name,
+        content_type,
+        image_content,
+      )
+      .await
+  }
+
+  /// `POST /v3/alipay/merchant/item/file/upload` — upload a merchant item
+  /// image as `multipart/form-data`.
+  pub async fn merchant_item_file_upload(
+    &self,
+    data: Value,
+    file_name: &str,
+    content_type: &str,
+    file_content: &[u8],
+  ) -> Result<MerchantItemFileUploadResponse> {
+    validate_json_fields(&data, &["scene"])?;
+    if file_name.trim().is_empty() {
+      return Err(Error::invalid_param("file_name must not be empty"));
+    }
+    if file_content.is_empty() {
+      return Err(Error::invalid_param("file_content must not be empty"));
+    }
+    self
+      .post_multipart(
+        PATH_MERCHANT_ITEM_FILE_UPLOAD,
+        &data,
+        "file_content",
+        file_name,
+        content_type,
+        file_content,
+      )
+      .await
+  }
+
+  // ------------------------------------------------------------------
+  // Business APIs — marketing: cash campaigns (现金红包 / v3)
+  // ------------------------------------------------------------------
+
+  /// `POST /v3/alipay/marketing/campaign/cash/create` — create a cash red
+  /// packet campaign.
+  pub async fn marketing_campaign_cash_create(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingCampaignCashCreateResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "coupon_name",
+        "prize_type",
+        "total_money",
+        "total_num",
+        "prize_msg",
+        "start_time",
+        "end_time",
+      ],
+    )?;
+    self.post_json(PATH_MARKETING_CAMPAIGN_CASH_CREATE, &biz).await
+  }
+
+  /// `POST /v3/alipay/marketing/campaign/cash/trigger` — trigger a cash red
+  /// packet campaign.
+  pub async fn marketing_campaign_cash_trigger(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingCampaignCashTriggerResponse> {
+    validate_json_fields(&biz, &["crowd_no"])?;
+    self.post_json(PATH_MARKETING_CAMPAIGN_CASH_TRIGGER, &biz).await
+  }
+
+  /// `POST /v3/alipay/marketing/campaign/cash/status/modify` — modify a cash
+  /// campaign status.
+  pub async fn marketing_campaign_cash_status_modify(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingCampaignCashStatusModifyResponse> {
+    validate_json_fields(&biz, &["crowd_no", "camp_status"])?;
+    self
+      .post_json(PATH_MARKETING_CAMPAIGN_CASH_STATUS_MODIFY, &biz)
+      .await
+  }
+
+  /// `GET /v3/alipay/marketing/campaign/cash/list/query` — list cash
+  /// campaigns.
+  pub async fn marketing_campaign_cash_list_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<MarketingCampaignCashListQueryResponse> {
+    require_query_field(query, "page_size")?;
+    require_query_field(query, "page_index")?;
+    self
+      .get_query(PATH_MARKETING_CAMPAIGN_CASH_LIST_QUERY, query)
+      .await
+  }
+
+  /// `GET /v3/alipay/marketing/campaign/cash/detail/query` — query cash
+  /// campaign details.
+  pub async fn marketing_campaign_cash_detail_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<MarketingCampaignCashDetailQueryResponse> {
+    require_query_field(query, "crowd_no")?;
+    self
+      .get_query(PATH_MARKETING_CAMPAIGN_CASH_DETAIL_QUERY, query)
+      .await
+  }
+
+  /// `POST /v3/alipay/marketing/campaign/order/voucher/consult` — consult
+  /// available vouchers for an order.
+  ///
+  /// `auth_token` is a query parameter (and is also included in the signed
+  /// URI); `scene_code` and `order_amount` stay in the JSON body.
+  pub async fn marketing_campaign_order_voucher_consult(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingCampaignOrderVoucherConsultResponse> {
+    validate_json_fields(&biz, &["scene_code", "order_amount"])?;
+    let auth_token =
+      json_str(&biz, "auth_token").ok_or_else(|| Error::invalid_param("auth_token must not be empty"))?;
+    let mut query = BTreeMap::new();
+    query.insert("auth_token".to_string(), auth_token);
+    self
+      .post_query(PATH_MARKETING_CAMPAIGN_ORDER_VOUCHER_CONSULT, &query, &biz)
+      .await
+  }
+
+  // ------------------------------------------------------------------
+  // Business APIs — marketing: member cards (会员卡 / v3)
+  // ------------------------------------------------------------------
+
+  /// `POST /v3/alipay/marketing/card/template/create` — create a member card
+  /// template.
+  pub async fn marketing_card_template_create(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingCardTemplateCreateResponse> {
+    validate_json_fields(&biz, &["request_id", "template_style_info"])?;
+    self.post_json(PATH_MARKETING_CARD_TEMPLATE_CREATE, &biz).await
+  }
+
+  /// `GET /v3/alipay/marketing/card/template/query` — query a member card
+  /// template.
+  pub async fn marketing_card_template_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<MarketingCardTemplateQueryResponse> {
+    require_query_field(query, "template_id")?;
+    self.get_query(PATH_MARKETING_CARD_TEMPLATE_QUERY, query).await
+  }
+
+  /// `POST /v3/alipay/marketing/card/template/modify` — modify a member card
+  /// template.
+  pub async fn marketing_card_template_modify(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingCardTemplateModifyResponse> {
+    validate_json_fields(&biz, &["request_id", "template_id", "template_style_info"])?;
+    self.post_json(PATH_MARKETING_CARD_TEMPLATE_MODIFY, &biz).await
+  }
+
+  /// `POST /v3/alipay/marketing/card/formtemplate/set` — configure the member
+  /// card opening form template.
+  pub async fn marketing_card_form_template_set(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingCardFormTemplateSetResponse> {
+    validate_json_fields(&biz, &["template_id", "fields"])?;
+    self.post_json(PATH_MARKETING_CARD_FORM_TEMPLATE_SET, &biz).await
+  }
+
+  /// `POST /v3/alipay/marketing/card/query` — query a member card.
+  pub async fn marketing_card_query(&self, biz: Value) -> Result<MarketingCardQueryResponse> {
+    validate_json_fields(&biz, &["target_card_no_type", "target_card_no"])?;
+    self.post_json(PATH_MARKETING_CARD_QUERY, &biz).await
+  }
+
+  /// `POST /v3/alipay/marketing/card/update` — update a member card.
+  pub async fn marketing_card_update(&self, biz: Value) -> Result<MarketingCardUpdateResponse> {
+    validate_json_fields(
+      &biz,
+      &["target_card_no_type", "target_card_no", "occur_time", "card_info"],
+    )?;
+    self.post_json(PATH_MARKETING_CARD_UPDATE, &biz).await
+  }
+
+  /// `DELETE /v3/alipay/marketing/card/delete` — delete a member card.
+  ///
+  /// The parameters are sent in the query string and signed with the `DELETE`
+  /// method.
+  pub async fn marketing_card_delete(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<MarketingCardDeleteResponse> {
+    for key in [
+      "out_serial_no",
+      "target_card_no",
+      "target_card_no_type",
+      "reason_code",
+    ] {
+      require_query_field(query, key)?;
+    }
+    self.call("DELETE", PATH_MARKETING_CARD_DELETE, query, None).await
+  }
+
+  /// `POST /v3/alipay/marketing/card/message/notify` — send a member card
+  /// message notification.
+  pub async fn marketing_card_message_notify(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingCardMessageNotifyResponse> {
+    validate_json_fields(&biz, &["target_card_no_type", "target_card_no", "occur_time"])?;
+    self.post_json(PATH_MARKETING_CARD_MESSAGE_NOTIFY, &biz).await
+  }
+
+  // ------------------------------------------------------------------
   // Notify handling (same form-urlencoded format as v2)
   // ------------------------------------------------------------------
 
@@ -549,6 +1296,35 @@ impl AlipayV3Client {
   /// Verify a notification and translate it into a unified [`NotifyEvent`].
   pub fn verify_notify(&self, request: &NotifyRequest) -> Result<NotifyEvent> {
     verify_notify_with(&self.config, request)
+  }
+}
+
+fn require_path_segment<'a>(value: &'a str, name: &str) -> Result<&'a str> {
+  let value = value.trim();
+  if value.is_empty() {
+    return Err(Error::invalid_param(format!("{name} must not be empty")));
+  }
+  Ok(value)
+}
+
+fn require_query_field(query: &BTreeMap<String, String>, key: &str) -> Result<()> {
+  match query.get(key) {
+    Some(value) if !value.trim().is_empty() => Ok(()),
+    _ => Err(Error::invalid_param(format!("{key} must not be empty"))),
+  }
+}
+
+fn require_any_query_field(query: &BTreeMap<String, String>, keys: &[&str]) -> Result<()> {
+  if keys
+    .iter()
+    .any(|key| query.get(*key).is_some_and(|value| !value.trim().is_empty()))
+  {
+    Ok(())
+  } else {
+    Err(Error::invalid_param(format!(
+      "one of {} must not be empty",
+      keys.join(" / ")
+    )))
   }
 }
 
