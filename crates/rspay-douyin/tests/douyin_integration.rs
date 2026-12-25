@@ -12,6 +12,9 @@ use rspay_core::{
   PaymentPayload, PaymentScene, QueryPaymentRequest, RefundRequest, RefundState, SettleRequest, SettleState,
   SettlementChannel, TradeState, TransferPayee, TransferRequest, TransferState,
 };
+use rspay_douyin::models::{
+  DecryptPayResult, DecryptProfitDynamic, DecryptProfitResult, DecryptRefundResult, DecryptTransferResult,
+};
 use rspay_douyin::models::{ProfitOrderRequest, ProfitReceiverRequest, ProfitReturnRequest};
 use rspay_douyin::sign::{NotifyResource, decrypt_notify_resource};
 use rspay_douyin::{DouyinClient, DouyinConfig};
@@ -688,4 +691,147 @@ async fn pay_sign_helpers_match_reference() {
   assert!(client.pay_sign_of_jsapi(None, "").is_err());
   assert!(client.pay_sign_of_app(None, "").is_err());
   assert!(client.pay_sign_of_app(Some(""), "prepay").is_err());
+}
+
+fn signed_notify(event_type: &str, plaintext: &str, nonce: &str, aad: &str) -> NotifyRequest {
+  let ciphertext = aes256_gcm_encrypt_any_nonce(
+    API_KEY.as_bytes(),
+    nonce.as_bytes(),
+    aad.as_bytes(),
+    plaintext.as_bytes(),
+  )
+  .unwrap();
+  let resource = NotifyResource {
+    algorithm: "AEAD_AES_256_GCM".into(),
+    original_type: Some(aad.into()),
+    ciphertext: base64_encode(&ciphertext),
+    associated_data: aad.into(),
+    nonce: nonce.into(),
+    mchid: Some(MCH_ID.into()),
+  };
+  let body = serde_json::json!({
+    "id": "EV-dy-typed",
+    "create_time": "2024-01-01T12:00:01+08:00",
+    "resource_type": "encrypt-resource",
+    "event_type": event_type,
+    "summary": "notify",
+    "resource": resource,
+  })
+  .to_string();
+  let timestamp = chrono::Utc::now().timestamp().to_string();
+  let notify_nonce = "notifynonce";
+  let message = format!("{timestamp}\n{notify_nonce}\n{body}\n");
+  let signature = RsaSigner::from_pem(PLATFORM_PRIVATE)
+    .unwrap()
+    .sign(HashAlgorithm::Sha256, message.as_bytes())
+    .unwrap();
+  let mut headers = HashMap::new();
+  headers.insert("Douyinpay-Timestamp".to_string(), timestamp);
+  headers.insert("Douyinpay-Nonce".to_string(), notify_nonce.to_string());
+  headers.insert("Douyinpay-Signature".to_string(), signature);
+  headers.insert("Douyinpay-Serial".to_string(), PLATFORM_SERIAL.to_string());
+  NotifyRequest::new(headers, body.into_bytes())
+}
+
+#[tokio::test]
+async fn typed_notify_decryption_helpers() {
+  let config = DouyinConfig::new(MCH_ID, SERIAL_NO, API_KEY, MERCHANT_PRIVATE)
+    .unwrap()
+    .app_id(APP_ID)
+    .with_platform_key(PLATFORM_SERIAL, PLATFORM_CERT)
+    .unwrap();
+  let client = DouyinClient::new(config).unwrap();
+
+  // Payment success notification.
+  let pay_plain = r#"{"mchid":"1900000001","appid":"dy1234567890abcdef","out_trade_no":"ORDER_PAY","transaction_id":"dy_tx_pay","trade_type":"NATIVE","trade_state":"SUCCESS","trade_state_desc":"支付成功","bank_type":"OTHERS","attach":"attach-1","success_time":"2024-01-01T12:00:00+08:00","payer":{"openid":"o1"},"amount":{"total":1234,"payer_total":1200,"currency":"CNY"},"scene_info":{"payer_client_ip":"127.0.0.1","device_id":"dev-1","store_info":{"id":"S1","name":"store","area_code":"310000","address":"addr"}},"promotion_detail":[{"coupon_id":"C1","name":"coupon","scope":"GLOBAL","type":"CASH","amount":34,"stock_id":"ST1","douyinpay_contribute":10,"merchant_contribute":24,"other_contribute":0,"currency":"CNY","goods_detail":[{"goods_id":"G1","quantity":1,"unit_price":1234,"discount_amount":34,"goods_remark":"remark"}]}]}"#;
+  let request = signed_notify(
+    "TRANSACTION.SUCCESS",
+    pay_plain,
+    "0123456789abcdef",
+    "transaction",
+  );
+  let notify = client.parse_notify(&request).unwrap();
+  assert_eq!(notify.id, "EV-dy-typed");
+  assert_eq!(notify.event_type, "TRANSACTION.SUCCESS");
+  let pay: DecryptPayResult = client.decrypt_notify_pay(&notify).unwrap();
+  assert_eq!(pay.mchid, MCH_ID);
+  assert_eq!(pay.appid, APP_ID);
+  assert_eq!(pay.out_trade_no, "ORDER_PAY");
+  assert_eq!(pay.transaction_id, "dy_tx_pay");
+  assert_eq!(pay.trade_state, "SUCCESS");
+  assert_eq!(pay.attach.as_deref(), Some("attach-1"));
+  assert_eq!(pay.amount.as_ref().unwrap().total, 1234);
+  assert_eq!(pay.payer.as_ref().unwrap().openid, "o1");
+  let scene = pay.scene_info.as_ref().unwrap();
+  assert_eq!(scene.store_info.as_ref().unwrap().id.as_deref(), Some("S1"));
+  let promo = &pay.promotion_detail[0];
+  assert_eq!(promo.coupon_id, "C1");
+  assert_eq!(promo.promotion_type.as_deref(), Some("CASH"));
+  assert_eq!(promo.douyinpay_contribute, Some(10));
+  assert_eq!(
+    promo.goods_detail.as_ref().unwrap()[0].goods_id.as_deref(),
+    Some("G1")
+  );
+
+  // Refund notification.
+  let refund_plain = r#"{"mchid":"1900000001","out_trade_no":"ORDER_PAY","transaction_id":"dy_tx_pay","out_refund_no":"REF_1","refund_id":"dy_refund_1","refund_status":"SUCCESS","success_time":"2024-01-02T12:00:00+08:00","user_received_account":"BALANCE","amount":{"total":1234,"refund":500,"payer_total":1200,"payer_refund":500},"promotion_detail":[{"promotion_id":"P1","type":"CASH","amount":34,"refund_amount":10,"scope":"GLOBAL","goods_detail":[{"merchant_goods_id":"G1","douyinpay_goods_id":"DG1","goods_name":"goods","unit_price":1234,"refund_amount":10,"refund_quantity":1}]}]}"#;
+  let request = signed_notify("REFUND.SUCCESS", refund_plain, "refundnonce12345", "refund");
+  let notify = client.parse_notify(&request).unwrap();
+  let refund: DecryptRefundResult = client.decrypt_notify_refund(&notify).unwrap();
+  assert_eq!(refund.out_refund_no, "REF_1");
+  assert_eq!(refund.refund_id, "dy_refund_1");
+  assert_eq!(refund.refund_status, "SUCCESS");
+  assert_eq!(refund.amount.as_ref().unwrap().refund, 500);
+  assert_eq!(refund.promotion_detail[0].refund_amount, 10);
+  assert_eq!(refund.promotion_detail[0].goods_detail[0].merchant_goods_id, "G1");
+
+  // Profit-sharing result notification.
+  let profit_plain = r#"{"mchid":"1900000001","order_id":"PO_1","out_order_no":"OUT_PO_1","transaction_id":"dy_tx_pay","state":"FINISHED","receivers":[{"amount":100,"description":"share","type":"MERCHANT_ID","account":"M1","result":"SUCCESS","detail_id":"D1","create_time":"t1","finish_time":"t2"}],"finish_amount":100,"finish_description":"done","split_finish_time":"t3","spilt_finish_time":"t4"}"#;
+  let request = signed_notify("ASYNC_SPLIT.FINISH", profit_plain, "profitnonce12345", "profit");
+  let notify = client.parse_notify(&request).unwrap();
+  let profit: DecryptProfitResult = client.decrypt_notify_profit_result(&notify).unwrap();
+  assert_eq!(profit.order_id.as_deref(), Some("PO_1"));
+  assert_eq!(profit.state.as_deref(), Some("FINISHED"));
+  assert_eq!(profit.finish_amount, Some(100));
+  assert_eq!(profit.receivers[0].detail_id.as_deref(), Some("D1"));
+  assert_eq!(profit.receivers[0].finish_time.as_deref(), Some("t2"));
+  assert_eq!(profit.split_finish_time.as_deref(), Some("t3"));
+  assert_eq!(profit.spilt_finish_time.as_deref(), Some("t4"));
+
+  // Profit-sharing dynamic notification.
+  let dynamic_plain = r#"{"mchid":"1900000001","transaction_id":"dy_tx_pay","out_order_no":"OUT_PO_1","order_id":"PO_1","receiver":{"amount":50,"type":"PERSONAL_OPENID","account":"o1","result":"SUCCESS","detail_id":"D2"},"success_time":"2024-01-03T12:00:00+08:00"}"#;
+  let request = signed_notify(
+    "SPLIT.SUCCESS",
+    dynamic_plain,
+    "dynamicnonce1234",
+    "profit_dynamic",
+  );
+  let notify = client.parse_notify(&request).unwrap();
+  let dynamic: DecryptProfitDynamic = client.decrypt_notify_profit_dynamic(&notify).unwrap();
+  assert_eq!(dynamic.order_id.as_deref(), Some("PO_1"));
+  assert_eq!(dynamic.receiver.as_ref().unwrap().amount, 50);
+  assert_eq!(dynamic.success_time.as_deref(), Some("2024-01-03T12:00:00+08:00"));
+
+  // Transfer notification.
+  let transfer_plain = r#"{"mch_id":"1900000001","out_bill_no":"BILL_1","transfer_bill_no":"dy_tr_1","state":"SUCCESS","transfer_amount":"100","openid":"o1","create_time":"t1","update_time":"t2"}"#;
+  let request = signed_notify("TRANSFER.SUCCESS", transfer_plain, "transfernonce123", "transfer");
+  let notify = client.parse_notify(&request).unwrap();
+  let transfer: DecryptTransferResult = client.decrypt_notify_transfer(&notify).unwrap();
+  assert_eq!(transfer.mch_id.as_deref(), Some(MCH_ID));
+  assert_eq!(transfer.out_bill_no.as_deref(), Some("BILL_1"));
+  assert_eq!(transfer.transfer_amount.as_deref(), Some("100"));
+  assert_eq!(transfer.state.as_deref(), Some("SUCCESS"));
+
+  // Tampered notification is rejected by parse_notify.
+  let tampered = signed_notify(
+    "TRANSACTION.SUCCESS",
+    pay_plain,
+    "0123456789abcdef",
+    "transaction",
+  );
+  let body = String::from_utf8(tampered.body.clone())
+    .unwrap()
+    .replace("TRANSACTION.SUCCESS", "TRANSACTION.FAIL");
+  let bad = NotifyRequest::new(tampered.headers.clone(), body.into_bytes());
+  assert!(matches!(client.parse_notify(&bad), Err(Error::Signature(_))));
 }

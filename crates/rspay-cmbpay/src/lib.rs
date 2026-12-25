@@ -26,7 +26,7 @@ pub mod models;
 /// Extended wire models for additional CMB aggregated payment APIs.
 pub mod models_ext;
 
-pub use client::CmbpayClient;
+pub use client::{CmbpayClient, is_system_error};
 pub use config::CmbpayConfig;
 pub use crypto::{
   DEFAULT_DIST_ID, ENVELOPE_ENCODING, ENVELOPE_VERSION, Encryptor, SIGN_METHOD, build_sign_string,

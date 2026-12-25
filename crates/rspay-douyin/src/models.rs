@@ -2,6 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::sign::NotifyResource;
+
 /// Error response body returned by Douyin Pay.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct DouyinErrorResponse {
@@ -210,6 +212,12 @@ pub struct ProfitReceiverResponse {
   /// Detail id.
   #[serde(default)]
   pub detail_id: Option<String>,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: Option<String>,
+  /// Finish time.
+  #[serde(default)]
+  pub finish_time: Option<String>,
 }
 
 /// Request body of `POST /v1/trade/profitsharing/orders`.
@@ -440,4 +448,348 @@ pub struct TransferBillResponse {
   /// Update time.
   #[serde(default)]
   pub update_time: Option<String>,
+}
+
+/// Scene info attached to a payment notification.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SceneInfo {
+  /// Payer client IP.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub payer_client_ip: Option<String>,
+  /// Device id.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub device_id: Option<String>,
+  /// Store info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub store_info: Option<StoreInfo>,
+}
+
+/// Store info inside [`SceneInfo`].
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct StoreInfo {
+  /// Store id.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub id: Option<String>,
+  /// Store name.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub name: Option<String>,
+  /// Store area code.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub area_code: Option<String>,
+  /// Store address.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub address: Option<String>,
+}
+
+/// Coupon / promotion detail in a payment notification.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PromotionDetail {
+  /// Coupon id.
+  #[serde(default)]
+  pub coupon_id: String,
+  /// Coupon name.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub name: Option<String>,
+  /// Scope.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub scope: Option<String>,
+  /// Promotion type.
+  #[serde(default, rename = "type", skip_serializing_if = "Option::is_none")]
+  pub promotion_type: Option<String>,
+  /// Discount amount in cents.
+  #[serde(default)]
+  pub amount: i64,
+  /// Stock id.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub stock_id: Option<String>,
+  /// Amount contributed by Douyin Pay in cents.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub douyinpay_contribute: Option<i64>,
+  /// Amount contributed by the merchant in cents.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub merchant_contribute: Option<i64>,
+  /// Amount contributed by other parties in cents.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub other_contribute: Option<i64>,
+  /// Currency.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub currency: Option<String>,
+  /// Goods detail.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub goods_detail: Option<Vec<GoodsDetail>>,
+}
+
+/// Goods detail inside [`PromotionDetail`].
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct GoodsDetail {
+  /// Goods id.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub goods_id: Option<String>,
+  /// Quantity.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub quantity: Option<i64>,
+  /// Unit price in cents.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub unit_price: Option<i64>,
+  /// Discount amount in cents.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub discount_amount: Option<i64>,
+  /// Goods remark.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub goods_remark: Option<String>,
+}
+
+/// Decrypted payment success notification (`event_type = TRANSACTION.SUCCESS`).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DecryptPayResult {
+  /// Merchant id.
+  #[serde(default)]
+  pub mchid: String,
+  /// App id.
+  #[serde(default)]
+  pub appid: String,
+  /// Merchant order number.
+  #[serde(default)]
+  pub out_trade_no: String,
+  /// Douyin transaction id.
+  #[serde(default)]
+  pub transaction_id: String,
+  /// Trade type.
+  #[serde(default)]
+  pub trade_type: String,
+  /// Trade state.
+  #[serde(default)]
+  pub trade_state: String,
+  /// Trade state description.
+  #[serde(default)]
+  pub trade_state_desc: String,
+  /// Bank type.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub bank_type: Option<String>,
+  /// Merchant attached data.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub attach: Option<String>,
+  /// Payment success time.
+  #[serde(default)]
+  pub success_time: String,
+  /// Payer info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub payer: Option<Payer>,
+  /// Amount info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub amount: Option<AmountInfo>,
+  /// Scene info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub scene_info: Option<SceneInfo>,
+  /// Promotion details.
+  #[serde(default, skip_serializing_if = "Vec::is_empty")]
+  pub promotion_detail: Vec<PromotionDetail>,
+}
+
+/// Amount info in a refund notification.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct RefundNotifyAmount {
+  /// Original order total in cents.
+  #[serde(default)]
+  pub total: i64,
+  /// Refund amount in cents.
+  #[serde(default)]
+  pub refund: i64,
+  /// Payer total in cents.
+  #[serde(default)]
+  pub payer_total: i64,
+  /// Payer refund in cents.
+  #[serde(default)]
+  pub payer_refund: i64,
+}
+
+/// Coupon / promotion detail in a refund notification.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct RefundPromotionDetail {
+  /// Promotion id.
+  #[serde(default)]
+  pub promotion_id: String,
+  /// Promotion type.
+  #[serde(default, rename = "type")]
+  pub promotion_type: String,
+  /// Promotion amount in cents.
+  #[serde(default)]
+  pub amount: i64,
+  /// Refund amount in cents.
+  #[serde(default)]
+  pub refund_amount: i64,
+  /// Scope.
+  #[serde(default)]
+  pub scope: String,
+  /// Goods detail.
+  #[serde(default, skip_serializing_if = "Vec::is_empty")]
+  pub goods_detail: Vec<RefundGoodsDetail>,
+}
+
+/// Goods detail inside [`RefundPromotionDetail`].
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct RefundGoodsDetail {
+  /// Merchant goods id.
+  #[serde(default)]
+  pub merchant_goods_id: String,
+  /// Douyin Pay goods id.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub douyinpay_goods_id: Option<String>,
+  /// Goods name.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub goods_name: Option<String>,
+  /// Unit price in cents.
+  #[serde(default)]
+  pub unit_price: i64,
+  /// Refund amount in cents.
+  #[serde(default)]
+  pub refund_amount: i64,
+  /// Refund quantity.
+  #[serde(default)]
+  pub refund_quantity: i64,
+}
+
+/// Decrypted refund notification (`event_type = REFUND.*`).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DecryptRefundResult {
+  /// Merchant id.
+  #[serde(default)]
+  pub mchid: String,
+  /// Merchant order number.
+  #[serde(default)]
+  pub out_trade_no: String,
+  /// Douyin transaction id.
+  #[serde(default)]
+  pub transaction_id: String,
+  /// Merchant refund number.
+  #[serde(default)]
+  pub out_refund_no: String,
+  /// Douyin refund id.
+  #[serde(default)]
+  pub refund_id: String,
+  /// Refund status.
+  #[serde(default)]
+  pub refund_status: String,
+  /// Refund success time.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub success_time: Option<String>,
+  /// User received account.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub user_received_account: Option<String>,
+  /// Amount info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub amount: Option<RefundNotifyAmount>,
+  /// Promotion details.
+  #[serde(default, skip_serializing_if = "Vec::is_empty")]
+  pub promotion_detail: Vec<RefundPromotionDetail>,
+}
+
+/// Decrypted profit-sharing result notification (`event_type = ASYNC_SPLIT.FINISH`).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DecryptProfitResult {
+  /// Merchant id.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub mchid: Option<String>,
+  /// Douyin profit-sharing order id.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub order_id: Option<String>,
+  /// Merchant profit-sharing order number.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub out_order_no: Option<String>,
+  /// Douyin transaction id.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub transaction_id: Option<String>,
+  /// `PROCESSING` or `FINISHED`.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub state: Option<String>,
+  /// Receiver results.
+  #[serde(default, skip_serializing_if = "Vec::is_empty")]
+  pub receivers: Vec<ProfitReceiverResponse>,
+  /// Finished amount in cents.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub finish_amount: Option<i64>,
+  /// Finish description.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub finish_description: Option<String>,
+  /// Finish time (spelling used by Douyin docs).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub split_finish_time: Option<String>,
+  /// Finish time (alternate spelling used by Douyin docs).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub spilt_finish_time: Option<String>,
+}
+
+/// Decrypted profit-sharing dynamic notification (`event_type = SPLIT.SUCCESS`).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DecryptProfitDynamic {
+  /// Merchant id.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub mchid: Option<String>,
+  /// Douyin transaction id.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub transaction_id: Option<String>,
+  /// Merchant profit-sharing order number.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub out_order_no: Option<String>,
+  /// Douyin profit-sharing order id.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub order_id: Option<String>,
+  /// Receiver that received the share.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub receiver: Option<ProfitReceiverResponse>,
+  /// Success time.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub success_time: Option<String>,
+}
+
+/// Decrypted transfer result notification (`event_type = TRANSFER.SUCCESS`).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DecryptTransferResult {
+  /// Merchant id.
+  #[serde(default, rename = "mch_id", skip_serializing_if = "Option::is_none")]
+  pub mch_id: Option<String>,
+  /// Merchant transfer bill number.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub out_bill_no: Option<String>,
+  /// Douyin transfer bill number.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub transfer_bill_no: Option<String>,
+  /// State.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub state: Option<String>,
+  /// Transfer amount (a string in notifications).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub transfer_amount: Option<String>,
+  /// Receiver openid.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub openid: Option<String>,
+  /// Creation time.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub create_time: Option<String>,
+  /// Update time.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub update_time: Option<String>,
+}
+
+/// Parsed Douyin Pay notification envelope (before decrypting `resource`).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DouyinNotify {
+  /// Notification id.
+  #[serde(default)]
+  pub id: String,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: String,
+  /// Event type, e.g. `TRANSACTION.SUCCESS`.
+  #[serde(default)]
+  pub event_type: String,
+  /// Summary.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub summary: Option<String>,
+  /// Resource type, usually `encrypt-resource`.
+  #[serde(default)]
+  pub resource_type: String,
+  /// Encrypted resource.
+  #[serde(default)]
+  pub resource: NotifyResource,
 }

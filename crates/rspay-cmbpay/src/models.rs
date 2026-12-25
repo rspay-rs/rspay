@@ -40,6 +40,25 @@ impl PubResp {
     (self.return_code.is_empty() || self.return_code.eq_ignore_ascii_case("SUCCESS"))
       && (self.resp_code.is_empty() || self.resp_code.eq_ignore_ascii_case("SUCCESS"))
   }
+
+  /// Returns true when the communication layer failed (`returnCode=FAIL`).
+  ///
+  /// A communication failure means the request was rejected before business
+  /// processing (malformed envelope, bad signature, ...).
+  pub fn is_comm_fail(&self) -> bool {
+    self
+      .return_code
+      .eq_ignore_ascii_case(crate::endpoints::RESULT_FAIL)
+  }
+
+  /// Returns true when the platform reported its internal error
+  /// (`errCode=SYSTERM_ERROR`).
+  ///
+  /// The transaction result is unknown in that case; confirm it by querying
+  /// the order instead of treating the payment as failed.
+  pub fn is_system_error(&self) -> bool {
+    self.err_code == crate::endpoints::ERR_SYSTEM_ERROR
+  }
 }
 
 /// Trade state: order closed.

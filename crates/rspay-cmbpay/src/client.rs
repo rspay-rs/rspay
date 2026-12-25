@@ -934,3 +934,13 @@ impl BillChannel for CmbpayClient {
     CmbpayClient::download_bill(self, download_url).await
   }
 }
+
+/// Returns `true` when `err` is CMB's platform internal error
+/// (`errCode = SYSTERM_ERROR`).
+///
+/// For payment, refund and query APIs this error means the transaction result
+/// is unknown: query the order until the state is definite instead of treating
+/// the payment as failed.
+pub fn is_system_error(err: &Error) -> bool {
+  matches!(err, Error::Channel(channel) if channel.code == crate::endpoints::ERR_SYSTEM_ERROR)
+}

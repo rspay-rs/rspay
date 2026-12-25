@@ -7,9 +7,23 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [Unreleased]
+
 ## [0.2.0] - 2026-12-26
 
 ### Added
+
+- **Douyin (`rspay-douyin`)**
+  - Typed notification decryption: `DouyinNotify`, `DecryptPayResult`, `DecryptRefundResult`,
+    `DecryptProfitResult`, `DecryptProfitDynamic`, `DecryptTransferResult` and supporting
+    models (`SceneInfo`, `StoreInfo`, `PromotionDetail`, `GoodsDetail`, `RefundNotifyAmount`,
+    `RefundPromotionDetail`, `RefundGoodsDetail`)
+  - `DouyinClient::parse_notify` plus `decrypt_notify_pay`, `decrypt_notify_refund`,
+    `decrypt_notify_profit_result`, `decrypt_notify_profit_dynamic`, `decrypt_notify_transfer`
+    and the generic `decrypt_notify_resource_to<T>` helper
+- **CMB (`rspay-cmbpay`)**
+  - `PubResp::is_comm_fail` / `PubResp::is_system_error` and free function
+    `is_system_error(&Error)` to detect `SYSTERM_ERROR` (result unknown, query the order)
 
 - **PayPal (`rspay-paypal`)**
   - Catalog Products v1: `create_product`, `list_products`, `product_detail`, `update_product`

@@ -113,6 +113,8 @@ aggregation of Chinese payment channels.
   - App / JSAPI / Native / H5 下单，订单查询、关单、退款、退款查询
   - 响应与回调验签（平台证书，按 `Douyinpay-Serial` 匹配）
   - 回调解密（AES-256-GCM，支持任意长度 nonce）
+  - 强类型回调解析：`parse_notify` + `decrypt_notify_pay` / `decrypt_notify_refund` /
+    `decrypt_notify_profit_result` / `decrypt_notify_profit_dynamic` / `decrypt_notify_transfer`
   - 敏感字段 RSA PKCS#1 v1.5 加解密
   - 账单申请与下载（交易 / 资金 / 分账账单）
   - 分账（申请 / 查询 / 回退 / 完结 / 剩余待分 / 接收方管理）
@@ -169,6 +171,8 @@ aggregation of Chinese payment channels.
     OpenID query, statement download URL, encrypted (`*_encrypted`) variants
   - Bill record (对账文件) with dedicated host config and signing protocol, `BillChannel`
   - Notification verification, parsing and signed acknowledgement
+  - Error inspection helpers: `PubResp::is_comm_fail` / `PubResp::is_system_error` and
+    `is_system_error(&Error)` for `SYSTERM_ERROR` (result unknown → query the order)
 - **JD Pay (京东支付)**
   - V2.0 XML envelope with 3DES-ECB field encryption and raw RSA PKCS#1 v1.5 SHA-256 signing
   - Unified order (`uniorder`), barcode pay (`fkmPay`), query, refund, revoke, refund query,

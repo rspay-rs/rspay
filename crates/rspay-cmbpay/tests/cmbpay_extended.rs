@@ -727,3 +727,58 @@ async fn bill_channel_trait_apply_and_download() {
     .unwrap_err();
   assert!(matches!(err, Error::InvalidParam(_)));
 }
+
+#[tokio::test]
+async fn system_error_and_comm_fail_helpers() {
+  let (state, _captured, _response) = mock_state(
+    &serde_json::json!({
+      "returnCode": "SUCCESS",
+      "respCode": "FAIL",
+      "errCode": "SYSTERM_ERROR",
+      "respMsg": "系统内部错误"
+    }),
+    serde_json::json!({}),
+  );
+  let base = spawn_mock(state).await;
+  let client = client_for(&base, None);
+  let err = client
+    .order_query(&rspay_cmbpay::OrderQueryReq {
+      mer_id: MER_ID.into(),
+      order_id: Some("ORDER_SYS".into()),
+      cmb_order_id: None,
+      user_id: "0001".into(),
+      ..rspay_cmbpay::OrderQueryReq::default()
+    })
+    .await
+    .unwrap_err();
+  let channel = err.as_channel_error().expect("expected channel error");
+  assert_eq!(channel.code, "SYSTERM_ERROR");
+  assert!(rspay_cmbpay::is_system_error(&err));
+  assert!(!rspay_cmbpay::is_system_error(&Error::invalid_param("x")));
+
+  // PubResp helpers.
+  let comm_fail = rspay_cmbpay::PubResp {
+    return_code: "FAIL".into(),
+    resp_code: String::new(),
+    err_code: String::new(),
+    ..Default::default()
+  };
+  assert!(comm_fail.is_comm_fail());
+  assert!(!comm_fail.is_success());
+  let sys = rspay_cmbpay::PubResp {
+    return_code: "SUCCESS".into(),
+    resp_code: "FAIL".into(),
+    err_code: "SYSTERM_ERROR".into(),
+    ..Default::default()
+  };
+  assert!(sys.is_system_error());
+  assert!(!sys.is_comm_fail());
+  let ok = rspay_cmbpay::PubResp {
+    return_code: "SUCCESS".into(),
+    resp_code: "SUCCESS".into(),
+    ..Default::default()
+  };
+  assert!(ok.is_success());
+  assert!(!ok.is_comm_fail());
+  assert!(!ok.is_system_error());
+}

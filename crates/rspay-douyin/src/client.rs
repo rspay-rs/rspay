@@ -16,14 +16,15 @@ use serde_json::{Value, json};
 
 use crate::config::DouyinConfig;
 use crate::models::{
-  AmountInfo, BillResponse as DouyinBillResponse, OrderQueryResponse, Payer, PrepayResponse,
-  ProfitBalanceResponse, ProfitOrderRequest, ProfitOrderResponse, ProfitReceiverInfoRequest,
+  AmountInfo, BillResponse as DouyinBillResponse, DecryptPayResult, DecryptProfitDynamic,
+  DecryptProfitResult, DecryptRefundResult, DecryptTransferResult, DouyinNotify, OrderQueryResponse, Payer,
+  PrepayResponse, ProfitBalanceResponse, ProfitOrderRequest, ProfitOrderResponse, ProfitReceiverInfoRequest,
   ProfitReceiverInfoResponse, ProfitReceiverRequest, ProfitReturnRequest, ProfitReturnResponse,
   RefundAmountInfo, RefundResponse as DouyinRefundResponse, TransferBillRequest, TransferBillResponse,
 };
 use crate::sign::{
   AppPayParams, JsapiPayParams, NotifyResource, SignatureHeaders, app_pay_params, authorization_header,
-  decrypt_notify_resource, jsapi_pay_params, verify_signature,
+  decrypt_notify_resource, decrypt_notify_resource_to, jsapi_pay_params, verify_signature,
 };
 
 /// Douyin Pay client.
@@ -730,6 +731,41 @@ impl DouyinClient {
     let body = std::str::from_utf8(&request.body)
       .map_err(|_| Error::signature("douyin notification body is not valid UTF-8"))?;
     self.verify_signed_message(&headers, body)
+  }
+
+  /// Verify the notification signature and parse the outer envelope.
+  ///
+  /// The encrypted `resource` is left untouched; use one of the
+  /// `decrypt_notify_*` helpers to decrypt it into a typed payload.
+  pub fn parse_notify(&self, request: &NotifyRequest) -> Result<DouyinNotify> {
+    self.verify_notify_signature(request)?;
+    let notify: DouyinNotify = serde_json::from_slice(&request.body)?;
+    Ok(notify)
+  }
+
+  /// Decrypt a payment success notification (`event_type = TRANSACTION.SUCCESS`).
+  pub fn decrypt_notify_pay(&self, notify: &DouyinNotify) -> Result<DecryptPayResult> {
+    decrypt_notify_resource_to(self.config.api_key_bytes(), &notify.resource)
+  }
+
+  /// Decrypt a refund notification (`event_type = REFUND.*`).
+  pub fn decrypt_notify_refund(&self, notify: &DouyinNotify) -> Result<DecryptRefundResult> {
+    decrypt_notify_resource_to(self.config.api_key_bytes(), &notify.resource)
+  }
+
+  /// Decrypt a profit-sharing result notification (`event_type = ASYNC_SPLIT.FINISH`).
+  pub fn decrypt_notify_profit_result(&self, notify: &DouyinNotify) -> Result<DecryptProfitResult> {
+    decrypt_notify_resource_to(self.config.api_key_bytes(), &notify.resource)
+  }
+
+  /// Decrypt a profit-sharing dynamic notification (`event_type = SPLIT.SUCCESS`).
+  pub fn decrypt_notify_profit_dynamic(&self, notify: &DouyinNotify) -> Result<DecryptProfitDynamic> {
+    decrypt_notify_resource_to(self.config.api_key_bytes(), &notify.resource)
+  }
+
+  /// Decrypt a transfer result notification (`event_type = TRANSFER.SUCCESS`).
+  pub fn decrypt_notify_transfer(&self, notify: &DouyinNotify) -> Result<DecryptTransferResult> {
+    decrypt_notify_resource_to(self.config.api_key_bytes(), &notify.resource)
   }
 
   /// Verify and decrypt a Douyin Pay notification into a unified event.

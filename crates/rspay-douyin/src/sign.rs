@@ -180,7 +180,7 @@ pub struct JsapiPayParams {
 }
 
 /// The `resource` object of a Douyin Pay notification.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct NotifyResource {
   /// Encryption algorithm, always `AEAD_AES_256_GCM`.
   #[serde(default)]
@@ -220,6 +220,17 @@ pub fn decrypt_notify_resource(api_key: &[u8], resource: &NotifyResource) -> Res
     resource.associated_data.as_bytes(),
     &ciphertext,
   )
+}
+
+/// Decrypt a notification resource and deserialize the plaintext into `T`.
+///
+/// Mirrors gopay's `DecryptNotifyCipherTextToStruct`.
+pub fn decrypt_notify_resource_to<T: serde::de::DeserializeOwned>(
+  api_key: &[u8],
+  resource: &NotifyResource,
+) -> Result<T> {
+  let plaintext = decrypt_notify_resource(api_key, resource)?;
+  Ok(serde_json::from_slice(&plaintext)?)
 }
 
 #[cfg(test)]
