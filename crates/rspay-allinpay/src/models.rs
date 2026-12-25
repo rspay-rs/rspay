@@ -251,3 +251,46 @@ pub struct QueryConfirmRsp {
   #[serde(default)]
   pub accttype: String,
 }
+
+/// Typed Allinpay asynchronous notification payload (form-urlencoded fields).
+///
+/// Unknown or extension fields remain available in `fields`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AllinpayNotify {
+  /// Platform transaction id (`trxid`).
+  #[serde(default)]
+  pub trxid: String,
+  /// Channel transaction id (`chnltrxid`).
+  #[serde(default)]
+  pub chnltrxid: String,
+  /// Merchant order number (`reqsn`).
+  #[serde(default)]
+  pub reqsn: String,
+  /// Transaction status (`trxstatus`).
+  #[serde(default)]
+  pub trxstatus: String,
+  /// Transaction amount in cents (`trxamt`).
+  #[serde(default)]
+  pub trxamt: String,
+  /// Transaction type (`trxcode`).
+  #[serde(default)]
+  pub trxcode: String,
+  /// Finish time (`fintime`).
+  #[serde(default)]
+  pub fintime: String,
+  /// Payer account (`acct`).
+  #[serde(default)]
+  pub acct: String,
+  /// Error message (`errmsg`).
+  #[serde(default)]
+  pub errmsg: String,
+  /// Merchant reserved field (`trxreserve`).
+  #[serde(default)]
+  pub trxreserve: String,
+  /// Signature.
+  #[serde(default)]
+  pub sign: String,
+  /// All url-decoded notification fields.
+  #[serde(skip)]
+  pub fields: std::collections::BTreeMap<String, String>,
+}

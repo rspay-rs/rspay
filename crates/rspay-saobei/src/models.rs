@@ -284,3 +284,76 @@ pub struct QueryRefundRsp {
   #[serde(default)]
   pub refund_time: String,
 }
+
+/// Typed Saobei asynchronous notification payload (JSON fields).
+///
+/// Unknown or extension fields remain available in `fields`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SaobeiNotify {
+  /// Pay type (`010` WeChat, `020` Alipay).
+  #[serde(default)]
+  pub pay_type: String,
+  /// Merchant number.
+  #[serde(default)]
+  pub merchant_no: String,
+  /// Terminal id.
+  #[serde(default)]
+  pub terminal_id: String,
+  /// Terminal trace (merchant order number).
+  #[serde(default)]
+  pub terminal_trace: String,
+  /// Terminal time (`yyyyMMddHHmmss`).
+  #[serde(default)]
+  pub terminal_time: String,
+  /// Total fee in cents.
+  #[serde(default)]
+  pub total_fee: String,
+  /// Buyer paid fee in cents.
+  #[serde(default)]
+  pub buyer_pay_fee: String,
+  /// Platform discount fee in cents.
+  #[serde(default)]
+  pub platform_discount_fee: String,
+  /// Merchant discount fee in cents.
+  #[serde(default)]
+  pub merchant_discount_fee: String,
+  /// End time (`yyyyMMddHHmmss`).
+  #[serde(default)]
+  pub end_time: String,
+  /// Platform order number.
+  #[serde(default)]
+  pub out_trade_no: String,
+  /// Trade state (`SUCCESS`, `REFUND`, `NOTPAY`, `CLOSED`, ...).
+  #[serde(default)]
+  pub trade_state: String,
+  /// Channel trade number.
+  #[serde(default)]
+  pub channel_trade_no: String,
+  /// Channel order number.
+  #[serde(default)]
+  pub channel_order_no: String,
+  /// Payer user id.
+  #[serde(default)]
+  pub user_id: String,
+  /// Attached data.
+  #[serde(default)]
+  pub attach: String,
+  /// Receipt fee in cents.
+  #[serde(default)]
+  pub receipt_fee: String,
+  /// Bank type.
+  #[serde(default)]
+  pub bank_type: String,
+  /// Refund fee in cents.
+  #[serde(default)]
+  pub refund_fee: String,
+  /// Platform refund number.
+  #[serde(default)]
+  pub out_refund_no: String,
+  /// Signature.
+  #[serde(default)]
+  pub key_sign: String,
+  /// All notification fields.
+  #[serde(skip)]
+  pub fields: std::collections::BTreeMap<String, String>,
+}

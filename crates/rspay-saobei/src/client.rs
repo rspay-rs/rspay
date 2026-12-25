@@ -14,7 +14,7 @@ use serde::de::DeserializeOwned;
 use serde_json::Value;
 
 use crate::config::SaobeiConfig;
-use crate::models::{BarcodePayRsp, MiniPayRsp, QueryRefundRsp, QueryRsp, RefundRsp, RspBase};
+use crate::models::{BarcodePayRsp, MiniPayRsp, QueryRefundRsp, QueryRsp, RefundRsp, RspBase, SaobeiNotify};
 use crate::sign;
 
 /// Saobei client.
@@ -172,6 +172,16 @@ impl SaobeiClient {
       .ok_or_else(|| Error::signature("Saobei notify missing key_sign"))?;
     sign::verify(&map, &self.config.access_token, &key_sign)?;
     Ok(map)
+  }
+
+  /// Parse and verify a notification into the typed [`SaobeiNotify`].
+  ///
+  /// All notification fields are kept in `fields`.
+  pub fn parse_notify_data(&self, body: &[u8]) -> Result<SaobeiNotify> {
+    let params = self.parse_notify(body)?;
+    let mut notify: SaobeiNotify = serde_json::from_value(serde_json::to_value(&params)?)?;
+    notify.fields = params;
+    Ok(notify)
   }
 
   /// Verify a notification and translate it into a unified [`NotifyEvent`].

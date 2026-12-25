@@ -5,7 +5,7 @@
 //! - RSA-SHA1 signing (`{cusid, appid, signtype, version, randomstr, ...}`)
 //! - Unified pay / scan pay / native pay / native close
 //! - Query / query confirm / refund / cancel / close
-//! - Notification verification and parsing
+//! - Notification verification and parsing (`parse_notify` / `parse_notify_data`)
 
 #![doc(html_root_url = "https://docs.rs/rspay-allinpay/0.2.0")]
 

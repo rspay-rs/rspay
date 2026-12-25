@@ -4,7 +4,7 @@
 //!
 //! - MD5 signing (`sorted k=v&...&access_token=...`)
 //! - Mini program pay / barcode pay / query / refund / refund query
-//! - Notification verification and parsing
+//! - Notification verification and parsing (`parse_notify` / `parse_notify_data`)
 
 #![doc(html_root_url = "https://docs.rs/rspay-saobei/0.2.0")]
 

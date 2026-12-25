@@ -198,3 +198,43 @@ async fn notify_verification() {
   assert_eq!(event.state, TradeState::Paid);
   assert_eq!(event.total_amount, Some(Amount::from_cents(99)));
 }
+
+#[tokio::test]
+async fn parse_notify_data_returns_typed_fields() {
+  let client = client_for("http://127.0.0.1:1");
+  let mut fields = BTreeMap::new();
+  fields.insert("pay_type".to_string(), "010".to_string());
+  fields.insert("merchant_no".to_string(), "M1001".to_string());
+  fields.insert("terminal_id".to_string(), "T1001".to_string());
+  fields.insert("terminal_trace".to_string(), "ORDER_TYPED".to_string());
+  fields.insert("terminal_time".to_string(), "20240101115900".to_string());
+  fields.insert("total_fee".to_string(), "321".to_string());
+  fields.insert("buyer_pay_fee".to_string(), "300".to_string());
+  fields.insert("end_time".to_string(), "20240101120000".to_string());
+  fields.insert("out_trade_no".to_string(), "LC_TYPED".to_string());
+  fields.insert("trade_state".to_string(), "SUCCESS".to_string());
+  fields.insert("channel_trade_no".to_string(), "WX_CH_1".to_string());
+  fields.insert("user_id".to_string(), "openid_1".to_string());
+  fields.insert("attach".to_string(), "attach".to_string());
+  fields.insert("custom_ext".to_string(), "ext".to_string());
+  let signature = sign::sign(&fields, ACCESS_TOKEN);
+  fields.insert("key_sign".to_string(), signature);
+  let body = serde_json::to_vec(&fields).unwrap();
+
+  let notify = client.parse_notify_data(&body).unwrap();
+  assert_eq!(notify.pay_type, "010");
+  assert_eq!(notify.merchant_no, "M1001");
+  assert_eq!(notify.terminal_id, "T1001");
+  assert_eq!(notify.terminal_trace, "ORDER_TYPED");
+  assert_eq!(notify.total_fee, "321");
+  assert_eq!(notify.buyer_pay_fee, "300");
+  assert_eq!(notify.out_trade_no, "LC_TYPED");
+  assert_eq!(notify.trade_state, "SUCCESS");
+  assert_eq!(notify.channel_trade_no, "WX_CH_1");
+  assert_eq!(notify.user_id, "openid_1");
+  assert_eq!(notify.fields.get("custom_ext").map(String::as_str), Some("ext"));
+
+  // Tampered amount fails signature verification.
+  let tampered = String::from_utf8(body).unwrap().replace("\"321\"", "\"1\"");
+  assert!(client.parse_notify_data(tampered.as_bytes()).is_err());
+}

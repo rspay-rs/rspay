@@ -10,7 +10,8 @@ Saobei (扫呗) payment channel for rspay.
 
 - MD5 signing with `access_token` (`sorted k=v&...&access_token=...`)
 - Mini program pay, barcode pay, query, refund, refund query
-- Notification verification and parsing
+- Notification verification and parsing: `parse_notify` (raw map) and `parse_notify_data`
+  (typed `SaobeiNotify` with `fields` preserving extension fields)
 
 ## Example
 

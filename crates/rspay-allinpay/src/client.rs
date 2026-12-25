@@ -15,7 +15,8 @@ use serde_json::Value;
 
 use crate::config::AllinpayConfig;
 use crate::models::{
-  CloseRsp, ErrorCode, NativeCloseRsp, NativePayRsp, PayRsp, QueryConfirmRsp, RefundRsp, ScanPayRsp,
+  AllinpayNotify, CloseRsp, ErrorCode, NativeCloseRsp, NativePayRsp, PayRsp, QueryConfirmRsp, RefundRsp,
+  ScanPayRsp,
 };
 
 /// Allinpay client.
@@ -217,6 +218,16 @@ impl AllinpayClient {
       .verifier
       .verify(HashAlgorithm::Sha1, canonical.as_bytes(), &sign_value)?;
     Ok(params)
+  }
+
+  /// Parse and verify a notification into the typed [`AllinpayNotify`].
+  ///
+  /// All url-decoded fields are kept in `fields`.
+  pub fn parse_notify_data(&self, body: &[u8]) -> Result<AllinpayNotify> {
+    let params = self.parse_notify(body)?;
+    let mut notify: AllinpayNotify = serde_json::from_value(serde_json::to_value(&params)?)?;
+    notify.fields = params;
+    Ok(notify)
   }
 
   /// Verify a notification and translate it into a unified [`NotifyEvent`].

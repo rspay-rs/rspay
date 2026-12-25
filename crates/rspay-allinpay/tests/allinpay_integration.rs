@@ -187,3 +187,44 @@ async fn notify_verification() {
   assert_eq!(event.state, TradeState::Paid);
   assert_eq!(event.total_amount, Some(Amount::from_cents(100)));
 }
+
+#[tokio::test]
+async fn parse_notify_data_returns_typed_fields() {
+  let client = client_for("http://127.0.0.1:1");
+  let mut fields = BTreeMap::new();
+  fields.insert("trxstatus".to_string(), "0000".to_string());
+  fields.insert("reqsn".to_string(), "ORDER_TYPED".to_string());
+  fields.insert("trxid".to_string(), "TRX_TYPED".to_string());
+  fields.insert("chnltrxid".to_string(), "CHNL_TYPED".to_string());
+  fields.insert("trxamt".to_string(), "250".to_string());
+  fields.insert("trxcode".to_string(), "VSP001".to_string());
+  fields.insert("fintime".to_string(), "20240101120000".to_string());
+  fields.insert("acct".to_string(), "openid_1".to_string());
+  fields.insert("trxreserve".to_string(), "reserved".to_string());
+  fields.insert("custom_ext".to_string(), "ext".to_string());
+  let canonical = rspay_allinpay::canonicalize(&fields);
+  let signer = RsaSigner::from_pem(ALLINPAY_PRIVATE).unwrap();
+  let sign = signer.sign(HashAlgorithm::Sha1, canonical.as_bytes()).unwrap();
+  fields.insert("sign".to_string(), sign);
+  let mut serializer = form_urlencoded::Serializer::new(String::new());
+  for (k, v) in &fields {
+    serializer.append_pair(k, v);
+  }
+  let body = serializer.finish();
+
+  let notify = client.parse_notify_data(body.as_bytes()).unwrap();
+  assert_eq!(notify.reqsn, "ORDER_TYPED");
+  assert_eq!(notify.trxid, "TRX_TYPED");
+  assert_eq!(notify.chnltrxid, "CHNL_TYPED");
+  assert_eq!(notify.trxstatus, "0000");
+  assert_eq!(notify.trxamt, "250");
+  assert_eq!(notify.trxcode, "VSP001");
+  assert_eq!(notify.fintime, "20240101120000");
+  assert_eq!(notify.acct, "openid_1");
+  assert_eq!(notify.trxreserve, "reserved");
+  assert_eq!(notify.fields.get("custom_ext").map(String::as_str), Some("ext"));
+
+  // Tampered amount fails signature verification.
+  let tampered = body.replace("trxamt=250", "trxamt=1");
+  assert!(client.parse_notify_data(tampered.as_bytes()).is_err());
+}

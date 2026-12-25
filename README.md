@@ -163,11 +163,11 @@ aggregation of Chinese payment channels.
   - RSA-SHA1 signing with `cusid` / `appid` / `signtype` / `version` / `randomstr`
   - Unified pay, scan pay, native pay, native close
   - Query, query confirm, refund, cancel, close
-  - Notification verification and parsing
+  - Notification verification and typed parsing (`parse_notify_data` -> `AllinpayNotify`)
 - **Saobei (扫呗)**
   - MD5 signing with `access_token`
   - Mini program pay, barcode pay, query, refund, refund query
-  - Notification verification and parsing
+  - Notification verification and typed parsing (`parse_notify_data` -> `SaobeiNotify`)
 - **CMB (招商银行) aggregated payment**
   - SM2/SM3 signing, SM4-ECB sensitive-field encryption and SM2 digital envelope
   - QR code apply, WeChat unified order, barcode pay, order query, refund, close, cancel

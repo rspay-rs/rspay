@@ -11,6 +11,10 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Allinpay (`rspay-allinpay`) & Saobei (`rspay-saobei`)**
+  - Typed notification parsing: `AllinpayNotify` / `SaobeiNotify` models and
+    `parse_notify_data` on `AllinpayClient` / `SaobeiClient` (verifies the signature and keeps
+    all url-decoded / JSON fields in `fields`)
 - **Notification dispatch (`rspay-notify`)**
   - `NotifyRouter::register_typed` / `with_typed_channel` register a handler that receives
     both the verified `NotifyEvent` and the original `NotifyRequest`, enabling

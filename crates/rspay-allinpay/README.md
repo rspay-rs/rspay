@@ -11,7 +11,8 @@ Allinpay (通联支付) payment channel for rspay.
 - RSA-SHA1 signing with `cusid` / `appid` / `signtype` / `version` / `randomstr`
 - Unified pay, scan pay, native pay, native close
 - Query, query confirm, refund, cancel, close
-- Notification verification and parsing
+- Notification verification and parsing: `parse_notify` (raw map) and `parse_notify_data`
+  (typed `AllinpayNotify` with `fields` preserving extension fields)
 
 ## Example
 
