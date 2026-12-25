@@ -64,8 +64,9 @@ async fn main() -> rspay::Result<()> {
 }
 ```
 
-Every channel implements the channel-agnostic `PaymentChannel` trait (and optionally
+Every payment channel implements the channel-agnostic `PaymentChannel` trait (and optionally
 `SettlementChannel` / `BillChannel`), so business code can stay behind `Arc<dyn PaymentChannel>`.
+`AppleClient` is a subscription / notification client rather than a `PaymentChannel`.
 
 See the [workspace README](https://github.com/rspay-rs/rspay#readme) for the full feature matrix and
 per-channel examples.

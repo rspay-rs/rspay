@@ -11,6 +11,9 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Umbrella crate (`rspay`)**
+  - Integration test constructing every channel client through the `rspay` re-exports and checking
+    `PaymentChannel` / `SettlementChannel` / `BillChannel` coverage and `NotifyRouter` registration
 - **PayPal (`rspay-paypal`)**
   - `PaypalClient::verify_webhook_notify` verifies a webhook and returns the decoded typed
     `WebhookEvent` (reused by `PaymentChannel::verify_notify_async`)

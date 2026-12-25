@@ -193,7 +193,8 @@ aggregation of Chinese payment channels.
     cancel and close
   - JSAPI cashier URL + SDK parameters; notification verification (form or JSON)
 - **Unified abstraction**
-  - `PaymentChannel` trait implemented by every channel
+  - `PaymentChannel` trait implemented by every payment channel client (Apple App Store Server API
+    is a subscription/notification client rather than a `PaymentChannel`)
   - Optional capability traits: `SettlementChannel` (分账 + 转账) and `BillChannel` (对账单)
   - Shared types: `Amount` (integer cents, exact decimal parsing), `PaymentScene`,
     `TradeState`, `RefundState`, `NotifyEvent`, `NotifyAck`, `Error`, `SettleRequest`, `TransferRequest`,
@@ -215,7 +216,8 @@ aggregation of Chinese payment channels.
   - Built-in desirable integration (`notify_router("/notify", router)`, `notify_handler`)
   - End-to-end tests cover Alipay v2/v3, WeChat v3/v2, Douyin, CMB (signed ack), Lakala and QQ
 - **Capability trait coverage**
-  - `PaymentChannel`: every channel client
+  - `PaymentChannel`: Alipay v2/v3, WeChat v3/v2, Douyin, QQ, PayPal, Lakala, Allinpay, Saobei,
+    CMB, JD Pay, Meituan (Apple is a subscription/notification client)
   - `SettlementChannel`: Alipay v2/v3, WeChat v3/v2, Douyin
   - `BillChannel`: Alipay v2/v3, WeChat v3/v2, Douyin, CMB, Lakala, QQ
 - **No C toolchain needed** — uses pure-Rust `rsa`, `aes-gcm`, `x509-parser` and rustls

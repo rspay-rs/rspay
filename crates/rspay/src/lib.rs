@@ -11,7 +11,7 @@
 //! | `rspay-wechat` | WeChat Pay v3 & v2 XML (API v3 signing, AEAD notify decryption, XML MD5/HMAC signing) |
 //! | `rspay-douyin` | Douyin Pay (DouyinPay-RSA signing, AEAD notify decryption) |
 //! | `rspay-qq` | QQ Pay (XML protocol, MD5 / HMAC-SHA256 signing) |
-//! | `rspay-apple` | Apple App Store Server API & notification v2 verification |
+//! | `rspay-apple` | Apple App Store Server API & notification v2 verification (subscription/notification client, not a `PaymentChannel`) |
 //! | `rspay-paypal` | PayPal REST API (OAuth2, Orders v2, Payments v2, Payouts, Webhooks) |
 //! | `rspay-lakala` | Lakala (拉卡拉) — SHA-256 signing, QR/H5/JSAPI orders |
 //! | `rspay-allinpay` | Allinpay (通联支付) — RSA signing, unified/scan/native pay |
