@@ -12,6 +12,11 @@
 //! - `alipay.trade.order.settle`, `alipay.trade.order.settle.query` (分账)
 //! - `alipay.fund.trans.uni.transfer`, `alipay.fund.trans.common.query`,
 //!   `alipay.fund.trans.order.query`, `alipay.fund.trans.refund` (转账)
+//! - `alipay.trade.product.create` / `modify` / `query`, `alipay.trade.price.create` /
+//!   `query`, `alipay.trade.customer.create`, `alipay.trade.subscription.create` /
+//!   `modify` / `query` (订阅)
+//! - `alipay.commerce.ec.industryinvoice.invoiceapply.create` / `query` / `retry`,
+//!   `alipay.commerce.ec.industryinvoice.company.query` (支付开票)
 //! - `alipay.fund.account.query` (账户查询), `alipay.fund.trans.payee.bind.query`
 //! - `alipay.fund.auth.order.freeze` / `voucher.create` / `unfreeze`,
 //!   `alipay.fund.auth.operation.detail.query` / `cancel` (资金授权 / 预授权)

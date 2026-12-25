@@ -16,6 +16,8 @@ Alipay (支付宝) channel for rspay, covering openapi v2 and OpenAPI v3.
   `alipay.trade.page.refund`, `alipay.trade.fastpay.refund.query`
 - v2: `alipay.trade.pay` (条码支付), `alipay.trade.order.pay`, `alipay.trade.orderinfo.sync`
 - v2: `alipay.trade.customs.declare` (报关)
+- v2: 订阅（`alipay.trade.product.*` / `price.*` / `customer.create` / `subscription.*`）
+- v2: 支付开票（`alipay.commerce.ec.industryinvoice.invoiceapply.*` / `company.query`）
 - v2: `alipay.trade.order.settle` / `settle.query` (分账), `alipay.fund.trans.uni.transfer` /
   `common.query` / `order.query` / `refund` (转账), `alipay.fund.account.query` (账户查询),
   `alipay.fund.trans.payee.bind.query` (收款账号绑定查询),

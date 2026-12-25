@@ -1489,3 +1489,629 @@ pub struct FundAuthOperationCancelResponse {
   #[serde(default)]
   pub action: Option<String>,
 }
+
+// ============================================================================
+// Subscription / Nexus Pay (订阅 / 周期扣款) models
+// ============================================================================
+
+/// Recurring pricing configuration.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AlipayRecurringConfig {
+  /// Pricing interval, e.g. `MONTH`, `YEAR`, `DAY`.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub interval: Option<String>,
+  /// Number of intervals.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub interval_count: Option<i64>,
+  /// Usage type.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub usage_type: Option<String>,
+  /// Trial period in days.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub trial_period_days: Option<i64>,
+}
+
+/// Price object of a subscription product.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AlipayNexusPayPrice {
+  /// Price id.
+  #[serde(default)]
+  pub id: String,
+  /// Whether active.
+  #[serde(default)]
+  pub active: bool,
+  /// Price type (`recurring` / `one_time`).
+  #[serde(default, rename = "type")]
+  pub price_type: String,
+  /// Unit amount in cents.
+  #[serde(default)]
+  pub unit_amount: i64,
+  /// Related product id.
+  #[serde(default)]
+  pub product_id: String,
+  /// Related product.
+  #[serde(default)]
+  pub product: Option<Box<AlipayNexusPayProduct>>,
+  /// Recurring configuration.
+  #[serde(default)]
+  pub recurring: Option<AlipayRecurringConfig>,
+  /// Metadata.
+  #[serde(default)]
+  pub metadata: String,
+  /// Creation time.
+  #[serde(default)]
+  pub gmt_create: String,
+}
+
+/// Product object of a subscription.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AlipayNexusPayProduct {
+  /// Product id.
+  #[serde(default)]
+  pub id: String,
+  /// Product name.
+  #[serde(default)]
+  pub name: String,
+  /// Product description.
+  #[serde(default)]
+  pub description: String,
+  /// Whether active.
+  #[serde(default)]
+  pub active: bool,
+  /// Default price id.
+  #[serde(default)]
+  pub default_price_id: String,
+  /// Default price.
+  #[serde(default)]
+  pub default_price: Option<AlipayNexusPayPrice>,
+  /// Metadata.
+  #[serde(default)]
+  pub metadata: String,
+  /// Creation time.
+  #[serde(default)]
+  pub gmt_create: String,
+}
+
+/// Subscription item.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AlipaySubscriptionItem {
+  /// Item id.
+  #[serde(default)]
+  pub item_id: String,
+  /// Price id.
+  #[serde(default)]
+  pub price_id: String,
+  /// Quantity.
+  #[serde(default)]
+  pub quantity: i64,
+  /// Creation time.
+  #[serde(default)]
+  pub created: String,
+  /// Price.
+  #[serde(default)]
+  pub price: Option<AlipayNexusPayPrice>,
+}
+
+/// Subscription details.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AlipaySubscription {
+  /// Subscription id.
+  #[serde(default)]
+  pub subscription_id: String,
+  /// Customer id.
+  #[serde(default)]
+  pub customer_id: String,
+  /// Subscription title.
+  #[serde(default)]
+  pub subscribe_title: String,
+  /// Subscription status.
+  #[serde(default)]
+  pub subscription_status: String,
+  /// Current period start.
+  #[serde(default)]
+  pub current_period_start: String,
+  /// Current period end.
+  #[serde(default)]
+  pub current_period_end: String,
+  /// Whether the subscription cancels at period end.
+  #[serde(default)]
+  pub cancel_at_period_end: bool,
+  /// Start date.
+  #[serde(default)]
+  pub start_date: String,
+  /// Cancel date.
+  #[serde(default)]
+  pub canceled_date: String,
+  /// Creation time.
+  #[serde(default)]
+  pub created: String,
+  /// Items.
+  #[serde(default)]
+  pub items: Vec<AlipaySubscriptionItem>,
+}
+
+/// Response of `alipay.trade.product.create` and `alipay.trade.product.modify`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TradeProductResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Product id.
+  #[serde(default)]
+  pub product_id: Option<String>,
+}
+
+/// Response of `alipay.trade.product.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TradeProductQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Product list.
+  #[serde(default)]
+  pub product_list: Vec<AlipayNexusPayProduct>,
+}
+
+/// Response of `alipay.trade.price.create`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TradePriceCreateResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Price id.
+  #[serde(default)]
+  pub price_id: Option<String>,
+  /// Product id.
+  #[serde(default)]
+  pub product_id: Option<String>,
+}
+
+/// Response of `alipay.trade.price.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TradePriceQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Price id.
+  #[serde(default)]
+  pub id: Option<String>,
+  /// Whether active.
+  #[serde(default)]
+  pub active: bool,
+  /// Related product id.
+  #[serde(default)]
+  pub product_id: Option<String>,
+  /// Unit amount in cents.
+  #[serde(default)]
+  pub unit_amount: Option<i64>,
+  /// Price type (`recurring` / `one_time`).
+  #[serde(default, rename = "type")]
+  pub price_type: Option<String>,
+  /// Metadata.
+  #[serde(default)]
+  pub metadata: Option<String>,
+  /// Creation time.
+  #[serde(default)]
+  pub gmt_create: Option<String>,
+  /// Related product.
+  #[serde(default)]
+  pub product: Option<AlipayNexusPayProduct>,
+  /// Recurring configuration.
+  #[serde(default)]
+  pub recurring: Option<AlipayRecurringConfig>,
+}
+
+/// Response of `alipay.trade.customer.create`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TradeCustomerCreateResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Customer id.
+  #[serde(default)]
+  pub customer_id: Option<String>,
+}
+
+/// Response of `alipay.trade.subscription.create` and `modify`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TradeSubscriptionResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Payment amount in cents.
+  #[serde(default)]
+  pub pay_amount: Option<i64>,
+  /// Alipay jump schema (long link).
+  #[serde(default)]
+  pub alipay_jump_schema: Option<String>,
+  /// Alipay schema (short link).
+  #[serde(default)]
+  pub alipay_schema: Option<String>,
+  /// Subscription id.
+  #[serde(default)]
+  pub subscription_id: Option<String>,
+}
+
+/// Response of `alipay.trade.subscription.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TradeSubscriptionQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Subscriptions.
+  #[serde(default)]
+  pub subscriptions: Vec<AlipaySubscription>,
+}
+
+// ============================================================================
+// Industry invoice (支付开票) models
+// ============================================================================
+
+/// Trade info of an industry invoice application.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct IndustryInvoiceTradeInfo {
+  /// Channel type.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub channel_type: Option<String>,
+  /// Order trade number.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub trade_no: Option<String>,
+}
+
+/// Item info of an industry invoice.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct IndustryInvoiceItemInfo {
+  /// Serial number.
+  #[serde(default)]
+  pub serial_no: i64,
+  /// Item code.
+  #[serde(default)]
+  pub item_code: String,
+  /// Tax code.
+  #[serde(default)]
+  pub tax_code: String,
+  /// Tax category name.
+  #[serde(default)]
+  pub item_category_name: String,
+  /// Item name.
+  #[serde(default)]
+  pub item_name: String,
+  /// Specification.
+  #[serde(default)]
+  pub item_spec: String,
+  /// Unit.
+  #[serde(default)]
+  pub item_unit: String,
+  /// Quantity (decimal string).
+  #[serde(default)]
+  pub item_num: String,
+  /// Amount (yuan string).
+  #[serde(default)]
+  pub item_amount: String,
+  /// Tax rate.
+  #[serde(default)]
+  pub item_tax_rate: String,
+  /// Tax amount.
+  #[serde(default)]
+  pub item_tax_amount: String,
+  /// Invoice line property.
+  #[serde(default)]
+  pub invoice_line_property: String,
+  /// Favoured policy flag.
+  #[serde(default)]
+  pub favoured_policy_flag: String,
+  /// Related blue serial number.
+  #[serde(default)]
+  pub related_blue_serial_no: i64,
+}
+
+/// Real property business info of an industry invoice.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct IndustryInvoiceRealPropertyBusiness {
+  /// Serial number.
+  #[serde(default)]
+  pub serial_no: i64,
+  /// Real property code.
+  #[serde(default)]
+  pub real_property_code: String,
+  /// Province.
+  #[serde(default)]
+  pub real_property_province: String,
+  /// City.
+  #[serde(default)]
+  pub real_property_city: String,
+  /// Address.
+  #[serde(default)]
+  pub real_property_address: String,
+  /// Cross-city flag.
+  #[serde(default)]
+  pub cross_city_flag: String,
+  /// Certificate number.
+  #[serde(default)]
+  pub real_property_cert_no: String,
+  /// Area.
+  #[serde(default)]
+  pub real_property_area: String,
+  /// Plate numbers.
+  #[serde(default)]
+  pub plate_no_list: Vec<String>,
+  /// Start time.
+  #[serde(default)]
+  pub start_time: String,
+  /// End time.
+  #[serde(default)]
+  pub end_time: String,
+}
+
+/// Response of `alipay.commerce.ec.industryinvoice.invoiceapply.create`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct IndustryInvoiceApplyCreateResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Alipay invoice application id.
+  #[serde(default)]
+  pub invoice_apply_id: Option<String>,
+}
+
+/// Response of `alipay.commerce.ec.industryinvoice.invoiceapply.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct IndustryInvoiceApplyQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Alipay invoice application id.
+  #[serde(default)]
+  pub invoice_apply_id: Option<String>,
+  /// Outer application id.
+  #[serde(default)]
+  pub outer_apply_id: Option<String>,
+  /// Trade list.
+  #[serde(default)]
+  pub trade_list: Vec<IndustryInvoiceTradeInfo>,
+  /// Enterprise tax number.
+  #[serde(default)]
+  pub tax_no: Option<String>,
+  /// Invoice product id.
+  #[serde(default)]
+  pub product_id: Option<String>,
+  /// Buyer name.
+  #[serde(default)]
+  pub buyer_name: Option<String>,
+  /// Buyer tax number.
+  #[serde(default)]
+  pub buyer_tax_no: Option<String>,
+  /// Buyer tax number type.
+  #[serde(default)]
+  pub buyer_tax_no_type: Option<String>,
+  /// Buyer address.
+  #[serde(default)]
+  pub buyer_address: Option<String>,
+  /// Buyer telephone.
+  #[serde(default)]
+  pub buyer_tel: Option<String>,
+  /// Buyer bank name.
+  #[serde(default)]
+  pub buyer_bank_name: Option<String>,
+  /// Buyer bank account.
+  #[serde(default)]
+  pub buyer_bank_account: Option<String>,
+  /// Seller name.
+  #[serde(default)]
+  pub seller_name: Option<String>,
+  /// Seller tax number.
+  #[serde(default)]
+  pub seller_tax_no: Option<String>,
+  /// Invoice type (`BLUE` / `RED`).
+  #[serde(default)]
+  pub invoice_type: Option<String>,
+  /// Invoice number.
+  #[serde(default)]
+  pub invoice_no: Option<String>,
+  /// Invoice date.
+  #[serde(default)]
+  pub invoice_date: Option<String>,
+  /// Invoice kind.
+  #[serde(default)]
+  pub invoice_kind: Option<String>,
+  /// Red invoice reason.
+  #[serde(default)]
+  pub invoice_red_reason: Option<String>,
+  /// Related blue invoice number.
+  #[serde(default)]
+  pub related_blue_invoice_no: Option<String>,
+  /// Red confirmation number.
+  #[serde(default)]
+  pub red_confirmation_no: Option<String>,
+  /// Red confirmation uuid.
+  #[serde(default)]
+  pub red_confirmation_uuid: Option<String>,
+  /// Invoice status.
+  #[serde(default)]
+  pub invoice_status: Option<String>,
+  /// Invoice failure code.
+  #[serde(default)]
+  pub invoice_fail_code: Option<String>,
+  /// Invoice failure description.
+  #[serde(default)]
+  pub invoice_fail_desc: Option<String>,
+  /// Image file URL.
+  #[serde(default)]
+  pub img_file_url: Option<String>,
+  /// PDF file URL.
+  #[serde(default)]
+  pub pdf_file_url: Option<String>,
+  /// Amount without tax.
+  #[serde(default)]
+  pub invoice_amount_without_tax: Option<String>,
+  /// Tax amount.
+  #[serde(default)]
+  pub invoice_tax_amount: Option<String>,
+  /// Total amount.
+  #[serde(default)]
+  pub invoice_amount: Option<String>,
+  /// Remark.
+  #[serde(default)]
+  pub remark: Option<String>,
+  /// Item list.
+  #[serde(default)]
+  pub invoice_item_list: Vec<IndustryInvoiceItemInfo>,
+  /// Real property business list.
+  #[serde(default)]
+  pub real_property_business_list: Vec<IndustryInvoiceRealPropertyBusiness>,
+}
+
+/// Invoice clerk info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct IndustryInvoiceClerk {
+  /// Clerk certificate number.
+  #[serde(default)]
+  pub clerk_cert_no: String,
+  /// Clerk name.
+  #[serde(default)]
+  pub clerk_name: String,
+  /// Clerk number.
+  #[serde(default)]
+  pub clerk_no: String,
+}
+
+/// Product config of an enterprise invoice product.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct IndustryCompanyProductConfig {
+  /// Config key.
+  #[serde(default)]
+  pub config_key: String,
+  /// Config value.
+  #[serde(default)]
+  pub config_value: String,
+}
+
+/// Enterprise invoice product info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct IndustryCompanyProductInfo {
+  /// Product id.
+  #[serde(default)]
+  pub product_id: String,
+  /// Product name.
+  #[serde(default)]
+  pub product_name: String,
+  /// Product config.
+  #[serde(default)]
+  pub company_product_config: Vec<IndustryCompanyProductConfig>,
+}
+
+/// Response of `alipay.commerce.ec.industryinvoice.company.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct IndustryInvoiceCompanyQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Enterprise tax number.
+  #[serde(default)]
+  pub tax_no: Option<String>,
+  /// Enterprise name.
+  #[serde(default)]
+  pub company_name: Option<String>,
+  /// Invoice clerk info.
+  #[serde(default)]
+  pub invoice_clerk: Option<IndustryInvoiceClerk>,
+  /// Enabled product info list.
+  #[serde(default)]
+  pub company_product_info_list: Vec<IndustryCompanyProductInfo>,
+}
+
+/// Response of `alipay.commerce.ec.industryinvoice.invoiceapply.retry`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct IndustryInvoiceApplyRetryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+}

@@ -26,14 +26,17 @@ use crate::models::{
   FundAuthOrderVoucherCreateResponse, FundTransCommonQueryBiz, FundTransCommonQueryResponse,
   FundTransOrderQueryBiz, FundTransOrderQueryResponse, FundTransPayeeBindQueryBiz,
   FundTransPayeeBindQueryResponse, FundTransRefundBiz, FundTransRefundResponse, FundTransUniTransferBiz,
-  FundTransUniTransferResponse, PayeeInfo, RoyaltyParameter, TradeCancelBiz, TradeCancelResponse,
-  TradeCloseBiz, TradeCloseResponse, TradeCreateBiz, TradeCreateResponse, TradeCustomsDeclareBiz,
-  TradeCustomsDeclareResponse, TradeFastpayRefundQueryResponse, TradeOrderInfoSyncBiz,
-  TradeOrderInfoSyncResponse, TradeOrderPayBiz, TradeOrderPayResponse, TradeOrderSettleBiz,
-  TradeOrderSettleQueryBiz, TradeOrderSettleQueryResponse, TradeOrderSettleResponse, TradePageBiz,
-  TradePageRefundBiz, TradePageRefundResponse, TradePayBiz, TradePayResponse, TradePrecreateBiz,
-  TradePrecreateResponse, TradeQueryBiz, TradeQueryResponse, TradeRefundBiz, TradeRefundQueryBiz,
-  TradeRefundResponse,
+  FundTransUniTransferResponse, IndustryInvoiceApplyCreateResponse, IndustryInvoiceApplyQueryResponse,
+  IndustryInvoiceApplyRetryResponse, IndustryInvoiceCompanyQueryResponse, PayeeInfo, RoyaltyParameter,
+  TradeCancelBiz, TradeCancelResponse, TradeCloseBiz, TradeCloseResponse, TradeCreateBiz,
+  TradeCreateResponse, TradeCustomerCreateResponse, TradeCustomsDeclareBiz, TradeCustomsDeclareResponse,
+  TradeFastpayRefundQueryResponse, TradeOrderInfoSyncBiz, TradeOrderInfoSyncResponse, TradeOrderPayBiz,
+  TradeOrderPayResponse, TradeOrderSettleBiz, TradeOrderSettleQueryBiz, TradeOrderSettleQueryResponse,
+  TradeOrderSettleResponse, TradePageBiz, TradePageRefundBiz, TradePageRefundResponse, TradePayBiz,
+  TradePayResponse, TradePrecreateBiz, TradePrecreateResponse, TradePriceCreateResponse,
+  TradePriceQueryResponse, TradeProductQueryResponse, TradeProductResponse, TradeQueryBiz,
+  TradeQueryResponse, TradeRefundBiz, TradeRefundQueryBiz, TradeRefundResponse,
+  TradeSubscriptionQueryResponse, TradeSubscriptionResponse,
 };
 use crate::sign::{SignType, canonicalize, encode_url_params, sign_params};
 
@@ -672,6 +675,193 @@ impl AlipayClient {
     build_redirect_url_with(&self.config, method, biz, overrides)
   }
 
+  // ------------------------------------------------------------------
+  // Subscription / Nexus Pay (订阅)
+  // ------------------------------------------------------------------
+
+  /// `alipay.trade.product.create` — create a subscription product.
+  pub async fn trade_product_create(&self, biz: Value) -> Result<TradeProductResponse> {
+    validate_json_fields(&biz, &["name", "description"])?;
+    let (resp, _) = self
+      .call::<TradeProductResponse>("alipay.trade.product.create", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.trade.product.modify` — modify a subscription product.
+  pub async fn trade_product_modify(&self, biz: Value) -> Result<TradeProductResponse> {
+    validate_json_fields(&biz, &["product_id"])?;
+    let (resp, _) = self
+      .call::<TradeProductResponse>("alipay.trade.product.modify", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.trade.product.query` — query subscription products.
+  pub async fn trade_product_query(&self, biz: Value) -> Result<TradeProductQueryResponse> {
+    let (resp, _) = self
+      .call::<TradeProductQueryResponse>("alipay.trade.product.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.trade.price.create` — create a subscription price.
+  pub async fn trade_price_create(&self, biz: Value) -> Result<TradePriceCreateResponse> {
+    validate_json_fields(&biz, &["unit_amount"])?;
+    let (resp, _) = self
+      .call::<TradePriceCreateResponse>("alipay.trade.price.create", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.trade.price.query` — query a subscription price.
+  pub async fn trade_price_query(&self, biz: Value) -> Result<TradePriceQueryResponse> {
+    validate_json_fields(&biz, &["price_id"])?;
+    let (resp, _) = self
+      .call::<TradePriceQueryResponse>("alipay.trade.price.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.trade.customer.create` — create a subscription customer.
+  pub async fn trade_customer_create(&self, biz: Value) -> Result<TradeCustomerCreateResponse> {
+    validate_json_fields(&biz, &["name"])?;
+    let (resp, _) = self
+      .call::<TradeCustomerCreateResponse>("alipay.trade.customer.create", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.trade.subscription.create` — create a subscription.
+  pub async fn trade_subscription_create(&self, biz: Value) -> Result<TradeSubscriptionResponse> {
+    validate_json_fields(&biz, &["items", "customer_id"])?;
+    let (resp, _) = self
+      .call::<TradeSubscriptionResponse>("alipay.trade.subscription.create", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.trade.subscription.modify` — modify a subscription.
+  pub async fn trade_subscription_modify(&self, biz: Value) -> Result<TradeSubscriptionResponse> {
+    validate_json_fields(&biz, &["subscription_id"])?;
+    let (resp, _) = self
+      .call::<TradeSubscriptionResponse>("alipay.trade.subscription.modify", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.trade.subscription.query` — query subscriptions of a customer.
+  pub async fn trade_subscription_query(&self, biz: Value) -> Result<TradeSubscriptionQueryResponse> {
+    validate_json_fields(&biz, &["customer_id"])?;
+    let (resp, _) = self
+      .call::<TradeSubscriptionQueryResponse>("alipay.trade.subscription.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  // ------------------------------------------------------------------
+  // Industry invoice (支付开票)
+  // ------------------------------------------------------------------
+
+  /// `alipay.commerce.ec.industryinvoice.invoiceapply.create` — create an
+  /// industry invoice application (blue or red invoice).
+  pub async fn industry_invoice_apply_create(
+    &self,
+    biz: Value,
+  ) -> Result<IndustryInvoiceApplyCreateResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "outer_apply_id",
+        "invoice_type",
+        "invoice_kind",
+        "tax_no",
+        "trade_list",
+        "buyer_name",
+        "show_seller_bank_info",
+      ],
+    )?;
+    let product_id = json_str(&biz, "product_id");
+    let product_code = json_str(&biz, "product_code");
+    if product_id.is_some() == product_code.is_some() {
+      return Err(Error::invalid_param(
+        "product_id and product_code must choose one",
+      ));
+    }
+    if json_str(&biz, "invoice_type").as_deref() == Some("RED") {
+      if json_str(&biz, "invoice_red_reason").is_none() {
+        return Err(Error::invalid_param(
+          "invoice_red_reason is required when invoice_type is RED",
+        ));
+      }
+      if json_str(&biz, "related_blue_invoice_no").is_none() {
+        return Err(Error::invalid_param(
+          "related_blue_invoice_no is required when invoice_type is RED",
+        ));
+      }
+    }
+    let (resp, _) = self
+      .call::<IndustryInvoiceApplyCreateResponse>(
+        "alipay.commerce.ec.industryinvoice.invoiceapply.create",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.commerce.ec.industryinvoice.invoiceapply.query` — query an
+  /// industry invoice application.
+  pub async fn industry_invoice_apply_query(&self, biz: Value) -> Result<IndustryInvoiceApplyQueryResponse> {
+    validate_json_fields(&biz, &["tax_no", "product_id"])?;
+    let apply_id = json_str(&biz, "invoice_apply_id");
+    let outer_apply_id = json_str(&biz, "outer_apply_id");
+    if apply_id.is_some() == outer_apply_id.is_some() {
+      return Err(Error::invalid_param(
+        "invoice_apply_id and outer_apply_id must choose one",
+      ));
+    }
+    let (resp, _) = self
+      .call::<IndustryInvoiceApplyQueryResponse>(
+        "alipay.commerce.ec.industryinvoice.invoiceapply.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.commerce.ec.industryinvoice.company.query` — query the invoice
+  /// products enabled for an enterprise by tax number.
+  pub async fn industry_invoice_company_query(
+    &self,
+    biz: Value,
+  ) -> Result<IndustryInvoiceCompanyQueryResponse> {
+    validate_json_fields(&biz, &["tax_no"])?;
+    let (resp, _) = self
+      .call::<IndustryInvoiceCompanyQueryResponse>(
+        "alipay.commerce.ec.industryinvoice.company.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.commerce.ec.industryinvoice.invoiceapply.retry` — retry a failed
+  /// invoice application.
+  pub async fn industry_invoice_apply_retry(&self, biz: Value) -> Result<IndustryInvoiceApplyRetryResponse> {
+    validate_json_fields(&biz, &["invoice_apply_id", "product_id", "tax_no"])?;
+    let (resp, _) = self
+      .call::<IndustryInvoiceApplyRetryResponse>(
+        "alipay.commerce.ec.industryinvoice.invoiceapply.retry",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
   /// `alipay.data.dataservice.bill.downloadurl.query` — apply for a daily bill
   /// and return its temporary download URL.
   pub async fn bill_download_url_query(
@@ -882,6 +1072,36 @@ pub(crate) fn truncate(s: &str, max: usize) -> String {
     let prefix: String = s.chars().take(max).collect();
     format!("{prefix}...")
   }
+}
+
+fn json_str(value: &Value, key: &str) -> Option<String> {
+  value
+    .get(key)
+    .and_then(Value::as_str)
+    .map(str::trim)
+    .filter(|s| !s.is_empty())
+    .map(str::to_string)
+}
+
+fn validate_json_fields(body: &Value, required: &[&str]) -> Result<()> {
+  let Some(map) = body.as_object() else {
+    return Err(Error::invalid_param("biz_content must be a JSON object"));
+  };
+  for key in required {
+    match map.get(*key) {
+      None | Some(Value::Null) => {
+        return Err(Error::invalid_param(format!("{key} must not be empty")));
+      }
+      Some(Value::String(value)) if value.trim().is_empty() => {
+        return Err(Error::invalid_param(format!("{key} must not be empty")));
+      }
+      Some(Value::Array(values)) if values.is_empty() => {
+        return Err(Error::invalid_param(format!("{key} must not be empty")));
+      }
+      _ => {}
+    }
+  }
+  Ok(())
 }
 
 /// Per-request overrides: notify_url from the request replaces the config default.
