@@ -15,6 +15,8 @@ pub const SANDBOX_GATEWAY: &str = "https://openapi-sandbox.dl.alipaydev.com/gate
 pub const PROD_V3_BASE_URL: &str = "https://openapi.alipay.com";
 /// Sandbox Alipay OpenAPI v3 base URL.
 pub const SANDBOX_V3_BASE_URL: &str = "https://openapi-sandbox.dl.alipaydev.com";
+/// Legacy MAPI gateway used by the `alipay.acquire.customs` family.
+pub const PROD_MAPI_GATEWAY: &str = "https://mapi.alipay.com/gateway.do";
 
 /// Configuration for [`crate::AlipayClient`] and [`crate::v3::AlipayV3Client`].
 #[derive(Clone)]
@@ -26,6 +28,7 @@ pub struct AlipayConfig {
   pub(crate) charset: String,
   pub(crate) gateway: String,
   pub(crate) v3_base_url: String,
+  pub(crate) mapi_gateway: String,
   pub(crate) notify_url: Option<String>,
   pub(crate) return_url: Option<String>,
   pub(crate) app_auth_token: Option<String>,
@@ -104,6 +107,7 @@ impl AlipayConfig {
       charset: "utf-8".to_string(),
       gateway,
       v3_base_url,
+      mapi_gateway: PROD_MAPI_GATEWAY.to_string(),
       notify_url: None,
       return_url: None,
       app_auth_token: None,
@@ -183,6 +187,7 @@ impl AlipayConfig {
       charset: "utf-8".to_string(),
       gateway,
       v3_base_url,
+      mapi_gateway: PROD_MAPI_GATEWAY.to_string(),
       notify_url: None,
       return_url: None,
       app_auth_token: None,
@@ -207,6 +212,13 @@ impl AlipayConfig {
   #[must_use]
   pub fn v3_base_url(mut self, base_url: impl Into<String>) -> Self {
     self.v3_base_url = base_url.into().trim_end_matches('/').to_string();
+    self
+  }
+
+  /// Override the legacy MAPI gateway URL (e.g. a mock server in tests).
+  #[must_use]
+  pub fn mapi_gateway(mut self, gateway: impl Into<String>) -> Self {
+    self.mapi_gateway = gateway.into();
     self
   }
 
@@ -275,5 +287,10 @@ impl AlipayConfig {
   /// OpenAPI v3 base URL currently configured.
   pub fn v3_base_url_value(&self) -> &str {
     &self.v3_base_url
+  }
+
+  /// Legacy MAPI gateway URL currently configured.
+  pub fn mapi_gateway_url(&self) -> &str {
+    &self.mapi_gateway
   }
 }

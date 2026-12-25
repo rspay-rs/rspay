@@ -19,32 +19,46 @@ use serde_json::{Value, json};
 
 use crate::config::AlipayConfig;
 use crate::models::{
-  BillDownloadUrlQueryBiz, BillDownloadUrlQueryResponse, FundAccountQueryBiz, FundAccountQueryResponse,
-  FundAuthOperationCancelBiz, FundAuthOperationCancelResponse, FundAuthOperationDetailQueryBiz,
-  FundAuthOperationDetailQueryResponse, FundAuthOrderFreezeBiz, FundAuthOrderFreezeResponse,
-  FundAuthOrderUnfreezeBiz, FundAuthOrderUnfreezeResponse, FundAuthOrderVoucherCreateBiz,
-  FundAuthOrderVoucherCreateResponse, FundTransCommonQueryBiz, FundTransCommonQueryResponse,
-  FundTransOrderQueryBiz, FundTransOrderQueryResponse, FundTransPayeeBindQueryBiz,
-  FundTransPayeeBindQueryResponse, FundTransRefundBiz, FundTransRefundResponse, FundTransUniTransferBiz,
-  FundTransUniTransferResponse, IndustryInvoiceApplyCreateResponse, IndustryInvoiceApplyQueryResponse,
-  IndustryInvoiceApplyRetryResponse, IndustryInvoiceCompanyQueryResponse,
+  AcquireCustomsBiz, AcquireCustomsQueryBiz, BillDownloadUrlQueryBiz, BillDownloadUrlQueryResponse,
+  FundAccountQueryBiz, FundAccountQueryResponse, FundAuthOperationCancelBiz, FundAuthOperationCancelResponse,
+  FundAuthOperationDetailQueryBiz, FundAuthOperationDetailQueryResponse, FundAuthOrderFreezeBiz,
+  FundAuthOrderFreezeResponse, FundAuthOrderUnfreezeBiz, FundAuthOrderUnfreezeResponse,
+  FundAuthOrderVoucherCreateBiz, FundAuthOrderVoucherCreateResponse, FundTransCommonQueryBiz,
+  FundTransCommonQueryResponse, FundTransOrderQueryBiz, FundTransOrderQueryResponse,
+  FundTransPayeeBindQueryBiz, FundTransPayeeBindQueryResponse, FundTransRefundBiz, FundTransRefundResponse,
+  FundTransUniTransferBiz, FundTransUniTransferResponse, IndustryInvoiceApplyCreateResponse,
+  IndustryInvoiceApplyQueryResponse, IndustryInvoiceApplyRetryResponse, IndustryInvoiceCompanyQueryResponse,
+  MarketingActivityBatchQueryResponse, MarketingActivityConsultResponse,
+  MarketingActivityDeliveryCreateResponse, MarketingActivityDeliveryQueryResponse,
+  MarketingActivityDeliveryStopResponse, MarketingActivityOrderVoucherAppendResponse,
+  MarketingActivityOrderVoucherCodeCountResponse, MarketingActivityOrderVoucherCodeDepositResponse,
+  MarketingActivityOrderVoucherCreateResponse, MarketingActivityOrderVoucherModifyResponse,
+  MarketingActivityOrderVoucherQueryResponse, MarketingActivityOrderVoucherRefundResponse,
+  MarketingActivityOrderVoucherStopResponse, MarketingActivityOrderVoucherUseResponse,
+  MarketingActivityQueryAppBatchQueryResponse, MarketingActivityQueryGoodsBatchQueryResponse,
+  MarketingActivityQueryMerchantBatchQueryResponse, MarketingActivityQueryResponse,
+  MarketingActivityQueryShopBatchQueryResponse, MarketingActivityQueryUserBatchQueryVoucherResponse,
+  MarketingActivityQueryUserQueryVoucherResponse, MarketingActivityVoucherCreateResponse,
+  MarketingActivityVoucherModifyResponse, MarketingActivityVoucherPublishResponse,
+  MarketingActivityVoucherQueryResponse, MarketingActivityVoucherStopResponse,
   MarketingCampaignCashCreateResponse, MarketingCampaignCashDetailQueryResponse,
   MarketingCampaignCashListQueryResponse, MarketingCampaignCashStatusModifyResponse,
   MarketingCampaignCashTriggerResponse, MarketingCampaignOrderVoucherConsultResponse,
   MarketingCardDeleteResponse, MarketingCardQueryResponse, MarketingCardTemplateQueryResponse,
-  MarketingCardTemplateResponse, MarketingCardUpdateResponse, MemberDataIsvCreateResponse,
-  MerchantItemFileUploadResponse, OpenAppQrcodeCreateResponse, OpenAuthTokenAppInviteCreateResponse,
-  OpenAuthTokenAppQueryResponse, OpenAuthTokenAppResponse, PayAppMarketingConsultResponse, PayeeInfo,
-  PublicCertDownloadResponse, RoyaltyParameter, SecurityCustomerRiskSendResponse, SystemOauthTokenResponse,
-  TradeCancelBiz, TradeCancelResponse, TradeCloseBiz, TradeCloseResponse, TradeCreateBiz,
-  TradeCreateResponse, TradeCustomerCreateResponse, TradeCustomsDeclareBiz, TradeCustomsDeclareResponse,
-  TradeFastpayRefundQueryResponse, TradeOrderInfoSyncBiz, TradeOrderInfoSyncResponse,
-  TradeOrderOnSettleQueryResponse, TradeOrderPayBiz, TradeOrderPayResponse, TradeOrderSettleBiz,
-  TradeOrderSettleQueryBiz, TradeOrderSettleQueryResponse, TradeOrderSettleResponse, TradePageBiz,
-  TradePageRefundBiz, TradePageRefundResponse, TradePayBiz, TradePayResponse, TradePrecreateBiz,
-  TradePrecreateResponse, TradePriceCreateResponse, TradePriceQueryResponse, TradeProductQueryResponse,
-  TradeProductResponse, TradeQueryBiz, TradeQueryResponse, TradeRefundBiz, TradeRefundQueryBiz,
-  TradeRefundResponse, TradeRelationBatchQueryResponse, TradeRelationResponse, TradeRoyaltyRateQueryResponse,
+  MarketingCardTemplateResponse, MarketingCardUpdateResponse, MarketingMaterialImageUploadResponse,
+  MemberDataIsvCreateResponse, MerchantItemFileUploadResponse, OpenAppQrcodeCreateResponse,
+  OpenAuthTokenAppInviteCreateResponse, OpenAuthTokenAppQueryResponse, OpenAuthTokenAppResponse,
+  PayAppMarketingConsultResponse, PayeeInfo, PublicCertDownloadResponse, RoyaltyParameter,
+  SecurityCustomerRiskSendResponse, SystemOauthTokenResponse, TradeCancelBiz, TradeCancelResponse,
+  TradeCloseBiz, TradeCloseResponse, TradeCreateBiz, TradeCreateResponse, TradeCustomerCreateResponse,
+  TradeCustomsDeclareBiz, TradeCustomsDeclareResponse, TradeFastpayRefundQueryResponse,
+  TradeOrderInfoSyncBiz, TradeOrderInfoSyncResponse, TradeOrderOnSettleQueryResponse, TradeOrderPayBiz,
+  TradeOrderPayResponse, TradeOrderSettleBiz, TradeOrderSettleQueryBiz, TradeOrderSettleQueryResponse,
+  TradeOrderSettleResponse, TradePageBiz, TradePageRefundBiz, TradePageRefundResponse, TradePayBiz,
+  TradePayResponse, TradePrecreateBiz, TradePrecreateResponse, TradePriceCreateResponse,
+  TradePriceQueryResponse, TradeProductQueryResponse, TradeProductResponse, TradeQueryBiz,
+  TradeQueryResponse, TradeRefundBiz, TradeRefundQueryBiz, TradeRefundResponse,
+  TradeRelationBatchQueryResponse, TradeRelationResponse, TradeRoyaltyRateQueryResponse,
   TradeSettleConfirmResponse, TradeSubscriptionQueryResponse, TradeSubscriptionResponse,
   UserAgreementExecutionplanModifyResponse, UserAgreementQueryResponse, UserAgreementTransferResponse,
   UserAgreementUnsignResponse, UserAlipaypointBudgetlibQueryResponse, UserAlipaypointSendResponse,
@@ -1092,6 +1106,706 @@ impl AlipayClient {
       .call::<MarketingCardDeleteResponse>("alipay.marketing.card.delete", &biz, &BTreeMap::new())
       .await?;
     Ok(resp)
+  }
+
+  // ------------------------------------------------------------------
+  // Voucher activities, order vouchers & activity delivery (支付券 / 商家券 / 推广计划)
+  // ------------------------------------------------------------------
+
+  /// `alipay.marketing.material.image.upload` — upload a marketing image
+  /// resource as `multipart/form-data`.
+  ///
+  /// The public gateway parameters are signed together with `file_key`, then
+  /// sent in the query string; the multipart body carries the `file_key`
+  /// field and the `file_content` binary part.
+  pub async fn marketing_material_image_upload(
+    &self,
+    file_key: &str,
+    file_name: &str,
+    file_content: &[u8],
+  ) -> Result<MarketingMaterialImageUploadResponse> {
+    if file_key.trim().is_empty() {
+      return Err(Error::invalid_param("file_key must not be empty"));
+    }
+    if file_name.trim().is_empty() {
+      return Err(Error::invalid_param("file_name must not be empty"));
+    }
+    if file_content.is_empty() {
+      return Err(Error::invalid_param("file_content must not be empty"));
+    }
+    let mut signed = BTreeMap::new();
+    signed.insert("file_key".to_string(), file_key.to_string());
+    let params = build_v2_params(
+      &self.config,
+      "alipay.marketing.material.image.upload",
+      None,
+      &signed,
+    )?;
+    let boundary = format!("rspay{}", random_nonce());
+    let mut body = Vec::new();
+    body.extend_from_slice(format!("--{boundary}\r\n").as_bytes());
+    body.extend_from_slice(b"Content-Disposition: form-data; name=\"file_key\"\r\n\r\n");
+    body.extend_from_slice(file_key.as_bytes());
+    body.extend_from_slice(b"\r\n");
+    body.extend_from_slice(format!("--{boundary}\r\n").as_bytes());
+    body.extend_from_slice(
+      format!("Content-Disposition: form-data; name=\"file_content\"; filename=\"{file_name}\"\r\n")
+        .as_bytes(),
+    );
+    body.extend_from_slice(b"Content-Type: application/octet-stream\r\n\r\n");
+    body.extend_from_slice(file_content);
+    body.extend_from_slice(b"\r\n");
+    body.extend_from_slice(format!("--{boundary}--\r\n").as_bytes());
+
+    let separator = if self.config.gateway.contains('?') {
+      '&'
+    } else {
+      '?'
+    };
+    let url = format!("{}{separator}{}", self.config.gateway, encode_url_params(&params));
+    let request = HttpRequest::post(url)
+      .header(
+        "content-type",
+        format!("multipart/form-data; boundary={boundary}"),
+      )
+      .header("accept", "application/json")
+      .body(body);
+    let response = self.http.send(request).await?;
+    if !response.is_success() {
+      return Err(Error::UnexpectedResponse(format!(
+        "alipay gateway returned HTTP {}: {}",
+        response.status,
+        truncate(&response.text(), 512)
+      )));
+    }
+    let text = response.text();
+    let value = self.parse_response(&text, "alipay_marketing_material_image_upload_response")?;
+    Ok(serde_json::from_value(value)?)
+  }
+
+  /// `alipay.marketing.activity.voucher.create` — create a payment voucher
+  /// activity.
+  pub async fn marketing_activity_voucher_create(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityVoucherCreateResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "out_biz_no",
+        "activity_base_info",
+        "voucher_send_mode_info",
+        "voucher_deduct_info",
+        "merchant_access_mode",
+        "voucher_available_scope_info",
+        "voucher_use_rule_info",
+        "voucher_customer_guide_info",
+        "voucher_display_pattern_info",
+        "voucher_budget_supply_info",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<MarketingActivityVoucherCreateResponse>(
+        "alipay.marketing.activity.voucher.create",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.activity.voucher.publish` — publish a payment voucher
+  /// activity.
+  pub async fn marketing_activity_voucher_publish(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityVoucherPublishResponse> {
+    validate_json_fields(&biz, &["activity_id", "out_biz_no", "merchant_access_mode"])?;
+    let (resp, _) = self
+      .call::<MarketingActivityVoucherPublishResponse>(
+        "alipay.marketing.activity.voucher.publish",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.activity.voucher.query` — query a payment voucher
+  /// activity.
+  pub async fn marketing_activity_voucher_query(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityVoucherQueryResponse> {
+    validate_json_fields(&biz, &["activity_id", "merchant_access_mode"])?;
+    let (resp, _) = self
+      .call::<MarketingActivityVoucherQueryResponse>(
+        "alipay.marketing.activity.voucher.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.activity.voucher.modify` — modify a payment voucher
+  /// activity.
+  pub async fn marketing_activity_voucher_modify(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityVoucherModifyResponse> {
+    validate_json_fields(
+      &biz,
+      &["out_biz_no", "merchant_access_mode", "activity_base_info"],
+    )?;
+    let (resp, _) = self
+      .call::<MarketingActivityVoucherModifyResponse>(
+        "alipay.marketing.activity.voucher.modify",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.activity.voucher.append` — add voucher quantity to a
+  /// payment voucher activity.
+  pub async fn marketing_activity_voucher_append(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityVoucherPublishResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "activity_id",
+        "voucher_quantity",
+        "out_biz_no",
+        "merchant_access_mode",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<MarketingActivityVoucherPublishResponse>(
+        "alipay.marketing.activity.voucher.append",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.activity.voucher.stop` — stop a payment voucher
+  /// activity.
+  pub async fn marketing_activity_voucher_stop(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityVoucherStopResponse> {
+    validate_json_fields(&biz, &["activity_id", "out_biz_no", "merchant_access_mode"])?;
+    let (resp, _) = self
+      .call::<MarketingActivityVoucherStopResponse>(
+        "alipay.marketing.activity.voucher.stop",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.activity.ordervoucher.create` — create an order voucher
+  /// activity.
+  pub async fn marketing_activity_order_voucher_create(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityOrderVoucherCreateResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "out_biz_no",
+        "activity_base_info",
+        "merchant_access_mode",
+        "voucher_send_mode_info",
+        "voucher_deduct_info",
+        "voucher_available_scope_info",
+        "voucher_use_rule_info",
+        "voucher_customer_guide_info",
+        "voucher_display_pattern_info",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<MarketingActivityOrderVoucherCreateResponse>(
+        "alipay.marketing.activity.ordervoucher.create",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.activity.ordervoucher.codedeposit` — deposit voucher
+  /// codes into an order voucher activity.
+  pub async fn marketing_activity_order_voucher_code_deposit(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityOrderVoucherCodeDepositResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "out_biz_no",
+        "activity_id",
+        "merchant_access_mode",
+        "voucher_codes",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<MarketingActivityOrderVoucherCodeDepositResponse>(
+        "alipay.marketing.activity.ordervoucher.codedeposit",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.activity.ordervoucher.modify` — modify an order voucher
+  /// activity.
+  pub async fn marketing_activity_order_voucher_modify(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityOrderVoucherModifyResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "out_biz_no",
+        "activity_id",
+        "merchant_access_mode",
+        "activity_base_info",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<MarketingActivityOrderVoucherModifyResponse>(
+        "alipay.marketing.activity.ordervoucher.modify",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.activity.ordervoucher.stop` — stop an order voucher
+  /// activity.
+  pub async fn marketing_activity_order_voucher_stop(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityOrderVoucherStopResponse> {
+    validate_json_fields(&biz, &["out_biz_no", "activity_id", "merchant_access_mode"])?;
+    let (resp, _) = self
+      .call::<MarketingActivityOrderVoucherStopResponse>(
+        "alipay.marketing.activity.ordervoucher.stop",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.activity.ordervoucher.append` — add voucher quantity to
+  /// an order voucher activity.
+  pub async fn marketing_activity_order_voucher_append(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityOrderVoucherAppendResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "out_biz_no",
+        "activity_id",
+        "merchant_access_mode",
+        "voucher_quantity",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<MarketingActivityOrderVoucherAppendResponse>(
+        "alipay.marketing.activity.ordervoucher.append",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.activity.ordervoucher.use` — mark an order voucher code
+  /// as used.
+  pub async fn marketing_activity_order_voucher_use(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityOrderVoucherUseResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "biz_dt",
+        "activity_id",
+        "voucher_code",
+        "trade_channel",
+        "total_fee",
+        "out_biz_no",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<MarketingActivityOrderVoucherUseResponse>(
+        "alipay.marketing.activity.ordervoucher.use",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.activity.ordervoucher.refund` — refund an order voucher
+  /// code.
+  pub async fn marketing_activity_order_voucher_refund(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityOrderVoucherRefundResponse> {
+    validate_json_fields(&biz, &["biz_dt", "activity_id", "voucher_code", "out_biz_no"])?;
+    let (resp, _) = self
+      .call::<MarketingActivityOrderVoucherRefundResponse>(
+        "alipay.marketing.activity.ordervoucher.refund",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.activity.ordervoucher.query` — query an order voucher
+  /// activity.
+  pub async fn marketing_activity_order_voucher_query(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityOrderVoucherQueryResponse> {
+    validate_json_fields(&biz, &["activity_id", "merchant_access_mode"])?;
+    let (resp, _) = self
+      .call::<MarketingActivityOrderVoucherQueryResponse>(
+        "alipay.marketing.activity.ordervoucher.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.activity.ordervoucher.codecount` — count the voucher
+  /// codes in an order voucher activity.
+  pub async fn marketing_activity_order_voucher_code_count(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityOrderVoucherCodeCountResponse> {
+    validate_json_fields(&biz, &["activity_id", "merchant_access_mode"])?;
+    let (resp, _) = self
+      .call::<MarketingActivityOrderVoucherCodeCountResponse>(
+        "alipay.marketing.activity.ordervoucher.codecount",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.activity.batchquery` — list activities matching the
+  /// given filters.
+  pub async fn marketing_activity_batch_query(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityBatchQueryResponse> {
+    validate_json_fields(&biz, &["page_num", "page_size", "merchant_access_mode"])?;
+    let (resp, _) = self
+      .call::<MarketingActivityBatchQueryResponse>(
+        "alipay.marketing.activity.batchquery",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.activity.consult` — consult whether a user can receive
+  /// activities.
+  pub async fn marketing_activity_consult(&self, biz: Value) -> Result<MarketingActivityConsultResponse> {
+    validate_json_fields(&biz, &["consult_activity_info_list", "merchant_access_mode"])?;
+    let (resp, _) = self
+      .call::<MarketingActivityConsultResponse>("alipay.marketing.activity.consult", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.activity.query` — query activity details.
+  pub async fn marketing_activity_query(&self, biz: Value) -> Result<MarketingActivityQueryResponse> {
+    validate_json_fields(&biz, &["activity_id", "merchant_access_mode"])?;
+    let (resp, _) = self
+      .call::<MarketingActivityQueryResponse>("alipay.marketing.activity.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.activity.merchant.batchquery` — list merchants
+  /// available to an activity.
+  pub async fn marketing_activity_query_merchant_batch_query(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityQueryMerchantBatchQueryResponse> {
+    validate_json_fields(&biz, &["activity_id", "page_num", "page_size"])?;
+    let (resp, _) = self
+      .call::<MarketingActivityQueryMerchantBatchQueryResponse>(
+        "alipay.marketing.activity.merchant.batchquery",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.activity.app.batchquery` — list mini programs available
+  /// to an activity.
+  pub async fn marketing_activity_query_app_batch_query(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityQueryAppBatchQueryResponse> {
+    validate_json_fields(
+      &biz,
+      &["activity_id", "page_num", "page_size", "merchant_access_mode"],
+    )?;
+    let (resp, _) = self
+      .call::<MarketingActivityQueryAppBatchQueryResponse>(
+        "alipay.marketing.activity.app.batchquery",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.activity.shop.batchquery` — list shops available to an
+  /// activity.
+  pub async fn marketing_activity_query_shop_batch_query(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityQueryShopBatchQueryResponse> {
+    validate_json_fields(&biz, &["activity_id", "page_num", "page_size"])?;
+    let (resp, _) = self
+      .call::<MarketingActivityQueryShopBatchQueryResponse>(
+        "alipay.marketing.activity.shop.batchquery",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.activity.goods.batchquery` — list goods available to an
+  /// activity.
+  pub async fn marketing_activity_query_goods_batch_query(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityQueryGoodsBatchQueryResponse> {
+    validate_json_fields(&biz, &["activity_id", "page_num", "page_size"])?;
+    let (resp, _) = self
+      .call::<MarketingActivityQueryGoodsBatchQueryResponse>(
+        "alipay.marketing.activity.goods.batchquery",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.activity.user.batchqueryvoucher` — list a user's
+  /// vouchers.
+  pub async fn marketing_activity_query_user_batch_query_voucher(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityQueryUserBatchQueryVoucherResponse> {
+    validate_json_fields(&biz, &["merchant_access_mode", "page_num", "page_size"])?;
+    let (resp, _) = self
+      .call::<MarketingActivityQueryUserBatchQueryVoucherResponse>(
+        "alipay.marketing.activity.user.batchqueryvoucher",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.activity.user.queryvoucher` — query a user's voucher
+  /// detail.
+  pub async fn marketing_activity_query_user_query_voucher(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityQueryUserQueryVoucherResponse> {
+    let (resp, _) = self
+      .call::<MarketingActivityQueryUserQueryVoucherResponse>(
+        "alipay.marketing.activity.user.queryvoucher",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.activity.delivery.create` — create an activity delivery
+  /// plan.
+  pub async fn marketing_activity_delivery_create(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityDeliveryCreateResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "delivery_booth_code",
+        "out_biz_no",
+        "delivery_base_info",
+        "delivery_play_config",
+        "delivery_target_rule",
+        "merchant_access_mode",
+      ],
+    )?;
+    let (resp, _) = self
+      .call::<MarketingActivityDeliveryCreateResponse>(
+        "alipay.marketing.activity.delivery.create",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.activity.delivery.query` — query an activity delivery
+  /// plan.
+  pub async fn marketing_activity_delivery_query(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityDeliveryQueryResponse> {
+    validate_json_fields(&biz, &["delivery_id", "merchant_access_mode"])?;
+    let (resp, _) = self
+      .call::<MarketingActivityDeliveryQueryResponse>(
+        "alipay.marketing.activity.delivery.query",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.activity.delivery.stop` — stop an activity delivery
+  /// plan.
+  pub async fn marketing_activity_delivery_stop(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingActivityDeliveryStopResponse> {
+    validate_json_fields(&biz, &["delivery_id", "out_biz_no", "merchant_access_mode"])?;
+    let (resp, _) = self
+      .call::<MarketingActivityDeliveryStopResponse>(
+        "alipay.marketing.activity.delivery.stop",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.marketing.activity.delivery.changed` — report a delivery plan
+  /// status change.
+  ///
+  /// This API returns the literal body `success` on success rather than a JSON
+  /// response node, so it returns `true` when the gateway body contains
+  /// `success`.
+  pub async fn marketing_activity_delivery_changed(&self, biz: Value) -> Result<bool> {
+    validate_json_fields(
+      &biz,
+      &[
+        "event_time",
+        "delivery_id",
+        "delivery_status",
+        "delivery_booth_code",
+      ],
+    )?;
+    if biz.get("delivery_error_msg").is_none_or(Value::is_null) {
+      return Err(Error::invalid_param("delivery_error_msg must not be empty"));
+    }
+    let params = self.build_params(
+      "alipay.marketing.activity.delivery.changed",
+      Some(&biz),
+      &BTreeMap::new(),
+    )?;
+    let body = encode_url_params(&params);
+    let request = HttpRequest::post(&self.config.gateway)
+      .header("content-type", "application/x-www-form-urlencoded;charset=utf-8")
+      .header("accept", "application/json")
+      .body(body.into_bytes());
+    let response = self.http.send(request).await?;
+    if !response.is_success() {
+      return Err(Error::UnexpectedResponse(format!(
+        "alipay gateway returned HTTP {}: {}",
+        response.status,
+        truncate(&response.text(), 512)
+      )));
+    }
+    Ok(response.text().contains("success"))
+  }
+
+  // ------------------------------------------------------------------
+  // Legacy MAPI customs (报关 / 报关查询)
+  // ------------------------------------------------------------------
+
+  /// `alipay.acquire.customs` — declare customs for a cross-border trade using
+  /// the legacy MAPI gateway.
+  ///
+  /// The legacy endpoint signs flat form parameters with RSA (SHA-1) and
+  /// returns an XML document; the raw response body is returned.
+  pub async fn acquire_customs(&self, biz: &AcquireCustomsBiz) -> Result<Vec<u8>> {
+    validate_acquire_customs(biz)?;
+    let mut form = acquire_customs_form(biz);
+    form.insert("service".to_string(), "alipay.acquire.customs".to_string());
+    self.post_mapi_customs(form).await
+  }
+
+  /// `alipay.overseas.acquire.customs.query` — query customs declarations
+  /// through the legacy MAPI gateway.
+  ///
+  /// Returns the raw XML response body.
+  pub async fn acquire_customs_query(&self, biz: &AcquireCustomsQueryBiz) -> Result<Vec<u8>> {
+    if biz.partner.trim().is_empty() {
+      return Err(Error::invalid_param("partner must not be empty"));
+    }
+    if biz.out_request_nos.trim().is_empty() {
+      return Err(Error::invalid_param("out_request_nos must not be empty"));
+    }
+    let mut form = acquire_customs_query_form(biz);
+    form.insert(
+      "service".to_string(),
+      "alipay.overseas.acquire.customs.query".to_string(),
+    );
+    self.post_mapi_customs(form).await
+  }
+
+  async fn post_mapi_customs(&self, mut form: BTreeMap<String, String>) -> Result<Vec<u8>> {
+    form.insert("_input_charset".to_string(), "utf-8".to_string());
+    form.remove("sign_type");
+    form.remove("sign");
+    let sign = sign_params(&self.config.signer, SignType::Rsa, &form)?;
+    form.insert("sign_type".to_string(), SignType::Rsa.as_str().to_string());
+    form.insert("sign".to_string(), sign);
+    let body = encode_url_params(&form);
+    let request = HttpRequest::post(&self.config.mapi_gateway)
+      .header("content-type", "application/x-www-form-urlencoded;charset=utf-8")
+      .body(body.into_bytes());
+    let response = self.http.send(request).await?;
+    if !response.is_success() {
+      return Err(Error::UnexpectedResponse(format!(
+        "alipay MAPI gateway returned HTTP {}: {}",
+        response.status,
+        truncate(&response.text(), 512)
+      )));
+    }
+    Ok(response.body)
   }
 
   // ------------------------------------------------------------------
@@ -2459,6 +3173,86 @@ fn validate_json_fields(body: &Value, required: &[&str]) -> Result<()> {
     }
   }
   Ok(())
+}
+
+fn random_nonce() -> String {
+  use rand::RngExt;
+  const CHARSET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  let mut rng = rand::rng();
+  (0..24)
+    .map(|_| CHARSET[rng.random_range(0..CHARSET.len())] as char)
+    .collect()
+}
+
+fn validate_acquire_customs(biz: &AcquireCustomsBiz) -> Result<()> {
+  for (name, value) in [
+    ("partner", biz.partner.as_str()),
+    ("out_request_no", biz.out_request_no.as_str()),
+    ("trade_no", biz.trade_no.as_str()),
+    ("merchant_customs_code", biz.merchant_customs_code.as_str()),
+    ("merchant_customs_name", biz.merchant_customs_name.as_str()),
+    ("amount", biz.amount.as_str()),
+    ("customs_place", biz.customs_place.as_str()),
+  ] {
+    if value.trim().is_empty() {
+      return Err(Error::invalid_param(format!("{name} must not be empty")));
+    }
+  }
+  Ok(())
+}
+
+fn push_optional_scalar(form: &mut BTreeMap<String, String>, key: &str, value: &Value) {
+  match value {
+    Value::String(text) if text.trim().is_empty() => {}
+    Value::String(text) => {
+      form.insert(key.to_string(), text.clone());
+    }
+    Value::Bool(flag) => {
+      form.insert(key.to_string(), flag.to_string());
+    }
+    Value::Number(number) => {
+      form.insert(key.to_string(), number.to_string());
+    }
+    _ => {}
+  }
+}
+
+fn acquire_customs_form(biz: &AcquireCustomsBiz) -> BTreeMap<String, String> {
+  let mut form = BTreeMap::new();
+  for (key, value) in [
+    ("partner", biz.partner.as_str()),
+    ("out_request_no", biz.out_request_no.as_str()),
+    ("trade_no", biz.trade_no.as_str()),
+    ("merchant_customs_code", biz.merchant_customs_code.as_str()),
+    ("merchant_customs_name", biz.merchant_customs_name.as_str()),
+    ("amount", biz.amount.as_str()),
+    ("customs_place", biz.customs_place.as_str()),
+  ] {
+    form.insert(key.to_string(), value.to_string());
+  }
+  for (key, value) in [
+    ("buyer_name", &biz.buyer_name),
+    ("buyer_id", &biz.buyer_id),
+    ("buyer_phone", &biz.buyer_phone),
+  ] {
+    if let Some(value) = value {
+      push_optional_scalar(&mut form, key, &Value::String(value.clone()));
+    }
+  }
+  for (key, value) in &biz.extra {
+    push_optional_scalar(&mut form, key, value);
+  }
+  form
+}
+
+fn acquire_customs_query_form(biz: &AcquireCustomsQueryBiz) -> BTreeMap<String, String> {
+  let mut form = BTreeMap::new();
+  form.insert("partner".to_string(), biz.partner.clone());
+  form.insert("out_request_nos".to_string(), biz.out_request_nos.clone());
+  for (key, value) in &biz.extra {
+    push_optional_scalar(&mut form, key, value);
+  }
+  form
 }
 
 /// Per-request overrides: notify_url from the request replaces the config default.

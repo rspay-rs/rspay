@@ -16,8 +16,22 @@ aggregation of Chinese payment channels.
     `alipay.trade.wap.pay`, `alipay.trade.page.pay`
   - v2: `alipay.trade.query`, `alipay.trade.close`, `alipay.trade.cancel`, `alipay.trade.refund`,
     `alipay.trade.page.refund`, `alipay.trade.fastpay.refund.query`
+  - v2: `alipay.trade.pay` (条码支付), `alipay.trade.order.pay`, `alipay.trade.orderinfo.sync`,
+    `alipay.trade.customs.declare` (报关), `alipay.acquire.customs` / `alipay.overseas.acquire.customs.query`
+    (旧版 MAPI 报关)
   - v2: `alipay.trade.order.settle`, `alipay.trade.order.settle.query` (分账)
-  - v2: `alipay.fund.trans.uni.transfer`, `alipay.fund.trans.common.query` (转账)
+  - v2: `alipay.fund.trans.uni.transfer`, `alipay.fund.trans.common.query` / `order.query` / `refund` (转账),
+    `alipay.fund.account.query`, `alipay.fund.trans.payee.bind.query`,
+    `alipay.fund.auth.order.freeze` / `voucher.create` / `unfreeze` / `operation.detail.query` / `cancel` (资金授权)
+  - v2: 订阅（`alipay.trade.product.*` / `price.*` / `customer.create` / `subscription.*`）、
+    支付开票（`alipay.commerce.ec.industryinvoice.*`）
+  - v2: 营销（现金红包活动、营销卡片、推广二维码、订单券咨询、支付券 / 商家券活动 `alipay.marketing.activity.*`、
+    营销图片上传 `alipay.marketing.material.image.upload`、推广计划 `alipay.marketing.activity.delivery.*`）
+  - v2: 会员 / 用户（`alipay.system.oauth.token`、`alipay.user.*`、`alipay.open.auth.userauth.relationship.query`、
+    `koubei.member.data.isv.create`）、芝麻信用（`zhima.*`）
+  - v2: ISV 应用授权 / 分账关系 / 结算 / 风控（`alipay.open.auth.token.app*`、`alipay.open.app.alipaycert.download`、
+    `alipay.trade.royalty.relation.*`、`alipay.trade.settle.confirm`、`alipay.trade.royalty.rate.query`、
+    `alipay.security.risk.customerrisk.send`、`alipay.pay.app.marketing.consult`）
   - v2: `alipay.data.dataservice.bill.downloadurl.query` (对账单下载)
   - Synchronous response verification over the exact raw JSON response node
   - Asynchronous notification verification and parsing

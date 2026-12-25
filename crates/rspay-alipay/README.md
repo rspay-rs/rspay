@@ -20,6 +20,12 @@ Alipay (支付宝) channel for rspay, covering openapi v2 and OpenAPI v3.
 - v2: 支付开票（`alipay.commerce.ec.industryinvoice.invoiceapply.*` / `company.query`）
 - v2: 营销（现金红包活动 `alipay.marketing.campaign.cash.*`、营销卡片 `alipay.marketing.card.*`、
   推广二维码 `alipay.open.app.qrcode.create`、订单券咨询 `alipay.marketing.campaign.order.voucher.consult`）
+- v2: 支付券 / 商家券活动（`alipay.marketing.activity.voucher.*`、`alipay.marketing.activity.ordervoucher.*`、
+  `alipay.marketing.material.image.upload`）、活动查询（`alipay.marketing.activity.batchquery` / `consult` / `query` /
+  `merchant.batchquery` / `app.batchquery` / `shop.batchquery` / `goods.batchquery` /
+  `user.batchqueryvoucher` / `user.queryvoucher`）、推广计划（`alipay.marketing.activity.delivery.create` /
+  `query` / `stop` / `changed`）
+- v2: 旧版 MAPI 报关（`alipay.acquire.customs`、`alipay.overseas.acquire.customs.query`，RSA/SHA-1 表单签名）
 - v2: 会员 / 用户（`alipay.system.oauth.token`、`alipay.user.info.share`、`alipay.open.auth.userauth.relationship.query`、
   `alipay.user.deloauth.detail.query`、`alipay.user.certify.open.*`、`alipay.user.agreement.*`、
   `alipay.user.alipaypoint.*`、`alipay.user.charity.recordexist.query`、`alipay.user.family.*`）

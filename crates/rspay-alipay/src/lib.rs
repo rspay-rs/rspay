@@ -32,6 +32,13 @@
 //!   `alipay.trade.settle.confirm`, `alipay.trade.order.onsettle.query`,
 //!   `alipay.trade.royalty.rate.query`, `alipay.security.risk.customerrisk.send`,
 //!   `alipay.pay.app.marketing.consult`, `alipay.merchant.item.file.upload` (ISV 应用授权 / 分账关系 / 风控)
+//! - `alipay.marketing.material.image.upload` (multipart 营销图片上传),
+//!   `alipay.marketing.activity.voucher.*` / `alipay.marketing.activity.ordervoucher.*` (支付券 / 商家券活动),
+//!   `alipay.marketing.activity.batchquery` / `consult` / `query` / `merchant.batchquery` /
+//!   `app.batchquery` / `shop.batchquery` / `goods.batchquery` / `user.batchqueryvoucher` /
+//!   `user.queryvoucher`, `alipay.marketing.activity.delivery.create` / `query` / `stop` /
+//!   `changed` (活动查询与推广计划)
+//! - `alipay.acquire.customs`, `alipay.overseas.acquire.customs.query` (旧版 MAPI 报关 / 报关查询)
 //! - `alipay.fund.account.query` (账户查询), `alipay.fund.trans.payee.bind.query`
 //! - `alipay.fund.auth.order.freeze` / `voucher.create` / `unfreeze`,
 //!   `alipay.fund.auth.operation.detail.query` / `cancel` (资金授权 / 预授权)

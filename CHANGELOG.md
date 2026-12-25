@@ -55,6 +55,50 @@ adheres to [Semantic Versioning](https://semver.org/).
   - Fund authorization (预授权): `fund_auth_order_freeze`,
     `fund_auth_order_voucher_create`, `fund_auth_order_unfreeze`,
     `fund_auth_operation_detail_query`, `fund_auth_operation_cancel`
+  - Voucher activities (支付券 / 商家券): `marketing_material_image_upload`
+    (multipart), `marketing_activity_voucher_create` / `publish` / `query` /
+    `modify` / `append` / `stop`, `marketing_activity_order_voucher_create` /
+    `code_deposit` / `modify` / `stop` / `append` / `use` / `refund` / `query` /
+    `code_count`
+  - Activity queries and delivery: `marketing_activity_batch_query`,
+    `marketing_activity_consult`, `marketing_activity_query`,
+    `marketing_activity_query_merchant_batch_query`,
+    `marketing_activity_query_app_batch_query`,
+    `marketing_activity_query_shop_batch_query`,
+    `marketing_activity_query_goods_batch_query`,
+    `marketing_activity_query_user_batch_query_voucher`,
+    `marketing_activity_query_user_query_voucher`,
+    `marketing_activity_delivery_create` / `query` / `stop` / `changed`
+  - Legacy MAPI customs: `acquire_customs`, `acquire_customs_query` (RSA/SHA-1
+    form signing, configurable `mapi_gateway`)
+  - Subscriptions / Nexus Pay: `trade_product_create` / `modify` / `query`,
+    `trade_price_create` / `query`, `trade_customer_create`,
+    `trade_subscription_create` / `modify` / `query`
+  - Industry invoice (支付开票): `industry_invoice_apply_create` / `query` /
+    `apply_retry`, `industry_invoice_company_query`
+  - Marketing: `open_app_qrcode_create`, `marketing_campaign_cash_create` /
+    `trigger` / `status_modify` / `list_query` / `detail_query`,
+    `marketing_campaign_order_voucher_consult`,
+    `marketing_card_template_create` / `modify` / `query`,
+    `marketing_card_update` / `query` / `delete`
+  - Member / user: `system_oauth_token`, `user_auth_relationship_query`,
+    `user_del_oauth_detail_query`, `user_info_share`, `user_info_auth`,
+    `user_certify_open_init` / `certify` / `query`, `user_agreement_page_sign` /
+    `page_sign_qrcode` / `page_unsign` / `query` / `executionplan_modify` /
+    `transfer`, `user_twostage_common_use`, `user_auth_zhimaorg_identity_apply`,
+    `user_charity_recordexist_query`, `user_alipaypoint_send` /
+    `budgetlib_query`, `member_data_isv_create`, `user_family_archive_query` /
+    `initialize`, `user_family_share_zmgo_initialize`,
+    `user_certdoc_certverify_preconsult` / `consult`,
+    `user_dtbank_qrcodedata_query`
+  - Zhima credit: `zhima_credit_score_get`, `zhima_credit_ep_scene_*`,
+    `zhima_credit_pe_zmgo_*`, `zhima_merchant_zmgo_*`,
+    `zhima_credit_pay_after_use_*`, `zhima_customer_jobworth_*`
+  - ISV / royalty / risk: `open_auth_token_app` / `query` / `invite_create`,
+    `public_cert_download`, `trade_relation_bind` / `unbind` / `batch_query`,
+    `trade_settle_confirm`, `trade_order_onsettle_query`,
+    `trade_royalty_rate_query`, `security_customer_risk_send`,
+    `pay_app_marketing_consult`, `merchant_item_file_upload`
   - Request/response models for all of the above
 - **WeChat Pay v3 ecommerce (`rspay-wechat`)**
   - Sub-merchant applyment: `ecommerce_apply`, `ecommerce_apply_status_by_id`,

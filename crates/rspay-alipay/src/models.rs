@@ -4598,3 +4598,1674 @@ pub struct PayAppMarketingConsultResponse {
   #[serde(default)]
   pub blind_signature: Option<String>,
 }
+
+// ============================================================================
+// Voucher activities / order vouchers / activity delivery (支付券 / 商家券 / 推广计划) models
+// ============================================================================
+
+/// Response of `alipay.marketing.material.image.upload`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingMaterialImageUploadResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Resource id.
+  #[serde(default)]
+  pub resource_id: Option<String>,
+  /// Whether the resource needs enhancement.
+  #[serde(default)]
+  pub resource_enhance: bool,
+  /// Resource URL.
+  #[serde(default)]
+  pub resource_url: Option<String>,
+}
+
+/// Response of `alipay.marketing.activity.voucher.create`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityVoucherCreateResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Activity id.
+  #[serde(default)]
+  pub activity_id: Option<String>,
+}
+
+/// Response of `alipay.marketing.activity.voucher.publish` and `append`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityVoucherPublishResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Budget recharge URL.
+  #[serde(default)]
+  pub recharge_url: Option<String>,
+}
+
+/// Response of `alipay.marketing.activity.voucher.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityVoucherQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Activity base info.
+  #[serde(default)]
+  pub activity_base_info: Option<ActivityBaseInfo>,
+  /// Voucher send mode info.
+  #[serde(default)]
+  pub voucher_send_mode_info: Option<VoucherSendModeInfo>,
+  /// Voucher deduct info.
+  #[serde(default)]
+  pub voucher_deduct_info: Option<VoucherDeductInfo>,
+  /// Voucher available scope info.
+  #[serde(default)]
+  pub voucher_available_scope_info: Option<VoucherAvailableScopeInfo>,
+  /// Voucher use rule info.
+  #[serde(default)]
+  pub voucher_use_rule_info: Option<VoucherUseRuleInfo>,
+  /// Voucher display pattern info.
+  #[serde(default)]
+  pub voucher_display_pattern_info: Option<VoucherDisplayPatternInfo>,
+  /// Voucher customer guide info.
+  #[serde(default)]
+  pub voucher_customer_guide_info: Option<VoucherCustomerGuideInfo>,
+  /// Voucher budget supply info.
+  #[serde(default)]
+  pub voucher_budget_supply_info: Option<VoucherBudgetSupplyInfo>,
+  /// Voucher inventory info.
+  #[serde(default)]
+  pub voucher_inventory_info: Option<VoucherInventoryInfo>,
+}
+
+/// Response of `alipay.marketing.activity.voucher.modify`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityVoucherModifyResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+}
+
+/// Response of `alipay.marketing.activity.voucher.stop`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityVoucherStopResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+}
+
+/// Response of `alipay.marketing.activity.ordervoucher.create`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityOrderVoucherCreateResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Activity id.
+  #[serde(default)]
+  pub activity_id: Option<String>,
+  /// Available scope result info.
+  #[serde(default)]
+  pub voucher_available_scope_result_info: Option<VoucherAvailableScopeResultInfo>,
+}
+
+/// Response of `alipay.marketing.activity.ordervoucher.codedeposit`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityOrderVoucherCodeDepositResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Success count.
+  #[serde(default)]
+  pub success_count: Option<i64>,
+  /// Fail count.
+  #[serde(default)]
+  pub fail_count: Option<i64>,
+  /// Successfully deposited voucher codes.
+  #[serde(default)]
+  pub success_voucher_code_list: Vec<String>,
+  /// Failed voucher code details.
+  #[serde(default)]
+  pub fail_voucher_code_detail_list: Vec<FailVoucherCodeDetail>,
+}
+
+/// Response of `alipay.marketing.activity.ordervoucher.modify`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityOrderVoucherModifyResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Available scope result info.
+  #[serde(default)]
+  pub voucher_available_scope_result_info: Option<VoucherAvailableScopeResultInfo>,
+}
+
+/// Response of `alipay.marketing.activity.ordervoucher.stop`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityOrderVoucherStopResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+}
+
+/// Response of `alipay.marketing.activity.ordervoucher.append`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityOrderVoucherAppendResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+}
+
+/// Response of `alipay.marketing.activity.ordervoucher.use`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityOrderVoucherUseResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Activity id.
+  #[serde(default)]
+  pub activity_id: Option<String>,
+  /// Voucher use detail result info.
+  #[serde(default)]
+  pub voucher_use_detail_result_info: Option<VoucherUseDetailResultInfo>,
+}
+
+/// Response of `alipay.marketing.activity.ordervoucher.refund`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityOrderVoucherRefundResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Activity id.
+  #[serde(default)]
+  pub activity_id: Option<String>,
+  /// Voucher use detail result info.
+  #[serde(default)]
+  pub voucher_use_detail_result_info: Option<VoucherUseDetailResultInfo>,
+}
+
+/// Response of `alipay.marketing.activity.ordervoucher.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityOrderVoucherQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Activity base info.
+  #[serde(default)]
+  pub activity_base_info: Option<ActivityBaseInfo>,
+  /// Voucher send mode info.
+  #[serde(default)]
+  pub voucher_send_mode_info: Option<VoucherSendModeInfo>,
+  /// Voucher deduct info.
+  #[serde(default)]
+  pub voucher_deduct_info: Option<VoucherDeductInfo>,
+  /// Voucher available scope info.
+  #[serde(default)]
+  pub voucher_available_scope_info: Option<VoucherAvailableScopeInfo>,
+  /// Voucher use rule info.
+  #[serde(default)]
+  pub voucher_use_rule_info: Option<VoucherUseRuleInfo>,
+  /// Voucher display pattern info.
+  #[serde(default)]
+  pub voucher_display_pattern_info: Option<VoucherDisplayPatternInfo>,
+  /// Voucher customer guide info.
+  #[serde(default)]
+  pub voucher_customer_guide_info: Option<VoucherCustomerGuideInfo>,
+  /// Voucher inventory info.
+  #[serde(default)]
+  pub voucher_inventory_info: Option<VoucherInventoryInfo>,
+}
+
+/// Response of `alipay.marketing.activity.ordervoucher.codecount`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityOrderVoucherCodeCountResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Success count.
+  #[serde(default)]
+  pub success_count: Option<i64>,
+}
+
+/// Response of `alipay.marketing.activity.batchquery`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityBatchQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Activity lite infos.
+  #[serde(default)]
+  pub activity_lite_infos: Vec<ActivityLiteInfo>,
+  /// Page number.
+  #[serde(default)]
+  pub page_num: Option<i64>,
+  /// Page size.
+  #[serde(default)]
+  pub page_size: Option<i64>,
+  /// Total size.
+  #[serde(default)]
+  pub total_size: Option<String>,
+}
+
+/// Response of `alipay.marketing.activity.consult`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityConsultResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// User id.
+  #[serde(default)]
+  pub user_id: Option<String>,
+  /// Open id.
+  #[serde(default)]
+  pub open_id: Option<String>,
+  /// Consult result list.
+  #[serde(default)]
+  pub consult_result_info_list: Vec<ConsultResultInfo>,
+}
+
+/// Response of `alipay.marketing.activity.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Activity base info.
+  #[serde(default)]
+  pub activity_base_info: Option<ActivityBaseInfo>,
+  /// Voucher send mode info.
+  #[serde(default)]
+  pub voucher_send_mode_info: Option<VoucherSendModeInfo>,
+  /// Voucher deduct info.
+  #[serde(default)]
+  pub voucher_deduct_info: Option<VoucherDeductInfo>,
+  /// Voucher use rule info.
+  #[serde(default)]
+  pub voucher_use_rule_info: Option<VoucherUseRuleInfo>,
+  /// Voucher display pattern info.
+  #[serde(default)]
+  pub voucher_display_pattern_info: Option<VoucherDisplayPatternInfo>,
+  /// Voucher available scope info.
+  #[serde(default)]
+  pub voucher_available_scope_info: Option<VoucherAvailableScopeInfo>,
+  /// Voucher customer guide info.
+  #[serde(default)]
+  pub voucher_customer_guide_info: Option<VoucherCustomerGuideInfo>,
+}
+
+/// Response of `alipay.marketing.activity.merchant.batchquery`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityQueryMerchantBatchQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Activity id.
+  #[serde(default)]
+  pub activity_id: Option<String>,
+  /// Merchant infos.
+  #[serde(default)]
+  pub merchant_infos: Vec<MerchantInfo>,
+  /// Page number.
+  #[serde(default)]
+  pub page_num: Option<i64>,
+  /// Page size.
+  #[serde(default)]
+  pub page_size: Option<i64>,
+  /// Total size.
+  #[serde(default)]
+  pub total_size: Option<i64>,
+}
+
+/// Response of `alipay.marketing.activity.app.batchquery`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityQueryAppBatchQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Activity id.
+  #[serde(default)]
+  pub activity_id: Option<String>,
+  /// App infos.
+  #[serde(default)]
+  pub app_infos: Vec<AppInfo>,
+  /// Page number.
+  #[serde(default)]
+  pub page_num: Option<i64>,
+  /// Page size.
+  #[serde(default)]
+  pub page_size: Option<i64>,
+  /// Total size.
+  #[serde(default)]
+  pub total_size: Option<i64>,
+}
+
+/// Response of `alipay.marketing.activity.shop.batchquery`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityQueryShopBatchQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Activity id.
+  #[serde(default)]
+  pub activity_id: Option<String>,
+  /// Shop infos.
+  #[serde(default)]
+  pub shop_infos: Vec<ShopInfo>,
+  /// Page number.
+  #[serde(default)]
+  pub page_num: Option<i64>,
+  /// Page size.
+  #[serde(default)]
+  pub page_size: Option<i64>,
+  /// Total size.
+  #[serde(default)]
+  pub total_size: Option<i64>,
+}
+
+/// Response of `alipay.marketing.activity.goods.batchquery`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityQueryGoodsBatchQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Activity id.
+  #[serde(default)]
+  pub activity_id: Option<String>,
+  /// App item infos.
+  #[serde(default)]
+  pub app_item_infos: Vec<AppItemInfo>,
+  /// Goods infos.
+  #[serde(default)]
+  pub goods_infos: Vec<GoodsInfo>,
+  /// Page number.
+  #[serde(default)]
+  pub page_num: Option<i64>,
+  /// Page size.
+  #[serde(default)]
+  pub page_size: Option<i64>,
+  /// Total size.
+  #[serde(default)]
+  pub total_size: Option<i64>,
+}
+
+/// Response of `alipay.marketing.activity.user.batchqueryvoucher`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityQueryUserBatchQueryVoucherResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// User voucher infos.
+  #[serde(default)]
+  pub user_voucher_infos: Vec<UserVoucherInfo>,
+  /// Page number.
+  #[serde(default)]
+  pub page_num: Option<i64>,
+  /// Page size.
+  #[serde(default)]
+  pub page_size: Option<i64>,
+  /// Total size.
+  #[serde(default)]
+  pub total_size: Option<i64>,
+}
+
+/// Response of `alipay.marketing.activity.user.queryvoucher`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityQueryUserQueryVoucherResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// User voucher base info.
+  #[serde(default)]
+  pub user_voucher_base_info: Option<UserVoucherBaseInfo>,
+  /// Activity base info.
+  #[serde(default)]
+  pub activity_base_info: Option<ActivityBaseInfo>,
+  /// Voucher send mode info.
+  #[serde(default)]
+  pub voucher_send_mode_info: Option<VoucherSendModeInfo>,
+  /// Voucher use rule info.
+  #[serde(default)]
+  pub voucher_use_rule_info: Option<VoucherUseRuleInfo>,
+  /// Voucher deduct info.
+  #[serde(default)]
+  pub voucher_deduct_info: Option<VoucherDeductInfo>,
+  /// Voucher display pattern info.
+  #[serde(default)]
+  pub voucher_display_pattern_info: Option<VoucherDisplayPatternInfo>,
+  /// Voucher customer guide info.
+  #[serde(default)]
+  pub voucher_customer_guide_info: Option<VoucherCustomerGuideInfo>,
+}
+
+/// Response of `alipay.marketing.activity.delivery.create`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityDeliveryCreateResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Delivery id.
+  #[serde(default)]
+  pub delivery_id: Option<String>,
+}
+
+/// Response of `alipay.marketing.activity.delivery.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityDeliveryQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Delivery id.
+  #[serde(default)]
+  pub delivery_id: Option<String>,
+  /// Delivery status.
+  #[serde(default)]
+  pub delivery_status: Option<String>,
+  /// Delivery booth code.
+  #[serde(default)]
+  pub delivery_booth_code: Option<String>,
+  /// Delivery error message.
+  #[serde(default)]
+  pub delivery_error_msg: Option<String>,
+  /// Delivery base info.
+  #[serde(default)]
+  pub delivery_base_info: Option<DeliveryBaseInfo>,
+  /// Delivery play config.
+  #[serde(default)]
+  pub delivery_play_config: Option<DeliveryPlayConfig>,
+  /// Delivery target rule.
+  #[serde(default)]
+  pub delivery_target_rule: Option<DeliveryTargetRule>,
+}
+
+/// Response of `alipay.marketing.activity.delivery.stop`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketingActivityDeliveryStopResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Delivery id.
+  #[serde(default)]
+  pub delivery_id: Option<String>,
+}
+
+/// Activity base info shared by voucher activity models.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ActivityBaseInfo {
+  /// Activity id.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub activity_id: String,
+  /// Activity name.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub activity_name: String,
+  /// Belong merchant info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub belong_merchant_info: Option<BelongMerchantInfo>,
+  /// Code mode.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub code_mode: String,
+  /// Activity operation status.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub activity_operation_status: String,
+  /// Activity status.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub activity_status: String,
+  /// Activity product type.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub activity_product_type: String,
+}
+
+/// Belong merchant info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BelongMerchantInfo {
+  /// Merchant id type.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub merchant_id_type: String,
+  /// Merchant id.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub merchant_id: String,
+}
+
+/// Voucher send mode info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VoucherSendModeInfo {
+  /// Voucher send mode.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub voucher_send_mode: String,
+  /// Voucher send rule info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub voucher_send_rule_info: Option<VoucherSendRuleInfo>,
+  /// Voucher sale mode info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub voucher_sale_mode_info: Option<VoucherSaleModeInfo>,
+  /// Voucher package mode info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub voucher_package_mode_info: Option<VoucherPackageModeInfo>,
+}
+
+/// Voucher send rule info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[allow(clippy::struct_excessive_bools)]
+pub struct VoucherSendRuleInfo {
+  /// Quantity.
+  #[serde(default)]
+  pub quantity: i64,
+  /// Max quantity per day.
+  #[serde(default)]
+  pub max_quantity_by_day: i64,
+  /// Quantity limit per user.
+  #[serde(default)]
+  pub quantity_limit_per_user: i64,
+  /// Quantity limit per user period type.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub quantity_limit_per_user_period_type: String,
+  /// Natural person limit.
+  #[serde(default)]
+  pub natural_person_limit: bool,
+  /// Phone number limit.
+  #[serde(default)]
+  pub phone_number_limit: bool,
+  /// Real name limit.
+  #[serde(default)]
+  pub real_name_limit: bool,
+  /// Publish start time.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub publish_start_time: String,
+  /// Publish end time.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub publish_end_time: String,
+}
+
+/// Voucher sale mode info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VoucherSaleModeInfo {
+  /// Sale amount.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub sale_amount: String,
+  /// Refundable.
+  #[serde(default)]
+  pub refundable: bool,
+  /// Overdue refundable.
+  #[serde(default)]
+  pub overdue_refundable: bool,
+}
+
+/// Voucher package mode info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VoucherPackageModeInfo {
+  /// Voucher package id.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub voucher_package_id: String,
+}
+
+/// Voucher deduct info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VoucherDeductInfo {
+  /// Voucher type.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub voucher_type: String,
+  /// Fixed voucher info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub fix_voucher_info: Option<FixVoucherInfo>,
+  /// Discount voucher info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub discount_voucher_info: Option<DiscountVoucherInfo>,
+  /// Special voucher info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub special_voucher_info: Option<SpecialVoucherInfo>,
+  /// Exchange voucher info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub exchange_voucher_info: Option<ExchangeVoucherInfo>,
+}
+
+/// Fixed-amount voucher info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FixVoucherInfo {
+  /// Amount.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub amount: String,
+  /// Floor amount.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub floor_amount: String,
+}
+
+/// Discount voucher info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DiscountVoucherInfo {
+  /// Discount.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub discount: String,
+  /// Ceiling amount.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub ceiling_amount: String,
+  /// Floor amount.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub floor_amount: String,
+}
+
+/// Special voucher info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SpecialVoucherInfo {
+  /// Special amount.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub special_amount: String,
+  /// Floor amount.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub floor_amount: String,
+}
+
+/// Exchange voucher info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ExchangeVoucherInfo {
+  /// Amount.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub amount: String,
+  /// Floor amount.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub floor_amount: String,
+  /// Biz type.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub biz_type: String,
+}
+
+/// Voucher available scope info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VoucherAvailableScopeInfo {
+  /// Voucher available account info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub voucher_available_account_info: Option<VoucherAvailableAccountInfo>,
+  /// Voucher available app info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub voucher_available_app_info: Option<VoucherAvailableAppInfo>,
+  /// Voucher available geography scope info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub voucher_available_geography_scope_info: Option<VoucherAvailableGeographyScopeInfo>,
+  /// Voucher available goods info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub voucher_available_goods_info: Option<VoucherAvailableGoodsInfo>,
+}
+
+/// Voucher available account info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VoucherAvailableAccountInfo {
+  /// Available pids.
+  #[serde(default)]
+  pub available_pids: Vec<String>,
+  /// Available smids.
+  #[serde(default)]
+  pub available_smids: Vec<String>,
+}
+
+/// Voucher available app info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VoucherAvailableAppInfo {
+  /// Available app ids.
+  #[serde(default)]
+  pub available_app_ids: Vec<String>,
+}
+
+/// Voucher available geography scope info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VoucherAvailableGeographyScopeInfo {
+  /// Available geography scope type.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub available_geography_scope_type: String,
+  /// Available geography shop info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub available_geography_shop_info: Option<AvailableGeographyShopInfo>,
+}
+
+/// Available geography shop info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AvailableGeographyShopInfo {
+  /// Available shop ids.
+  #[serde(default)]
+  pub available_shop_ids: Vec<String>,
+}
+
+/// Voucher available goods info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VoucherAvailableGoodsInfo {
+  /// Goods name.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub goods_name: String,
+  /// Goods description.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub goods_description: String,
+  /// Origin amount.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub origin_amount: String,
+  /// Available goods sku ids.
+  #[serde(default)]
+  pub available_goods_sku_ids: Vec<String>,
+  /// Excluded goods sku ids.
+  #[serde(default)]
+  pub exclude_goods_sku_ids: Vec<String>,
+}
+
+/// Voucher use rule info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VoucherUseRuleInfo {
+  /// Voucher max use times.
+  #[serde(default)]
+  pub voucher_max_use_times: i64,
+  /// Quantity limit per user.
+  #[serde(default)]
+  pub quantity_limit_per_user: i64,
+  /// Quantity limit per user period type.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub quantity_limit_per_user_period_type: String,
+  /// Voucher use time info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub voucher_use_time_info: Option<VoucherUseTimeInfo>,
+}
+
+/// Voucher use time info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VoucherUseTimeInfo {
+  /// Period type.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub period_type: String,
+  /// Absolute period info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub absolute_period_info: Option<AbsolutePeriodInfo>,
+  /// Relative period info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub relative_period_info: Option<RelativePeriodInfo>,
+}
+
+/// Absolute period info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AbsolutePeriodInfo {
+  /// Valid begin time.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub valid_begin_time: String,
+  /// Valid end time.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub valid_end_time: String,
+  /// Time restrict info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub time_restrict_info: Option<TimeRestrictInfo>,
+}
+
+/// Time restrict info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TimeRestrictInfo {
+  /// Usable period info.
+  #[serde(default)]
+  pub usable_period_info: Vec<UsablePeriodInfoItem>,
+  /// Disable period info.
+  #[serde(default)]
+  pub disable_period_info: Vec<DisablePeriodInfoItem>,
+}
+
+/// Usable period info item.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UsablePeriodInfoItem {
+  /// Rule type.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub rule_type: String,
+  /// Week rule info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub week_rule_info: Option<WeekRuleInfo>,
+}
+
+/// Week rule info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct WeekRuleInfo {
+  /// Week day.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub week_day: String,
+  /// Time range info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub time_range_info: Option<TimeRangeInfo>,
+}
+
+/// Time range info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TimeRangeInfo {
+  /// Begin time.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub begin_time: String,
+  /// End time info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub end_time_info: Option<EndTimeInfo>,
+}
+
+/// End time info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EndTimeInfo {
+  /// End time type.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub end_time_type: String,
+  /// End time.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub end_time: String,
+}
+
+/// Disable period info item.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DisablePeriodInfoItem {
+  /// Rule type.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub rule_type: String,
+  /// Date rule info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub date_rule_info: Option<DateRuleInfo>,
+  /// Holiday rule info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub holiday_rule_info: Option<HolidayRuleInfo>,
+}
+
+/// Date rule info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DateRuleInfo {
+  /// Date range info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub date_range_info: Option<DateRangeInfo>,
+  /// Time range info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub time_range_info: Option<TimeRangeInfo>,
+}
+
+/// Date range info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DateRangeInfo {
+  /// Begin date.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub begin_date: String,
+  /// End date.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub end_date: String,
+}
+
+/// Holiday rule info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct HolidayRuleInfo {
+  /// Time range info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub time_range_info: Option<TimeRangeInfo>,
+}
+
+/// Relative period info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct RelativePeriodInfo {
+  /// Wait days after receive.
+  #[serde(default)]
+  pub wait_days_after_receive: i64,
+  /// Valid days after receive.
+  #[serde(default)]
+  pub valid_days_after_receive: i64,
+  /// Time restrict info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub time_restrict_info: Option<TimeRestrictInfo>,
+}
+
+/// Voucher display pattern info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VoucherDisplayPatternInfo {
+  /// Brand name.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub brand_name: String,
+  /// Brand logo URL.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub brand_logo_url: String,
+  /// Voucher name.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub voucher_name: String,
+  /// Voucher description.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub voucher_description: String,
+  /// Voucher image.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub voucher_image: String,
+  /// Voucher image URL.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub voucher_image_url: String,
+  /// Voucher detail images.
+  #[serde(default)]
+  pub voucher_detail_images: Vec<String>,
+  /// Voucher detail image URLs.
+  #[serde(default)]
+  pub voucher_detail_image_urls: Vec<String>,
+  /// Customer service mobile.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub customer_service_mobile: String,
+  /// Customer service URL.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub customer_service_url: String,
+}
+
+/// Voucher customer guide info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VoucherCustomerGuideInfo {
+  /// Voucher use guide info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub voucher_use_guide_info: Option<VoucherUseGuideInfo>,
+}
+
+/// Voucher use guide info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VoucherUseGuideInfo {
+  /// Use guide mode.
+  #[serde(default)]
+  pub use_guide_mode: Vec<String>,
+  /// Mini app use guide info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub mini_app_use_guide_info: Option<MiniAppUseGuideInfo>,
+}
+
+/// Mini app use guide info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MiniAppUseGuideInfo {
+  /// Mini app URL.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub mini_app_url: String,
+  /// Mini app service codes.
+  #[serde(default)]
+  pub mini_app_service_codes: Vec<String>,
+}
+
+/// Voucher budget supply info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VoucherBudgetSupplyInfo {
+  /// Budget type.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub budget_type: String,
+  /// Voucher recharge info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub voucher_recharge_info: Option<VoucherRechargeInfo>,
+}
+
+/// Voucher recharge info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VoucherRechargeInfo {
+  /// Recharge type.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub recharge_type: String,
+  /// Voucher balance recharge info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub voucher_balance_recharge_info: Option<VoucherBalanceRechargeInfo>,
+}
+
+/// Voucher balance recharge info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VoucherBalanceRechargeInfo {
+  /// Logon id.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub logon_id: String,
+  /// Partner id.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub partner_id: String,
+  /// Amount.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub amount: String,
+}
+
+/// Voucher inventory info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VoucherInventoryInfo {
+  /// Send count.
+  #[serde(default)]
+  pub send_count: i64,
+  /// Use count.
+  #[serde(default)]
+  pub use_count: i64,
+}
+
+/// Voucher available scope result info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VoucherAvailableScopeResultInfo {
+  /// Voucher available geography scope result info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub voucher_available_geography_scope_result_info: Option<VoucherAvailableGeographyScopeResultInfo>,
+}
+
+/// Voucher available geography scope result info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VoucherAvailableGeographyScopeResultInfo {
+  /// Available geography shop result info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub available_geography_shop_result_info: Option<AvailableGeographyShopResultInfo>,
+}
+
+/// Available geography shop result info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AvailableGeographyShopResultInfo {
+  /// Successfully available shop ids.
+  #[serde(default)]
+  pub success_available_shop_ids: Vec<String>,
+  /// Failed available shop infos.
+  #[serde(default)]
+  pub fail_available_shop_infos: Vec<FailAvailableShopInfo>,
+  /// Available geography all-shop result info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub available_geography_all_shop_result_info: Option<AvailableGeographyAllShopResultInfo>,
+}
+
+/// Failed available shop info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FailAvailableShopInfo {
+  /// Shop id.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub shop_id: String,
+  /// Fail reasons.
+  #[serde(default)]
+  pub fail_reasons: Vec<String>,
+  /// Fail message.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub fail_message: String,
+}
+
+/// Available geography all-shop result info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AvailableGeographyAllShopResultInfo {
+  /// Successfully excluded shop ids.
+  #[serde(default)]
+  pub success_exclude_shop_ids: Vec<String>,
+  /// Failed excluded shop infos.
+  #[serde(default)]
+  pub fail_exclude_shop_infos: Vec<FailExcludeShopInfo>,
+}
+
+/// Failed excluded shop info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FailExcludeShopInfo {
+  /// Shop id.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub shop_id: String,
+  /// Real shop id.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub real_shop_id: String,
+  /// Fail reasons.
+  #[serde(default)]
+  pub fail_reasons: Vec<String>,
+  /// Fail message.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub fail_message: String,
+}
+
+/// Failed voucher code detail.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FailVoucherCodeDetail {
+  /// Voucher code.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub voucher_code: String,
+  /// Error code.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub error_code: String,
+  /// Error message.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub error_msg: String,
+}
+
+/// Voucher use detail result info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VoucherUseDetailResultInfo {
+  /// Voucher max un-used times.
+  #[serde(default)]
+  pub voucher_max_un_use_times: i64,
+}
+
+/// Activity lite info returned by batch query.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ActivityLiteInfo {
+  /// Activity base info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub activity_base_info: Option<ActivityBaseInfo>,
+  /// Voucher deduct info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub voucher_deduct_info: Option<VoucherDeductInfo>,
+  /// Voucher display pattern info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub voucher_display_pattern_info: Option<VoucherDisplayPatternInfo>,
+  /// Voucher available scope info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub voucher_available_scope_info: Option<VoucherAvailableScopeInfo>,
+}
+
+/// Activity consult result info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ConsultResultInfo {
+  /// Activity id.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub activity_id: String,
+  /// Consult result code.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub consult_result_code: String,
+}
+
+/// Activity available merchant info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MerchantInfo {
+  /// Merchant id.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub merchant_id: String,
+  /// Merchant id type.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub merchant_id_type: String,
+}
+
+/// Activity available mini app info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AppInfo {
+  /// Mini app id.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub mini_app_id: String,
+}
+
+/// Activity available shop info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ShopInfo {
+  /// Shop id.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub shop_id: String,
+  /// Shop type.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub shop_type: String,
+  /// Shop name.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub shop_name: String,
+  /// Longitude.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub longitude: String,
+  /// Latitude.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub latitude: String,
+}
+
+/// Activity available app item info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AppItemInfo {
+  /// Item id.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub item_id: String,
+  /// Item use type.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub item_use_type: String,
+  /// Out item id.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub out_item_id: String,
+  /// Mini app id.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub mini_app_id: String,
+}
+
+/// Activity available goods info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct GoodsInfo {
+  /// Goods id.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub goods_id: String,
+  /// Goods use type.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub goods_use_type: String,
+}
+
+/// User voucher info returned by batch query.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UserVoucherInfo {
+  /// User voucher base info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub user_voucher_base_info: Option<UserVoucherBaseInfo>,
+  /// Activity base info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub activity_base_info: Option<ActivityBaseInfo>,
+  /// Voucher send mode info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub voucher_send_mode_info: Option<VoucherSendModeInfo>,
+  /// Voucher deduct info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub voucher_deduct_info: Option<VoucherDeductInfo>,
+  /// Voucher display pattern info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub voucher_display_pattern_info: Option<VoucherDisplayPatternInfo>,
+  /// Voucher available scope info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub voucher_available_scope_info: Option<VoucherAvailableScopeInfo>,
+  /// Voucher customer guide info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub voucher_customer_guide_info: Option<VoucherCustomerGuideInfo>,
+}
+
+/// User voucher base info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UserVoucherBaseInfo {
+  /// Voucher id.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub voucher_id: String,
+  /// Voucher code.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub voucher_code: String,
+  /// Voucher name.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub voucher_name: String,
+  /// Voucher status.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub voucher_status: String,
+  /// Create time.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub create_time: String,
+  /// Valid begin time.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub valid_begin_time: String,
+  /// Valid end time.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub valid_end_time: String,
+  /// Associate trade no.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub associate_trade_no: String,
+  /// Voucher max use times.
+  #[serde(default)]
+  pub voucher_max_use_times: i64,
+  /// Voucher used times.
+  #[serde(default)]
+  pub voucher_used_times: i64,
+  /// Belong merchant id.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub belong_merchant_id: String,
+}
+
+/// Delivery base info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeliveryBaseInfo {
+  /// Delivery name.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub delivery_name: String,
+  /// Delivery begin time.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub delivery_begin_time: String,
+  /// Delivery end time.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub delivery_end_time: String,
+}
+
+/// Delivery play config.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeliveryPlayConfig {
+  /// Delivery single-send config.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub delivery_single_send_config: Option<DeliverySingleSendConfig>,
+  /// Delivery full-send config.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub delivery_full_send_config: Option<DeliveryFullSendConfig>,
+}
+
+/// Delivery single-send config.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeliverySingleSendConfig {
+  /// Delivery content info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub delivery_content_info: Option<DeliveryContentInfo>,
+}
+
+/// Delivery full-send config.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeliveryFullSendConfig {
+  /// Delivery floor amount.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub delivery_floor_amount: String,
+  /// Delivery content info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub delivery_content_info: Option<DeliveryContentInfo>,
+}
+
+/// Delivery content info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeliveryContentInfo {
+  /// Delivery content type.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub delivery_content_type: String,
+  /// Delivery activity content.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub delivery_activity_content: Option<DeliveryActivityContent>,
+  /// Delivery app content.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub delivery_app_content: Option<DeliveryAppContent>,
+  /// Delivery display info.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub delivery_display_info: Option<DeliveryDisplayInfo>,
+}
+
+/// Delivery activity content.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeliveryActivityContent {
+  /// Activity id.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub activity_id: String,
+}
+
+/// Delivery app content.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeliveryAppContent {
+  /// Mini app id.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub mini_app_id: String,
+  /// Service code list.
+  #[serde(default)]
+  pub service_code_list: Vec<String>,
+  /// Mini app delivery type.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub mini_app_delivery_type: String,
+}
+
+/// Delivery display info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeliveryDisplayInfo {
+  /// Main title.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub main_title: String,
+  /// Sub title.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub sub_title: String,
+}
+
+/// Delivery target rule.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeliveryTargetRule {
+  /// Delivery merchant rule.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub delivery_merchant_rule: Option<DeliveryMerchantRule>,
+  /// Delivery city code rule.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub delivery_city_code_rule: Option<DeliveryCityCodeRule>,
+  /// Delivery promo tags.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub delivery_promo_tags: String,
+}
+
+/// Delivery merchant rule.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeliveryMerchantRule {
+  /// Delivery merchant mode.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub delivery_merchant_mode: String,
+  /// Delivery merchant infos.
+  #[serde(default)]
+  pub delivery_merchant_infos: Vec<DeliveryMerchantInfo>,
+}
+
+/// Delivery merchant info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeliveryMerchantInfo {
+  /// Merchant id type.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub merchant_id_type: String,
+  /// Merchant id.
+  #[serde(default, skip_serializing_if = "String::is_empty")]
+  pub merchant_id: String,
+}
+
+/// Delivery city code rule.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeliveryCityCodeRule {
+  /// City codes.
+  #[serde(default)]
+  pub city_codes: Vec<String>,
+  /// Whether all cities are included.
+  #[serde(default)]
+  pub all_city: bool,
+}
+
+// ============================================================================
+// Legacy MAPI customs (报关 / 报关查询) request models
+// ============================================================================
+
+/// Request parameters of the legacy MAPI `alipay.acquire.customs` API.
+///
+/// The legacy MAPI endpoint signs flat form parameters with RSA (SHA-1)
+/// instead of the JSON `biz_content` envelope used by openapi v2.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AcquireCustomsBiz {
+  /// Alipay partner id (PID).
+  pub partner: String,
+  /// Merchant customs request number.
+  pub out_request_no: String,
+  /// Alipay trade number.
+  pub trade_no: String,
+  /// Merchant customs code.
+  pub merchant_customs_code: String,
+  /// Merchant customs name.
+  pub merchant_customs_name: String,
+  /// Declaration amount as a yuan string.
+  pub amount: String,
+  /// Customs place, e.g. `HANGZHOU_ZS`.
+  pub customs_place: String,
+  /// Buyer name (optional).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub buyer_name: Option<String>,
+  /// Buyer id (optional).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub buyer_id: Option<String>,
+  /// Buyer phone (optional).
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub buyer_phone: Option<String>,
+  /// Extra scalar parameters merged into the form request.
+  #[serde(flatten)]
+  pub extra: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+/// Request parameters of the legacy MAPI `alipay.overseas.acquire.customs.query` API.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AcquireCustomsQueryBiz {
+  /// Alipay partner id (PID).
+  pub partner: String,
+  /// Comma-separated merchant customs request numbers.
+  pub out_request_nos: String,
+  /// Extra scalar parameters merged into the form request.
+  #[serde(flatten)]
+  pub extra: std::collections::BTreeMap<String, serde_json::Value>,
+}
