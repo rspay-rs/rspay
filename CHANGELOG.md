@@ -11,6 +11,9 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **CI**
+  - New `msrv` job checking the whole workspace on Rust 1.88.0 (`cargo check --workspace
+    --all-targets`), matching `rust-version` in the workspace manifest
 - **Umbrella crate (`rspay`)**
   - Integration test constructing every channel client through the `rspay` re-exports and checking
     `PaymentChannel` / `SettlementChannel` / `BillChannel` coverage and `NotifyRouter` registration
@@ -92,6 +95,8 @@ adheres to [Semantic Versioning](https://semver.org/).
   - `DouyinClient::parse_notify` plus `decrypt_notify_pay`, `decrypt_notify_refund`,
     `decrypt_notify_profit_result`, `decrypt_notify_profit_dynamic`, `decrypt_notify_transfer`
     and the generic `decrypt_notify_resource_to<T>` helper
+  - Standalone `encrypt_text` / `decrypt_text` RSA PKCS#1 v1.5 helpers (gopay
+    `EncryptText` / `DecryptText` parity)
 - **CMB (`rspay-cmbpay`)**
   - `PubResp::is_comm_fail` / `PubResp::is_system_error` and free function
     `is_system_error(&Error)` to detect `SYSTERM_ERROR` (result unknown, query the order)

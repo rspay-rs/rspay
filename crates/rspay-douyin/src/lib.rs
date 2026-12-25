@@ -64,8 +64,8 @@ pub use client::DouyinClient;
 pub use config::{DEFAULT_TIMESTAMP_WINDOW, DouyinConfig, PROD_BASE_URL};
 pub use sign::{
   APP_PACKAGE, AUTH_SCHEMA, AppPayParams, JsapiPayParams, NotifyResource, SIGN_TYPE_RSA, SignatureHeaders,
-  app_pay_params, authorization_header, decrypt_notify_resource, decrypt_notify_resource_to,
-  jsapi_pay_params, verify_signature,
+  app_pay_params, authorization_header, decrypt_notify_resource, decrypt_notify_resource_to, decrypt_text,
+  encrypt_text, jsapi_pay_params, verify_signature,
 };
 
 #[cfg(doctest)]

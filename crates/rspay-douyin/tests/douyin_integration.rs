@@ -835,3 +835,12 @@ async fn typed_notify_decryption_helpers() {
   let bad = NotifyRequest::new(tampered.headers.clone(), body.into_bytes());
   assert!(matches!(client.parse_notify(&bad), Err(Error::Signature(_))));
 }
+
+#[tokio::test]
+async fn standalone_sensitive_encrypt_decrypt_helpers() {
+  let ciphertext = rspay_douyin::encrypt_text(MERCHANT_PUBLIC, "张三").unwrap();
+  let plaintext = rspay_douyin::decrypt_text(MERCHANT_PRIVATE, &ciphertext).unwrap();
+  assert_eq!(plaintext, "张三");
+  assert!(rspay_douyin::encrypt_text("not-a-key", "x").is_err());
+  assert!(rspay_douyin::decrypt_text(MERCHANT_PRIVATE, "not-base64!").is_err());
+}

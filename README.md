@@ -124,7 +124,8 @@ aggregation of Chinese payment channels.
   - 回调解密（AES-256-GCM，支持任意长度 nonce）
   - 强类型回调解析：`parse_notify` + `decrypt_notify_pay` / `decrypt_notify_refund` /
     `decrypt_notify_profit_result` / `decrypt_notify_profit_dynamic` / `decrypt_notify_transfer`
-  - 敏感字段 RSA PKCS#1 v1.5 加解密
+  - 敏感字段 RSA PKCS#1 v1.5 加解密（`encrypt_sensitive` / `decrypt_sensitive` 与独立
+    `encrypt_text` / `decrypt_text`）
   - 账单申请与下载（交易 / 资金 / 分账账单）
   - 分账（申请 / 查询 / 回退 / 完结 / 剩余待分 / 接收方管理）
   - 商家转账（转账 / 商户单号查询 / 抖音单号查询）
@@ -710,7 +711,8 @@ cargo test --workspace
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 ```
 
-MSRV is Rust 1.88 (edition 2024). Each crate has its own README and can be packaged
+MSRV is Rust 1.88 (edition 2024), verified by the `msrv` CI job (`cargo check --workspace
+--all-targets` on Rust 1.88.0). Each crate has its own README and can be packaged
 independently; see [CHANGELOG.md](CHANGELOG.md) for the release history.
 
 ### Releasing

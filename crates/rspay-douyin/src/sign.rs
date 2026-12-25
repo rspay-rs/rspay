@@ -179,6 +179,25 @@ pub struct JsapiPayParams {
   pub pay_sign: String,
 }
 
+/// Encrypt a sensitive string with a Douyin platform certificate public key
+/// using RSAES-PKCS1-v1_5, returning base64 ciphertext.
+///
+/// Mirrors gopay's `EncryptText(text, pubKeyContent)`.
+pub fn encrypt_text(public_key_pem: &str, plaintext: &str) -> Result<String> {
+  let verifier = RsaVerifier::from_pem(public_key_pem)?;
+  verifier.encrypt_pkcs1v15(plaintext.as_bytes())
+}
+
+/// Decrypt a base64 ciphertext with the merchant private key using
+/// RSAES-PKCS1-v1_5.
+///
+/// Mirrors gopay's `DecryptText(cipherText, privateKeyContent)`.
+pub fn decrypt_text(private_key_pem: &str, ciphertext_b64: &str) -> Result<String> {
+  let signer = RsaSigner::from_pem(private_key_pem)?;
+  let bytes = signer.decrypt_pkcs1v15(ciphertext_b64)?;
+  String::from_utf8(bytes).map_err(|_| Error::crypto("decrypted sensitive value is not valid UTF-8"))
+}
+
 /// The `resource` object of a Douyin Pay notification.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct NotifyResource {

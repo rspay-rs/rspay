@@ -15,7 +15,8 @@ Douyin Pay (抖音支付) channel for rspay.
 - 强类型回调解析：`parse_notify` + `decrypt_notify_pay` / `decrypt_notify_refund` /
   `decrypt_notify_profit_result` / `decrypt_notify_profit_dynamic` / `decrypt_notify_transfer`
   （对应 gopay 的 `Decrypt*CipherText`）
-- 敏感字段 RSA PKCS#1 v1.5 加解密
+- 敏感字段 RSA PKCS#1 v1.5 加解密（`encrypt_sensitive` / `decrypt_sensitive` 与独立
+  `encrypt_text` / `decrypt_text`）
 - 账单申请与下载（交易 / 资金 / 分账账单）
 - 分账（申请 / 查询 / 回退 / 完结 / 剩余待分 / 接收方管理）
 - 商家转账（转账 / 商户单号查询 / 抖音单号查询）
