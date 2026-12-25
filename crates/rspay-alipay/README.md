@@ -25,6 +25,11 @@ Alipay (支付宝) channel for rspay, covering openapi v2 and OpenAPI v3.
   `alipay.user.alipaypoint.*`、`alipay.user.charity.recordexist.query`、`alipay.user.family.*`）
 - v2: 芝麻信用（`zhima.credit.score.get`、`zhima.credit.ep.scene.*`、`zhima.merchant.zmgo.*`、
   `zhima.credit.pe.zmgo.*`、`zhima.credit.payafteruse.*`、`zhima.customer.jobworth.*`）
+- v2: ISV 应用授权（`alipay.open.auth.token.app`、`alipay.open.auth.token.app.query`、
+  `alipay.open.auth.appauth.invite.create`、`alipay.open.app.alipaycert.download`）、
+  分账关系与结算（`alipay.trade.royalty.relation.*`、`alipay.trade.settle.confirm`、
+  `alipay.trade.order.onsettle.query`、`alipay.trade.royalty.rate.query`）、
+  风控与营销咨询（`alipay.security.risk.customerrisk.send`、`alipay.pay.app.marketing.consult`）
 - v2: `alipay.trade.order.settle` / `settle.query` (分账), `alipay.fund.trans.uni.transfer` /
   `common.query` / `order.query` / `refund` (转账), `alipay.fund.account.query` (账户查询),
   `alipay.fund.trans.payee.bind.query` (收款账号绑定查询),

@@ -33,36 +33,40 @@ use crate::models::{
   MarketingCampaignCashTriggerResponse, MarketingCampaignOrderVoucherConsultResponse,
   MarketingCardDeleteResponse, MarketingCardQueryResponse, MarketingCardTemplateQueryResponse,
   MarketingCardTemplateResponse, MarketingCardUpdateResponse, MemberDataIsvCreateResponse,
-  OpenAppQrcodeCreateResponse, PayeeInfo, RoyaltyParameter, SystemOauthTokenResponse, TradeCancelBiz,
-  TradeCancelResponse, TradeCloseBiz, TradeCloseResponse, TradeCreateBiz, TradeCreateResponse,
-  TradeCustomerCreateResponse, TradeCustomsDeclareBiz, TradeCustomsDeclareResponse,
-  TradeFastpayRefundQueryResponse, TradeOrderInfoSyncBiz, TradeOrderInfoSyncResponse, TradeOrderPayBiz,
-  TradeOrderPayResponse, TradeOrderSettleBiz, TradeOrderSettleQueryBiz, TradeOrderSettleQueryResponse,
-  TradeOrderSettleResponse, TradePageBiz, TradePageRefundBiz, TradePageRefundResponse, TradePayBiz,
-  TradePayResponse, TradePrecreateBiz, TradePrecreateResponse, TradePriceCreateResponse,
-  TradePriceQueryResponse, TradeProductQueryResponse, TradeProductResponse, TradeQueryBiz,
-  TradeQueryResponse, TradeRefundBiz, TradeRefundQueryBiz, TradeRefundResponse,
-  TradeSubscriptionQueryResponse, TradeSubscriptionResponse, UserAgreementExecutionplanModifyResponse,
-  UserAgreementQueryResponse, UserAgreementTransferResponse, UserAgreementUnsignResponse,
-  UserAlipaypointBudgetlibQueryResponse, UserAlipaypointSendResponse, UserAuthRelationshipQueryResponse,
-  UserAuthZhimaorgIdentityApplyResponse, UserCertdocCertverifyConsultResponse,
-  UserCertdocCertverifyPreconsultResponse, UserCertifyOpenInitResponse, UserCertifyOpenQueryResponse,
-  UserCharityRecordexistQueryResponse, UserDelOAuthDetailQueryResponse, UserDtbankQrcodedataQueryResponse,
-  UserFamilyArchiveInitializeResponse, UserFamilyArchiveQueryResponse, UserFamilyShareZmgoInitializeResponse,
-  UserInfoShareResponse, UserTwostageCommonUseResponse, ZhimaCreditEpSceneAgreementResponse,
-  ZhimaCreditEpSceneFulfillmentListSyncResponse, ZhimaCreditEpSceneFulfillmentSyncResponse,
-  ZhimaCreditEpSceneRatingInitializeResponse, ZhimaCreditPayAfterUseAgreementQueryResponse,
-  ZhimaCreditPayAfterUseCreditBizOrderFinishResponse, ZhimaCreditPayAfterUseCreditBizOrderQueryResponse,
-  ZhimaCreditPayAfterUseCreditBizOrderResponse, ZhimaCreditPeZmgoAgreementQueryResponse,
-  ZhimaCreditPeZmgoAgreementUnsignResponse, ZhimaCreditPeZmgoBizoptCloseResponse,
-  ZhimaCreditPeZmgoCumulationSyncResponse, ZhimaCreditPeZmgoPaysignApplyResponse,
-  ZhimaCreditPeZmgoPaysignConfirmResponse, ZhimaCreditPeZmgoPreorderCreateResponse,
-  ZhimaCreditPeZmgoSettleApplyResponse, ZhimaCreditPeZmgoSettleRefundResponse,
-  ZhimaCreditPeZmgoSettleUnfreezeResponse, ZhimaCreditScoreGetResponse,
-  ZhimaCustomerJobworthAdapterQueryResponse, ZhimaCustomerJobworthAuthPreConsultResponse,
-  ZhimaCustomerJobworthAuthQueryResponse, ZhimaCustomerJobworthSceneUseResponse,
-  ZhimaMerchantZmgoCumulateQueryResponse, ZhimaMerchantZmgoCumulateSyncResponse,
-  ZhimaMerchantZmgoTemplateCreateResponse, ZhimaMerchantZmgoTemplateQueryResponse,
+  MerchantItemFileUploadResponse, OpenAppQrcodeCreateResponse, OpenAuthTokenAppInviteCreateResponse,
+  OpenAuthTokenAppQueryResponse, OpenAuthTokenAppResponse, PayAppMarketingConsultResponse, PayeeInfo,
+  PublicCertDownloadResponse, RoyaltyParameter, SecurityCustomerRiskSendResponse, SystemOauthTokenResponse,
+  TradeCancelBiz, TradeCancelResponse, TradeCloseBiz, TradeCloseResponse, TradeCreateBiz,
+  TradeCreateResponse, TradeCustomerCreateResponse, TradeCustomsDeclareBiz, TradeCustomsDeclareResponse,
+  TradeFastpayRefundQueryResponse, TradeOrderInfoSyncBiz, TradeOrderInfoSyncResponse,
+  TradeOrderOnSettleQueryResponse, TradeOrderPayBiz, TradeOrderPayResponse, TradeOrderSettleBiz,
+  TradeOrderSettleQueryBiz, TradeOrderSettleQueryResponse, TradeOrderSettleResponse, TradePageBiz,
+  TradePageRefundBiz, TradePageRefundResponse, TradePayBiz, TradePayResponse, TradePrecreateBiz,
+  TradePrecreateResponse, TradePriceCreateResponse, TradePriceQueryResponse, TradeProductQueryResponse,
+  TradeProductResponse, TradeQueryBiz, TradeQueryResponse, TradeRefundBiz, TradeRefundQueryBiz,
+  TradeRefundResponse, TradeRelationBatchQueryResponse, TradeRelationResponse, TradeRoyaltyRateQueryResponse,
+  TradeSettleConfirmResponse, TradeSubscriptionQueryResponse, TradeSubscriptionResponse,
+  UserAgreementExecutionplanModifyResponse, UserAgreementQueryResponse, UserAgreementTransferResponse,
+  UserAgreementUnsignResponse, UserAlipaypointBudgetlibQueryResponse, UserAlipaypointSendResponse,
+  UserAuthRelationshipQueryResponse, UserAuthZhimaorgIdentityApplyResponse,
+  UserCertdocCertverifyConsultResponse, UserCertdocCertverifyPreconsultResponse, UserCertifyOpenInitResponse,
+  UserCertifyOpenQueryResponse, UserCharityRecordexistQueryResponse, UserDelOAuthDetailQueryResponse,
+  UserDtbankQrcodedataQueryResponse, UserFamilyArchiveInitializeResponse, UserFamilyArchiveQueryResponse,
+  UserFamilyShareZmgoInitializeResponse, UserInfoShareResponse, UserTwostageCommonUseResponse,
+  ZhimaCreditEpSceneAgreementResponse, ZhimaCreditEpSceneFulfillmentListSyncResponse,
+  ZhimaCreditEpSceneFulfillmentSyncResponse, ZhimaCreditEpSceneRatingInitializeResponse,
+  ZhimaCreditPayAfterUseAgreementQueryResponse, ZhimaCreditPayAfterUseCreditBizOrderFinishResponse,
+  ZhimaCreditPayAfterUseCreditBizOrderQueryResponse, ZhimaCreditPayAfterUseCreditBizOrderResponse,
+  ZhimaCreditPeZmgoAgreementQueryResponse, ZhimaCreditPeZmgoAgreementUnsignResponse,
+  ZhimaCreditPeZmgoBizoptCloseResponse, ZhimaCreditPeZmgoCumulationSyncResponse,
+  ZhimaCreditPeZmgoPaysignApplyResponse, ZhimaCreditPeZmgoPaysignConfirmResponse,
+  ZhimaCreditPeZmgoPreorderCreateResponse, ZhimaCreditPeZmgoSettleApplyResponse,
+  ZhimaCreditPeZmgoSettleRefundResponse, ZhimaCreditPeZmgoSettleUnfreezeResponse,
+  ZhimaCreditScoreGetResponse, ZhimaCustomerJobworthAdapterQueryResponse,
+  ZhimaCustomerJobworthAuthPreConsultResponse, ZhimaCustomerJobworthAuthQueryResponse,
+  ZhimaCustomerJobworthSceneUseResponse, ZhimaMerchantZmgoCumulateQueryResponse,
+  ZhimaMerchantZmgoCumulateSyncResponse, ZhimaMerchantZmgoTemplateCreateResponse,
+  ZhimaMerchantZmgoTemplateQueryResponse,
 };
 use crate::sign::{SignType, canonicalize, encode_url_params, sign_params};
 
@@ -2044,6 +2048,173 @@ impl AlipayClient {
         &biz,
         &BTreeMap::new(),
       )
+      .await?;
+    Ok(resp)
+  }
+
+  // ------------------------------------------------------------------
+  // Third-party app auth (ISV 应用授权) & certificate download
+  // ------------------------------------------------------------------
+
+  /// `alipay.open.auth.token.app` — exchange an authorization `code` or
+  /// `refresh_token` for an `app_auth_token`.
+  pub async fn open_auth_token_app(&self, biz: Value) -> Result<OpenAuthTokenAppResponse> {
+    validate_json_fields(&biz, &["grant_type"])?;
+    let code = json_str(&biz, "code");
+    let refresh_token = json_str(&biz, "refresh_token");
+    if code.is_none() && refresh_token.is_none() {
+      return Err(Error::invalid_param(
+        "code and refresh_token are not allowed to be null at the same time",
+      ));
+    }
+    let (resp, _) = self
+      .call::<OpenAuthTokenAppResponse>("alipay.open.auth.token.app", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.open.auth.token.app.query` — query the authorization info of an
+  /// `app_auth_token`.
+  pub async fn open_auth_token_app_query(&self, biz: Value) -> Result<OpenAuthTokenAppQueryResponse> {
+    validate_json_fields(&biz, &["app_auth_token"])?;
+    let mut overrides = BTreeMap::new();
+    if let Some(token) = json_str(&biz, "app_auth_token") {
+      overrides.insert("app_auth_token".to_string(), token);
+    }
+    let (resp, _) = self
+      .call::<OpenAuthTokenAppQueryResponse>("alipay.open.auth.token.app.query", &biz, &overrides)
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.open.auth.appauth.invite.create` — ISV invites a merchant to
+  /// authorize the app.
+  pub async fn open_auth_token_app_invite_create(
+    &self,
+    biz: Value,
+  ) -> Result<OpenAuthTokenAppInviteCreateResponse> {
+    validate_json_fields(&biz, &["auth_app_id"])?;
+    let (resp, _) = self
+      .call::<OpenAuthTokenAppInviteCreateResponse>(
+        "alipay.open.auth.appauth.invite.create",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.open.app.alipaycert.download` — download an Alipay public
+  /// certificate.
+  pub async fn public_cert_download(&self, alipay_cert_sn: &str) -> Result<PublicCertDownloadResponse> {
+    if alipay_cert_sn.trim().is_empty() {
+      return Err(Error::invalid_param("alipay_cert_sn must not be empty"));
+    }
+    let biz = json!({ "alipay_cert_sn": alipay_cert_sn });
+    let (resp, _) = self
+      .call::<PublicCertDownloadResponse>("alipay.open.app.alipaycert.download", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  // ------------------------------------------------------------------
+  // Royalty relation & settlement (分账关系 / 结算)
+  // ------------------------------------------------------------------
+
+  /// `alipay.trade.royalty.relation.bind` — bind royalty receivers.
+  pub async fn trade_relation_bind(&self, biz: Value) -> Result<TradeRelationResponse> {
+    validate_json_fields(&biz, &["receiver_list", "out_request_no"])?;
+    let (resp, _) = self
+      .call::<TradeRelationResponse>("alipay.trade.royalty.relation.bind", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.trade.royalty.relation.unbind` — unbind royalty receivers.
+  pub async fn trade_relation_unbind(&self, biz: Value) -> Result<TradeRelationResponse> {
+    validate_json_fields(&biz, &["receiver_list", "out_request_no"])?;
+    let (resp, _) = self
+      .call::<TradeRelationResponse>("alipay.trade.royalty.relation.unbind", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.trade.royalty.relation.batchquery` — query bound royalty
+  /// receivers.
+  pub async fn trade_relation_batch_query(&self, biz: Value) -> Result<TradeRelationBatchQueryResponse> {
+    validate_json_fields(&biz, &["out_request_no"])?;
+    let (resp, _) = self
+      .call::<TradeRelationBatchQueryResponse>(
+        "alipay.trade.royalty.relation.batchquery",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.trade.settle.confirm` — confirm settlement of a trade.
+  pub async fn trade_settle_confirm(&self, biz: Value) -> Result<TradeSettleConfirmResponse> {
+    validate_json_fields(&biz, &["out_request_no", "trade_no"])?;
+    let (resp, _) = self
+      .call::<TradeSettleConfirmResponse>("alipay.trade.settle.confirm", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.trade.order.onsettle.query` — query the unsettled amount of a
+  /// trade.
+  pub async fn trade_order_onsettle_query(&self, biz: Value) -> Result<TradeOrderOnSettleQueryResponse> {
+    validate_json_fields(&biz, &["trade_no"])?;
+    let (resp, _) = self
+      .call::<TradeOrderOnSettleQueryResponse>("alipay.trade.order.onsettle.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.trade.royalty.rate.query` — query the maximum royalty ratio.
+  pub async fn trade_royalty_rate_query(&self, biz: Value) -> Result<TradeRoyaltyRateQueryResponse> {
+    validate_json_fields(&biz, &["out_request_no"])?;
+    let (resp, _) = self
+      .call::<TradeRoyaltyRateQueryResponse>("alipay.trade.royalty.rate.query", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  // ------------------------------------------------------------------
+  // Risk & marketing consult
+  // ------------------------------------------------------------------
+
+  /// `alipay.security.risk.customerrisk.send` — send a customer risk event.
+  pub async fn security_customer_risk_send(&self, biz: Value) -> Result<SecurityCustomerRiskSendResponse> {
+    validate_json_fields(&biz, &["process_code", "trade_no"])?;
+    let (resp, _) = self
+      .call::<SecurityCustomerRiskSendResponse>(
+        "alipay.security.risk.customerrisk.send",
+        &biz,
+        &BTreeMap::new(),
+      )
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.pay.app.marketing.consult` — consult app payment marketing info.
+  pub async fn pay_app_marketing_consult(&self, biz: Value) -> Result<PayAppMarketingConsultResponse> {
+    validate_json_fields(&biz, &["biz_scene", "total_amount", "product_code"])?;
+    let (resp, _) = self
+      .call::<PayAppMarketingConsultResponse>("alipay.pay.app.marketing.consult", &biz, &BTreeMap::new())
+      .await?;
+    Ok(resp)
+  }
+
+  /// `alipay.merchant.item.file.upload` — upload a merchant item file.
+  ///
+  /// This method accepts the pre-built `biz_content` JSON (e.g. `file_type`,
+  /// `file_content`); callers usually construct the request with
+  /// [`Self::execute`] for multipart uploads.
+  pub async fn merchant_item_file_upload(&self, biz: Value) -> Result<MerchantItemFileUploadResponse> {
+    let (resp, _) = self
+      .call::<MerchantItemFileUploadResponse>("alipay.merchant.item.file.upload", &biz, &BTreeMap::new())
       .await?;
     Ok(resp)
   }

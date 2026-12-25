@@ -4254,3 +4254,347 @@ pub struct ZhimaCustomerJobworthAuthPreConsultResponse {
   #[serde(default)]
   pub reason: Option<String>,
 }
+
+// ============================================================================
+// Third-party app auth / royalty relation / settlement models
+// ============================================================================
+
+/// One app authorization token entry.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AlipayAppAuthTokenEntry {
+  /// Authorized app id.
+  #[serde(default)]
+  pub auth_app_id: String,
+  /// App auth token.
+  #[serde(default)]
+  pub app_auth_token: String,
+  /// Expiry in seconds.
+  #[serde(default)]
+  pub expires_in: i64,
+  /// App refresh token.
+  #[serde(default)]
+  pub app_refresh_token: String,
+  /// Refresh token expiry in seconds.
+  #[serde(default)]
+  pub re_expires_in: i64,
+  /// User id.
+  #[serde(default)]
+  pub user_id: String,
+}
+
+/// Response of `alipay.open.auth.token.app`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenAuthTokenAppResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// User id.
+  #[serde(default)]
+  pub user_id: Option<String>,
+  /// Authorized app id.
+  #[serde(default)]
+  pub auth_app_id: Option<String>,
+  /// App auth token.
+  #[serde(default)]
+  pub app_auth_token: Option<String>,
+  /// Expiry in seconds.
+  #[serde(default)]
+  pub expires_in: Option<i64>,
+  /// App refresh token.
+  #[serde(default)]
+  pub app_refresh_token: Option<String>,
+  /// Refresh token expiry in seconds.
+  #[serde(default)]
+  pub re_expires_in: Option<i64>,
+  /// Token list (when authorizing multiple apps).
+  #[serde(default)]
+  pub tokens: Vec<AlipayAppAuthTokenEntry>,
+}
+
+/// Response of `alipay.open.auth.token.app.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenAuthTokenAppQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Authorized merchant user id.
+  #[serde(default)]
+  pub user_id: Option<String>,
+  /// Authorized merchant app id.
+  #[serde(default)]
+  pub auth_app_id: Option<String>,
+  /// Expiry in seconds.
+  #[serde(default)]
+  pub expires_in: Option<i64>,
+  /// Authorized API list.
+  #[serde(default)]
+  pub auth_methods: Vec<String>,
+  /// Authorization start time.
+  #[serde(default)]
+  pub auth_start: Option<String>,
+  /// Authorization end time.
+  #[serde(default)]
+  pub auth_end: Option<String>,
+  /// `valid` or `invalid`.
+  #[serde(default)]
+  pub status: Option<String>,
+}
+
+/// Response of `alipay.open.auth.appauth.invite.create`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenAuthTokenAppInviteCreateResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Task page URL.
+  #[serde(default)]
+  pub task_page_url: Option<String>,
+}
+
+/// Response of `alipay.open.app.alipaycert.download`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PublicCertDownloadResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Alipay certificate content (PEM).
+  #[serde(default)]
+  pub alipay_cert_content: Option<String>,
+}
+
+/// Response of `alipay.trade.royalty.relation.bind` and `unbind`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TradeRelationResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Result code.
+  #[serde(default)]
+  pub result_code: Option<String>,
+}
+
+/// One royalty receiver.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TradeRoyaltyReceiver {
+  /// Receiver type.
+  #[serde(default, rename = "type")]
+  pub receiver_type: Option<String>,
+  /// Receiver account.
+  #[serde(default)]
+  pub account: Option<String>,
+  /// Receiver open id.
+  #[serde(default)]
+  pub account_open_id: Option<String>,
+  /// Memo.
+  #[serde(default)]
+  pub memo: Option<String>,
+  /// Login name.
+  #[serde(default)]
+  pub login_name: Option<String>,
+  /// Bound login name.
+  #[serde(default)]
+  pub bind_login_name: Option<String>,
+}
+
+/// Response of `alipay.trade.royalty.relation.batchquery`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TradeRelationBatchQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Result code.
+  #[serde(default)]
+  pub result_code: Option<String>,
+  /// Receiver list.
+  #[serde(default)]
+  pub receiver_list: Vec<TradeRoyaltyReceiver>,
+  /// Total page count.
+  #[serde(default)]
+  pub total_page_num: i64,
+  /// Total record count.
+  #[serde(default)]
+  pub total_record_num: i64,
+  /// Current page number.
+  #[serde(default)]
+  pub current_page_num: i64,
+  /// Current page size.
+  #[serde(default)]
+  pub current_page_size: i64,
+}
+
+/// Response of `alipay.trade.settle.confirm`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TradeSettleConfirmResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Alipay trade number.
+  #[serde(default)]
+  pub trade_no: Option<String>,
+  /// Settle number.
+  #[serde(default)]
+  pub settle_no: Option<String>,
+}
+
+/// Response of `alipay.trade.order.onsettle.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TradeOrderOnSettleQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Unsettled amount.
+  #[serde(default)]
+  pub unsettled_amount: Option<String>,
+}
+
+/// Response of `alipay.trade.royalty.rate.query`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TradeRoyaltyRateQueryResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// User id.
+  #[serde(default)]
+  pub user_id: Option<String>,
+  /// Max ratio.
+  #[serde(default)]
+  pub max_ratio: Option<String>,
+}
+
+/// Response of `alipay.security.risk.customerrisk.send`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SecurityCustomerRiskSendResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+}
+
+/// Response of `alipay.merchant.item.file.upload`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MerchantItemFileUploadResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Material id.
+  #[serde(default)]
+  pub material_id: Option<String>,
+  /// Material key.
+  #[serde(default)]
+  pub material_key: Option<String>,
+}
+
+/// Response of `alipay.pay.app.marketing.consult`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PayAppMarketingConsultResponse {
+  /// Business code.
+  pub code: String,
+  /// Business message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default)]
+  pub sub_code: Option<String>,
+  /// Sub message.
+  #[serde(default)]
+  pub sub_msg: Option<String>,
+  /// Pre-consult id.
+  #[serde(default)]
+  pub pre_consult_id: Option<String>,
+  /// Channel info list (raw JSON).
+  #[serde(default)]
+  pub channel_info_list: Vec<serde_json::Value>,
+  /// Confused cipher list.
+  #[serde(default)]
+  pub confused_cipher_list: Vec<String>,
+  /// Blind signature.
+  #[serde(default)]
+  pub blind_signature: Option<String>,
+}
