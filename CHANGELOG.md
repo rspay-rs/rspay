@@ -5,6 +5,30 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **PayPal (`rspay-paypal`)**
+  - Catalog Products v1: `create_product`, `list_products`, `product_detail`, `update_product`
+  - Billing plans: `create_billing_plan`, `list_billing_plans`, `billing_plan_detail`,
+    `update_billing_plan`, `activate_billing_plan`, `deactivate_billing_plan`,
+    `update_billing_plan_pricing`
+  - Subscriptions: `create_subscription`, `subscription_detail`, `update_subscription`,
+    `revise_subscription`, `suspend_subscription`, `cancel_subscription`,
+    `activate_subscription`, `capture_subscription`, `subscription_transactions`
+  - Payment Tokens v3 (vault): `create_setup_token`, `setup_token_detail`,
+    `create_payment_token`, `list_payment_tokens`, `payment_token_detail`,
+    `delete_payment_token`
+  - Orders v2 tracking: `add_tracking_number`, `update_tracker`
+  - Invoicing v2: `generate_invoice_number`, `list_invoices`, `create_invoice`,
+    `invoice_detail`, `update_invoice`, `delete_invoice`, `cancel_invoice`,
+    `generate_invoice_qr_code`, `send_invoice`, `remind_invoice`, `search_invoices`,
+    `record_invoice_payment`, `delete_invoice_payment`, `record_invoice_refund`,
+    `delete_invoice_refund`, `list_invoice_templates`, `create_invoice_template`,
+    `invoice_template_detail`, `update_invoice_template`, `delete_invoice_template`
+  - Wire models for all of the above, re-exported from the crate root
+
 ## [0.1.0] - 2026-12-25
 
 First public release of the rspay workspace.

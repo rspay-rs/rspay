@@ -77,6 +77,11 @@ aggregation of Chinese payment channels.
   - Orders v2: create / detail / JSON Patch update / authorize / capture / confirm
   - Payments v2: authorization, capture, refund details and refund creation
   - Payouts: batch payout, batch/item details, cancel unclaimed item
+  - Catalog Products v1 and Subscriptions v1: products, billing plans and subscriptions
+    (create / detail / update / revise / suspend / cancel / activate / capture / transactions)
+  - Payment Tokens v3 (vault): setup tokens and payment tokens
+  - Orders v2 tracking: add tracking number and update/cancel a tracker
+  - Invoicing v2: invoices, payments, refunds, templates and QR code generation
   - Webhooks: create / list / show / update / delete, event lookup and
     signature verification via `verify-webhook-signature`
   - `PaymentChannel` implementation (create/query/refund/notify async verification)

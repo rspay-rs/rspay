@@ -18,6 +18,7 @@ tokio.workspace = true
 reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+form_urlencoded.workspace = true
 base64.workspace = true
 chrono.workspace = true
 thiserror.workspace = true

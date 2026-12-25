@@ -6,9 +6,9 @@ use async_trait::async_trait;
 use chrono::Utc;
 use rspay_core::{
   Amount, ChannelError, ClosePaymentRequest, CreatePaymentRequest, CreatePaymentResponse, Error, HttpClient,
-  HttpRequest, NotifyAck, NotifyEvent, NotifyRequest, PaymentChannel, PaymentPayload, PaymentQueryResponse,
-  PaymentScene, QueryPaymentRequest, QueryRefundRequest, RefundQueryResponse, RefundRequest, RefundResponse,
-  RefundState, Result, TradeState,
+  HttpRequest, HttpResponse, NotifyAck, NotifyEvent, NotifyRequest, PaymentChannel, PaymentPayload,
+  PaymentQueryResponse, PaymentScene, QueryPaymentRequest, QueryRefundRequest, RefundQueryResponse,
+  RefundRequest, RefundResponse, RefundState, Result, TradeState,
 };
 use serde_json::{Value, json};
 
@@ -152,14 +152,14 @@ impl PaypalClient {
   // Request plumbing
   // ------------------------------------------------------------------
 
-  async fn send(
+  pub(crate) async fn send_raw(
     &self,
     method: reqwest::Method,
     path: &str,
     body: Option<Value>,
     extra_headers: &[(&str, &str)],
     expect: &[u16],
-  ) -> Result<(u16, Value)> {
+  ) -> Result<HttpResponse> {
     let token = self.bearer_token().await?;
     let mut headers = vec![
       ("authorization".to_string(), format!("Bearer {token}")),
@@ -173,7 +173,7 @@ impl PaypalClient {
       headers.push(((*name).to_string(), (*value).to_string()));
     }
     let mut request = HttpRequest {
-      method: method.clone(),
+      method,
       url: format!("{}{path}", self.config.base_url),
       headers,
       body: None,
@@ -186,8 +186,24 @@ impl PaypalClient {
     }
     let response = self.http.send(request).await?;
     let status = response.status;
-    let text = response.text();
     if !response.is_success() && !expect.contains(&status) {
+      return Err(Error::Channel(paypal_error(&response.text(), status)));
+    }
+    Ok(response)
+  }
+
+  pub(crate) async fn send(
+    &self,
+    method: reqwest::Method,
+    path: &str,
+    body: Option<Value>,
+    extra_headers: &[(&str, &str)],
+    expect: &[u16],
+  ) -> Result<(u16, Value)> {
+    let response = self.send_raw(method, path, body, extra_headers, expect).await?;
+    let status = response.status;
+    let text = response.text();
+    if !response.is_success() {
       return Err(Error::Channel(paypal_error(&text, status)));
     }
     let value: Value = if text.trim().is_empty() {
@@ -200,13 +216,10 @@ impl PaypalClient {
         ))
       })?
     };
-    if !response.is_success() {
-      return Err(Error::Channel(paypal_error(&text, status)));
-    }
     Ok((status, value))
   }
 
-  async fn post_json(&self, path: &str, body: Value) -> Result<Value> {
+  pub(crate) async fn post_json(&self, path: &str, body: Value) -> Result<Value> {
     Ok(
       self
         .send(reqwest::Method::POST, path, Some(body), &[], &[200, 201])
@@ -215,8 +228,46 @@ impl PaypalClient {
     )
   }
 
-  async fn get_json(&self, path: &str) -> Result<Value> {
+  pub(crate) async fn put_json(&self, path: &str, body: Value) -> Result<Value> {
+    Ok(
+      self
+        .send(reqwest::Method::PUT, path, Some(body), &[], &[200])
+        .await?
+        .1,
+    )
+  }
+
+  pub(crate) async fn get_json(&self, path: &str) -> Result<Value> {
     Ok(self.send(reqwest::Method::GET, path, None, &[], &[200]).await?.1)
+  }
+
+  pub(crate) async fn post_no_content(&self, path: &str, body: Option<Value>) -> Result<()> {
+    self
+      .send_raw(reqwest::Method::POST, path, body, &[], &[204])
+      .await?;
+    Ok(())
+  }
+
+  pub(crate) async fn post_accepted(&self, path: &str, body: Value) -> Result<()> {
+    self
+      .send_raw(reqwest::Method::POST, path, Some(body), &[], &[202])
+      .await?;
+    Ok(())
+  }
+
+  pub(crate) async fn patch_no_content(&self, path: &str, patches: &[Patch]) -> Result<()> {
+    let body = serde_json::to_value(patches)?;
+    self
+      .send_raw(reqwest::Method::PATCH, path, Some(body), &[], &[204])
+      .await?;
+    Ok(())
+  }
+
+  pub(crate) async fn delete_no_content(&self, path: &str) -> Result<()> {
+    self
+      .send_raw(reqwest::Method::DELETE, path, None, &[], &[204])
+      .await?;
+    Ok(())
   }
 
   // ------------------------------------------------------------------
@@ -611,6 +662,18 @@ impl WebhookHeaders {
         .to_string(),
     }
   }
+}
+
+/// Append URL-encoded query parameters to `path`.
+pub(crate) fn with_query(path: &str, query: &[(&str, &str)]) -> String {
+  if query.is_empty() {
+    return path.to_string();
+  }
+  let mut serializer = form_urlencoded::Serializer::new(String::new());
+  for (key, value) in query {
+    serializer.append_pair(key, value);
+  }
+  format!("{path}?{}", serializer.finish())
 }
 
 fn paypal_error(text: &str, status: u16) -> ChannelError {

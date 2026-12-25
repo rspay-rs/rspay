@@ -12,6 +12,13 @@ PayPal REST API channel for rspay.
 - Orders v2: create / detail / JSON Patch update / authorize / capture / confirm
 - Payments v2: authorization, capture, refund details and refund creation
 - Payouts: batch payout, batch/item details, cancel unclaimed item
+- Catalog Products v1: create / list / detail / update
+- Subscriptions v1: billing plans (create / list / detail / update / activate /
+  deactivate / update pricing) and subscriptions (create / detail / update /
+  revise / suspend / cancel / activate / capture / list transactions)
+- Payment Tokens v3 (vault): setup tokens and payment tokens
+- Orders v2 tracking: add tracking number and update/cancel a tracker
+- Invoicing v2: invoices, payments, refunds, templates and QR code generation
 - Webhooks: create / list / show / update / delete, event lookup and
   signature verification through PayPal's `verify-webhook-signature` API
 - `PaymentChannel` implementation (create / query / refund / notify async verification)
