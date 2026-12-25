@@ -1,4 +1,4 @@
-//! Wire models for WeChat Pay v3 profit sharing and merchant transfer APIs.
+//! Wire models for WeChat Pay v3 APIs.
 
 use serde::{Deserialize, Serialize};
 
@@ -372,7 +372,7 @@ pub struct TransferBatchQueryResponse {
 // ============================================================================
 
 /// Request to apply for a daily bill (`GET /v3/bill/tradebill` etc.).
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct BillQuery {
   /// Bill date in `YYYY-MM-DD` format (defaults to yesterday when omitted).
   #[serde(skip_serializing_if = "Option::is_none")]
@@ -4700,4 +4700,1423 @@ pub struct TransferUserConfirmAuthCloseResponse {
   /// Creation time.
   #[serde(default)]
   pub create_time: String,
+}
+
+// ============================================================================
+// Extended WeChat Pay v3 service models
+// ============================================================================
+
+/// Link object used in list responses.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PageLinks {
+  /// Next page URL.
+  #[serde(default)]
+  pub next: String,
+  /// Previous page URL.
+  #[serde(default)]
+  pub prev: String,
+  /// Current page URL.
+  #[serde(default)]
+  pub self_link: String,
+}
+
+/// Response of `POST /v3/pay/transactions/codepay` (付款码支付).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CodePayResponse {
+  /// App id.
+  #[serde(default)]
+  pub appid: String,
+  /// Merchant id.
+  #[serde(default)]
+  pub mchid: String,
+  /// Merchant order number.
+  #[serde(default)]
+  pub out_trade_no: String,
+  /// WeChat transaction id.
+  #[serde(default)]
+  pub transaction_id: String,
+  /// Trade type.
+  #[serde(default)]
+  pub trade_type: String,
+  /// Bank type.
+  #[serde(default)]
+  pub bank_type: String,
+  /// Success time.
+  #[serde(default)]
+  pub success_time: String,
+  /// Trade state.
+  #[serde(default)]
+  pub trade_state: String,
+  /// Trade state description.
+  #[serde(default)]
+  pub trade_state_desc: String,
+  /// Attached data.
+  #[serde(default)]
+  pub attach: String,
+  /// Payer.
+  #[serde(default)]
+  pub payer: Option<PartnerPayer>,
+  /// Amount.
+  #[serde(default)]
+  pub amount: Option<WxAmount>,
+  /// Promotion detail.
+  #[serde(default)]
+  pub promotion_detail: Vec<serde_json::Value>,
+}
+
+/// Response of `POST /v3/pay/transactions/out-trade-no/{out_trade_no}/reverse`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CodePayReverseResponse {
+  /// App id.
+  #[serde(default)]
+  pub appid: String,
+  /// Merchant id.
+  #[serde(default)]
+  pub mchid: String,
+  /// Merchant order number.
+  #[serde(default)]
+  pub out_trade_no: String,
+}
+
+/// Response of `POST /v3/pay/partner/transactions/codepay` (服务商付款码支付).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PartnerCodePayResponse {
+  /// Service-provider appid.
+  #[serde(default)]
+  pub sp_appid: String,
+  /// Service-provider merchant id.
+  #[serde(default)]
+  pub sp_mchid: String,
+  /// Sub-merchant appid.
+  #[serde(default)]
+  pub sub_appid: String,
+  /// Sub-merchant id.
+  #[serde(default)]
+  pub sub_mchid: String,
+  /// Merchant order number.
+  #[serde(default)]
+  pub out_trade_no: String,
+  /// WeChat transaction id.
+  #[serde(default)]
+  pub transaction_id: String,
+  /// Trade type.
+  #[serde(default)]
+  pub trade_type: String,
+  /// Bank type.
+  #[serde(default)]
+  pub bank_type: String,
+  /// Success time.
+  #[serde(default)]
+  pub success_time: String,
+  /// Trade state.
+  #[serde(default)]
+  pub trade_state: String,
+  /// Trade state description.
+  #[serde(default)]
+  pub trade_state_desc: String,
+  /// Attached data.
+  #[serde(default)]
+  pub attach: String,
+  /// Payer.
+  #[serde(default)]
+  pub payer: Option<PartnerPayer>,
+  /// Amount.
+  #[serde(default)]
+  pub amount: Option<WxAmount>,
+  /// Promotion detail.
+  #[serde(default)]
+  pub promotion_detail: Vec<serde_json::Value>,
+}
+
+/// Response of `POST /v3/pay/partner/transactions/out-trade-no/{out_trade_no}/reverse`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PartnerCodePayReverseResponse {
+  /// Service-provider appid.
+  #[serde(default)]
+  pub sp_appid: String,
+  /// Service-provider merchant id.
+  #[serde(default)]
+  pub sp_mchid: String,
+  /// Sub-merchant appid.
+  #[serde(default)]
+  pub sub_appid: String,
+  /// Sub-merchant id.
+  #[serde(default)]
+  pub sub_mchid: String,
+  /// Merchant order number.
+  #[serde(default)]
+  pub out_trade_no: String,
+}
+
+/// Request body of `POST /v3/refund/domestic/refunds/{refund_id}/apply-abnormal-refund`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AbnormalRefundRequest {
+  /// Abnormal refund type: `USER_BANK_CARD` or `BANK_TRANSFER`.
+  #[serde(rename = "type")]
+  pub refund_type: String,
+  /// Bank type (e.g. `ICBC`), required for `USER_BANK_CARD`.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub bank_type: Option<String>,
+  /// Bank card / account number, required for `USER_BANK_CARD`.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub bank_account: Option<String>,
+  /// Account holder name, required for `USER_BANK_CARD`.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub real_name: Option<String>,
+}
+
+/// Refund amount breakdown.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct RefundAmount {
+  /// Order total in cents.
+  #[serde(default)]
+  pub total: i64,
+  /// Refund amount in cents.
+  #[serde(default)]
+  pub refund: i64,
+  /// Payer total in cents.
+  #[serde(default)]
+  pub payer_total: i64,
+  /// Payer refund in cents.
+  #[serde(default)]
+  pub payer_refund: i64,
+  /// Settlement refund in cents.
+  #[serde(default)]
+  pub settlement_refund: i64,
+  /// Settlement total in cents.
+  #[serde(default)]
+  pub settlement_total: i64,
+  /// Discount refund in cents.
+  #[serde(default)]
+  pub discount_refund: i64,
+  /// Currency.
+  #[serde(default)]
+  pub currency: String,
+  /// Refund fee in cents.
+  #[serde(default)]
+  pub refund_fee: i64,
+}
+
+/// Response of the refund / abnormal refund APIs (`/v3/refund/domestic/refunds`).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct RefundOrderResponse {
+  /// WeChat refund id.
+  #[serde(default)]
+  pub refund_id: String,
+  /// Merchant refund number.
+  #[serde(default)]
+  pub out_refund_no: String,
+  /// WeChat transaction id.
+  #[serde(default)]
+  pub transaction_id: String,
+  /// Merchant order number.
+  #[serde(default)]
+  pub out_trade_no: String,
+  /// Refund channel.
+  #[serde(default)]
+  pub channel: String,
+  /// User received account.
+  #[serde(default)]
+  pub user_received_account: String,
+  /// Success time.
+  #[serde(default)]
+  pub success_time: String,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: String,
+  /// Status: `SUCCESS`, `CLOSED`, `PROCESSING`, `ABNORMAL`.
+  #[serde(default)]
+  pub status: String,
+  /// Funds account.
+  #[serde(default)]
+  pub funds_account: String,
+  /// Amount info.
+  #[serde(default)]
+  pub amount: Option<RefundAmount>,
+  /// Promotion detail.
+  #[serde(default)]
+  pub promotion_detail: Vec<serde_json::Value>,
+}
+
+/// Request body of `POST /v3/payscore/partner/serviceorder` (服务商模式创建支付分订单).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ScoreOrderPartnerCreateRequest {
+  /// Service id.
+  pub service_id: String,
+  /// Sub-merchant id.
+  pub sub_mchid: String,
+  /// Sub-merchant appid.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub sub_appid: Option<String>,
+  /// Merchant service order number.
+  pub out_order_no: String,
+  /// Service introduction.
+  pub service_introduction: String,
+  /// Post-payment items.
+  #[serde(default, skip_serializing_if = "Vec::is_empty")]
+  pub post_payments: Vec<ScorePostPayment>,
+  /// Post-payment discounts.
+  #[serde(default, skip_serializing_if = "Vec::is_empty")]
+  pub post_discounts: Vec<ScorePostDiscount>,
+  /// Risk fund.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub risk_fund: Option<ScoreRiskFund>,
+  /// Service time range.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub time_range: Option<ScoreTimeRange>,
+  /// Service location.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub location: Option<ScoreLocation>,
+  /// Merchant data packet.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub attach: Option<String>,
+  /// Notification URL.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub notify_url: Option<String>,
+  /// User openid.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub openid: Option<String>,
+  /// Sub-merchant user openid.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub sub_openid: Option<String>,
+  /// Total amount in cents.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub total_amount: Option<i64>,
+  /// Whether the user must confirm the order.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub need_user_confirm: Option<bool>,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+/// Request body of `POST /v3/payscore/partner/serviceorder/{out_order_no}/complete`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ScoreOrderPartnerCompleteRequest {
+  /// Service id.
+  pub service_id: String,
+  /// Sub-merchant id.
+  pub sub_mchid: String,
+  /// Total amount in cents.
+  pub total_amount: i64,
+  /// Collection time range (raw JSON).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub time_range: Option<serde_json::Value>,
+  /// Post-payment items.
+  #[serde(default, skip_serializing_if = "Vec::is_empty")]
+  pub post_payments: Vec<ScorePostPayment>,
+  /// Post-payment discounts.
+  #[serde(default, skip_serializing_if = "Vec::is_empty")]
+  pub post_discounts: Vec<ScorePostDiscount>,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+/// Response of `POST /v3/discount-card/cards` (预受理领卡请求).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DiscountCardApplyResponse {
+  /// Token for opening the card collection page.
+  #[serde(default)]
+  pub prepare_card_token: String,
+}
+
+/// Time range of a discount card.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DiscountCardTimeRange {
+  /// Begin time.
+  #[serde(default)]
+  pub begin_time: String,
+  /// End time.
+  #[serde(default)]
+  pub end_time: String,
+}
+
+/// Payment info for returning discounts of an unfinished discount card.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DiscountCardPayInformation {
+  /// Pay amount in cents.
+  #[serde(default)]
+  pub pay_amount: i64,
+  /// Pay state: `PAYING` / `PAID`.
+  #[serde(default)]
+  pub pay_state: String,
+  /// Transaction id.
+  #[serde(default)]
+  pub transaction_id: String,
+  /// Pay time.
+  #[serde(default)]
+  pub pay_time: String,
+}
+
+/// Objective completion record of a discount card.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DiscountCardObjectiveCompletionRecord {
+  /// Completion serial number.
+  #[serde(default)]
+  pub objective_completion_serial_no: String,
+  /// Objective id.
+  #[serde(default)]
+  pub objective_id: String,
+  /// Completion time.
+  #[serde(default)]
+  pub completion_time: String,
+  /// `INCREASE` / `DECREASE`.
+  #[serde(default)]
+  pub completion_type: String,
+  /// Description.
+  #[serde(default)]
+  pub description: String,
+  /// Completion count.
+  #[serde(default)]
+  pub completion_count: i64,
+  /// Remark.
+  #[serde(default)]
+  pub remark: String,
+}
+
+/// Objective of a discount card.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DiscountCardObjective {
+  /// Objective id.
+  #[serde(default)]
+  pub objective_id: String,
+  /// Name.
+  #[serde(default)]
+  pub name: String,
+  /// Required count.
+  #[serde(default)]
+  pub count: i64,
+  /// Unit.
+  #[serde(default)]
+  pub unit: String,
+  /// Description.
+  #[serde(default)]
+  pub description: String,
+  /// Completion records.
+  #[serde(default)]
+  pub objective_completion_records: Vec<DiscountCardObjectiveCompletionRecord>,
+}
+
+/// Reward usage record of a discount card.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DiscountCardRewardUsageRecord {
+  /// Usage serial number.
+  #[serde(default)]
+  pub reward_usage_serial_no: String,
+  /// Reward id.
+  #[serde(default)]
+  pub reward_id: String,
+  /// Usage time.
+  #[serde(default)]
+  pub usage_time: String,
+  /// `INCREASE` / `DECREASE`.
+  #[serde(default)]
+  pub usage_type: String,
+  /// Description.
+  #[serde(default)]
+  pub description: String,
+  /// Usage count.
+  #[serde(default)]
+  pub usage_count: i64,
+  /// Amount in cents.
+  #[serde(default)]
+  pub amount: i64,
+  /// Remark.
+  #[serde(default)]
+  pub remark: String,
+}
+
+/// Reward of a discount card.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DiscountCardReward {
+  /// Reward id.
+  #[serde(default)]
+  pub reward_id: String,
+  /// Name.
+  #[serde(default)]
+  pub name: String,
+  /// Count type: `COUNT_UNLIMITED` / `COUNT_LIMIT`.
+  #[serde(default)]
+  pub count_type: String,
+  /// Available count.
+  #[serde(default)]
+  pub count: i64,
+  /// Unit.
+  #[serde(default)]
+  pub unit: String,
+  /// Amount in cents.
+  #[serde(default)]
+  pub amount: i64,
+  /// Description.
+  #[serde(default)]
+  pub description: String,
+  /// Usage records.
+  #[serde(default)]
+  pub reward_usage_records: Vec<DiscountCardRewardUsageRecord>,
+}
+
+/// Response of `GET /v3/discount-card/cards/{out_card_code}` (查询先享卡订单).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DiscountCardQueryResponse {
+  /// Card id.
+  #[serde(default)]
+  pub card_id: String,
+  /// Card template id.
+  #[serde(default)]
+  pub card_template_id: String,
+  /// User openid.
+  #[serde(default)]
+  pub openid: String,
+  /// Merchant card code.
+  #[serde(default)]
+  pub out_card_code: String,
+  /// App id.
+  #[serde(default)]
+  pub appid: String,
+  /// Merchant id.
+  #[serde(default)]
+  pub mchid: String,
+  /// Effective time range.
+  #[serde(default)]
+  pub time_range: Option<DiscountCardTimeRange>,
+  /// Card state.
+  #[serde(default)]
+  pub state: String,
+  /// Unfinished reason.
+  #[serde(default)]
+  pub unfinished_reason: String,
+  /// Total discount amount in cents.
+  #[serde(default)]
+  pub total_amount: i64,
+  /// Payment info.
+  #[serde(default)]
+  pub pay_information: Option<DiscountCardPayInformation>,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: String,
+  /// Objectives.
+  #[serde(default)]
+  pub objectives: Vec<DiscountCardObjective>,
+  /// Rewards.
+  #[serde(default)]
+  pub rewards: Vec<DiscountCardReward>,
+  /// Sharer openid.
+  #[serde(default)]
+  pub sharer_openid: String,
+}
+
+/// Response of `POST /v3/smartguide/guides` (服务人员注册).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SmartGuideRegResponse {
+  /// Guide id.
+  #[serde(default)]
+  pub guide_id: String,
+}
+
+/// Smart guide entry.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SmartGuide {
+  /// Guide id.
+  #[serde(default)]
+  pub guide_id: String,
+  /// Store id.
+  #[serde(default)]
+  pub store_id: i64,
+  /// Name.
+  #[serde(default)]
+  pub name: String,
+  /// Mobile (encrypted).
+  #[serde(default)]
+  pub mobile: String,
+  /// WeCom user id.
+  #[serde(default)]
+  pub userid: String,
+  /// Work id.
+  #[serde(default)]
+  pub work_id: String,
+}
+
+/// Response of `GET /v3/smartguide/guides` (服务人员查询).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SmartGuideQueryResponse {
+  /// Guide list.
+  #[serde(default)]
+  pub data: Vec<SmartGuide>,
+  /// Total count.
+  #[serde(default)]
+  pub total_count: i64,
+  /// Limit.
+  #[serde(default)]
+  pub limit: i64,
+  /// Offset.
+  #[serde(default)]
+  pub offset: i64,
+}
+
+/// Response of `GET /v3/businesscircle/user-authorizations/{openid}`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusinessAuthPointsQueryResponse {
+  /// User openid.
+  #[serde(default)]
+  pub openid: String,
+  /// `UNAUTHORIZED`, `AUTHORIZED` or `DEAUTHORIZED`.
+  #[serde(default)]
+  pub authorize_state: String,
+  /// Authorization time.
+  #[serde(default)]
+  pub authorize_time: String,
+  /// Deauthorization time.
+  #[serde(default)]
+  pub deauthorize_time: String,
+}
+
+/// Response of `GET /v3/businesscircle/users/{openid}/points/commit_status`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusinessPointsStatusQueryResponse {
+  /// Points commit status.
+  #[serde(default)]
+  pub points_commit_status: String,
+}
+
+/// Response of `GET /v3/vehicle/parking/services/find` (查询车牌服务开通信息).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VehicleParkingQueryResponse {
+  /// Plate number.
+  #[serde(default)]
+  pub plate_number: String,
+  /// Plate color.
+  #[serde(default)]
+  pub plate_color: String,
+  /// Service open time.
+  #[serde(default)]
+  pub service_open_time: String,
+  /// User openid.
+  #[serde(default)]
+  pub openid: String,
+  /// Service state.
+  #[serde(default)]
+  pub service_state: String,
+}
+
+/// Response of `POST /v3/vehicle/parking/parkings` (创建停车入场).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VehicleParkingInResponse {
+  /// Parking entry id.
+  #[serde(default)]
+  pub id: String,
+  /// Merchant entry id.
+  #[serde(default)]
+  pub out_parking_no: String,
+  /// Plate number.
+  #[serde(default)]
+  pub plate_number: String,
+  /// Plate color.
+  #[serde(default)]
+  pub plate_color: String,
+  /// Start time.
+  #[serde(default)]
+  pub start_time: String,
+  /// Parking lot name.
+  #[serde(default)]
+  pub parking_name: String,
+  /// Free duration in seconds.
+  #[serde(default)]
+  pub free_duration: i64,
+  /// State.
+  #[serde(default)]
+  pub state: String,
+  /// Block reason.
+  #[serde(default)]
+  pub block_reason: String,
+}
+
+/// Parking info inside a parking fee / order response.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VehicleParkingInfo {
+  /// Parking entry id.
+  #[serde(default)]
+  pub parking_id: String,
+  /// Plate number.
+  #[serde(default)]
+  pub plate_number: String,
+  /// Plate color.
+  #[serde(default)]
+  pub plate_color: String,
+  /// Start time.
+  #[serde(default)]
+  pub start_time: String,
+  /// End time.
+  #[serde(default)]
+  pub end_time: String,
+  /// Parking lot name.
+  #[serde(default)]
+  pub parking_name: String,
+  /// Charging duration in seconds.
+  #[serde(default)]
+  pub charging_duration: i64,
+  /// Device id.
+  #[serde(default)]
+  pub device_id: String,
+}
+
+/// Response of `POST /v3/vehicle/transactions/parking` (扣费受理) and
+/// `GET /v3/vehicle/transactions/out-trade-no/{out_trade_no}` (查询订单).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VehicleParkingOrderResponse {
+  /// App id.
+  #[serde(default)]
+  pub appid: String,
+  /// Sub app id.
+  #[serde(default)]
+  pub sub_appid: String,
+  /// Service-provider merchant id.
+  #[serde(default)]
+  pub sp_mchid: String,
+  /// Sub merchant id.
+  #[serde(default)]
+  pub sub_mchid: String,
+  /// Description.
+  #[serde(default)]
+  pub description: String,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: String,
+  /// Merchant order number.
+  #[serde(default)]
+  pub out_trade_no: String,
+  /// WeChat transaction id.
+  #[serde(default)]
+  pub transaction_id: String,
+  /// Trade state.
+  #[serde(default)]
+  pub trade_state: String,
+  /// Trade state description.
+  #[serde(default)]
+  pub trade_state_description: String,
+  /// Success time.
+  #[serde(default)]
+  pub success_time: String,
+  /// Bank type.
+  #[serde(default)]
+  pub bank_type: String,
+  /// User repaid amount.
+  #[serde(default)]
+  pub user_repaid: String,
+  /// Attached data.
+  #[serde(default)]
+  pub attach: String,
+  /// Trade scene.
+  #[serde(default)]
+  pub trade_scene: String,
+  /// Parking info.
+  #[serde(default)]
+  pub parking_info: Option<VehicleParkingInfo>,
+  /// Payer.
+  #[serde(default)]
+  pub payer: Option<PartnerPayer>,
+  /// Amount.
+  #[serde(default)]
+  pub amount: Option<WxAmount>,
+  /// Promotion detail.
+  #[serde(default)]
+  pub promotion_detail: Vec<serde_json::Value>,
+}
+
+/// Response of `POST /v3/marketing/partnerships/build` and `terminate`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PartnershipsBuildResponse {
+  /// Partner info.
+  #[serde(default)]
+  pub partner: Option<PartnershipPartner>,
+  /// Authorized data.
+  #[serde(default)]
+  pub authorized_data: Option<PartnershipAuthorizedData>,
+  /// State: `ESTABLISHED` / `TERMINATED`.
+  #[serde(default)]
+  pub state: String,
+  /// Build time.
+  #[serde(default)]
+  pub build_time: String,
+  /// Create time.
+  #[serde(default)]
+  pub create_time: String,
+  /// Update time.
+  #[serde(default)]
+  pub update_time: String,
+}
+
+/// Partner info of a partnership.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PartnershipPartner {
+  /// Partner appid.
+  #[serde(default)]
+  pub appid: String,
+  /// Partner type.
+  #[serde(rename = "type", default)]
+  pub partner_type: String,
+  /// Partner merchant id.
+  #[serde(default)]
+  pub merchant_id: String,
+}
+
+/// Authorized data of a partnership.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PartnershipAuthorizedData {
+  /// Business type.
+  #[serde(default)]
+  pub business_type: String,
+  /// Scenarios.
+  #[serde(default)]
+  pub scenarios: Vec<String>,
+  /// Stock id.
+  #[serde(default)]
+  pub stock_id: String,
+}
+
+/// Response of `POST /v3/marketing/partnerships/terminate`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PartnershipsTerminateResponse {
+  /// Terminate time.
+  #[serde(default)]
+  pub terminate_time: String,
+}
+
+/// Partnership list entry.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PartnershipsItem {
+  /// Partner info.
+  #[serde(default)]
+  pub partner: Option<PartnershipPartner>,
+  /// Authorized data.
+  #[serde(default)]
+  pub authorized_data: Option<PartnershipAuthorizedData>,
+  /// Build time.
+  #[serde(default)]
+  pub build_time: String,
+  /// Terminate time.
+  #[serde(default)]
+  pub terminate_time: String,
+  /// Create time.
+  #[serde(default)]
+  pub create_time: String,
+  /// Update time.
+  #[serde(default)]
+  pub update_time: String,
+}
+
+/// Response of `GET /v3/marketing/partnerships`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PartnershipsListResponse {
+  /// Partnerships.
+  #[serde(default)]
+  pub data: Vec<PartnershipsItem>,
+  /// Total count.
+  #[serde(default)]
+  pub total_count: i64,
+  /// Offset.
+  #[serde(default)]
+  pub offset: i64,
+  /// Limit.
+  #[serde(default)]
+  pub limit: i64,
+}
+
+/// Response of the violation notify URL APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ViolationNotifyUrlResponse {
+  /// Notify URL.
+  #[serde(default)]
+  pub notify_url: String,
+}
+
+/// Recovery specification of a merchant limitation.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct LimitationRecoverySpecification {
+  /// Limitation case id.
+  #[serde(default)]
+  pub limitation_case_id: String,
+  /// Limitation reason type.
+  #[serde(default)]
+  pub limitation_reason_type: String,
+  /// Limitation reason.
+  #[serde(default)]
+  pub limitation_reason: String,
+  /// Limitation reason description.
+  #[serde(default)]
+  pub limitation_reason_describe: String,
+  /// Related limitations.
+  #[serde(default)]
+  pub relate_limitations: Vec<String>,
+  /// Other related limitations.
+  #[serde(default)]
+  pub other_relate_limitations: String,
+  /// Recovery method.
+  #[serde(default)]
+  pub recover_way: String,
+  /// Recovery method params.
+  #[serde(default)]
+  pub recover_way_param: String,
+  /// Recovery help URL.
+  #[serde(default)]
+  pub recover_help_url: String,
+  /// Limitation action type.
+  #[serde(default)]
+  pub limitation_action_type: String,
+  /// Limitation start date (RFC 3339).
+  #[serde(default)]
+  pub limitation_start_date: String,
+  /// Limitation duration (RFC 3339).
+  #[serde(default)]
+  pub limitation_date: String,
+}
+
+/// Response of `GET /v3/mch-operation-manage/merchant-limitations/sub-mchid/{sub_mchid}`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MerchantLimitationsResponse {
+  /// Merchant id.
+  #[serde(default)]
+  pub mchid: String,
+  /// Limited functions.
+  #[serde(default)]
+  pub limited_functions: Vec<String>,
+  /// Other limited functions description.
+  #[serde(default)]
+  pub other_limited_functions: String,
+  /// Recovery specifications.
+  #[serde(default)]
+  pub recovery_specifications: Vec<LimitationRecoverySpecification>,
+}
+
+/// Response of the media upload APIs (`/v3/merchant/media/*`).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MediaUploadResponse {
+  /// Media id.
+  #[serde(default)]
+  pub media_id: String,
+}
+
+/// Response of `POST /v3/marketing/favor/media/image-upload`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketMediaUploadResponse {
+  /// Media URL.
+  #[serde(default)]
+  pub media_url: String,
+}
+
+/// Response of the bank search APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BankSearchResponse {
+  /// Total count.
+  #[serde(default)]
+  pub total_count: i64,
+  /// Data list (raw JSON items).
+  #[serde(default)]
+  pub data: Vec<serde_json::Value>,
+  /// Pagination links.
+  #[serde(default)]
+  pub links: Option<serde_json::Value>,
+}
+
+/// Response of `GET /v3/capital/capitallhh/areas/provinces`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BankProvinceListResponse {
+  /// Total count.
+  #[serde(default)]
+  pub total_count: i64,
+  /// Province entries.
+  #[serde(default)]
+  pub data: Vec<BankProvinceInfo>,
+}
+
+/// Province entry.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BankProvinceInfo {
+  /// Province name.
+  #[serde(default)]
+  pub province_name: String,
+  /// Province code.
+  #[serde(default)]
+  pub province_code: i64,
+}
+
+/// Response of `GET /v3/capital/capitallhh/areas/provinces/{province_code}/cities`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BankCityListResponse {
+  /// Total count.
+  #[serde(default)]
+  pub total_count: i64,
+  /// City entries.
+  #[serde(default)]
+  pub data: Vec<BankCityInfo>,
+}
+
+/// City entry.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BankCityInfo {
+  /// City name.
+  #[serde(default)]
+  pub city_name: String,
+  /// City code.
+  #[serde(default)]
+  pub city_code: i64,
+}
+
+/// Response of `POST /v3/palmservice/authorization/preauthorize`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PalmServicePreAuthorizeResponse {
+  /// Permission token for mini-program redirect.
+  #[serde(default)]
+  pub permission_token: String,
+}
+
+/// Response of `GET /v3/palmservice/authorization/openid/{openid}`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PalmServiceOpenidQueryResponse {
+  /// Organization id.
+  #[serde(default)]
+  pub organization_id: String,
+  /// User openid.
+  #[serde(default)]
+  pub openid: String,
+  /// State.
+  #[serde(default)]
+  pub state: String,
+  /// Authorization time.
+  #[serde(default)]
+  pub authorize_time: String,
+}
+
+/// Response of `POST /v3/med-ins/orders` (医保自费混合收款下单).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MedInsOrderResponse {
+  /// Mixed order number.
+  #[serde(default)]
+  pub mix_trade_no: String,
+  /// Mixed pay status.
+  #[serde(default)]
+  pub mix_pay_status: String,
+  /// Self-pay status.
+  #[serde(default)]
+  pub self_pay_status: String,
+  /// Medical insurance pay status.
+  #[serde(default)]
+  pub med_ins_pay_status: String,
+  /// Paid time.
+  #[serde(default)]
+  pub paid_time: String,
+  /// Passthrough response content.
+  #[serde(default)]
+  pub passthrough_response_content: String,
+}
+
+/// Cash add / reduce detail of a medical insurance order.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MedInsCashDetail {
+  /// Amount in cents.
+  #[serde(default)]
+  pub amount: i64,
+  /// Type.
+  #[serde(rename = "type", default)]
+  pub detail_type: String,
+}
+
+/// Response of the medical insurance order query APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MedInsQueryOrderResponse {
+  /// Mixed order number.
+  #[serde(default)]
+  pub mix_trade_no: String,
+  /// Merchant order number.
+  #[serde(default)]
+  pub out_trade_no: String,
+  /// Medical institution order number.
+  #[serde(default)]
+  pub serial_no: String,
+  /// Mixed pay status.
+  #[serde(default)]
+  pub mix_pay_status: String,
+  /// Self-pay status.
+  #[serde(default)]
+  pub self_pay_status: String,
+  /// Medical insurance pay status.
+  #[serde(default)]
+  pub med_ins_pay_status: String,
+  /// Total fee in cents.
+  #[serde(default)]
+  pub total_fee: i64,
+  /// Medical insurance pool pay.
+  #[serde(default)]
+  pub med_ins_gov_fee: i64,
+  /// Medical insurance personal account pay.
+  #[serde(default)]
+  pub med_ins_self_fee: i64,
+  /// Medical insurance other pay.
+  #[serde(default)]
+  pub med_ins_other_fee: i64,
+  /// Self-pay after medical insurance.
+  #[serde(default)]
+  pub med_ins_cash_fee: i64,
+  /// WeChat cash pay.
+  #[serde(default)]
+  pub wechat_pay_cash_fee: i64,
+  /// Cash add details.
+  #[serde(default)]
+  pub cash_add_detail: Vec<MedInsCashDetail>,
+  /// Cash reduce details.
+  #[serde(default)]
+  pub cash_reduce_detail: Vec<MedInsCashDetail>,
+  /// App id.
+  #[serde(default)]
+  pub appid: String,
+  /// User openid.
+  #[serde(default)]
+  pub openid: String,
+  /// Medical institution name.
+  #[serde(default)]
+  pub med_inst_name: String,
+  /// Medical institution number.
+  #[serde(default)]
+  pub med_inst_no: String,
+  /// Whether paying for relatives.
+  #[serde(default)]
+  pub pay_for_relatives: bool,
+  /// Medical bureau pay order id.
+  #[serde(default)]
+  pub pay_order_id: String,
+  /// Medical bureau pay auth number.
+  #[serde(default)]
+  pub pay_auth_no: String,
+  /// Geo location.
+  #[serde(default)]
+  pub geo_location: String,
+  /// City id.
+  #[serde(default)]
+  pub city_id: String,
+  /// Medical order create time.
+  #[serde(default)]
+  pub med_ins_order_create_time: String,
+  /// Paid time.
+  #[serde(default)]
+  pub paid_time: String,
+  /// Mixed pay type.
+  #[serde(default)]
+  pub mix_pay_type: String,
+  /// Order type.
+  #[serde(default)]
+  pub order_type: String,
+  /// Prepay id.
+  #[serde(default)]
+  pub prepay_id: String,
+  /// Callback URL.
+  #[serde(default)]
+  pub callback_url: String,
+  /// Passthrough response content.
+  #[serde(default)]
+  pub passthrough_response_content: String,
+  /// Passthrough request content.
+  #[serde(default)]
+  pub passthrough_request_content: String,
+  /// Extra fields.
+  #[serde(default)]
+  pub extends: String,
+  /// Attach.
+  #[serde(default)]
+  pub attach: String,
+  /// Channel number.
+  #[serde(default)]
+  pub channel_no: String,
+  /// Whether medical test environment.
+  #[serde(default)]
+  pub med_ins_test_env: bool,
+}
+
+/// Response of `GET /v3/profitsharing/transactions/{transaction_id}/amounts`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ProfitSharingUnsplitAmountResponse {
+  /// WeChat transaction id.
+  #[serde(default)]
+  pub transaction_id: String,
+  /// Unsplit amount in cents.
+  #[serde(default)]
+  pub unsplit_amount: i64,
+}
+
+/// Response of `GET /v3/profitsharing/merchant-configs/{sub_mchid}`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ProfitSharingMerchantConfigsResponse {
+  /// Sub-merchant id.
+  #[serde(default)]
+  pub sub_mchid: String,
+  /// Max sharing ratio (in 1/10000).
+  #[serde(default)]
+  pub max_ratio: i64,
+}
+
+/// Bill detail entry of an ecommerce fund flow bill.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceBillDetail {
+  /// Bill sequence number.
+  #[serde(default)]
+  pub bill_sequence: i64,
+  /// Hash type.
+  #[serde(default)]
+  pub hash_type: String,
+  /// Hash value.
+  #[serde(default)]
+  pub hash_value: String,
+  /// Download URL.
+  #[serde(default)]
+  pub download_url: String,
+  /// Encrypted AES key (base64, encrypted with the merchant certificate).
+  #[serde(default)]
+  pub encrypt_key: String,
+  /// Random nonce for bill decryption.
+  #[serde(default)]
+  pub nonce: String,
+}
+
+/// Response of `GET /v3/ecommerce/bill/fundflowbill`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EcommerceFundFlowBillResponse {
+  /// Number of bill files.
+  #[serde(default)]
+  pub download_bill_count: i64,
+  /// Bill file entries.
+  #[serde(default)]
+  pub download_bill_list: Vec<EcommerceBillDetail>,
+}
+
+/// Response of `GET /v3/merchantfund/merchant/income-records`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MerchantIncomeRecordResponse {
+  /// Income records.
+  #[serde(default)]
+  pub data: Vec<MerchantIncomeRecordItem>,
+  /// Pagination links.
+  #[serde(default)]
+  pub links: Option<serde_json::Value>,
+  /// Offset.
+  #[serde(default)]
+  pub offset: i64,
+  /// Limit.
+  #[serde(default)]
+  pub limit: i64,
+  /// Total count.
+  #[serde(default)]
+  pub total_count: i64,
+}
+
+/// Merchant bank income record.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MerchantIncomeRecordItem {
+  /// Merchant id.
+  #[serde(default)]
+  pub mchid: String,
+  /// Account type.
+  #[serde(default)]
+  pub account_type: String,
+  /// Income record type.
+  #[serde(default)]
+  pub income_record_type: String,
+  /// Income record id.
+  #[serde(default)]
+  pub income_record_id: String,
+  /// Amount in cents.
+  #[serde(default)]
+  pub amount: i64,
+  /// Success time.
+  #[serde(default)]
+  pub success_time: String,
+  /// Bank name.
+  #[serde(default)]
+  pub bank_name: String,
+  /// Bank account name.
+  #[serde(default)]
+  pub bank_account_name: String,
+  /// Bank account number (masked).
+  #[serde(default)]
+  pub bank_account_number: String,
+  /// Recharge remark.
+  #[serde(default)]
+  pub recharge_remark: String,
+}
+
+/// Query parameters for `GET /v3/merchant/fund/withdraw/bill-type/{bill_type}`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct WithdrawErrBillQuery {
+  /// Bill date (`YYYY-MM-DD`), defaults to yesterday when omitted.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub bill_date: Option<String>,
+}
+
+/// Response of `GET /v3/merchant/fund/withdraw/bill-type/{bill_type}`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct WithdrawErrBillResponse {
+  /// Download URL.
+  #[serde(default)]
+  pub download_url: String,
+  /// Hash type.
+  #[serde(default)]
+  pub hash_type: String,
+  /// Hash value.
+  #[serde(default)]
+  pub hash_value: String,
+}
+
+/// Partner transfer batch detail.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PartnerTransferBatch {
+  /// Service-provider merchant id.
+  #[serde(default)]
+  pub sp_mchid: String,
+  /// Sub-merchant id.
+  #[serde(default)]
+  pub sub_mchid: String,
+  /// Merchant batch number.
+  #[serde(default)]
+  pub out_batch_no: String,
+  /// WeChat batch id.
+  #[serde(default)]
+  pub batch_id: String,
+  /// Service-provider appid.
+  #[serde(default)]
+  pub sp_appid: String,
+  /// Sub-merchant appid.
+  #[serde(default)]
+  pub sub_appid: String,
+  /// Batch status.
+  #[serde(default)]
+  pub batch_status: String,
+  /// Batch type.
+  #[serde(default)]
+  pub batch_type: String,
+  /// Authorization type.
+  #[serde(default)]
+  pub authorization_type: String,
+  /// Batch name.
+  #[serde(default)]
+  pub batch_name: String,
+  /// Batch remark.
+  #[serde(default)]
+  pub batch_remark: String,
+  /// Close reason.
+  #[serde(default)]
+  pub close_reason: String,
+  /// Total amount in cents.
+  #[serde(default)]
+  pub total_amount: i64,
+  /// Total number.
+  #[serde(default)]
+  pub total_num: i64,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: String,
+  /// Update time.
+  #[serde(default)]
+  pub update_time: String,
+  /// Success amount in cents.
+  #[serde(default)]
+  pub success_amount: i64,
+  /// Success number.
+  #[serde(default)]
+  pub success_num: i64,
+  /// Fail amount in cents.
+  #[serde(default)]
+  pub fail_amount: i64,
+  /// Fail number.
+  #[serde(default)]
+  pub fail_num: i64,
+  /// Transfer purpose.
+  #[serde(default)]
+  pub transfer_purpose: String,
+  /// Transfer detail list.
+  #[serde(default)]
+  pub transfer_detail_list: Vec<TransferDetailInfo>,
+}
+
+/// Response of `POST /v3/partner-transfer/batches`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PartnerTransferResponse {
+  /// Merchant batch number.
+  #[serde(default)]
+  pub out_batch_no: String,
+  /// WeChat batch id.
+  #[serde(default)]
+  pub batch_id: String,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: String,
+}
+
+/// Response of the partner transfer batch query APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PartnerTransferQueryResponse {
+  /// Batch info.
+  #[serde(default)]
+  pub transfer_batch: Option<PartnerTransferBatch>,
+  /// Detail list.
+  #[serde(default)]
+  pub transfer_detail_list: Vec<TransferDetailInfo>,
+  /// Offset.
+  #[serde(default)]
+  pub offset: i64,
+  /// Limit.
+  #[serde(default)]
+  pub limit: i64,
+}
+
+/// Partner transfer detail.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PartnerTransferDetailInfo {
+  /// Service-provider merchant id.
+  #[serde(default)]
+  pub sp_mchid: String,
+  /// Merchant batch number.
+  #[serde(default)]
+  pub out_batch_no: String,
+  /// WeChat batch id.
+  #[serde(default)]
+  pub batch_id: String,
+  /// App id.
+  #[serde(default)]
+  pub appid: String,
+  /// Merchant detail number.
+  #[serde(default)]
+  pub out_detail_no: String,
+  /// WeChat detail id.
+  #[serde(default)]
+  pub detail_id: String,
+  /// Detail status.
+  #[serde(default)]
+  pub detail_status: String,
+  /// Transfer amount in cents.
+  #[serde(default)]
+  pub transfer_amount: i64,
+  /// Transfer remark.
+  #[serde(default)]
+  pub transfer_remark: String,
+  /// Fail reason.
+  #[serde(default)]
+  pub fail_reason: String,
+  /// Receiver openid.
+  #[serde(default)]
+  pub openid: String,
+  /// Receiver user name (encrypted).
+  #[serde(default)]
+  pub username: String,
+  /// Initiate time.
+  #[serde(default)]
+  pub initiate_time: String,
+  /// Update time.
+  #[serde(default)]
+  pub update_time: String,
+}
+
+/// Response of `POST /v3/papay/contracts/{contract_id}/notify`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PapayContractNotifyResponse {
+  /// Result message.
+  #[serde(default)]
+  pub message: String,
 }

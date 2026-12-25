@@ -26,7 +26,7 @@ use crate::models::{
 };
 use crate::sign::{
   NotifyResource, SignatureHeaders, app_pay_params, authorization_header, decrypt_notify_resource,
-  jsapi_pay_params, verify_signature,
+  jsapi_pay_params, verify_signature_bytes,
 };
 
 /// WeChat Pay API v3 client.
@@ -175,7 +175,7 @@ impl WechatClient {
   }
 
   /// Send a signed request expecting a raw (possibly binary) response body.
-  async fn request_bytes(
+  pub(crate) async fn request_bytes(
     &self,
     method: reqwest::Method,
     path_with_query: &str,
@@ -224,13 +224,16 @@ impl WechatClient {
       )));
     }
     if verify {
-      let text = String::from_utf8_lossy(&response.body).into_owned();
-      self.verify_signed_message(&headers, &text)?;
+      self.verify_signed_bytes(&headers, &response.body)?;
     }
     Ok((response.status, headers, response.body))
   }
 
   fn verify_signed_message(&self, headers: &SignatureHeaders, body: &str) -> Result<()> {
+    self.verify_signed_bytes(headers, body.as_bytes())
+  }
+
+  fn verify_signed_bytes(&self, headers: &SignatureHeaders, body: &[u8]) -> Result<()> {
     if !headers.is_complete() {
       return Err(Error::signature(
         "wechat response is missing Wechatpay signature headers",
@@ -243,7 +246,7 @@ impl WechatClient {
         headers.serial
       ))
     })?;
-    verify_signature(&verifier, headers, body)
+    verify_signature_bytes(&verifier, headers, body)
   }
 
   // ------------------------------------------------------------------
@@ -340,6 +343,86 @@ impl WechatClient {
 
   pub(crate) async fn post(&self, path: &str, body: Value) -> Result<Value> {
     Ok(self.request(reqwest::Method::POST, path, Some(body)).await?.0)
+  }
+
+  /// Send a signed POST with extra request headers (e.g. `Idempotency-Key`)
+  /// and parse the JSON response.
+  pub(crate) async fn post_with_headers(
+    &self,
+    path: &str,
+    body: Value,
+    extra_headers: &[(&str, &str)],
+  ) -> Result<Value> {
+    if self.config.verify_response
+      && !self.config.has_platform_keys()
+      && let Err(err) = self.refresh_platform_certificates().await
+    {
+      tracing::warn!("failed to download wechat platform certificates: {err}");
+    }
+    let body_text = serde_json::to_string(&body)?;
+    let timestamp = Utc::now().timestamp();
+    let nonce = random_nonce();
+    let authorization = authorization_header(
+      &self.config.signer,
+      &self.config.mch_id,
+      &self.config.serial_no,
+      "POST",
+      path,
+      &body_text,
+      timestamp,
+      &nonce,
+    )?;
+    let mut headers = vec![
+      ("Authorization".to_string(), authorization),
+      ("Accept".to_string(), "application/json".to_string()),
+      (
+        "User-Agent".to_string(),
+        format!("rspay/{}", env!("CARGO_PKG_VERSION")),
+      ),
+      (
+        "Request-ID".to_string(),
+        format!("{}-{}", random_nonce(), timestamp),
+      ),
+      ("Content-Type".to_string(), "application/json".to_string()),
+    ];
+    for (name, value) in extra_headers {
+      headers.push(((*name).to_string(), (*value).to_string()));
+    }
+    let req = HttpRequest {
+      method: reqwest::Method::POST,
+      url: format!("{}{}", self.config.base_url, path),
+      headers,
+      body: Some(body_text.into_bytes()),
+    };
+    let response = self.http.send(req).await?;
+    let headers = SignatureHeaders::from_lookup(|name| {
+      response
+        .headers
+        .get(name)
+        .and_then(|value| value.to_str().ok())
+        .map(str::to_string)
+    });
+    let text = response.text();
+    let parsed: Value = if text.trim().is_empty() {
+      json!({})
+    } else {
+      serde_json::from_str(&text).map_err(|e| {
+        Error::UnexpectedResponse(format!(
+          "invalid wechat response JSON (HTTP {}): {e}: {}",
+          response.status,
+          truncate(&text, 512)
+        ))
+      })?
+    };
+    if !response.is_success() {
+      let code = parsed.get("code").and_then(Value::as_str).unwrap_or("unknown");
+      let message = parsed.get("message").and_then(Value::as_str).unwrap_or("");
+      return Err(Error::Channel(ChannelError::new(code, message)));
+    }
+    if self.config.verify_response {
+      self.verify_signed_message(&headers, &text)?;
+    }
+    Ok(parsed)
   }
 
   /// Send a signed POST that expects `204 No Content`.

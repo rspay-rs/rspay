@@ -84,6 +84,12 @@ aggregation of Chinese payment channels.
     开具 / 冲红 / 查询 / 下载信息 / 上传文件 / 插入卡包
   - v3: 特约商户进件：提交申请单 / 查询申请状态、修改 / 查询结算账户、查询结算账户修改申请状态
   - v3: 免确认收款授权：转账并授权、单独授权、查询授权结果、解除授权
+  - v3: 付款码支付 / 撤销（直连与服务商）、异常退款、支付分服务商模式（创建 / 查询 / 取消 / 完结）、
+    支付分确认参数（`score_pay_params`）、先享卡、支付即服务（服务人员）、智慧商圈、停车服务、
+    合作营销、商户违规通知回调地址、特约商户管控查询、媒体上传 / 下载、营销图片上传、
+    银行组件、掌纹支付、医保自费混合支付、分账剩余待分金额 / 最大分账比例、
+    特约商户资金账单 / 子商户资金账单 / 商户银行来账 / 提现异常文件、服务商批量转账、
+    代扣预扣费通知、加密账单密钥解密
   - v3: **Platform certificate auto-download** (`GET /v3/certificates`), AES-256-GCM decryption,
     newest-certificate selection and optional 12-hour background refresh
   - v3: Response and notification signature verification (platform certificate or WeChat Pay public key)

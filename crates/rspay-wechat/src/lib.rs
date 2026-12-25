@@ -22,6 +22,10 @@
 //!   开具 / 冲红 / 查询 / 下载信息 / 上传文件 / 插入卡包
 //! - 特约商户进件：提交申请单 / 查询申请状态、修改 / 查询结算账户、查询结算账户修改申请状态
 //! - 免确认收款授权：转账并授权、单独授权、查询授权结果、解除授权
+//! - 扩展服务：付款码支付 / 撤销（直连与服务商）、异常退款、支付分服务商模式、先享卡、支付即服务、
+//!   智慧商圈、停车服务、合作营销、违规通知回调地址、特约商户管控查询、媒体上传下载、营销图片上传、
+//!   银行组件、掌纹支付、医保自费混合支付、分账补充、特约商户资金账单 / 商户来账 / 提现异常文件、
+//!   服务商批量转账、代扣预扣费通知
 //! - 微信平台证书自动下载、解密、选择与定时刷新（`GET /v3/certificates`）
 //! - 响应与回调验签（微信平台证书 / 微信支付公钥）
 //! - 回调解密（AES-256-GCM）
@@ -83,13 +87,16 @@ mod complaint;
 pub mod config;
 /// Ecommerce (电商收付通) APIs.
 mod ecommerce;
+/// Extended service APIs (付款码 / 异常退款 / 支付分服务商 / 先享卡 / 服务人员 / 商圈 /
+/// 停车 / 合作营销 / 违规通知 / 媒体 / 银行组件 / 掌纹 / 医保 / 分账补充 / 账单 / 服务商转账).
+mod extended;
 /// Fapiao (电子发票) APIs.
 mod fapiao;
 /// Marketing (营销) APIs: 代金券, 商家券 and 点金计划.
 mod marketing;
 /// Merchant applyment (特约商户进件) and transfer authorization APIs.
 mod merchant;
-/// Wire models for profit sharing and merchant transfer APIs.
+/// Wire models for WeChat Pay v3 APIs.
 pub mod models;
 /// Papay scheduled deduction (委托代扣) APIs.
 mod papay;
@@ -103,55 +110,12 @@ pub mod v2;
 pub use cert::{PlatformCertificate, decrypt_certificates_response, select_newest};
 pub use client::WechatClient;
 pub use config::{PROD_BASE_URL, WechatConfig};
-pub use models::{
-  CombineAmount, CombinePayerInfo, CombineQueryResponse, CombineSubOrderInfo, CombineSubOrderRequest,
-  CombineTransactionRequest, ComplaintAdditionalInfo, ComplaintCompleteRequest, ComplaintDetailResponse,
-  ComplaintImmediateServiceRequest, ComplaintImmediateServiceResponse, ComplaintItem, ComplaintListResponse,
-  ComplaintMedia, ComplaintMediaUploadResponse, ComplaintNegotiationHistoryItem,
-  ComplaintNegotiationHistoryResponse, ComplaintNotifyUrlResponse, ComplaintOrderInfo,
-  ComplaintResponseRequest, ComplaintReturnAddressInfo, ComplaintServiceOrderInfo, ComplaintSharePowerInfo,
-  ComplaintUpdateRefundProgressRequest, EcommerceAccountValidation, EcommerceApplyRequest,
-  EcommerceApplyResponse, EcommerceApplyStatusResponse, EcommerceAuditDetail, EcommerceBalanceResponse,
-  EcommerceBalanceWithdrawRequest, EcommerceIncomeRecord, EcommerceIncomeRecordResponse,
-  EcommercePlatformWithdrawStatusResponse, EcommerceProfitShareFinishRequest,
-  EcommerceProfitShareFinishResponse, EcommerceProfitShareRequest, EcommerceProfitShareResponse,
-  EcommerceProfitShareReturnRequest, EcommerceProfitShareReturnResponse, EcommerceReceiverRequest,
-  EcommerceReceiverRequest2, EcommerceReceiverResponse, EcommerceReceiverResult,
-  EcommerceRefundAdvanceResponse, EcommerceRefundAmount, EcommerceRefundQueryResponse,
-  EcommerceRefundRequest, EcommerceRefundResponse, EcommerceSubsidiesCancelRequest,
-  EcommerceSubsidiesCancelResponse, EcommerceSubsidiesRequest, EcommerceSubsidiesResponse,
-  EcommerceSubsidiesReturnRequest, EcommerceSubsidiesReturnResponse, EcommerceUnsplitAmountResponse,
-  EcommerceWithdrawCreateResponse, EcommerceWithdrawRequest, EcommerceWithdrawResponse,
-  EcommerceWithdrawStatusResponse, FavorAvailableRegion, FavorBatch, FavorBatchCreateResponse,
-  FavorBatchGrantResponse, FavorBatchListResponse, FavorBatchStartResponse, FavorBatchTimeResponse,
-  FavorCallbackUrlResponse, FavorCallbackUrlSetResponse, FavorConsumeInfo, FavorCutToMessage, FavorDetail,
-  FavorFixedNormalCoupon, FavorFlowDownloadResponse, FavorListResponse, FavorNormalCouponInfo,
-  FavorStockUseRule, FavorUserCoupon, FavorUserCouponsResponse, GoldPlanManageResponse, H5Response,
-  InvoiceBuyerInfo, InvoiceCardInfo, InvoiceCardTemplateResponse, InvoiceExtraInfo, InvoiceFapiaoNumbers,
-  InvoiceFileDownloadInfo, InvoiceFileUrlResponse, InvoiceInfo, InvoiceItemInfo, InvoiceMerchantBaseInfo,
-  InvoiceMerchantDevConfig, InvoiceMerchantTaxCodesResponse, InvoiceQueryResponse, InvoiceSellerInfo,
-  InvoiceTaxCode, InvoiceUploadFileResponse, InvoiceUserTitleResponse, InvoiceUserTitleUrlResponse,
-  MerchantBalanceResponse, NativeResponse, PapayAmount, PapayApplyRequest, PapayApplyResponse, PapayContract,
-  PapayContractTerminateInfo, PapayDeductSchedule, PapayDeductScheduleDetail, PapayPreSignAppResponse,
-  PapayPreSignMiniProgramResponse, PapayPreSignRedirectResponse, PapayPreSignRequest, PapayScheduleRequest,
-  PapayScheduleResponse, PartnerPayer, PartnerQueryResponse, PartnerTransactionRequest,
-  PayGiftActivityAdvancedSetting, PayGiftActivityAvailableDayTime, PayGiftActivityAvailablePeriods,
-  PayGiftActivityAvailableTime, PayGiftActivityAward, PayGiftActivityAwardSendRule, PayGiftActivityBaseInfo,
-  PayGiftActivityCreateResponse, PayGiftActivityDetailResponse, PayGiftActivityFullSendRule,
-  PayGiftActivityGoodsItem, PayGiftActivityGoodsResponse, PayGiftActivityInvalidMerchant,
-  PayGiftActivityItem, PayGiftActivityListResponse, PayGiftActivityMerchantAddResponse,
-  PayGiftActivityMerchantDeleteResponse, PayGiftActivityMerchantItem, PayGiftActivityMerchantResponse,
-  PayGiftActivityPaymentMethodInfo, PayGiftActivityPaymentMode, PayGiftActivityTerminateResponse,
-  PrepayResponse, ScoreCollection, ScoreCollectionDetail, ScoreLocation, ScoreOrderCompleteRequest,
-  ScoreOrderCreateRequest, ScoreOrderModifyRequest, ScoreOrderResponse, ScoreOrderSyncRequest,
-  ScorePermissionQueryResponse, ScorePermissionRequest, ScorePermissionResponse, ScorePostDiscount,
-  ScorePostPayment, ScoreRiskFund, ScoreTimeRange, TransferAuthCloseInfo,
-  TransferPreTransferWithAuthResponse, TransferUserConfirmAuthCloseResponse,
-  TransferUserConfirmAuthQueryResponse, TransferUserConfirmAuthResponse, WxAmount,
-};
+pub use extended::decrypt_ecommerce_bill_detail_key;
+pub use models::*;
 pub use sign::{
-  AUTH_SCHEMA, AppPayParams, JsapiPayParams, NotifyResource, SignatureHeaders, app_pay_params,
-  authorization_header, decrypt_notify_resource, jsapi_pay_params, verify_signature,
+  AUTH_SCHEMA, AppPayParams, JsapiPayParams, NotifyResource, ScorePayParams, SignatureHeaders,
+  app_pay_params, authorization_header, decrypt_notify_resource, jsapi_pay_params, score_pay_params,
+  verify_signature, verify_signature_bytes,
 };
 
 #[cfg(doctest)]

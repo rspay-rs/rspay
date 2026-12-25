@@ -74,8 +74,22 @@ pub fn authorization_header(
 ///
 /// The signed message is `TIMESTAMP\nNONCE\nBODY\n`.
 pub fn verify_signature(verifier: &RsaVerifier, headers: &SignatureHeaders, body: &str) -> Result<()> {
-  let message = format!("{}\n{}\n{}\n", headers.timestamp, headers.nonce, body);
-  verifier.verify(HashAlgorithm::Sha256, message.as_bytes(), &headers.signature)
+  verify_signature_bytes(verifier, headers, body.as_bytes())
+}
+
+/// Verify a response signature over raw body bytes (used for binary responses
+/// such as bill files and media downloads).
+///
+/// The signed message is `TIMESTAMP\nNONCE\nBODY\n`.
+pub fn verify_signature_bytes(verifier: &RsaVerifier, headers: &SignatureHeaders, body: &[u8]) -> Result<()> {
+  let mut message = Vec::with_capacity(headers.timestamp.len() + headers.nonce.len() + body.len() + 3);
+  message.extend_from_slice(headers.timestamp.as_bytes());
+  message.push(b'\n');
+  message.extend_from_slice(headers.nonce.as_bytes());
+  message.push(b'\n');
+  message.extend_from_slice(body);
+  message.push(b'\n');
+  verifier.verify(HashAlgorithm::Sha256, &message, &headers.signature)
 }
 
 /// Build the signed parameters for `wx.requestPayment` (JSAPI / mini program).
@@ -164,6 +178,57 @@ pub struct AppPayParams {
   pub timestamp: String,
   /// Signature.
   pub sign: String,
+}
+
+/// Parameters for invoking WeChat Pay Score confirmation in App / JSAPI /
+/// mini program.
+///
+/// Signed with HMAC-SHA256 over
+/// `mch_id=..&nonce_str=..&package=..&sign_type=HMAC-SHA256&timestamp=..&key=APIv3Key`
+/// and upper-case hex encoded.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ScorePayParams {
+  /// Merchant id.
+  pub mch_id: String,
+  /// Package string (`prepay_id=...`).
+  pub package: String,
+  /// Unix timestamp string.
+  pub timestamp: String,
+  /// Nonce string.
+  pub nonce_str: String,
+  /// Fixed `HMAC-SHA256`.
+  pub sign_type: String,
+  /// Signature (upper-case hex).
+  pub sign: String,
+}
+
+/// Build the signed parameters for WeChat Pay Score confirmation.
+pub fn score_pay_params(
+  api_v3_key: &[u8],
+  mch_id: &str,
+  package: &str,
+  timestamp: i64,
+  nonce_str: &str,
+) -> Result<ScorePayParams> {
+  use hmac::{Hmac, KeyInit, Mac};
+  use sha2::Sha256;
+  let timestamp = timestamp.to_string();
+  let content = format!(
+    "mch_id={mch_id}&nonce_str={nonce_str}&package={package}&sign_type=HMAC-SHA256&timestamp={timestamp}&key={}",
+    String::from_utf8_lossy(api_v3_key)
+  );
+  let mut mac = Hmac::<Sha256>::new_from_slice(api_v3_key)
+    .map_err(|e| Error::crypto(format!("invalid WeChat APIv3 key: {e}")))?;
+  mac.update(content.as_bytes());
+  let sign = hex::encode_upper(mac.finalize().into_bytes());
+  Ok(ScorePayParams {
+    mch_id: mch_id.to_string(),
+    package: package.to_string(),
+    timestamp,
+    nonce_str: nonce_str.to_string(),
+    sign_type: "HMAC-SHA256".to_string(),
+    sign,
+  })
 }
 
 /// The `resource` object of a WeChat Pay v3 notification.

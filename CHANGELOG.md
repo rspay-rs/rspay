@@ -278,6 +278,42 @@ adheres to [Semantic Versioning](https://semver.org/).
     `transfer_pre_transfer_with_auth`, `transfer_user_confirm_auth`,
     `transfer_user_confirm_auth_query`, `transfer_user_confirm_auth_close`
   - Models re-exported from the crate root
+- **WeChat Pay v3 extended services (`rspay-wechat`)**
+  - Payment extras: `code_pay`, `code_pay_reverse`, `partner_code_pay`,
+    `partner_code_pay_reverse`, `abnormal_refund`
+  - Pay score partner mode: `score_order_partner_create` / `query` / `cancel` /
+    `complete`, `score_pay_params` (HMAC-SHA256 confirmation params)
+  - Discount card: `discount_card_apply`, `discount_card_add_user`,
+    `discount_card_query`
+  - Smart guide: `smart_guide_reg`, `smart_guide_assign`, `smart_guide_query`,
+    `smart_guide_update`
+  - Business circle: `business_points_sync`, `business_auth_points_query`,
+    `business_points_status_query`, `business_parking_sync`
+  - Vehicle parking: `vehicle_parking_query`, `vehicle_parking_in`,
+    `vehicle_parking_fee`, `vehicle_parking_order`
+  - Partnerships: `partnerships_build`, `partnerships_terminate`,
+    `partnerships_list`
+  - Risk management: `violation_notify_url_create` / `query` / `update` /
+    `delete`, `merchant_limitations`
+  - Media: `media_upload_image`, `media_upload_video`, `media_download_image`,
+    `favor_media_upload_image`
+  - Bank search: `bank_search_bank`, `bank_search_personal_list`,
+    `bank_search_corporate_list`, `bank_search_province_list`,
+    `bank_search_city_list`, `bank_search_branch_list`
+  - Palm service: `palm_service_pre_authorize`, `palm_service_openid_query`
+  - Medical insurance: `med_ins_order`, `med_ins_order_query_by_mix_no`,
+    `med_ins_order_query_by_out_no`
+  - Profit sharing extras: `profit_sharing_unsplit_amount`,
+    `profit_sharing_merchant_configs`
+  - Bills and income: `ecommerce_fund_flow_bill`,
+    `sub_merchant_fund_flow_bill`, `merchant_income_records`,
+    `withdraw_download_err_bill`, `entrust_pay_notify`,
+    `decrypt_ecommerce_bill_detail_key`
+  - Partner transfers: `partner_transfer`, `partner_transfer_query`,
+    `partner_transfer_query_by_out_no`, `partner_transfer_detail`,
+    `partner_transfer_detail_by_out_no`
+  - `verify_signature_bytes` for binary response verification, `post_with_headers`
+    for `Idempotency-Key` requests, and models for all of the above
 - **CMB (`rspay-cmbpay`)**
   - Endpoint constants module (`endpoints`) with all `/polypay/v1.0/mchorders/*`
     paths, bill check hosts, response codes and trade/pay-type/e-CNY constants
