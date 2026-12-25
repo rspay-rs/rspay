@@ -5,6 +5,9 @@ use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
+use desirable::http::StatusCode;
+use desirable::test::TestServer;
+use desirable::{Request, Response, Router};
 use rspay_allinpay::{AllinpayClient, AllinpayConfig};
 use rspay_core::crypto::{HashAlgorithm, RsaSigner};
 use rspay_core::{Amount, NotifyEvent, NotifyRequest, PaymentChannel, TradeState};
@@ -13,6 +16,7 @@ use rspay_jdpay::sign;
 use rspay_jdpay::{JdpayClient, JdpayConfig};
 use rspay_meituan::{MeituanClient, MeituanConfig};
 use rspay_notify::NotifyRouter;
+use rspay_paypal::{PaypalClient, PaypalConfig};
 use rspay_saobei::{SaobeiClient, SaobeiConfig};
 
 const APP_PRIVATE: &str = include_str!("fixtures/app_private.pem");
@@ -420,4 +424,144 @@ async fn typed_handlers_for_more_channels() {
     *meituan_seen.lock().unwrap(),
     vec![("ORDER_MEITUAN".to_string(), "199".to_string())]
   );
+}
+
+const PAYPAL_CLIENT_ID: &str = "client-id-123";
+const PAYPAL_CLIENT_SECRET: &str = "client-secret-456";
+const PAYPAL_WEBHOOK_ID: &str = "WH-123456789";
+const PAYPAL_TOKEN_RESPONSE: &str = r#"{"scope":"https://uri.paypal.com/services/payments/payment","access_token":"A21AA-token","token_type":"Bearer","app_id":"APP-80W284485P519543T","expires_in":32400,"nonce":"nonce"}"#;
+
+#[derive(Clone)]
+struct PaypalMockState {
+  captured: Arc<Mutex<Vec<(String, String)>>>,
+  responses: Arc<Mutex<Vec<(u16, String)>>>,
+}
+
+async fn paypal_mock(mut req: Request) -> Response {
+  let state = req.require_state::<PaypalMockState>().unwrap();
+  let path = req.uri().path().to_string();
+  let body = req.bytes().await.unwrap();
+  state
+    .captured
+    .lock()
+    .unwrap()
+    .push((path, String::from_utf8_lossy(&body).into_owned()));
+  let (status, response) = {
+    let mut responses = state.responses.lock().unwrap();
+    if responses.len() > 1 {
+      responses.remove(0)
+    } else {
+      responses.first().cloned().unwrap_or((200, "{}".to_string()))
+    }
+  };
+  Response::builder()
+    .status(StatusCode::from_u16(status).unwrap())
+    .header_str("content-type", "application/json")
+    .body(desirable::Body::from(response))
+    .unwrap()
+}
+
+fn paypal_notify(event_id: &str) -> NotifyRequest {
+  let event = serde_json::json!({
+    "id": event_id,
+    "create_time": "2024-01-01T12:00:00Z",
+    "resource_type": "capture",
+    "event_type": "PAYMENT.CAPTURE.COMPLETED",
+    "resource": {
+      "id": "CAPTURE-1",
+      "status": "COMPLETED",
+      "invoice_id": "ORDER_PAYPAL",
+      "amount": { "currency_code": "USD", "value": "8.00" }
+    }
+  });
+  let mut headers = std::collections::HashMap::new();
+  headers.insert("PAYPAL-AUTH-ALGO".to_string(), "SHA256withRSA".to_string());
+  headers.insert(
+    "PAYPAL-CERT-URL".to_string(),
+    "https://api.paypal.com/cert".to_string(),
+  );
+  headers.insert("PAYPAL-TRANSMISSION-ID".to_string(), "tx-1".to_string());
+  headers.insert("PAYPAL-TRANSMISSION-SIG".to_string(), "sig".to_string());
+  headers.insert(
+    "PAYPAL-TRANSMISSION-TIME".to_string(),
+    "2024-01-01T12:00:00Z".to_string(),
+  );
+  NotifyRequest::new(headers, serde_json::to_vec(&event).unwrap())
+}
+
+#[tokio::test]
+async fn paypal_webhook_dispatch_via_router() {
+  let captured = Arc::new(Mutex::new(Vec::new()));
+  let responses = Arc::new(Mutex::new(vec![
+    (200, PAYPAL_TOKEN_RESPONSE.to_string()),
+    (200, r#"{"verification_status":"SUCCESS"}"#.to_string()),
+    (200, r#"{"verification_status":"FAILURE"}"#.to_string()),
+  ]));
+  let state = PaypalMockState {
+    captured: Arc::clone(&captured),
+    responses,
+  };
+  let mut app = Router::new().with_state(state);
+  app.fallback(paypal_mock);
+  let server = TestServer::spawn(app).await;
+  let base = format!("http://{}", server.addr());
+
+  let config = PaypalConfig::new(PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET)
+    .unwrap()
+    .base_url(&base)
+    .webhook_id(PAYPAL_WEBHOOK_ID)
+    .auto_refresh_token(false);
+  let client = PaypalClient::new(config).await.unwrap();
+
+  let seen: Arc<Mutex<Vec<NotifyEvent>>> = Arc::new(Mutex::new(Vec::new()));
+  let seen_clone = Arc::clone(&seen);
+  let mut router = NotifyRouter::new();
+  router.register("paypal", Arc::new(client), move |event: NotifyEvent| {
+    let seen = Arc::clone(&seen_clone);
+    async move {
+      seen.lock().unwrap().push(event);
+      Ok(())
+    }
+  });
+
+  // Successful verification: handler runs and PayPal's "OK" ack is returned.
+  let ack = router.handle("paypal", &paypal_notify("WH-EVT-1")).await;
+  assert_eq!(ack.status, 200);
+  assert_eq!(ack.body, b"OK");
+  {
+    let events = seen.lock().unwrap();
+    assert_eq!(events.len(), 1);
+    assert_eq!(events[0].channel, "paypal");
+    assert_eq!(events[0].event_type, "PAYMENT.CAPTURE.COMPLETED");
+    assert_eq!(events[0].out_trade_no, "ORDER_PAYPAL");
+    assert_eq!(events[0].trade_no.as_deref(), Some("CAPTURE-1"));
+    assert_eq!(events[0].state, TradeState::Paid);
+    assert_eq!(events[0].total_amount, Some(Amount::from_cents(800)));
+    assert_eq!(events[0].notify_id.as_deref(), Some("WH-EVT-1"));
+  }
+
+  // Failed verification: failure ack ("FAIL", HTTP 400) and no handler call.
+  let ack = router.handle("paypal", &paypal_notify("WH-EVT-2")).await;
+  assert_eq!(ack.status, 400);
+  assert_eq!(ack.body, b"FAIL");
+  assert_eq!(seen.lock().unwrap().len(), 1);
+
+  // `dispatch` surfaces the signature error.
+  let err = router
+    .dispatch("paypal", &paypal_notify("WH-EVT-3"))
+    .await
+    .unwrap_err();
+  assert!(matches!(err, rspay_core::Error::Signature(_)), "got {err:?}");
+
+  {
+    let captured = captured.lock().unwrap();
+    assert_eq!(captured[0].0, "/v1/oauth2/token");
+    assert_eq!(captured[1].0, "/v1/notifications/verify-webhook-signature");
+    let body: serde_json::Value = serde_json::from_str(&captured[1].1).unwrap();
+    assert_eq!(body["webhook_id"], PAYPAL_WEBHOOK_ID);
+    assert_eq!(body["webhook_event"]["event_type"], "PAYMENT.CAPTURE.COMPLETED");
+    assert_eq!(captured[2].0, "/v1/notifications/verify-webhook-signature");
+  }
+
+  server.shutdown().await.unwrap();
 }

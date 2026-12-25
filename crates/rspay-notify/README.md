@@ -50,11 +50,17 @@ Any `PaymentChannel` can be registered; the end-to-end tests in
 | `saobei` | MD5 JSON signature | `text/plain` `success` |
 | `jdpay` | 3DES envelope + raw RSA-SHA256 signature | `text/plain` `success` |
 | `meituan` | SHA-256 form/JSON signature | JSON `{"status":"SUCCESS"}` |
+| `paypal` | `verify-webhook-signature` API call (`PaypalClient::verify_notify_async`) | `text/plain` `OK` |
 
 `wechat_v2` is the name used in the tests to distinguish the v2 client from the
 v3 client; both `WechatClient::name()` and `WechatV2Client::name()` return
 `"wechat"`, so register whichever clients you need under distinct names of
 your choice.
+
+PayPal webhook verification is asynchronous (`verify_notify_async` makes a
+`verify-webhook-signature` API call), so the router's async dispatch handles it
+automatically; `dispatch` returns the signature error when verification fails
+and `handle` returns PayPal's failure ack (`FAIL`, HTTP 400).
 
 ## Example
 

@@ -43,7 +43,9 @@ adheres to [Semantic Versioning](https://semver.org/).
     all url-decoded / JSON fields in `fields`)
 - **Notification dispatch (`rspay-notify`)**
   - End-to-end tests for Allinpay, Saobei, JD Pay and Meituan notifications (dispatch/ack,
-    tamper rejection, `handle_any` routing and typed handlers via `parse_notify_data`)
+    tamper rejection, `handle_any` routing and typed handlers via `parse_notify_data`) plus
+    PayPal webhook dispatch through `verify_notify_async` (success `OK` ack, failure `FAIL`
+    400 ack, `dispatch` signature error)
   - `handle_any` now applies the configured idempotency store and retry policy and returns the
     verifying channel's failure ack when its handler fails instead of falling through to other
     channels; desirable catch-all endpoints `notify_any_router` / `notify_any_handler`
