@@ -19,7 +19,10 @@ use crate::models::{
   BusiFavorUserCoupon, BusiFavorUserCouponsResponse, FavorBatch, FavorBatchCreateResponse,
   FavorBatchGrantResponse, FavorBatchListResponse, FavorBatchStartResponse, FavorBatchTimeResponse,
   FavorCallbackUrlResponse, FavorCallbackUrlSetResponse, FavorDetail, FavorFlowDownloadResponse,
-  FavorListResponse, FavorUserCouponsResponse, GoldPlanManageResponse,
+  FavorListResponse, FavorUserCouponsResponse, GoldPlanManageResponse, PayGiftActivityCreateResponse,
+  PayGiftActivityDetailResponse, PayGiftActivityGoodsResponse, PayGiftActivityListResponse,
+  PayGiftActivityMerchantAddResponse, PayGiftActivityMerchantDeleteResponse, PayGiftActivityMerchantResponse,
+  PayGiftActivityTerminateResponse,
 };
 
 impl WechatClient {
@@ -441,6 +444,121 @@ impl WechatClient {
       .get(&format!(
         "/v3/marketing/busifavor/subsidy/pay-receipts/{subsidy_receipt_id}"
       ))
+      .await?;
+    Ok(serde_json::from_value(value)?)
+  }
+
+  // ------------------------------------------------------------------
+  // 支付有礼 (pay-gift activity)
+  // ------------------------------------------------------------------
+
+  /// `POST /v3/marketing/paygiftactivity/unique-threshold-activity` — create a
+  /// full-amount pay-gift activity (支付有礼).
+  pub async fn pay_gift_activity_create(&self, body: Value) -> Result<PayGiftActivityCreateResponse> {
+    validate_marketing_body(&body, &["activity_base_info", "award_send_rule"])?;
+    let value = self
+      .post("/v3/marketing/paygiftactivity/unique-threshold-activity", body)
+      .await?;
+    Ok(serde_json::from_value(value)?)
+  }
+
+  /// `GET /v3/marketing/paygiftactivity/activities` — list pay-gift activities.
+  pub async fn pay_gift_activity_list(&self, query: &[(&str, &str)]) -> Result<PayGiftActivityListResponse> {
+    let path = with_query("/v3/marketing/paygiftactivity/activities", query);
+    let value = self.get(&path).await?;
+    Ok(serde_json::from_value(value)?)
+  }
+
+  /// `GET /v3/marketing/paygiftactivity/activities/{activity_id}` — show a
+  /// pay-gift activity.
+  pub async fn pay_gift_activity_detail(&self, activity_id: &str) -> Result<PayGiftActivityDetailResponse> {
+    require_non_empty(activity_id, "activity_id")?;
+    let value = self
+      .get(&format!("/v3/marketing/paygiftactivity/activities/{activity_id}"))
+      .await?;
+    Ok(serde_json::from_value(value)?)
+  }
+
+  /// `GET /v3/marketing/paygiftactivity/activities/{activity_id}/goods` — list
+  /// the goods of a pay-gift activity.
+  pub async fn pay_gift_activity_goods(
+    &self,
+    activity_id: &str,
+    query: &[(&str, &str)],
+  ) -> Result<PayGiftActivityGoodsResponse> {
+    require_non_empty(activity_id, "activity_id")?;
+    let path = with_query(
+      &format!("/v3/marketing/paygiftactivity/activities/{activity_id}/goods"),
+      query,
+    );
+    let value = self.get(&path).await?;
+    Ok(serde_json::from_value(value)?)
+  }
+
+  /// `POST /v3/marketing/paygiftactivity/activities/{activity_id}/terminate` —
+  /// terminate a pay-gift activity.
+  pub async fn pay_gift_activity_terminate(
+    &self,
+    activity_id: &str,
+  ) -> Result<PayGiftActivityTerminateResponse> {
+    require_non_empty(activity_id, "activity_id")?;
+    let value = self
+      .post(
+        &format!("/v3/marketing/paygiftactivity/activities/{activity_id}/terminate"),
+        json!({}),
+      )
+      .await?;
+    Ok(serde_json::from_value(value)?)
+  }
+
+  /// `GET /v3/marketing/paygiftactivity/activities/{activity_id}/merchants` —
+  /// list the merchants of a pay-gift activity.
+  pub async fn pay_gift_activity_merchants(
+    &self,
+    activity_id: &str,
+    query: &[(&str, &str)],
+  ) -> Result<PayGiftActivityMerchantResponse> {
+    require_non_empty(activity_id, "activity_id")?;
+    let path = with_query(
+      &format!("/v3/marketing/paygiftactivity/activities/{activity_id}/merchants"),
+      query,
+    );
+    let value = self.get(&path).await?;
+    Ok(serde_json::from_value(value)?)
+  }
+
+  /// `POST /v3/marketing/paygiftactivity/activities/{activity_id}/merchants/add`
+  /// — add merchants to a pay-gift activity.
+  pub async fn pay_gift_activity_merchant_add(
+    &self,
+    activity_id: &str,
+    body: Value,
+  ) -> Result<PayGiftActivityMerchantAddResponse> {
+    require_non_empty(activity_id, "activity_id")?;
+    validate_marketing_body(&body, &["merchant_id_list", "add_request_no"])?;
+    let value = self
+      .post(
+        &format!("/v3/marketing/paygiftactivity/activities/{activity_id}/merchants/add"),
+        body,
+      )
+      .await?;
+    Ok(serde_json::from_value(value)?)
+  }
+
+  /// `POST /v3/marketing/paygiftactivity/activities/{activity_id}/merchants/delete`
+  /// — remove merchants from a pay-gift activity.
+  pub async fn pay_gift_activity_merchant_delete(
+    &self,
+    activity_id: &str,
+    body: Value,
+  ) -> Result<PayGiftActivityMerchantDeleteResponse> {
+    require_non_empty(activity_id, "activity_id")?;
+    validate_marketing_body(&body, &["merchant_id_list", "delete_request_no"])?;
+    let value = self
+      .post(
+        &format!("/v3/marketing/paygiftactivity/activities/{activity_id}/merchants/delete"),
+        body,
+      )
       .await?;
     Ok(serde_json::from_value(value)?)
   }

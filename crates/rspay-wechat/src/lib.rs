@@ -16,6 +16,7 @@
 //! - 消费者投诉（通知回调地址管理、投诉列表 / 详情 / 协商历史、回复 / 完结 / 更新退款审批 / 即时服务、图片上传下载）
 //! - 营销：代金券（批次创建 / 激活 / 暂停 / 重启 / 列表 / 详情 / 发放、券详情 / 可用商户 / 可用单品 / 用户券、核销与退款明细、回调地址）、
 //!   商家券（批次创建 / 详情 / 预算与信息修改、核销、用户券、预存 code、关联 / 取消关联、发放 / 退券 / 失效、补差付款、回调地址）、
+//!   支付有礼（活动创建 / 列表 / 详情 / 指定商品 / 终止 / 发券商户增删查）、
 //!   点金计划（开关、商家小票、同业过滤、广告展示）
 //! - 电子发票：发票卡券模板、开发选项配置、抬头填写链接 / 用户抬头、商户开票基础信息 / 税收分类编码、
 //!   开具 / 冲红 / 查询 / 下载信息 / 上传文件 / 插入卡包
@@ -129,11 +130,18 @@ pub use models::{
   MerchantBalanceResponse, NativeResponse, PapayAmount, PapayApplyRequest, PapayApplyResponse, PapayContract,
   PapayContractTerminateInfo, PapayDeductSchedule, PapayDeductScheduleDetail, PapayPreSignAppResponse,
   PapayPreSignMiniProgramResponse, PapayPreSignRedirectResponse, PapayPreSignRequest, PapayScheduleRequest,
-  PapayScheduleResponse, PartnerPayer, PartnerQueryResponse, PartnerTransactionRequest, PrepayResponse,
-  ScoreCollection, ScoreCollectionDetail, ScoreLocation, ScoreOrderCompleteRequest, ScoreOrderCreateRequest,
-  ScoreOrderModifyRequest, ScoreOrderResponse, ScoreOrderSyncRequest, ScorePermissionQueryResponse,
-  ScorePermissionRequest, ScorePermissionResponse, ScorePostDiscount, ScorePostPayment, ScoreRiskFund,
-  ScoreTimeRange, WxAmount,
+  PapayScheduleResponse, PartnerPayer, PartnerQueryResponse, PartnerTransactionRequest,
+  PayGiftActivityAdvancedSetting, PayGiftActivityAvailableDayTime, PayGiftActivityAvailablePeriods,
+  PayGiftActivityAvailableTime, PayGiftActivityAward, PayGiftActivityAwardSendRule, PayGiftActivityBaseInfo,
+  PayGiftActivityCreateResponse, PayGiftActivityDetailResponse, PayGiftActivityFullSendRule,
+  PayGiftActivityGoodsItem, PayGiftActivityGoodsResponse, PayGiftActivityInvalidMerchant,
+  PayGiftActivityItem, PayGiftActivityListResponse, PayGiftActivityMerchantAddResponse,
+  PayGiftActivityMerchantDeleteResponse, PayGiftActivityMerchantItem, PayGiftActivityMerchantResponse,
+  PayGiftActivityPaymentMethodInfo, PayGiftActivityPaymentMode, PayGiftActivityTerminateResponse,
+  PrepayResponse, ScoreCollection, ScoreCollectionDetail, ScoreLocation, ScoreOrderCompleteRequest,
+  ScoreOrderCreateRequest, ScoreOrderModifyRequest, ScoreOrderResponse, ScoreOrderSyncRequest,
+  ScorePermissionQueryResponse, ScorePermissionRequest, ScorePermissionResponse, ScorePostDiscount,
+  ScorePostPayment, ScoreRiskFund, ScoreTimeRange, WxAmount,
 };
 pub use sign::{
   AUTH_SCHEMA, AppPayParams, JsapiPayParams, NotifyResource, SignatureHeaders, app_pay_params,

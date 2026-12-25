@@ -4065,3 +4065,384 @@ pub struct InvoiceUploadFileResponse {
   #[serde(default)]
   pub fapiao_media_id: String,
 }
+
+// ============================================================================
+// Pay-gift activity (支付有礼) models
+// ============================================================================
+
+/// Response of `POST /v3/marketing/paygiftactivity/unique-threshold-activity`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PayGiftActivityCreateResponse {
+  /// Activity id.
+  #[serde(default)]
+  pub activity_id: String,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: String,
+}
+
+/// Available time window of a pay-gift activity.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PayGiftActivityAvailableTime {
+  /// Begin time.
+  #[serde(default)]
+  pub begin_time: String,
+  /// End time.
+  #[serde(default)]
+  pub end_time: String,
+}
+
+/// Available day-time window of a pay-gift activity.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PayGiftActivityAvailableDayTime {
+  /// Begin day time.
+  #[serde(default)]
+  pub begin_day_time: String,
+  /// End day time.
+  #[serde(default)]
+  pub end_day_time: String,
+}
+
+/// Available periods of a pay-gift activity.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PayGiftActivityAvailablePeriods {
+  /// Available time windows.
+  #[serde(default)]
+  pub available_time: Vec<PayGiftActivityAvailableTime>,
+  /// Available day-time windows.
+  #[serde(default)]
+  pub available_day_time: Vec<PayGiftActivityAvailableDayTime>,
+}
+
+/// Base info of a pay-gift activity.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PayGiftActivityBaseInfo {
+  /// Activity name.
+  #[serde(default)]
+  pub activity_name: String,
+  /// Activity second title.
+  #[serde(default)]
+  pub activity_second_title: String,
+  /// Merchant logo URL.
+  #[serde(default)]
+  pub merchant_logo_url: String,
+  /// Background color.
+  #[serde(default)]
+  pub background_color: String,
+  /// Begin time.
+  #[serde(default)]
+  pub begin_time: String,
+  /// End time.
+  #[serde(default)]
+  pub end_time: String,
+  /// Available periods.
+  #[serde(default)]
+  pub available_periods: Option<PayGiftActivityAvailablePeriods>,
+  /// Merchant request number.
+  #[serde(default)]
+  pub out_request_no: String,
+  /// Delivery purpose.
+  #[serde(default)]
+  pub delivery_purpose: String,
+  /// Mini-program appid.
+  #[serde(default)]
+  pub mini_programs_appid: String,
+  /// Mini-program path.
+  #[serde(default)]
+  pub mini_programs_path: String,
+}
+
+/// Award entry of a pay-gift activity.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PayGiftActivityAward {
+  /// Stock id.
+  #[serde(default)]
+  pub stock_id: String,
+  /// Original image URL.
+  #[serde(default)]
+  pub original_image_url: String,
+  /// Thumbnail URL.
+  #[serde(default)]
+  pub thumbnail_url: String,
+}
+
+/// Full-send rule of a pay-gift activity.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PayGiftActivityFullSendRule {
+  /// Minimum transaction amount in cents.
+  #[serde(default)]
+  pub transaction_amount_minimum: i64,
+  /// Send content.
+  #[serde(default)]
+  pub send_content: String,
+  /// Award type.
+  #[serde(default)]
+  pub award_type: String,
+  /// Award list.
+  #[serde(default)]
+  pub award_list: Vec<PayGiftActivityAward>,
+  /// Merchant option (`ALL` / `SPECIFIC`).
+  #[serde(default)]
+  pub merchant_option: String,
+  /// Merchant id list.
+  #[serde(default)]
+  pub merchant_id_list: Vec<String>,
+}
+
+/// Award send rule of a pay-gift activity.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PayGiftActivityAwardSendRule {
+  /// Full-send rule.
+  #[serde(default)]
+  pub full_send_rule: Option<PayGiftActivityFullSendRule>,
+}
+
+/// Payment mode of a pay-gift activity.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PayGiftActivityPaymentMode {
+  /// Payment scene list.
+  #[serde(default)]
+  pub payment_scene_list: Vec<String>,
+}
+
+/// Payment method info of a pay-gift activity.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PayGiftActivityPaymentMethodInfo {
+  /// Payment method.
+  #[serde(default)]
+  pub payment_method: String,
+  /// Bank abbreviation.
+  #[serde(default)]
+  pub bank_abbreviation: String,
+}
+
+/// Advanced setting of a pay-gift activity.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PayGiftActivityAdvancedSetting {
+  /// Delivery user category.
+  #[serde(default)]
+  pub delivery_user_category: String,
+  /// Merchant member appid.
+  #[serde(default)]
+  pub merchant_member_appid: String,
+  /// Payment mode.
+  #[serde(default)]
+  pub payment_mode: Option<PayGiftActivityPaymentMode>,
+  /// Payment method info.
+  #[serde(default)]
+  pub payment_method_information: Option<PayGiftActivityPaymentMethodInfo>,
+  /// Goods tags.
+  #[serde(default)]
+  pub goods_tags: Vec<String>,
+}
+
+/// One activity in a pay-gift activity list.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PayGiftActivityItem {
+  /// Activity id.
+  #[serde(default)]
+  pub activity_id: String,
+  /// Activity type.
+  #[serde(default)]
+  pub activity_type: String,
+  /// Base info.
+  #[serde(default)]
+  pub activity_base_info: Option<PayGiftActivityBaseInfo>,
+  /// Award send rule.
+  #[serde(default)]
+  pub award_send_rule: Option<PayGiftActivityAwardSendRule>,
+  /// Advanced setting.
+  #[serde(default)]
+  pub advanced_setting: Option<PayGiftActivityAdvancedSetting>,
+  /// Activity status.
+  #[serde(default)]
+  pub activity_status: String,
+  /// Creator merchant id.
+  #[serde(default)]
+  pub creator_merchant_id: String,
+  /// Belonging merchant id.
+  #[serde(default)]
+  pub belong_merchant_id: String,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: String,
+  /// Update time.
+  #[serde(default)]
+  pub update_time: String,
+}
+
+/// Response of `GET /v3/marketing/paygiftactivity/activities`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PayGiftActivityListResponse {
+  /// Activities.
+  #[serde(default)]
+  pub data: Vec<PayGiftActivityItem>,
+  /// Total count.
+  #[serde(default)]
+  pub total_count: i64,
+  /// Offset.
+  #[serde(default)]
+  pub offset: i64,
+  /// Limit.
+  #[serde(default)]
+  pub limit: i64,
+}
+
+/// Response of `GET /v3/marketing/paygiftactivity/activities/{activity_id}`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PayGiftActivityDetailResponse {
+  /// Activity id.
+  #[serde(default)]
+  pub activity_id: String,
+  /// Activity type.
+  #[serde(default)]
+  pub activity_type: String,
+  /// Base info.
+  #[serde(default)]
+  pub activity_base_info: Option<PayGiftActivityBaseInfo>,
+  /// Award send rule.
+  #[serde(default)]
+  pub award_send_rule: Option<PayGiftActivityAwardSendRule>,
+  /// Advanced setting.
+  #[serde(default)]
+  pub advanced_setting: Option<PayGiftActivityAdvancedSetting>,
+  /// Activity status.
+  #[serde(default)]
+  pub activity_status: String,
+  /// Creator merchant id.
+  #[serde(default)]
+  pub creator_merchant_id: String,
+  /// Belonging merchant id.
+  #[serde(default)]
+  pub belong_merchant_id: String,
+  /// Pause time.
+  #[serde(default)]
+  pub pause_time: String,
+  /// Recovery time.
+  #[serde(default)]
+  pub recovery_time: String,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: String,
+  /// Update time.
+  #[serde(default)]
+  pub update_time: String,
+}
+
+/// One goods item of a pay-gift activity.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PayGiftActivityGoodsItem {
+  /// Goods id.
+  #[serde(default)]
+  pub goods_id: String,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: String,
+  /// Update time.
+  #[serde(default)]
+  pub update_time: String,
+}
+
+/// Response of `GET /v3/marketing/paygiftactivity/activities/{activity_id}/goods`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PayGiftActivityGoodsResponse {
+  /// Goods items.
+  #[serde(default)]
+  pub data: Vec<PayGiftActivityGoodsItem>,
+  /// Total count.
+  #[serde(default)]
+  pub total_count: i64,
+  /// Offset.
+  #[serde(default)]
+  pub offset: i64,
+  /// Limit.
+  #[serde(default)]
+  pub limit: i64,
+  /// Activity id.
+  #[serde(default)]
+  pub activity_id: String,
+}
+
+/// Response of `POST /v3/marketing/paygiftactivity/activities/{activity_id}/terminate`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PayGiftActivityTerminateResponse {
+  /// Activity id.
+  #[serde(default)]
+  pub activity_id: String,
+  /// Terminate time.
+  #[serde(default)]
+  pub terminate_time: String,
+}
+
+/// One merchant of a pay-gift activity.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PayGiftActivityMerchantItem {
+  /// Merchant id.
+  #[serde(default)]
+  pub mchid: String,
+  /// Merchant name.
+  #[serde(default)]
+  pub merchant_name: String,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: String,
+  /// Update time.
+  #[serde(default)]
+  pub update_time: String,
+}
+
+/// Response of `GET /v3/marketing/paygiftactivity/activities/{activity_id}/merchants`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PayGiftActivityMerchantResponse {
+  /// Merchants.
+  #[serde(default)]
+  pub data: Vec<PayGiftActivityMerchantItem>,
+  /// Total count.
+  #[serde(default)]
+  pub total_count: i64,
+  /// Offset.
+  #[serde(default)]
+  pub offset: i64,
+  /// Limit.
+  #[serde(default)]
+  pub limit: i64,
+  /// Activity id.
+  #[serde(default)]
+  pub activity_id: String,
+}
+
+/// One invalid merchant in an add-merchant response.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PayGiftActivityInvalidMerchant {
+  /// Merchant id.
+  #[serde(default)]
+  pub mchid: String,
+  /// Invalid reason.
+  #[serde(default)]
+  pub invalid_reason: String,
+}
+
+/// Response of `POST /v3/marketing/paygiftactivity/activities/{activity_id}/merchants/add`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PayGiftActivityMerchantAddResponse {
+  /// Activity id.
+  #[serde(default)]
+  pub activity_id: String,
+  /// Invalid merchant list.
+  #[serde(default)]
+  pub invalid_merchant_id_list: Vec<PayGiftActivityInvalidMerchant>,
+  /// Add time.
+  #[serde(default)]
+  pub add_time: String,
+}
+
+/// Response of `POST /v3/marketing/paygiftactivity/activities/{activity_id}/merchants/delete`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PayGiftActivityMerchantDeleteResponse {
+  /// Activity id.
+  #[serde(default)]
+  pub activity_id: String,
+  /// Delete time.
+  #[serde(default)]
+  pub delete_time: String,
+}

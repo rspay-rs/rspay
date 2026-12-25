@@ -109,6 +109,11 @@ adheres to [Semantic Versioning](https://semver.org/).
     `busi_favor_batch_update`, `busi_favor_info_update`, `busi_favor_send`,
     `busi_favor_return`, `busi_favor_deactivate`, `busi_favor_subsidy_pay`,
     `busi_favor_subsidy_pay_detail`
+  - Pay-gift activity (支付有礼): `pay_gift_activity_create`,
+    `pay_gift_activity_list`, `pay_gift_activity_detail`,
+    `pay_gift_activity_goods`, `pay_gift_activity_terminate`,
+    `pay_gift_activity_merchants`, `pay_gift_activity_merchant_add`,
+    `pay_gift_activity_merchant_delete`
   - Gold plan (点金计划): `gold_plan_manage`, `gold_plan_bill_manage`,
     `gold_plan_filter_manage`, `gold_plan_open_ad_show`,
     `gold_plan_close_ad_show`
