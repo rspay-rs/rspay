@@ -2753,3 +2753,954 @@ pub struct ComplaintMediaUploadResponse {
   #[serde(default)]
   pub media_id: String,
 }
+
+// ============================================================================
+// Marketing (营销) models: 商家券 (busi-favor), 代金券 (favor), 点金计划 (gold plan)
+// ============================================================================
+
+/// Stock usage rule of a favor coupon batch.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FavorStockUseRule {
+  /// Maximum number of coupons to issue.
+  #[serde(default)]
+  pub max_coupons: i64,
+  /// Total budget in cents.
+  #[serde(default)]
+  pub max_amount: i64,
+  /// Daily budget in cents.
+  #[serde(default)]
+  pub max_amount_by_day: i64,
+  /// Fixed normal coupon rule.
+  #[serde(default)]
+  pub fixed_normal_coupon: Option<FavorFixedNormalCoupon>,
+  /// Maximum coupons per user.
+  #[serde(default)]
+  pub max_coupons_per_user: i64,
+  /// Coupon type.
+  #[serde(default)]
+  pub coupon_type: String,
+  /// Goods tags.
+  #[serde(default)]
+  pub goods_tag: Vec<String>,
+  /// Supported trade types.
+  #[serde(default)]
+  pub trade_type: Vec<String>,
+  /// Whether combinable with other discounts.
+  #[serde(default)]
+  pub combine_use: bool,
+}
+
+/// Fixed normal coupon amount and threshold.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FavorFixedNormalCoupon {
+  /// Coupon amount in cents.
+  #[serde(default)]
+  pub coupon_amount: i64,
+  /// Minimum transaction amount in cents.
+  #[serde(default)]
+  pub transaction_minimum: i64,
+}
+
+/// Cut-to-price rule for single-item discounts.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FavorCutToMessage {
+  /// Maximum single-item price in cents.
+  #[serde(default)]
+  pub single_price_max: i64,
+  /// Discounted single-item price in cents.
+  #[serde(default)]
+  pub cut_to_price: i64,
+}
+
+/// Region where a consumption-gold coupon can be used.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FavorAvailableRegion {
+  /// Precision: `PROVINCE`, `CITY`, `DISTRICT` or `COUNTRY`.
+  #[serde(default, rename = "type")]
+  pub region_type: String,
+  /// Province.
+  #[serde(default)]
+  pub province: String,
+  /// City.
+  #[serde(default)]
+  pub city: String,
+  /// District.
+  #[serde(default)]
+  pub district: String,
+  /// Country.
+  #[serde(default)]
+  pub country: String,
+}
+
+/// Favor coupon batch (代金券批次).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FavorBatch {
+  /// Stock id.
+  #[serde(default)]
+  pub stock_id: String,
+  /// Merchant that created the batch.
+  #[serde(default)]
+  pub stock_creator_mchid: String,
+  /// Batch name.
+  #[serde(default)]
+  pub stock_name: String,
+  /// Batch status.
+  #[serde(default)]
+  pub status: String,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: String,
+  /// Usage description.
+  #[serde(default)]
+  pub description: String,
+  /// Usage rule.
+  #[serde(default)]
+  pub stock_use_rule: Option<FavorStockUseRule>,
+  /// Available start time.
+  #[serde(default)]
+  pub available_begin_time: String,
+  /// Available end time.
+  #[serde(default)]
+  pub available_end_time: String,
+  /// Issued coupon count.
+  #[serde(default)]
+  pub distributed_coupons: i64,
+  /// Whether no funds are involved.
+  #[serde(default)]
+  pub no_cash: bool,
+  /// Activation time.
+  #[serde(default)]
+  pub start_time: String,
+  /// Stop time.
+  #[serde(default)]
+  pub stop_time: String,
+  /// Cut-to-message rule.
+  #[serde(default)]
+  pub cut_to_message: Option<FavorCutToMessage>,
+  /// Whether single-item discount.
+  #[serde(default)]
+  pub singleitem: bool,
+  /// Stock type.
+  #[serde(default)]
+  pub stock_type: String,
+  /// Business type (`MULTIUSE`).
+  #[serde(default)]
+  pub business_type: String,
+  /// Available regions (consumption-gold coupons).
+  #[serde(default)]
+  pub available_region_list: Vec<FavorAvailableRegion>,
+  /// Available industries (consumption-gold coupons).
+  #[serde(default)]
+  pub available_industry_list: Vec<String>,
+}
+
+/// Response of `POST /v3/marketing/favor/coupon-stocks` and
+/// `POST /v3/marketing/busifavor/stocks`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FavorBatchCreateResponse {
+  /// Stock id.
+  #[serde(default)]
+  pub stock_id: String,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: String,
+}
+
+/// Response of `POST /v3/marketing/favor/users/{openid}/coupons`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FavorBatchGrantResponse {
+  /// Coupon id.
+  #[serde(default)]
+  pub coupon_id: String,
+}
+
+/// Response of `POST /v3/marketing/favor/stocks/{stock_id}/start`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FavorBatchStartResponse {
+  /// Stock id.
+  #[serde(default)]
+  pub stock_id: String,
+  /// Effective time.
+  #[serde(default)]
+  pub start_time: String,
+}
+
+/// Response of `GET /v3/marketing/favor/stocks`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FavorBatchListResponse {
+  /// Batches.
+  #[serde(default)]
+  pub data: Vec<FavorBatch>,
+  /// Total count.
+  #[serde(default)]
+  pub total_count: i64,
+  /// Offset.
+  #[serde(default)]
+  pub offset: i64,
+  /// Page size.
+  #[serde(default)]
+  pub limit: i64,
+}
+
+/// Normal coupon amount and threshold info.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FavorNormalCouponInfo {
+  /// Coupon amount in cents.
+  #[serde(default)]
+  pub coupon_amount: i64,
+  /// Minimum transaction amount in cents.
+  #[serde(default)]
+  pub transaction_minimum: i64,
+}
+
+/// Consumption info of a used coupon.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FavorConsumeInfo {
+  /// Consumption time.
+  #[serde(default)]
+  pub consume_time: String,
+  /// Consuming merchant id.
+  #[serde(default)]
+  pub consume_mchid: String,
+  /// Transaction id.
+  #[serde(default)]
+  pub transaction_id: String,
+  /// Goods detail (raw JSON).
+  #[serde(default)]
+  pub goods_detail: Vec<serde_json::Value>,
+}
+
+/// Favor coupon detail (`GET /v3/marketing/favor/users/{openid}/coupons/{coupon_id}`).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FavorDetail {
+  /// Stock id.
+  #[serde(default)]
+  pub stock_id: String,
+  /// Merchant that created the batch.
+  #[serde(default)]
+  pub stock_creator_mchid: String,
+  /// Coupon id.
+  #[serde(default)]
+  pub coupon_id: String,
+  /// Cut-to-message rule.
+  #[serde(default)]
+  pub cut_to_message: Option<FavorCutToMessage>,
+  /// Coupon name.
+  #[serde(default)]
+  pub coupon_name: String,
+  /// Status (`SENDED`, `USED`, `EXPIRED`, `RECOVER`, `REVOKED`).
+  #[serde(default)]
+  pub status: String,
+  /// Usage description.
+  #[serde(default)]
+  pub description: String,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: String,
+  /// Coupon type.
+  #[serde(default)]
+  pub coupon_type: String,
+  /// Whether no funds are involved.
+  #[serde(default)]
+  pub no_cash: bool,
+  /// Available start time.
+  #[serde(default)]
+  pub available_begin_time: String,
+  /// Available end time.
+  #[serde(default)]
+  pub available_end_time: String,
+  /// Whether single-item discount.
+  #[serde(default)]
+  pub singleitem: bool,
+  /// Normal coupon info.
+  #[serde(default)]
+  pub normal_coupon_information: Option<FavorNormalCouponInfo>,
+  /// Available balance in cents (consumption-gold coupons).
+  #[serde(default)]
+  pub available_balance: i64,
+  /// Business type (`MULTIUSE`).
+  #[serde(default)]
+  pub business_type: String,
+}
+
+/// One user coupon returned by the favor user coupon APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FavorUserCoupon {
+  /// Merchant that created the batch.
+  #[serde(default)]
+  pub stock_creator_mchid: String,
+  /// Stock id.
+  #[serde(default)]
+  pub stock_id: String,
+  /// Coupon id.
+  #[serde(default)]
+  pub coupon_id: String,
+  /// Coupon name.
+  #[serde(default)]
+  pub coupon_name: String,
+  /// Coupon type.
+  #[serde(default)]
+  pub coupon_type: String,
+  /// Cut-to-message rule.
+  #[serde(default)]
+  pub cut_to_message: Option<FavorCutToMessage>,
+  /// Status.
+  #[serde(default)]
+  pub status: String,
+  /// Usage description.
+  #[serde(default)]
+  pub description: String,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: String,
+  /// Whether no funds are involved.
+  #[serde(default)]
+  pub no_cash: bool,
+  /// Available start time.
+  #[serde(default)]
+  pub available_begin_time: String,
+  /// Available end time.
+  #[serde(default)]
+  pub available_end_time: String,
+  /// Whether single-item discount.
+  #[serde(default)]
+  pub singleitem: bool,
+  /// Normal coupon info.
+  #[serde(default)]
+  pub normal_coupon_information: Option<FavorNormalCouponInfo>,
+  /// Consumption info.
+  #[serde(default)]
+  pub consume_information: Option<FavorConsumeInfo>,
+  /// Available balance in cents.
+  #[serde(default)]
+  pub available_balance: i64,
+  /// Business type.
+  #[serde(default)]
+  pub business_type: String,
+}
+
+/// Response of the favor user coupon list APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FavorUserCouponsResponse {
+  /// Coupons.
+  #[serde(default)]
+  pub data: Vec<FavorUserCoupon>,
+  /// Total count.
+  #[serde(default)]
+  pub total_count: i64,
+  /// Offset.
+  #[serde(default)]
+  pub offset: i64,
+  /// Page size.
+  #[serde(default)]
+  pub limit: i64,
+}
+
+/// Response of the favor available merchant / item list APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FavorListResponse {
+  /// Stock id.
+  #[serde(default)]
+  pub stock_id: String,
+  /// Merchant ids or item ids.
+  #[serde(default)]
+  pub data: Vec<String>,
+  /// Total count.
+  #[serde(default)]
+  pub total_count: i64,
+  /// Offset.
+  #[serde(default)]
+  pub offset: i64,
+  /// Page size.
+  #[serde(default)]
+  pub limit: i64,
+}
+
+/// Response of the favor flow download APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FavorFlowDownloadResponse {
+  /// Download URL valid for 30 seconds.
+  #[serde(default)]
+  pub url: String,
+  /// File hash value.
+  #[serde(default)]
+  pub hash_value: String,
+  /// Hash type (`sha1`).
+  #[serde(default)]
+  pub hash_type: String,
+}
+
+/// Response of `POST /v3/marketing/favor/callbacks`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FavorCallbackUrlSetResponse {
+  /// Update time.
+  #[serde(default)]
+  pub update_time: String,
+  /// Notification URL.
+  #[serde(default)]
+  pub notify_url: String,
+}
+
+/// Response of `GET /v3/marketing/favor/callbacks`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FavorCallbackUrlResponse {
+  /// Merchant id.
+  #[serde(default)]
+  pub mchid: String,
+  /// Notification URL.
+  #[serde(default)]
+  pub notify_url: String,
+}
+
+/// Response of the favor pause / restart APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FavorBatchTimeResponse {
+  /// Stock id.
+  #[serde(default)]
+  pub stock_id: String,
+  /// Pause time (`pause_time`) or restart time (`restart_time`).
+  #[serde(default, alias = "pause_time", alias = "restart_time")]
+  pub time: String,
+}
+
+// ------------------------------------------------------------------
+// Busi-favor (商家券)
+// ------------------------------------------------------------------
+
+/// Fixed normal coupon rule of a busi-favor batch.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusiFavorFixedCouponRule {
+  /// Discount amount in cents.
+  #[serde(default)]
+  pub discount_amount: i64,
+  /// Transaction minimum in cents.
+  #[serde(default)]
+  pub transaction_minimum: i64,
+}
+
+/// Discount coupon rule of a busi-favor batch.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusiFavorDiscountRule {
+  /// Discount percent (e.g. 86 for 86%).
+  #[serde(default)]
+  pub discount_percent: i64,
+  /// Transaction minimum in cents.
+  #[serde(default)]
+  pub transaction_minimum: i64,
+}
+
+/// Exchange coupon rule of a busi-favor batch.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusiFavorExchangeRule {
+  /// Exchange price in cents.
+  #[serde(default)]
+  pub exchange_price: i64,
+  /// Transaction minimum in cents.
+  #[serde(default)]
+  pub transaction_minimum: i64,
+}
+
+/// Available time window.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusiFavorAvailableTime {
+  /// Begin time (seconds from midnight or timestamp).
+  #[serde(default)]
+  pub begin_time: i64,
+  /// End time.
+  #[serde(default)]
+  pub end_time: i64,
+}
+
+/// Available week configuration.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusiFavorAvailableWeek {
+  /// Week days (0 = Sunday).
+  #[serde(default)]
+  pub week_day: Vec<i64>,
+  /// Available day time windows.
+  #[serde(default)]
+  pub available_day_time: Vec<BusiFavorAvailableTime>,
+}
+
+/// Coupon available time rule.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusiFavorCouponAvailableTime {
+  /// Available begin time.
+  #[serde(default)]
+  pub available_begin_time: String,
+  /// Available end time.
+  #[serde(default)]
+  pub available_end_time: String,
+  /// Valid for N days after receipt.
+  #[serde(default)]
+  pub available_day_after_receive: i64,
+  /// Available week.
+  #[serde(default)]
+  pub available_week: Option<BusiFavorAvailableWeek>,
+  /// Irregular available time windows.
+  #[serde(default)]
+  pub irregulary_avaliable_time: Vec<BusiFavorAvailableTime>,
+  /// Valid N days after receipt.
+  #[serde(default)]
+  pub wait_days_after_receive: i64,
+}
+
+/// Coupon use rule of a busi-favor batch.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusiFavorCouponUseRule {
+  /// Available time rule.
+  #[serde(default)]
+  pub coupon_available_time: Option<BusiFavorCouponAvailableTime>,
+  /// Fixed normal coupon rule.
+  #[serde(default)]
+  pub fixed_normal_coupon: Option<BusiFavorFixedCouponRule>,
+  /// Discount coupon rule.
+  #[serde(default)]
+  pub discount_coupon: Option<BusiFavorDiscountRule>,
+  /// Exchange coupon rule.
+  #[serde(default)]
+  pub exchange_coupon: Option<BusiFavorExchangeRule>,
+  /// Use method (`OFF_LINE` / `MINI_PROGRAMS` / `PAYMENT_CODE`).
+  #[serde(default)]
+  pub use_method: String,
+  /// Mini-program appid.
+  #[serde(default)]
+  pub mini_programs_appid: String,
+  /// Mini-program path.
+  #[serde(default)]
+  pub mini_programs_path: String,
+}
+
+/// Stock send rule of a busi-favor batch.
+#[allow(clippy::struct_excessive_bools)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusiFavorStockSendRule {
+  /// Total budget in cents.
+  #[serde(default)]
+  pub max_amount: i64,
+  /// Maximum coupons to issue.
+  #[serde(default)]
+  pub max_coupons: i64,
+  /// Maximum coupons per user.
+  #[serde(default)]
+  pub max_coupons_per_user: i64,
+  /// Daily budget in cents.
+  #[serde(default)]
+  pub max_amount_by_day: i64,
+  /// Daily maximum coupons.
+  #[serde(default)]
+  pub max_coupons_by_day: i64,
+  /// Natural-person limit.
+  #[serde(default)]
+  pub natural_person_limit: bool,
+  /// Prevent API abuse.
+  #[serde(default)]
+  pub prevent_api_abuse: bool,
+  /// Transferable.
+  #[serde(default)]
+  pub transferable: bool,
+  /// Shareable.
+  #[serde(default)]
+  pub shareable: bool,
+}
+
+/// Mini-program entrance info of a busi-favor batch.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusiFavorMiniProgramInfo {
+  /// Mini-program appid.
+  #[serde(default)]
+  pub mini_programs_appid: String,
+  /// Mini-program path.
+  #[serde(default)]
+  pub mini_programs_path: String,
+  /// Entrance words.
+  #[serde(default)]
+  pub entrance_words: String,
+  /// Guiding words.
+  #[serde(default)]
+  pub guiding_words: String,
+}
+
+/// Custom entrance of a busi-favor batch.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusiFavorCustomEntrance {
+  /// Mini-program entrance info.
+  #[serde(default)]
+  pub mini_programs_info: Option<BusiFavorMiniProgramInfo>,
+  /// Appid.
+  #[serde(default)]
+  pub appid: String,
+  /// Hall id.
+  #[serde(default)]
+  pub hall_id: String,
+  /// Store id.
+  #[serde(default)]
+  pub store_id: String,
+  /// Code display mode.
+  #[serde(default)]
+  pub code_display_mode: String,
+}
+
+/// Display pattern info of a busi-favor batch.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusiFavorDisplayPattern {
+  /// Usage description.
+  #[serde(default)]
+  pub description: String,
+  /// Merchant logo URL.
+  #[serde(default)]
+  pub merchant_logo_url: String,
+  /// Merchant name.
+  #[serde(default)]
+  pub merchant_name: String,
+  /// Background color.
+  #[serde(default)]
+  pub background_color: String,
+  /// Coupon image URL.
+  #[serde(default)]
+  pub coupon_image_url: String,
+}
+
+/// Coupon code count of a busi-favor batch.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusiFavorCouponCodeCount {
+  /// Total uploaded codes.
+  #[serde(default)]
+  pub total_count: i64,
+  /// Available codes.
+  #[serde(default)]
+  pub available_count: i64,
+}
+
+/// Notify config of a busi-favor batch.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusiFavorNotifyConfig {
+  /// Notify appid.
+  #[serde(default)]
+  pub notify_appid: String,
+}
+
+/// Send count info of a busi-favor batch.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusiFavorSendCountInfo {
+  /// Total sent coupons.
+  #[serde(default)]
+  pub total_send_num: i64,
+  /// Total sent amount in cents.
+  #[serde(default)]
+  pub total_send_amount: i64,
+  /// Today's sent coupons.
+  #[serde(default)]
+  pub today_send_num: i64,
+  /// Today's sent amount in cents.
+  #[serde(default)]
+  pub today_send_amount: i64,
+}
+
+/// Busi-favor batch detail (`GET /v3/marketing/busifavor/stocks/{stock_id}`).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusiFavorBatchDetail {
+  /// Stock id.
+  #[serde(default)]
+  pub stock_id: String,
+  /// Batch name.
+  #[serde(default)]
+  pub stock_name: String,
+  /// Belonging merchant id.
+  #[serde(default)]
+  pub belong_merchant: String,
+  /// Comment.
+  #[serde(default)]
+  pub comment: String,
+  /// Applicable goods name.
+  #[serde(default)]
+  pub goods_name: String,
+  /// Stock type.
+  #[serde(default)]
+  pub stock_type: String,
+  /// Stock state.
+  #[serde(default)]
+  pub stock_state: String,
+  /// Coupon use rule.
+  #[serde(default)]
+  pub coupon_use_rule: Option<BusiFavorCouponUseRule>,
+  /// Stock send rule.
+  #[serde(default)]
+  pub stock_send_rule: Option<BusiFavorStockSendRule>,
+  /// Custom entrance.
+  #[serde(default)]
+  pub custom_entrance: Option<BusiFavorCustomEntrance>,
+  /// Display pattern info.
+  #[serde(default)]
+  pub display_pattern_info: Option<BusiFavorDisplayPattern>,
+  /// Coupon code mode.
+  #[serde(default)]
+  pub coupon_code_mode: String,
+  /// Coupon code count.
+  #[serde(default)]
+  pub coupon_code_count: Option<BusiFavorCouponCodeCount>,
+  /// Notify config.
+  #[serde(default)]
+  pub notify_config: Option<BusiFavorNotifyConfig>,
+  /// Send count info.
+  #[serde(default)]
+  pub send_count_information: Option<BusiFavorSendCountInfo>,
+}
+
+/// Response of `POST /v3/marketing/busifavor/coupons/use`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusiFavorUseResponse {
+  /// Stock id.
+  #[serde(default)]
+  pub stock_id: String,
+  /// User openid.
+  #[serde(default)]
+  pub openid: String,
+  /// WeChat use time.
+  #[serde(default)]
+  pub wechatpay_use_time: String,
+}
+
+/// One user busi-favor coupon.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusiFavorUserCoupon {
+  /// Belonging merchant id.
+  #[serde(default)]
+  pub belong_merchant: String,
+  /// Batch name.
+  #[serde(default)]
+  pub stock_name: String,
+  /// Comment.
+  #[serde(default)]
+  pub comment: String,
+  /// Applicable goods name.
+  #[serde(default)]
+  pub goods_name: String,
+  /// Stock type.
+  #[serde(default)]
+  pub stock_type: String,
+  /// Transferable.
+  #[serde(default)]
+  pub transferable: bool,
+  /// Shareable.
+  #[serde(default)]
+  pub shareable: bool,
+  /// Coupon state.
+  #[serde(default)]
+  pub coupon_state: String,
+  /// Display pattern info.
+  #[serde(default)]
+  pub display_pattern_info: Option<BusiFavorDisplayPattern>,
+  /// Coupon use rule.
+  #[serde(default)]
+  pub coupon_use_rule: Option<BusiFavorCouponUseRule>,
+  /// Custom entrance.
+  #[serde(default)]
+  pub custom_entrance: Option<BusiFavorCustomEntrance>,
+  /// Coupon code.
+  #[serde(default)]
+  pub coupon_code: String,
+  /// Stock id.
+  #[serde(default)]
+  pub stock_id: String,
+  /// Available start time.
+  #[serde(default)]
+  pub available_start_time: String,
+  /// Expire time.
+  #[serde(default)]
+  pub expire_time: String,
+  /// Receive time.
+  #[serde(default)]
+  pub receive_time: String,
+  /// Send request number.
+  #[serde(default)]
+  pub send_request_no: String,
+  /// Use request number.
+  #[serde(default)]
+  pub use_request_no: String,
+  /// Use time.
+  #[serde(default)]
+  pub use_time: String,
+}
+
+/// Response of `GET /v3/marketing/busifavor/users/{openid}/coupons`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusiFavorUserCouponsResponse {
+  /// Coupons.
+  #[serde(default)]
+  pub data: Vec<BusiFavorUserCoupon>,
+  /// Total count.
+  #[serde(default)]
+  pub total_count: i64,
+  /// Offset.
+  #[serde(default)]
+  pub offset: i64,
+  /// Page size.
+  #[serde(default)]
+  pub limit: i64,
+}
+
+/// One failed coupon code in a code upload response.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusiFavorFailCode {
+  /// Coupon code.
+  #[serde(default)]
+  pub coupon_code: String,
+  /// Error code.
+  #[serde(default)]
+  pub code: String,
+  /// Error message.
+  #[serde(default)]
+  pub message: String,
+}
+
+/// Response of `POST /v3/marketing/busifavor/stocks/{stock_id}/couponcodes`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusiFavorCodeUploadResponse {
+  /// Stock id.
+  #[serde(default)]
+  pub stock_id: String,
+  /// Deduplicated uploaded code count.
+  #[serde(default)]
+  pub total_count: i64,
+  /// Successfully uploaded count.
+  #[serde(default)]
+  pub success_count: i64,
+  /// Successfully uploaded codes.
+  #[serde(default)]
+  pub success_codes: Vec<String>,
+  /// Success time.
+  #[serde(default)]
+  pub success_time: String,
+  /// Failed count.
+  #[serde(default)]
+  pub fail_count: i64,
+  /// Failed codes.
+  #[serde(default)]
+  pub fail_codes: Vec<BusiFavorFailCode>,
+  /// Already existing codes.
+  #[serde(default)]
+  pub exist_codes: Vec<String>,
+  /// Duplicate codes.
+  #[serde(default)]
+  pub duplicate_codes: Vec<String>,
+}
+
+/// Response of `POST /v3/marketing/busifavor/callbacks`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusiFavorCallbackUrlSetResponse {
+  /// Update time.
+  #[serde(default)]
+  pub update_time: String,
+  /// Notify URL.
+  #[serde(default)]
+  pub notify_url: String,
+  /// Merchant id.
+  #[serde(default)]
+  pub mchid: String,
+}
+
+/// Response of `GET /v3/marketing/busifavor/callbacks`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusiFavorCallbackUrlResponse {
+  /// Notify URL.
+  #[serde(default)]
+  pub notify_url: String,
+  /// Merchant id.
+  #[serde(default)]
+  pub mchid: String,
+}
+
+/// Response of the busi-favor associate / disassociate APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusiFavorAssociateResponse {
+  /// Associate time (`wechatpay_associate_time`) or disassociate time
+  /// (`wechatpay_disassociate_time`).
+  #[serde(
+    default,
+    alias = "wechatpay_associate_time",
+    alias = "wechatpay_disassociate_time"
+  )]
+  pub time: String,
+}
+
+/// Response of `PATCH /v3/marketing/busifavor/stocks/{stock_id}/budget`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusiFavorBatchUpdateResponse {
+  /// Current maximum coupons.
+  #[serde(default)]
+  pub max_coupons: i64,
+  /// Current daily maximum coupons.
+  #[serde(default)]
+  pub max_coupons_by_day: i64,
+}
+
+/// Response of `POST /v3/marketing/busifavor/coupons/{card_id}/send`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusiFavorSendResponse {
+  /// Card code.
+  #[serde(default)]
+  pub card_code: String,
+}
+
+/// Response of the busi-favor return / deactivate APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusiFavorTimeResponse {
+  /// Return time (`wechatpay_return_time`) or deactivate time
+  /// (`wechatpay_deactivate_time`).
+  #[serde(default, alias = "wechatpay_return_time", alias = "wechatpay_deactivate_time")]
+  pub time: String,
+}
+
+/// Response of the busi-favor subsidy pay APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BusiFavorSubsidyPayResponse {
+  /// Subsidy receipt id.
+  #[serde(default)]
+  pub subsidy_receipt_id: String,
+  /// Stock id.
+  #[serde(default)]
+  pub stock_id: String,
+  /// Coupon code.
+  #[serde(default)]
+  pub coupon_code: String,
+  /// Transaction id.
+  #[serde(default)]
+  pub transaction_id: String,
+  /// Payer merchant.
+  #[serde(default)]
+  pub payer_merchant: String,
+  /// Payee merchant.
+  #[serde(default)]
+  pub payee_merchant: String,
+  /// Amount in cents.
+  #[serde(default)]
+  pub amount: i64,
+  /// Description.
+  #[serde(default)]
+  pub description: String,
+  /// Status.
+  #[serde(default)]
+  pub status: String,
+  /// Fail reason.
+  #[serde(default)]
+  pub fail_reason: String,
+  /// Success time.
+  #[serde(default)]
+  pub success_time: String,
+  /// Out subsidy no.
+  #[serde(default)]
+  pub out_subsidy_no: String,
+  /// Create time.
+  #[serde(default)]
+  pub create_time: String,
+}
+
+/// Response of `POST /v3/goldplan/merchants/changegoldplanstatus` and
+/// `/changecustompagestatus`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct GoldPlanManageResponse {
+  /// Sub-merchant id.
+  #[serde(default)]
+  pub sub_mchid: String,
+}

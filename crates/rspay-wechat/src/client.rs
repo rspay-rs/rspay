@@ -360,6 +360,24 @@ impl WechatClient {
     Ok(self.request(reqwest::Method::PUT, path, Some(body)).await?.0)
   }
 
+  /// Send a signed PATCH request and parse the JSON response.
+  pub(crate) async fn patch(&self, path: &str, body: Value) -> Result<Value> {
+    Ok(self.request(reqwest::Method::PATCH, path, Some(body)).await?.0)
+  }
+
+  /// Send a signed PATCH request expecting `204 No Content`.
+  pub(crate) async fn patch_no_content(&self, path: &str, body: Value) -> Result<()> {
+    let response = self.send_raw(reqwest::Method::PATCH, path, Some(body)).await?;
+    if !response.is_success() {
+      let text = response.text();
+      let parsed: Value = serde_json::from_str(&text).unwrap_or_else(|_| json!({}));
+      let code = parsed.get("code").and_then(Value::as_str).unwrap_or("unknown");
+      let message = parsed.get("message").and_then(Value::as_str).unwrap_or("");
+      return Err(Error::Channel(ChannelError::new(code, message)));
+    }
+    Ok(())
+  }
+
   /// Send a signed DELETE request expecting `204 No Content`.
   pub(crate) async fn delete_no_content(&self, path: &str) -> Result<()> {
     let response = self.send_raw(reqwest::Method::DELETE, path, None).await?;

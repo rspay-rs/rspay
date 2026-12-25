@@ -95,6 +95,24 @@ adheres to [Semantic Versioning](https://semver.org/).
     `complaint_response_immediate_service`
   - Images: `complaint_upload_image`, `complaint_image`
   - Complaint models re-exported from the crate root
+- **WeChat Pay v3 marketing (`rspay-wechat`)**
+  - Favor coupons (代金券): `favor_batch_create`, `favor_batch_start`,
+    `favor_batch_grant`, `favor_batch_pause`, `favor_batch_restart`,
+    `favor_batch_list`, `favor_batch_detail`, `favor_detail`, `favor_merchants`,
+    `favor_items`, `favor_user_coupons`, `favor_use_flow`, `favor_refund_flow`,
+    `favor_callback_url`, `favor_callback_url_set`
+  - Busi-favor coupons (商家券): `busi_favor_batch_create`,
+    `busi_favor_batch_detail`, `busi_favor_use`, `busi_favor_user_coupons`,
+    `busi_favor_user_coupon_detail`, `busi_favor_code_upload`,
+    `busi_favor_callback_url_set`, `busi_favor_callback_url`,
+    `busi_favor_associate`, `busi_favor_disassociate`,
+    `busi_favor_batch_update`, `busi_favor_info_update`, `busi_favor_send`,
+    `busi_favor_return`, `busi_favor_deactivate`, `busi_favor_subsidy_pay`,
+    `busi_favor_subsidy_pay_detail`
+  - Gold plan (点金计划): `gold_plan_manage`, `gold_plan_bill_manage`,
+    `gold_plan_filter_manage`, `gold_plan_open_ad_show`,
+    `gold_plan_close_ad_show`
+  - Marketing models re-exported from the crate root
 
 ## [0.1.0] - 2026-12-25
 
