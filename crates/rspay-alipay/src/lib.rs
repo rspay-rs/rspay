@@ -75,6 +75,18 @@
 //!   `/v3/alipay/merchant/item/file/upload` (multipart 上传),
 //!   `/v3/alipay/marketing/campaign/cash/*`、`order/voucher/consult` (现金红包 / 订单券咨询),
 //!   `/v3/alipay/marketing/card/*` (会员卡模板 / 开卡表单 / 查询 / 更新 / 删卡 / 消息通知)
+//! - **OpenAPI v3 member / fund / face / ZmGo / ad / ant / mini-app / qipan**:
+//!   `/v3/alipay/system/oauth/token`, `/v3/alipay/user/*` (身份认证 / 会员授权信息 / 解除授权明细 /
+//!   代扣协议查询与解约), `/v3/alipay/open/auth/userauth/relationship/query`,
+//!   `/v3/alipay/trade/royalty/*` / `order/onsettle/query` / `orderinfo/sync`,
+//!   `/v3/alipay/fund/auth/*`, `/v3/alipay/fund/account/query`, `/v3/alipay/fund/quota/query`,
+//!   `/v3/alipay/fund/trans/multistep/*` / `refund`,
+//!   `/v3/datadigital/fincloud/generalsaas/*` (人脸核身 / 活体检测 / 二要素 / 银行卡 / 手机号三要素 / OCR),
+//!   `/v3/zhima/*` (芝麻 GO 预创单 / 累计 / 结算 / 协议 / 模板),
+//!   `/v3/alipay/data/dataservice/ad/*` / `xlight/task/query` / `product/landinginfo/*`,
+//!   `/v3/ant/merchant/*` (蚂蚁店铺创建 / 查询 / 修改 / 关店 / 分页 / 图片 / MCC / 收单账号),
+//!   `/v3/alipay/open/mini/*` (小程序版本上传 / 审核 / 上下架 / 灰度 / 回滚 / 删除 / 体验版 / 模板查询),
+//!   `/v3/alipay/merchant/qipan/*` / `/v3/alipay/marketing/qipan/*` (棋盘密云人群 / 标签 / 扩展 / 灰黑产)
 //!
 //! ## Example
 //!

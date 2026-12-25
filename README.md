@@ -49,6 +49,11 @@ aggregation of Chinese payment channels.
     URL format
   - OpenAPI v3 营销：商家券活动、活动咨询 / 查询、推广计划、multipart 素材上传（营销图片 / 门店素材 /
     商品图片）、现金红包、订单券咨询、会员卡模板 / 开卡表单 / 查询 / 更新 / 删卡 / 消息通知
+  - OpenAPI v3 会员 / 资金 / 人脸 / 芝麻 GO / 广告 / 蚂蚁店铺 / 小程序 / 棋盘：OAuth 换 token、
+    身份认证、会员授权信息、解除授权明细、代扣协议查询 / 解约、分账关系 / 比例 / 剩余金额 / 订单信息同步、
+    资金授权冻结 / 解冻 / 发码 / 详情、资金账户 / 额度、多步转账 / 退回、人脸核身 / 活体 / 二要素 /
+    银行卡 / 手机号三要素 / OCR、芝麻 GO、广告投放与落地页、蚂蚁店铺、小程序版本管理与体验版、
+    棋盘密云人群 / 标签 / 扩展 / 灰黑产
 - **WeChat Pay (微信支付 API v3 & v2 XML)**
   - v3: `WECHATPAY2-SHA256-RSA2048` request signing
   - v3: JSAPI / 小程序、Native、H5、App 下单

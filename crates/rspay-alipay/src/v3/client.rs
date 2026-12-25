@@ -24,30 +24,61 @@ use crate::client::{
 use crate::config::AlipayConfig;
 use crate::models::TradePageBiz;
 use crate::v3::models::{
-  BillDownloadUrlQueryRequest, BillDownloadUrlQueryResponse, ErrorResponse, FundTransCommonQueryRequest,
-  FundTransCommonQueryResponse, FundTransUniTransferRequest, FundTransUniTransferResponse,
-  MarketingActivityBatchQueryResponse, MarketingActivityConsultResponse,
-  MarketingActivityDeliveryCreateResponse, MarketingActivityDeliveryQueryResponse,
-  MarketingActivityDeliveryStopResponse, MarketingActivityOrderVoucherAppendResponse,
-  MarketingActivityOrderVoucherCodeCountResponse, MarketingActivityOrderVoucherCodeDepositResponse,
-  MarketingActivityOrderVoucherCreateResponse, MarketingActivityOrderVoucherModifyResponse,
-  MarketingActivityOrderVoucherQueryResponse, MarketingActivityOrderVoucherRefundResponse,
-  MarketingActivityOrderVoucherStopResponse, MarketingActivityOrderVoucherUseResponse,
-  MarketingActivityQueryAppBatchQueryResponse, MarketingActivityQueryGoodsBatchQueryResponse,
-  MarketingActivityQueryResponse, MarketingActivityQueryShopBatchQueryResponse,
-  MarketingActivityQueryUserBatchQueryVoucherResponse, MarketingActivityQueryUserQueryVoucherResponse,
-  MarketingCampaignCashCreateResponse, MarketingCampaignCashDetailQueryResponse,
-  MarketingCampaignCashListQueryResponse, MarketingCampaignCashStatusModifyResponse,
-  MarketingCampaignCashTriggerResponse, MarketingCampaignOrderVoucherConsultResponse,
-  MarketingCardDeleteResponse, MarketingCardFormTemplateSetResponse, MarketingCardMessageNotifyResponse,
-  MarketingCardQueryResponse, MarketingCardTemplateCreateResponse, MarketingCardTemplateModifyResponse,
+  AdAgentreportdataQueryResponse, AdConsumehistoryQueryResponse, AdConversionUploadResponse,
+  AdPromotepageBatchqueryResponse, AdPromotepageDownloadResponse, AdReportdataQueryResponse,
+  AntMerchantExpandIndirectImageUploadResponse, AntMerchantExpandMccQueryResponse,
+  AntMerchantExpandShopReceiptAccountSaveResponse, AntMerchantOrderQueryResponse,
+  AntMerchantShopCloseResponse, AntMerchantShopCreateResponse, AntMerchantShopModifyResponse,
+  AntMerchantShopPageQueryResponse, AntMerchantShopQueryResponse, BankCardCheckResponse,
+  BillDownloadUrlQueryRequest, BillDownloadUrlQueryResponse, ErrorResponse, FaceCertifyInitializeResponse,
+  FaceCertifyQueryResponse, FaceCertifyVerifyResponse, FaceCheckInitializeResponse, FaceCheckQueryResponse,
+  FaceSourceCertifyResponse, FaceVerificationInitializeResponse, FaceVerificationQueryResponse,
+  FundAccountQueryResponse, FundAuthOperationDetailQueryResponse, FundAuthOrderFreezeResponse,
+  FundAuthOrderUnfreezeResponse, FundAuthOrderVoucherCreateResponse, FundQuotaQueryResponse,
+  FundTransCommonQueryRequest, FundTransCommonQueryResponse, FundTransMultistepQueryResponse,
+  FundTransMultistepTransferResponse, FundTransRefundResponse, FundTransUniTransferRequest,
+  FundTransUniTransferResponse, IDCardTwoMetaCheckResponse, MarketingActivityBatchQueryResponse,
+  MarketingActivityConsultResponse, MarketingActivityDeliveryCreateResponse,
+  MarketingActivityDeliveryQueryResponse, MarketingActivityDeliveryStopResponse,
+  MarketingActivityOrderVoucherAppendResponse, MarketingActivityOrderVoucherCodeCountResponse,
+  MarketingActivityOrderVoucherCodeDepositResponse, MarketingActivityOrderVoucherCreateResponse,
+  MarketingActivityOrderVoucherModifyResponse, MarketingActivityOrderVoucherQueryResponse,
+  MarketingActivityOrderVoucherRefundResponse, MarketingActivityOrderVoucherStopResponse,
+  MarketingActivityOrderVoucherUseResponse, MarketingActivityQueryAppBatchQueryResponse,
+  MarketingActivityQueryGoodsBatchQueryResponse, MarketingActivityQueryResponse,
+  MarketingActivityQueryShopBatchQueryResponse, MarketingActivityQueryUserBatchQueryVoucherResponse,
+  MarketingActivityQueryUserQueryVoucherResponse, MarketingCampaignCashCreateResponse,
+  MarketingCampaignCashDetailQueryResponse, MarketingCampaignCashListQueryResponse,
+  MarketingCampaignCashStatusModifyResponse, MarketingCampaignCashTriggerResponse,
+  MarketingCampaignOrderVoucherConsultResponse, MarketingCardDeleteResponse,
+  MarketingCardFormTemplateSetResponse, MarketingCardMessageNotifyResponse, MarketingCardQueryResponse,
+  MarketingCardTemplateCreateResponse, MarketingCardTemplateModifyResponse,
   MarketingCardTemplateQueryResponse, MarketingCardUpdateResponse, MarketingMaterialImageUploadResponse,
-  MerchantItemFileUploadResponse, OfflineMaterialImageUploadResponse, PayeeInfo, RoyaltyParameter,
-  TradeCancelRequest, TradeCancelResponse, TradeCloseRequest, TradeCloseResponse, TradeCreateRequest,
-  TradeCreateResponse, TradeFastPayRefundQueryRequest, TradeFastPayRefundQueryResponse,
-  TradeOrderSettleQueryRequest, TradeOrderSettleQueryResponse, TradeOrderSettleRequest,
-  TradeOrderSettleResponse, TradePayRequest, TradePayResponse, TradePrecreateRequest, TradePrecreateResponse,
-  TradeQueryRequest, TradeQueryResponse, TradeRefundRequest, TradeRefundResponse,
+  MarketingQipanCrowdBatchQueryResponse, MarketingQipanCrowdModifyResponse, MarketingQipanCrowdQueryResponse,
+  MarketingQipanTagBaseBatchQueryResponse, MarketingQipanTagQueryResponse, MerchantItemFileUploadResponse,
+  MerchantQipanCrowdCreateResponse, MerchantQipanCrowdSpreadResponse, MerchantQipanCrowdUserAddResponse,
+  MerchantQipanCrowdUserDeleteResponse, MerchantQipanGreyBlackCrowdCreateResponse,
+  MerchantQipanGreyBlackCrowdUserAddResponse, MerchantQipanGreyBlackCrowdUserDeleteResponse,
+  MobileThreeMetaDetailCheckResponse, MobileThreeMetaSimpleCheckResponse, OcrMobileInitializeResponse,
+  OcrServerDetectResponse, OfflineMaterialImageUploadResponse, OpenMiniExperienceCancelResponse,
+  OpenMiniExperienceCreateResponse, OpenMiniExperienceQueryResponse, OpenMiniTemplateUsageQueryResponse,
+  OpenMiniVersionAuditApplyResponse, OpenMiniVersionAuditedCancelResponse, OpenMiniVersionBuildQueryResponse,
+  OpenMiniVersionDeleteResponse, OpenMiniVersionDetailQueryResponse, OpenMiniVersionGrayCancelResponse,
+  OpenMiniVersionGrayOnlineResponse, OpenMiniVersionListQueryResponse, OpenMiniVersionOfflineResponse,
+  OpenMiniVersionOnlineResponse, OpenMiniVersionRollbackResponse, OpenMiniVersionUploadResponse, PayeeInfo,
+  ProductLandinginfoCreateOrModifyResponse, ProductLandinginfoQueryResponse, RoyaltyParameter,
+  SystemOauthTokenResponse, TradeCancelRequest, TradeCancelResponse, TradeCloseRequest, TradeCloseResponse,
+  TradeCreateRequest, TradeCreateResponse, TradeFastPayRefundQueryRequest, TradeFastPayRefundQueryResponse,
+  TradeOrderInfoSyncResponse, TradeOrderOnSettleQueryResponse, TradeOrderSettleQueryRequest,
+  TradeOrderSettleQueryResponse, TradeOrderSettleRequest, TradeOrderSettleResponse, TradePayRequest,
+  TradePayResponse, TradePrecreateRequest, TradePrecreateResponse, TradeQueryRequest, TradeQueryResponse,
+  TradeRefundRequest, TradeRefundResponse, TradeRelationBatchQueryResponse, TradeRelationResponse,
+  TradeRoyaltyRateQueryResponse, UserAgreementQueryResponse, UserAgreementUnsignResponse,
+  UserAuthRelationshipQueryResponse, UserCertifyOpenInitializeResponse, UserCertifyOpenQueryResponse,
+  UserDelOauthDetailQueryResponse, UserInfoShareResponse, XlightTaskQueryResponse,
+  ZmGoAgreementQueryResponse, ZmGoAgreementUnsignResponse, ZmGoCumulateQueryResponse,
+  ZmGoCumulateSyncResponse, ZmGoPreorderCreateResponse, ZmGoSettleApplyResponse, ZmGoSettleRefundResponse,
+  ZmGoTemplateCreateResponse, ZmGoTemplateQueryResponse,
 };
 use crate::v3::sign::{
   Authorization, HEADER_APP_AUTH_TOKEN, HEADER_AUTHORIZATION, HEADER_NONCE, HEADER_REQUEST_ID,
@@ -137,6 +168,194 @@ pub const PATH_MARKETING_CARD_MESSAGE_NOTIFY: &str = "/v3/alipay/marketing/card/
 pub const PATH_OFFLINE_MATERIAL_IMAGE_UPLOAD: &str = "/v3/alipay/offline/material/image/upload";
 /// `POST /v3/alipay/merchant/item/file/upload`
 pub const PATH_MERCHANT_ITEM_FILE_UPLOAD: &str = "/v3/alipay/merchant/item/file/upload";
+/// `POST /v3/alipay/system/oauth/token`
+pub const PATH_SYSTEM_OAUTH_TOKEN: &str = "/v3/alipay/system/oauth/token";
+/// `POST /v3/alipay/user/certify/open/initialize`
+pub const PATH_USER_CERTIFY_OPEN_INITIALIZE: &str = "/v3/alipay/user/certify/open/initialize";
+/// `GET /v3/alipay/user/certify/open/query`
+pub const PATH_USER_CERTIFY_OPEN_QUERY: &str = "/v3/alipay/user/certify/open/query";
+/// `POST /v3/alipay/user/info/share`
+pub const PATH_USER_INFO_SHARE: &str = "/v3/alipay/user/info/share";
+/// `GET /v3/alipay/open/auth/userauth/relationship/query`
+pub const PATH_USER_AUTH_RELATIONSHIP_QUERY: &str = "/v3/alipay/open/auth/userauth/relationship/query";
+/// `POST /v3/alipay/user/deloauth/detail/query`
+pub const PATH_USER_DELOAUTH_DETAIL_QUERY: &str = "/v3/alipay/user/deloauth/detail/query";
+/// `GET /v3/alipay/user/agreement/query`
+pub const PATH_USER_AGREEMENT_QUERY: &str = "/v3/alipay/user/agreement/query";
+/// `POST /v3/alipay/user/agreement/unsign`
+pub const PATH_USER_AGREEMENT_UNSIGN: &str = "/v3/alipay/user/agreement/unsign";
+/// `POST /v3/alipay/trade/royalty/relation/bind`
+pub const PATH_TRADE_ROYALTY_RELATION_BIND: &str = "/v3/alipay/trade/royalty/relation/bind";
+/// `POST /v3/alipay/trade/royalty/relation/unbind`
+pub const PATH_TRADE_ROYALTY_RELATION_UNBIND: &str = "/v3/alipay/trade/royalty/relation/unbind";
+/// `POST /v3/alipay/trade/royalty/relation/batchquery`
+pub const PATH_TRADE_ROYALTY_RELATION_BATCH_QUERY: &str = "/v3/alipay/trade/royalty/relation/batchquery";
+/// `GET /v3/alipay/trade/royalty/rate/query`
+pub const PATH_TRADE_ROYALTY_RATE_QUERY: &str = "/v3/alipay/trade/royalty/rate/query";
+/// `GET /v3/alipay/trade/order/onsettle/query`
+pub const PATH_TRADE_ORDER_ONSETTLE_QUERY: &str = "/v3/alipay/trade/order/onsettle/query";
+/// `POST /v3/alipay/trade/orderinfo/sync`
+pub const PATH_TRADE_ORDERINFO_SYNC: &str = "/v3/alipay/trade/orderinfo/sync";
+/// `POST /v3/alipay/fund/auth/operation/detail/query`
+pub const PATH_FUND_AUTH_OPERATION_DETAIL_QUERY: &str = "/v3/alipay/fund/auth/operation/detail/query";
+/// `POST /v3/alipay/fund/auth/order/freeze`
+pub const PATH_FUND_AUTH_ORDER_FREEZE: &str = "/v3/alipay/fund/auth/order/freeze";
+/// `POST /v3/alipay/fund/auth/order/unfreeze`
+pub const PATH_FUND_AUTH_ORDER_UNFREEZE: &str = "/v3/alipay/fund/auth/order/unfreeze";
+/// `POST /v3/alipay/fund/auth/order/voucher/create`
+pub const PATH_FUND_AUTH_ORDER_VOUCHER_CREATE: &str = "/v3/alipay/fund/auth/order/voucher/create";
+/// `GET /v3/alipay/fund/account/query`
+pub const PATH_FUND_ACCOUNT_QUERY: &str = "/v3/alipay/fund/account/query";
+/// `GET /v3/alipay/fund/quota/query`
+pub const PATH_FUND_QUOTA_QUERY: &str = "/v3/alipay/fund/quota/query";
+/// `POST /v3/alipay/fund/trans/multistep/transfer`
+pub const PATH_FUND_TRANS_MULTISTEP_TRANSFER: &str = "/v3/alipay/fund/trans/multistep/transfer";
+/// `POST /v3/alipay/fund/trans/multistep/query`
+pub const PATH_FUND_TRANS_MULTISTEP_QUERY: &str = "/v3/alipay/fund/trans/multistep/query";
+/// `POST /v3/alipay/fund/trans/refund`
+pub const PATH_FUND_TRANS_REFUND: &str = "/v3/alipay/fund/trans/refund";
+/// `POST /v3/datadigital/fincloud/generalsaas/face/verification/initialize`
+pub const PATH_FACE_VERIFICATION_INITIALIZE: &str =
+  "/v3/datadigital/fincloud/generalsaas/face/verification/initialize";
+/// `GET /v3/datadigital/fincloud/generalsaas/face/verification/query`
+pub const PATH_FACE_VERIFICATION_QUERY: &str = "/v3/datadigital/fincloud/generalsaas/face/verification/query";
+/// `POST /v3/datadigital/fincloud/generalsaas/face/certify/initialize`
+pub const PATH_FACE_CERTIFY_INITIALIZE: &str = "/v3/datadigital/fincloud/generalsaas/face/certify/initialize";
+/// `POST /v3/datadigital/fincloud/generalsaas/face/certify/verify`
+pub const PATH_FACE_CERTIFY_VERIFY: &str = "/v3/datadigital/fincloud/generalsaas/face/certify/verify";
+/// `GET /v3/datadigital/fincloud/generalsaas/face/certify/query`
+pub const PATH_FACE_CERTIFY_QUERY: &str = "/v3/datadigital/fincloud/generalsaas/face/certify/query";
+/// `POST /v3/datadigital/fincloud/generalsaas/face/source/certify`
+pub const PATH_FACE_SOURCE_CERTIFY: &str = "/v3/datadigital/fincloud/generalsaas/face/source/certify";
+/// `POST /v3/datadigital/fincloud/generalsaas/face/check/initialize`
+pub const PATH_FACE_CHECK_INITIALIZE: &str = "/v3/datadigital/fincloud/generalsaas/face/check/initialize";
+/// `GET /v3/datadigital/fincloud/generalsaas/face/check/query`
+pub const PATH_FACE_CHECK_QUERY: &str = "/v3/datadigital/fincloud/generalsaas/face/check/query";
+/// `POST /v3/datadigital/fincloud/generalsaas/twometa/check`
+pub const PATH_ID_CARD_TWO_META_CHECK: &str = "/v3/datadigital/fincloud/generalsaas/twometa/check";
+/// `POST /v3/datadigital/fincloud/generalsaas/bankcard/check`
+pub const PATH_BANK_CARD_CHECK: &str = "/v3/datadigital/fincloud/generalsaas/bankcard/check";
+/// `POST /v3/datadigital/fincloud/generalsaas/mobilethreemeta/simple/check`
+pub const PATH_MOBILE_THREE_META_SIMPLE_CHECK: &str =
+  "/v3/datadigital/fincloud/generalsaas/mobilethreemeta/simple/check";
+/// `POST /v3/datadigital/fincloud/generalsaas/mobilethreemeta/detail/check`
+pub const PATH_MOBILE_THREE_META_DETAIL_CHECK: &str =
+  "/v3/datadigital/fincloud/generalsaas/mobilethreemeta/detail/check";
+/// `POST /v3/datadigital/fincloud/generalsaas/ocr/server/detect`
+pub const PATH_OCR_SERVER_DETECT: &str = "/v3/datadigital/fincloud/generalsaas/ocr/server/detect";
+/// `POST /v3/datadigital/fincloud/generalsaas/ocr/mobile/initialize`
+pub const PATH_OCR_MOBILE_INITIALIZE: &str = "/v3/datadigital/fincloud/generalsaas/ocr/mobile/initialize";
+/// `PUT /v3/zhima/credit/pe/zmgo/preorder/create`
+pub const PATH_ZHIMA_ZMGO_PREORDER_CREATE: &str = "/v3/zhima/credit/pe/zmgo/preorder/create";
+/// `POST /v3/zhima/merchant/zmgo/cumulate/sync`
+pub const PATH_ZHIMA_ZMGO_CUMULATE_SYNC: &str = "/v3/zhima/merchant/zmgo/cumulate/sync";
+/// `GET /v3/zhima/merchant/zmgo/cumulate/query`
+pub const PATH_ZHIMA_ZMGO_CUMULATE_QUERY: &str = "/v3/zhima/merchant/zmgo/cumulate/query";
+/// `POST /v3/zhima/credit/pe/zmgo/settle/apply`
+pub const PATH_ZHIMA_ZMGO_SETTLE_APPLY: &str = "/v3/zhima/credit/pe/zmgo/settle/apply";
+/// `POST /v3/zhima/credit/pe/zmgo/settle/refund`
+pub const PATH_ZHIMA_ZMGO_SETTLE_REFUND: &str = "/v3/zhima/credit/pe/zmgo/settle/refund";
+/// `GET /v3/zhima/credit/pe/zmgo/agreement/query`
+pub const PATH_ZHIMA_ZMGO_AGREEMENT_QUERY: &str = "/v3/zhima/credit/pe/zmgo/agreement/query";
+/// `POST /v3/zhima/credit/pe/zmgo/agreement/unsign`
+pub const PATH_ZHIMA_ZMGO_AGREEMENT_UNSIGN: &str = "/v3/zhima/credit/pe/zmgo/agreement/unsign";
+/// `POST /v3/zhima/merchant/zmgo/template/create`
+pub const PATH_ZHIMA_ZMGO_TEMPLATE_CREATE: &str = "/v3/zhima/merchant/zmgo/template/create";
+/// `GET /v3/zhima/merchant/zmgo/template/query`
+pub const PATH_ZHIMA_ZMGO_TEMPLATE_QUERY: &str = "/v3/zhima/merchant/zmgo/template/query";
+/// `POST /v3/alipay/data/dataservice/ad/conversion/upload`
+pub const PATH_AD_CONVERSION_UPLOAD: &str = "/v3/alipay/data/dataservice/ad/conversion/upload";
+/// `POST /v3/alipay/data/dataservice/ad/reportdata/query`
+pub const PATH_AD_REPORTDATA_QUERY: &str = "/v3/alipay/data/dataservice/ad/reportdata/query";
+/// `GET /v3/alipay/data/dataservice/ad/promotepage/batchquery`
+pub const PATH_AD_PROMOTEPAGE_BATCH_QUERY: &str = "/v3/alipay/data/dataservice/ad/promotepage/batchquery";
+/// `GET /v3/alipay/data/dataservice/ad/promotepage/download`
+pub const PATH_AD_PROMOTEPAGE_DOWNLOAD: &str = "/v3/alipay/data/dataservice/ad/promotepage/download";
+/// `POST /v3/alipay/data/dataservice/xlight/task/query`
+pub const PATH_XLIGHT_TASK_QUERY: &str = "/v3/alipay/data/dataservice/xlight/task/query";
+/// `POST /v3/alipay/data/dataservice/ad/consumehistory/query`
+pub const PATH_AD_CONSUMEHISTORY_QUERY: &str = "/v3/alipay/data/dataservice/ad/consumehistory/query";
+/// `POST /v3/alipay/data/dataservice/product/landinginfo/createormodify`
+pub const PATH_PRODUCT_LANDINGINFO_CREATE_OR_MODIFY: &str =
+  "/v3/alipay/data/dataservice/product/landinginfo/createormodify";
+/// `POST /v3/alipay/data/dataservice/product/landinginfo/query`
+pub const PATH_PRODUCT_LANDINGINFO_QUERY: &str = "/v3/alipay/data/dataservice/product/landinginfo/query";
+/// `POST /v3/alipay/data/dataservice/ad/agentreportdata/query`
+pub const PATH_AD_AGENTREPORTDATA_QUERY: &str = "/v3/alipay/data/dataservice/ad/agentreportdata/query";
+/// `POST /v3/ant/merchant/shop`
+pub const PATH_ANT_MERCHANT_SHOP: &str = "/v3/ant/merchant/shop";
+/// `PATCH /v3/ant/merchant/shop/close`
+pub const PATH_ANT_MERCHANT_SHOP_CLOSE: &str = "/v3/ant/merchant/shop/close";
+/// `GET /v3/ant/merchant/order/{order_id}`
+pub const PATH_ANT_MERCHANT_ORDER: &str = "/v3/ant/merchant/order";
+/// `GET /v3/ant/merchant/shop/pagequery`
+pub const PATH_ANT_MERCHANT_SHOP_PAGE_QUERY: &str = "/v3/ant/merchant/shop/pagequery";
+/// `POST /v3/ant/merchant/indirect/image`
+pub const PATH_ANT_MERCHANT_INDIRECT_IMAGE: &str = "/v3/ant/merchant/indirect/image";
+/// `GET /v3/ant/merchant/mcc/query`
+pub const PATH_ANT_MERCHANT_MCC_QUERY: &str = "/v3/ant/merchant/mcc/query";
+/// `POST /v3/ant/merchant/expand/shop/receiptaccount/save`
+pub const PATH_ANT_MERCHANT_SHOP_RECEIPT_ACCOUNT_SAVE: &str =
+  "/v3/ant/merchant/expand/shop/receiptaccount/save";
+/// `POST /v3/alipay/open/mini/version/audited/cancel`
+pub const PATH_MINI_VERSION_AUDITED_CANCEL: &str = "/v3/alipay/open/mini/version/audited/cancel";
+/// `POST /v3/alipay/open/mini/version/gray/online`
+pub const PATH_MINI_VERSION_GRAY_ONLINE: &str = "/v3/alipay/open/mini/version/gray/online";
+/// `POST /v3/alipay/open/mini/version/gray/cancel`
+pub const PATH_MINI_VERSION_GRAY_CANCEL: &str = "/v3/alipay/open/mini/version/gray/cancel";
+/// `POST /v3/alipay/open/mini/version/online`
+pub const PATH_MINI_VERSION_ONLINE: &str = "/v3/alipay/open/mini/version/online";
+/// `POST /v3/alipay/open/mini/version/offline`
+pub const PATH_MINI_VERSION_OFFLINE: &str = "/v3/alipay/open/mini/version/offline";
+/// `POST /v3/alipay/open/mini/version/rollback`
+pub const PATH_MINI_VERSION_ROLLBACK: &str = "/v3/alipay/open/mini/version/rollback";
+/// `POST /v3/alipay/open/mini/version/delete`
+pub const PATH_MINI_VERSION_DELETE: &str = "/v3/alipay/open/mini/version/delete";
+/// `POST /v3/alipay/open/mini/version/audit/apply`
+pub const PATH_MINI_VERSION_AUDIT_APPLY: &str = "/v3/alipay/open/mini/version/audit/apply";
+/// `POST /v3/alipay/open/mini/version/upload`
+pub const PATH_MINI_VERSION_UPLOAD: &str = "/v3/alipay/open/mini/version/upload";
+/// `GET /v3/alipay/open/mini/template/usage/query`
+pub const PATH_MINI_TEMPLATE_USAGE_QUERY: &str = "/v3/alipay/open/mini/template/usage/query";
+/// `GET /v3/alipay/open/mini/version/build/query`
+pub const PATH_MINI_VERSION_BUILD_QUERY: &str = "/v3/alipay/open/mini/version/build/query";
+/// `GET /v3/alipay/open/mini/version/detail/query`
+pub const PATH_MINI_VERSION_DETAIL_QUERY: &str = "/v3/alipay/open/mini/version/detail/query";
+/// `GET /v3/alipay/open/mini/version/list/query`
+pub const PATH_MINI_VERSION_LIST_QUERY: &str = "/v3/alipay/open/mini/version/list/query";
+/// `POST /v3/alipay/open/mini/experience/create`
+pub const PATH_MINI_EXPERIENCE_CREATE: &str = "/v3/alipay/open/mini/experience/create";
+/// `GET /v3/alipay/open/mini/experience/query`
+pub const PATH_MINI_EXPERIENCE_QUERY: &str = "/v3/alipay/open/mini/experience/query";
+/// `POST /v3/alipay/open/mini/experience/cancel`
+pub const PATH_MINI_EXPERIENCE_CANCEL: &str = "/v3/alipay/open/mini/experience/cancel";
+/// `POST /v3/alipay/merchant/qipan/crowd/create`
+pub const PATH_MERCHANT_QIPAN_CROWD_CREATE: &str = "/v3/alipay/merchant/qipan/crowd/create";
+/// `POST /v3/alipay/merchant/qipan/crowduser/add`
+pub const PATH_MERCHANT_QIPAN_CROWD_USER_ADD: &str = "/v3/alipay/merchant/qipan/crowduser/add";
+/// `POST /v3/alipay/merchant/qipan/crowduser/delete`
+pub const PATH_MERCHANT_QIPAN_CROWD_USER_DELETE: &str = "/v3/alipay/merchant/qipan/crowduser/delete";
+/// `GET /v3/alipay/marketing/qipan/tagbase/query`
+pub const PATH_MARKETING_QIPAN_TAG_BASE_QUERY: &str = "/v3/alipay/marketing/qipan/tagbase/query";
+/// `GET /v3/alipay/marketing/qipan/operationnode/query`
+pub const PATH_MARKETING_QIPAN_TAG_QUERY: &str = "/v3/alipay/marketing/qipan/operationnode/query";
+/// `POST /v3/alipay/merchant/qipan/crowd/batchquery`
+pub const PATH_MARKETING_QIPAN_CROWD_BATCH_QUERY: &str = "/v3/alipay/merchant/qipan/crowd/batchquery";
+/// `GET /v3/alipay/merchant/qipan/crowd/query`
+pub const PATH_MARKETING_QIPAN_CROWD_QUERY: &str = "/v3/alipay/merchant/qipan/crowd/query";
+/// `POST /v3/alipay/merchant/qipan/crowd/modify`
+pub const PATH_MARKETING_QIPAN_CROWD_MODIFY: &str = "/v3/alipay/merchant/qipan/crowd/modify";
+/// `POST /v3/alipay/merchant/qipan/crowd/spread`
+pub const PATH_MERCHANT_QIPAN_CROWD_SPREAD: &str = "/v3/alipay/merchant/qipan/crowd/spread";
+/// `POST /v3/alipay/merchant/qipan/greyblackcrowd/create`
+pub const PATH_MERCHANT_QIPAN_GREYBLACK_CROWD_CREATE: &str =
+  "/v3/alipay/merchant/qipan/greyblackcrowd/create";
+/// `POST /v3/alipay/merchant/qipan/greyblackcrowduser/add`
+pub const PATH_MERCHANT_QIPAN_GREYBLACK_CROWD_USER_ADD: &str =
+  "/v3/alipay/merchant/qipan/greyblackcrowduser/add";
+/// `POST /v3/alipay/merchant/qipan/greyblackcrowduser/delete`
+pub const PATH_MERCHANT_QIPAN_GREYBLACK_CROWD_USER_DELETE: &str =
+  "/v3/alipay/merchant/qipan/greyblackcrowduser/delete";
 
 /// Alipay OpenAPI v3 client.
 ///
@@ -226,6 +445,11 @@ impl AlipayV3Client {
     self.call("PATCH", path, &query, Some(body)).await
   }
 
+  async fn put_json<T: DeserializeOwned>(&self, path: &str, body: &Value) -> Result<T> {
+    let query = BTreeMap::new();
+    self.call("PUT", path, &query, Some(body)).await
+  }
+
   async fn post_query<T: DeserializeOwned>(
     &self,
     path: &str,
@@ -249,6 +473,23 @@ impl AlipayV3Client {
     file_name: &str,
     content_type: &str,
     file_bytes: &[u8],
+  ) -> Result<T> {
+    let parts = [MultipartFile {
+      field: file_field,
+      file_name,
+      content_type,
+      bytes: file_bytes,
+    }];
+    self.post_multipart_parts(path, data, &parts).await
+  }
+
+  /// Send a signed `multipart/form-data` POST with a JSON `data` part and one
+  /// or more binary file parts.
+  async fn post_multipart_parts<T: DeserializeOwned>(
+    &self,
+    path: &str,
+    data: &Value,
+    files: &[MultipartFile<'_>],
   ) -> Result<T> {
     let mut app_auth_token = self.config.app_auth_token.clone();
     let data = match data.clone() {
@@ -279,14 +520,19 @@ impl AlipayV3Client {
     body.extend_from_slice(b"Content-Type: application/json\r\n\r\n");
     body.extend_from_slice(data_text.as_bytes());
     body.extend_from_slice(b"\r\n");
-    body.extend_from_slice(format!("--{boundary}\r\n").as_bytes());
-    body.extend_from_slice(
-      format!("Content-Disposition: form-data; name=\"{file_field}\"; filename=\"{file_name}\"\r\n")
+    for file in files {
+      body.extend_from_slice(format!("--{boundary}\r\n").as_bytes());
+      body.extend_from_slice(
+        format!(
+          "Content-Disposition: form-data; name=\"{}\"; filename=\"{}\"\r\n",
+          file.field, file.file_name
+        )
         .as_bytes(),
-    );
-    body.extend_from_slice(format!("Content-Type: {content_type}\r\n\r\n").as_bytes());
-    body.extend_from_slice(file_bytes);
-    body.extend_from_slice(b"\r\n");
+      );
+      body.extend_from_slice(format!("Content-Type: {}\r\n\r\n", file.content_type).as_bytes());
+      body.extend_from_slice(file.bytes);
+      body.extend_from_slice(b"\r\n");
+    }
     body.extend_from_slice(format!("--{boundary}--\r\n").as_bytes());
 
     let mut headers = vec![
@@ -1284,6 +1530,961 @@ impl AlipayV3Client {
   }
 
   // ------------------------------------------------------------------
+  // Business APIs — member / user / agreement (会员 / 用户 / 协议)
+  // ------------------------------------------------------------------
+
+  /// `POST /v3/alipay/system/oauth/token` — exchange an authorization code or
+  /// refresh token for an access token.
+  pub async fn system_oauth_token(&self, biz: Value) -> Result<SystemOauthTokenResponse> {
+    validate_json_fields(&biz, &["grant_type"])?;
+    self.post_json(PATH_SYSTEM_OAUTH_TOKEN, &biz).await
+  }
+
+  /// `POST /v3/alipay/user/certify/open/initialize` — initialize an identity
+  /// certification session.
+  pub async fn user_certify_open_initialize(&self, biz: Value) -> Result<UserCertifyOpenInitializeResponse> {
+    validate_json_fields(&biz, &["outer_order_no", "biz_code", "identity_param"])?;
+    self.post_json(PATH_USER_CERTIFY_OPEN_INITIALIZE, &biz).await
+  }
+
+  /// `GET /v3/alipay/user/certify/open/query` — query an identity
+  /// certification record.
+  pub async fn user_certify_open_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<UserCertifyOpenQueryResponse> {
+    require_query_field(query, "certify_id")?;
+    self.get_query(PATH_USER_CERTIFY_OPEN_QUERY, query).await
+  }
+
+  /// `POST /v3/alipay/user/info/share` — query Alipay member profile info.
+  ///
+  /// `auth_token` is a query parameter (and part of the signed URI).
+  pub async fn user_info_share(&self, biz: Value) -> Result<UserInfoShareResponse> {
+    let auth_token =
+      json_str(&biz, "auth_token").ok_or_else(|| Error::invalid_param("auth_token must not be empty"))?;
+    let mut query = BTreeMap::new();
+    query.insert("auth_token".to_string(), auth_token);
+    self.post_query(PATH_USER_INFO_SHARE, &query, &biz).await
+  }
+
+  /// `GET /v3/alipay/open/auth/userauth/relationship/query` — query user
+  /// authorization relationships.
+  pub async fn user_auth_relationship_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<UserAuthRelationshipQueryResponse> {
+    require_query_field(query, "scopes")?;
+    self.get_query(PATH_USER_AUTH_RELATIONSHIP_QUERY, query).await
+  }
+
+  /// `POST /v3/alipay/user/deloauth/detail/query` — query de-authorization
+  /// details.
+  pub async fn user_del_oauth_detail_query(&self, biz: Value) -> Result<UserDelOauthDetailQueryResponse> {
+    validate_json_fields(&biz, &["date", "limit", "offset"])?;
+    self.post_json(PATH_USER_DELOAUTH_DETAIL_QUERY, &biz).await
+  }
+
+  /// `GET /v3/alipay/user/agreement/query` — query a withholding agreement.
+  pub async fn user_agreement_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<UserAgreementQueryResponse> {
+    require_any_query_field(query, &["alipay_user_id", "alipay_open_id"])?;
+    self.get_query(PATH_USER_AGREEMENT_QUERY, query).await
+  }
+
+  /// `POST /v3/alipay/user/agreement/unsign` — unsign a withholding agreement.
+  pub async fn user_agreement_unsign(&self, biz: Value) -> Result<UserAgreementUnsignResponse> {
+    let user_ok = ["alipay_user_id", "alipay_open_id", "alipay_logon_id"]
+      .iter()
+      .any(|key| json_str(&biz, key).is_some());
+    if !user_ok {
+      return Err(Error::invalid_param(
+        "one of alipay_user_id / alipay_open_id / alipay_logon_id must not be empty",
+      ));
+    }
+    let agreement_ok = ["external_agreement_no", "agreement_no"]
+      .iter()
+      .any(|key| json_str(&biz, key).is_some());
+    if !agreement_ok {
+      return Err(Error::invalid_param(
+        "one of external_agreement_no / agreement_no must not be empty",
+      ));
+    }
+    self.post_json(PATH_USER_AGREEMENT_UNSIGN, &biz).await
+  }
+
+  // ------------------------------------------------------------------
+  // Business APIs — royalty relation, rate & order info sync (分账关系 / 分账比例 / 订单信息同步)
+  // ------------------------------------------------------------------
+
+  /// `POST /v3/alipay/trade/royalty/relation/bind` — bind royalty receivers.
+  pub async fn trade_relation_bind(&self, biz: Value) -> Result<TradeRelationResponse> {
+    validate_json_fields(&biz, &["receiver_list", "out_request_no"])?;
+    self.post_json(PATH_TRADE_ROYALTY_RELATION_BIND, &biz).await
+  }
+
+  /// `POST /v3/alipay/trade/royalty/relation/unbind` — unbind royalty
+  /// receivers.
+  pub async fn trade_relation_unbind(&self, biz: Value) -> Result<TradeRelationResponse> {
+    validate_json_fields(&biz, &["receiver_list", "out_request_no"])?;
+    self.post_json(PATH_TRADE_ROYALTY_RELATION_UNBIND, &biz).await
+  }
+
+  /// `POST /v3/alipay/trade/royalty/relation/batchquery` — query royalty
+  /// relations.
+  pub async fn trade_relation_batch_query(&self, biz: Value) -> Result<TradeRelationBatchQueryResponse> {
+    self
+      .post_json(PATH_TRADE_ROYALTY_RELATION_BATCH_QUERY, &biz)
+      .await
+  }
+
+  /// `GET /v3/alipay/trade/royalty/rate/query` — query the maximum royalty
+  /// rate.
+  pub async fn trade_royalty_rate_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<TradeRoyaltyRateQueryResponse> {
+    require_query_field(query, "out_request_no")?;
+    self.get_query(PATH_TRADE_ROYALTY_RATE_QUERY, query).await
+  }
+
+  /// `GET /v3/alipay/trade/order/onsettle/query` — query the unsettled amount
+  /// of a trade.
+  pub async fn trade_order_onsettle_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<TradeOrderOnSettleQueryResponse> {
+    require_query_field(query, "trade_no")?;
+    self.get_query(PATH_TRADE_ORDER_ONSETTLE_QUERY, query).await
+  }
+
+  /// `POST /v3/alipay/trade/orderinfo/sync` — sync order info to Alipay.
+  pub async fn trade_order_info_sync(&self, biz: Value) -> Result<TradeOrderInfoSyncResponse> {
+    validate_json_fields(&biz, &["trade_no", "out_request_no", "biz_type"])?;
+    self.post_json(PATH_TRADE_ORDERINFO_SYNC, &biz).await
+  }
+
+  // ------------------------------------------------------------------
+  // Business APIs — fund authorization, account, quota & multistep transfer
+  // ------------------------------------------------------------------
+
+  /// `POST /v3/alipay/fund/auth/operation/detail/query` — query a fund
+  /// authorization operation.
+  pub async fn fund_auth_operation_detail_query(
+    &self,
+    biz: Value,
+  ) -> Result<FundAuthOperationDetailQueryResponse> {
+    self.post_json(PATH_FUND_AUTH_OPERATION_DETAIL_QUERY, &biz).await
+  }
+
+  /// `POST /v3/alipay/fund/auth/order/freeze` — freeze funds by authorization
+  /// code.
+  pub async fn fund_auth_order_freeze(&self, biz: Value) -> Result<FundAuthOrderFreezeResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "auth_code",
+        "auth_code_type",
+        "out_order_no",
+        "out_request_no",
+        "order_title",
+        "product_code",
+        "amount",
+      ],
+    )?;
+    self.post_json(PATH_FUND_AUTH_ORDER_FREEZE, &biz).await
+  }
+
+  /// `POST /v3/alipay/fund/auth/order/unfreeze` — unfreeze funds.
+  pub async fn fund_auth_order_unfreeze(&self, biz: Value) -> Result<FundAuthOrderUnfreezeResponse> {
+    validate_json_fields(&biz, &["auth_no", "out_request_no", "amount", "remark"])?;
+    self.post_json(PATH_FUND_AUTH_ORDER_UNFREEZE, &biz).await
+  }
+
+  /// `POST /v3/alipay/fund/auth/order/voucher/create` — create a fund
+  /// authorization voucher (code / QR).
+  pub async fn fund_auth_order_voucher_create(
+    &self,
+    biz: Value,
+  ) -> Result<FundAuthOrderVoucherCreateResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "out_order_no",
+        "out_request_no",
+        "order_title",
+        "amount",
+        "product_code",
+      ],
+    )?;
+    self.post_json(PATH_FUND_AUTH_ORDER_VOUCHER_CREATE, &biz).await
+  }
+
+  /// `GET /v3/alipay/fund/account/query` — query fund account assets.
+  pub async fn fund_account_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<FundAccountQueryResponse> {
+    require_query_field(query, "account_type")?;
+    require_any_query_field(query, &["alipay_user_id", "alipay_open_id"])?;
+    self.get_query(PATH_FUND_ACCOUNT_QUERY, query).await
+  }
+
+  /// `GET /v3/alipay/fund/quota/query` — query transfer quota.
+  pub async fn fund_quota_query(&self, query: &BTreeMap<String, String>) -> Result<FundQuotaQueryResponse> {
+    require_query_field(query, "product_code")?;
+    require_query_field(query, "biz_scene")?;
+    self.get_query(PATH_FUND_QUOTA_QUERY, query).await
+  }
+
+  /// `POST /v3/alipay/fund/trans/multistep/transfer` — create and pay a
+  /// multistep transfer.
+  pub async fn fund_trans_multistep_transfer(
+    &self,
+    biz: Value,
+  ) -> Result<FundTransMultistepTransferResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "out_biz_no",
+        "product_code",
+        "biz_scene",
+        "total_amount",
+        "total_count",
+        "order_details",
+      ],
+    )?;
+    self.post_json(PATH_FUND_TRANS_MULTISTEP_TRANSFER, &biz).await
+  }
+
+  /// `POST /v3/alipay/fund/trans/multistep/query` — query a multistep
+  /// transfer.
+  pub async fn fund_trans_multistep_query(&self, biz: Value) -> Result<FundTransMultistepQueryResponse> {
+    validate_json_fields(&biz, &["product_code", "biz_scene"])?;
+    self.post_json(PATH_FUND_TRANS_MULTISTEP_QUERY, &biz).await
+  }
+
+  /// `POST /v3/alipay/fund/trans/refund` — refund a transfer order.
+  pub async fn fund_trans_refund(&self, biz: Value) -> Result<FundTransRefundResponse> {
+    validate_json_fields(
+      &biz,
+      &["order_id", "biz_scene", "out_request_no", "refund_amount"],
+    )?;
+    self.post_json(PATH_FUND_TRANS_REFUND, &biz).await
+  }
+
+  // ------------------------------------------------------------------
+  // Business APIs — face verification / two-meta checks / OCR (v3)
+  // ------------------------------------------------------------------
+
+  /// `POST /v3/datadigital/fincloud/generalsaas/face/verification/initialize`
+  pub async fn face_verification_initialize(&self, biz: Value) -> Result<FaceVerificationInitializeResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "outer_order_no",
+        "biz_code",
+        "identity_type",
+        "cert_type",
+        "cert_name",
+        "cert_no",
+      ],
+    )?;
+    self.post_json(PATH_FACE_VERIFICATION_INITIALIZE, &biz).await
+  }
+
+  /// `GET /v3/datadigital/fincloud/generalsaas/face/verification/query`
+  pub async fn face_verification_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<FaceVerificationQueryResponse> {
+    require_query_field(query, "certify_id")?;
+    self.get_query(PATH_FACE_VERIFICATION_QUERY, query).await
+  }
+
+  /// `POST /v3/datadigital/fincloud/generalsaas/face/certify/initialize`
+  pub async fn face_certify_initialize(&self, biz: Value) -> Result<FaceCertifyInitializeResponse> {
+    validate_json_fields(&biz, &["outer_order_no", "identity_param", "merchant_config"])?;
+    self.post_json(PATH_FACE_CERTIFY_INITIALIZE, &biz).await
+  }
+
+  /// `POST /v3/datadigital/fincloud/generalsaas/face/certify/verify`
+  pub async fn face_certify_verify(&self, biz: Value) -> Result<FaceCertifyVerifyResponse> {
+    validate_json_fields(&biz, &["certify_id"])?;
+    self.post_json(PATH_FACE_CERTIFY_VERIFY, &biz).await
+  }
+
+  /// `GET /v3/datadigital/fincloud/generalsaas/face/certify/query`
+  pub async fn face_certify_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<FaceCertifyQueryResponse> {
+    require_query_field(query, "certify_id")?;
+    self.get_query(PATH_FACE_CERTIFY_QUERY, query).await
+  }
+
+  /// `POST /v3/datadigital/fincloud/generalsaas/face/source/certify`
+  pub async fn face_source_certify(&self, biz: Value) -> Result<FaceSourceCertifyResponse> {
+    validate_json_fields(&biz, &["outer_biz_no", "cert_type", "cert_no", "cert_name"])?;
+    self.post_json(PATH_FACE_SOURCE_CERTIFY, &biz).await
+  }
+
+  /// `POST /v3/datadigital/fincloud/generalsaas/face/check/initialize`
+  pub async fn face_check_initialize(&self, biz: Value) -> Result<FaceCheckInitializeResponse> {
+    validate_json_fields(&biz, &["outer_order_no", "biz_code"])?;
+    self.post_json(PATH_FACE_CHECK_INITIALIZE, &biz).await
+  }
+
+  /// `GET /v3/datadigital/fincloud/generalsaas/face/check/query`
+  pub async fn face_check_query(&self, query: &BTreeMap<String, String>) -> Result<FaceCheckQueryResponse> {
+    require_query_field(query, "certify_id")?;
+    self.get_query(PATH_FACE_CHECK_QUERY, query).await
+  }
+
+  /// `POST /v3/datadigital/fincloud/generalsaas/twometa/check` — ID card
+  /// two-factor check.
+  pub async fn id_card_two_meta_check(&self, biz: Value) -> Result<IDCardTwoMetaCheckResponse> {
+    validate_json_fields(&biz, &["outer_biz_no", "cert_name", "cert_no", "cert_type"])?;
+    self.post_json(PATH_ID_CARD_TWO_META_CHECK, &biz).await
+  }
+
+  /// `POST /v3/datadigital/fincloud/generalsaas/bankcard/check` — bank card
+  /// check.
+  pub async fn bank_card_check(&self, biz: Value) -> Result<BankCardCheckResponse> {
+    validate_json_fields(
+      &biz,
+      &["outer_biz_no", "product_type", "cert_name", "bankcard_no"],
+    )?;
+    self.post_json(PATH_BANK_CARD_CHECK, &biz).await
+  }
+
+  /// `POST /v3/datadigital/fincloud/generalsaas/mobilethreemeta/simple/check` —
+  /// mobile three-factor simple check.
+  pub async fn mobile_three_meta_simple_check(
+    &self,
+    biz: Value,
+  ) -> Result<MobileThreeMetaSimpleCheckResponse> {
+    validate_json_fields(&biz, &["outer_biz_no", "cert_name", "cert_no", "phone"])?;
+    self.post_json(PATH_MOBILE_THREE_META_SIMPLE_CHECK, &biz).await
+  }
+
+  /// `POST /v3/datadigital/fincloud/generalsaas/mobilethreemeta/detail/check` —
+  /// mobile three-factor detail check.
+  pub async fn mobile_three_meta_detail_check(
+    &self,
+    biz: Value,
+  ) -> Result<MobileThreeMetaDetailCheckResponse> {
+    validate_json_fields(&biz, &["outer_biz_no", "cert_name", "cert_no", "phone"])?;
+    self.post_json(PATH_MOBILE_THREE_META_DETAIL_CHECK, &biz).await
+  }
+
+  /// `POST /v3/datadigital/fincloud/generalsaas/ocr/server/detect` — server-side
+  /// OCR.
+  pub async fn ocr_server_detect(&self, biz: Value) -> Result<OcrServerDetectResponse> {
+    validate_json_fields(&biz, &["ocr_type", "outer_order_no"])?;
+    self.post_json(PATH_OCR_SERVER_DETECT, &biz).await
+  }
+
+  /// `POST /v3/datadigital/fincloud/generalsaas/ocr/mobile/initialize` — App-side
+  /// OCR initialization.
+  pub async fn ocr_mobile_initialize(&self, biz: Value) -> Result<OcrMobileInitializeResponse> {
+    validate_json_fields(&biz, &["biz_code", "outer_order_no"])?;
+    self.post_json(PATH_OCR_MOBILE_INITIALIZE, &biz).await
+  }
+
+  // ------------------------------------------------------------------
+  // Business APIs — ZmGo (芝麻 GO v3)
+  // ------------------------------------------------------------------
+
+  /// `PUT /v3/zhima/credit/pe/zmgo/preorder/create` — create a ZmGo sign
+  /// preorder.
+  pub async fn zmgo_preorder_create(&self, biz: Value) -> Result<ZmGoPreorderCreateResponse> {
+    validate_json_fields(&biz, &["partner_id", "template_id", "out_request_no", "biz_time"])?;
+    self.put_json(PATH_ZHIMA_ZMGO_PREORDER_CREATE, &biz).await
+  }
+
+  /// `POST /v3/zhima/merchant/zmgo/cumulate/sync` — sync merchant ZmGo
+  /// accumulation data.
+  pub async fn zmgo_cumulate_sync(&self, biz: Value) -> Result<ZmGoCumulateSyncResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "agreement_id",
+        "provider_pid",
+        "out_biz_no",
+        "biz_time",
+        "biz_action",
+        "sub_biz_action",
+        "data_type",
+      ],
+    )?;
+    self.post_json(PATH_ZHIMA_ZMGO_CUMULATE_SYNC, &biz).await
+  }
+
+  /// `GET /v3/zhima/merchant/zmgo/cumulate/query` — query merchant ZmGo
+  /// accumulation data.
+  pub async fn zmgo_cumulate_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<ZmGoCumulateQueryResponse> {
+    require_query_field(query, "agreement_id")?;
+    require_query_field(query, "provider_pid")?;
+    self.get_query(PATH_ZHIMA_ZMGO_CUMULATE_QUERY, query).await
+  }
+
+  /// `POST /v3/zhima/credit/pe/zmgo/settle/apply` — apply for ZmGo settlement.
+  pub async fn zmgo_settle_apply(&self, biz: Value) -> Result<ZmGoSettleApplyResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "agreement_id",
+        "partner_id",
+        "out_request_no",
+        "withhold_plan_no",
+        "pay_amount",
+      ],
+    )?;
+    self.post_json(PATH_ZHIMA_ZMGO_SETTLE_APPLY, &biz).await
+  }
+
+  /// `POST /v3/zhima/credit/pe/zmgo/settle/refund` — refund a ZmGo settlement.
+  pub async fn zmgo_settle_refund(&self, biz: Value) -> Result<ZmGoSettleRefundResponse> {
+    validate_json_fields(
+      &biz,
+      &["agreement_id", "partner_id", "refund_amount", "out_request_no"],
+    )?;
+    self.post_json(PATH_ZHIMA_ZMGO_SETTLE_REFUND, &biz).await
+  }
+
+  /// `GET /v3/zhima/credit/pe/zmgo/agreement/query` — query a ZmGo agreement.
+  pub async fn zmgo_agreement_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<ZmGoAgreementQueryResponse> {
+    require_query_field(query, "agreement_id")?;
+    self.get_query(PATH_ZHIMA_ZMGO_AGREEMENT_QUERY, query).await
+  }
+
+  /// `POST /v3/zhima/credit/pe/zmgo/agreement/unsign` — unsign a ZmGo
+  /// agreement.
+  pub async fn zmgo_agreement_unsign(&self, biz: Value) -> Result<ZmGoAgreementUnsignResponse> {
+    validate_json_fields(&biz, &["agreement_id", "partner_id"])?;
+    self.post_json(PATH_ZHIMA_ZMGO_AGREEMENT_UNSIGN, &biz).await
+  }
+
+  /// `POST /v3/zhima/merchant/zmgo/template/create` — create a ZmGo template.
+  pub async fn zmgo_template_create(&self, biz: Value) -> Result<ZmGoTemplateCreateResponse> {
+    validate_json_fields(
+      &biz,
+      &["basic_config", "right_config", "open_config", "settlement_config"],
+    )?;
+    self.post_json(PATH_ZHIMA_ZMGO_TEMPLATE_CREATE, &biz).await
+  }
+
+  /// `GET /v3/zhima/merchant/zmgo/template/query` — query a ZmGo template.
+  pub async fn zmgo_template_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<ZmGoTemplateQueryResponse> {
+    require_query_field(query, "template_no")?;
+    require_query_field(query, "partner_id")?;
+    self.get_query(PATH_ZHIMA_ZMGO_TEMPLATE_QUERY, query).await
+  }
+
+  // ------------------------------------------------------------------
+  // Business APIs — ad (v3)
+  // ------------------------------------------------------------------
+
+  /// `POST /v3/alipay/data/dataservice/ad/conversion/upload` — upload ad
+  /// conversion data.
+  pub async fn ad_conversion_upload(&self, biz: Value) -> Result<AdConversionUploadResponse> {
+    validate_json_fields(&biz, &["biz_token", "conversion_data_list"])?;
+    self.post_json(PATH_AD_CONVERSION_UPLOAD, &biz).await
+  }
+
+  /// `POST /v3/alipay/data/dataservice/ad/reportdata/query` — query ad
+  /// delivery data.
+  pub async fn ad_reportdata_query(&self, biz: Value) -> Result<AdReportdataQueryResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "biz_token",
+        "alipay_pid",
+        "query_type",
+        "ad_level",
+        "start_date",
+        "end_date",
+        "principal_tag",
+      ],
+    )?;
+    self.post_json(PATH_AD_REPORTDATA_QUERY, &biz).await
+  }
+
+  /// `GET /v3/alipay/data/dataservice/ad/promotepage/batchquery` — list
+  /// promote pages.
+  pub async fn ad_promotepage_batchquery(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<AdPromotepageBatchqueryResponse> {
+    for key in ["biz_token", "principal_tag", "page_no", "page_size"] {
+      require_query_field(query, key)?;
+    }
+    self.get_query(PATH_AD_PROMOTEPAGE_BATCH_QUERY, query).await
+  }
+
+  /// `GET /v3/alipay/data/dataservice/ad/promotepage/download` — download
+  /// promote page lead data.
+  pub async fn ad_promotepage_download(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<AdPromotepageDownloadResponse> {
+    for key in [
+      "start_date",
+      "end_date",
+      "page_no",
+      "page_size",
+      "biz_token",
+      "principal_tag",
+      "promote_page_id",
+    ] {
+      require_query_field(query, key)?;
+    }
+    self.get_query(PATH_AD_PROMOTEPAGE_DOWNLOAD, query).await
+  }
+
+  /// `POST /v3/alipay/data/dataservice/xlight/task/query` — query task ad
+  /// completion status.
+  pub async fn xlight_task_query(&self, biz: Value) -> Result<XlightTaskQueryResponse> {
+    validate_json_fields(&biz, &["biz_id"])?;
+    self.post_json(PATH_XLIGHT_TASK_QUERY, &biz).await
+  }
+
+  /// `POST /v3/alipay/data/dataservice/ad/consumehistory/query` — query ad
+  /// consume history.
+  pub async fn ad_consumehistory_query(&self, biz: Value) -> Result<AdConsumehistoryQueryResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "biz_token",
+        "alipay_pid",
+        "start_date",
+        "end_date",
+        "group_condition",
+        "biz_scene",
+        "current",
+      ],
+    )?;
+    self.post_json(PATH_AD_CONSUMEHISTORY_QUERY, &biz).await
+  }
+
+  /// `POST /v3/alipay/data/dataservice/product/landinginfo/createormodify` —
+  /// create or update product landing info.
+  pub async fn product_landinginfo_create_or_modify(
+    &self,
+    biz: Value,
+  ) -> Result<ProductLandinginfoCreateOrModifyResponse> {
+    validate_json_fields(&biz, &["item_id", "out_item_id", "landing"])?;
+    self
+      .post_json(PATH_PRODUCT_LANDINGINFO_CREATE_OR_MODIFY, &biz)
+      .await
+  }
+
+  /// `POST /v3/alipay/data/dataservice/product/landinginfo/query` — query
+  /// product landing info.
+  pub async fn product_landinginfo_query(&self, biz: Value) -> Result<ProductLandinginfoQueryResponse> {
+    validate_json_fields(&biz, &["item_id", "out_item_id"])?;
+    self.post_json(PATH_PRODUCT_LANDINGINFO_QUERY, &biz).await
+  }
+
+  /// `POST /v3/alipay/data/dataservice/ad/agentreportdata/query` — query ad
+  /// agent delivery data.
+  pub async fn ad_agentreportdata_query(&self, biz: Value) -> Result<AdAgentreportdataQueryResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "biz_token",
+        "alipay_pid",
+        "principal_tag",
+        "query_type",
+        "start_date",
+        "end_date",
+      ],
+    )?;
+    self.post_json(PATH_AD_AGENTREPORTDATA_QUERY, &biz).await
+  }
+
+  // ------------------------------------------------------------------
+  // Business APIs — ant merchant shop (v3 蚂蚁店铺)
+  // ------------------------------------------------------------------
+
+  /// `POST /v3/ant/merchant/shop` — create an Ant merchant shop.
+  pub async fn ant_merchant_shop_create(&self, biz: Value) -> Result<AntMerchantShopCreateResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "business_address",
+        "shop_category",
+        "shop_type",
+        "ip_role_id",
+        "shop_name",
+      ],
+    )?;
+    require_any_json_field(&biz, &["contact_phone", "contact_mobile"])?;
+    self.post_json(PATH_ANT_MERCHANT_SHOP, &biz).await
+  }
+
+  /// `GET /v3/ant/merchant/shop` — query an Ant merchant shop.
+  pub async fn ant_merchant_shop_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<AntMerchantShopQueryResponse> {
+    self.get_query(PATH_ANT_MERCHANT_SHOP, query).await
+  }
+
+  /// `PATCH /v3/ant/merchant/shop` — modify an Ant merchant shop.
+  pub async fn ant_merchant_shop_modify(&self, biz: Value) -> Result<AntMerchantShopModifyResponse> {
+    require_any_json_field(&biz, &["contact_phone", "contact_mobile"])?;
+    self.patch_json(PATH_ANT_MERCHANT_SHOP, &biz).await
+  }
+
+  /// `PATCH /v3/ant/merchant/shop/close` — close an Ant merchant shop.
+  pub async fn ant_merchant_shop_close(&self, biz: Value) -> Result<AntMerchantShopCloseResponse> {
+    self.patch_json(PATH_ANT_MERCHANT_SHOP_CLOSE, &biz).await
+  }
+
+  /// `GET /v3/ant/merchant/order/{order_id}` — query a merchant applyment
+  /// order.
+  pub async fn ant_merchant_order_query(
+    &self,
+    order_id: &str,
+    query: &BTreeMap<String, String>,
+  ) -> Result<AntMerchantOrderQueryResponse> {
+    let order_id = require_path_segment(order_id, "order_id")?;
+    let path = format!("{PATH_ANT_MERCHANT_ORDER}/{order_id}");
+    self.get_query(&path, query).await
+  }
+
+  /// `GET /v3/ant/merchant/shop/pagequery` — page through Ant merchant shops.
+  pub async fn ant_merchant_shop_page_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<AntMerchantShopPageQueryResponse> {
+    for key in ["ip_role_id", "page_num", "page_size"] {
+      require_query_field(query, key)?;
+    }
+    self.get_query(PATH_ANT_MERCHANT_SHOP_PAGE_QUERY, query).await
+  }
+
+  /// `POST /v3/ant/merchant/indirect/image` — upload an indirect merchant
+  /// image.
+  pub async fn ant_merchant_expand_indirect_image_upload(
+    &self,
+    data: Value,
+    file_name: &str,
+    content_type: &str,
+    image_content: &[u8],
+  ) -> Result<AntMerchantExpandIndirectImageUploadResponse> {
+    validate_json_fields(&data, &["image_type"])?;
+    if file_name.trim().is_empty() {
+      return Err(Error::invalid_param("file_name must not be empty"));
+    }
+    if image_content.is_empty() {
+      return Err(Error::invalid_param("image_content must not be empty"));
+    }
+    self
+      .post_multipart(
+        PATH_ANT_MERCHANT_INDIRECT_IMAGE,
+        &data,
+        "image_content",
+        file_name,
+        content_type,
+        image_content,
+      )
+      .await
+  }
+
+  /// `GET /v3/ant/merchant/mcc/query` — query MCC info.
+  pub async fn ant_merchant_expand_mcc_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<AntMerchantExpandMccQueryResponse> {
+    self.get_query(PATH_ANT_MERCHANT_MCC_QUERY, query).await
+  }
+
+  /// `POST /v3/ant/merchant/expand/shop/receiptaccount/save` — add a receipt
+  /// account to a shop.
+  pub async fn ant_merchant_expand_shop_receipt_account_save(
+    &self,
+    biz: Value,
+  ) -> Result<AntMerchantExpandShopReceiptAccountSaveResponse> {
+    validate_json_fields(&biz, &["shop_id", "receipt_account_id"])?;
+    self
+      .post_json(PATH_ANT_MERCHANT_SHOP_RECEIPT_ACCOUNT_SAVE, &biz)
+      .await
+  }
+
+  // ------------------------------------------------------------------
+  // Business APIs — mini app version management (v3 小程序版本管理)
+  // ------------------------------------------------------------------
+
+  /// `POST /v3/alipay/open/mini/version/audited/cancel` — return an audited
+  /// version to development.
+  pub async fn open_mini_version_audited_cancel(
+    &self,
+    biz: Value,
+  ) -> Result<OpenMiniVersionAuditedCancelResponse> {
+    validate_json_fields(&biz, &["app_version"])?;
+    self.post_json(PATH_MINI_VERSION_AUDITED_CANCEL, &biz).await
+  }
+
+  /// `POST /v3/alipay/open/mini/version/gray/online` — release a gray version.
+  pub async fn open_mini_version_gray_online(&self, biz: Value) -> Result<OpenMiniVersionGrayOnlineResponse> {
+    validate_json_fields(&biz, &["app_version", "gray_strategy"])?;
+    self.post_json(PATH_MINI_VERSION_GRAY_ONLINE, &biz).await
+  }
+
+  /// `POST /v3/alipay/open/mini/version/gray/cancel` — finish gray release.
+  pub async fn open_mini_version_gray_cancel(&self, biz: Value) -> Result<OpenMiniVersionGrayCancelResponse> {
+    validate_json_fields(&biz, &["app_version"])?;
+    self.post_json(PATH_MINI_VERSION_GRAY_CANCEL, &biz).await
+  }
+
+  /// `POST /v3/alipay/open/mini/version/online` — publish a mini app version.
+  pub async fn open_mini_version_online(&self, biz: Value) -> Result<OpenMiniVersionOnlineResponse> {
+    self.post_json(PATH_MINI_VERSION_ONLINE, &biz).await
+  }
+
+  /// `POST /v3/alipay/open/mini/version/offline` — take a mini app version
+  /// offline.
+  pub async fn open_mini_version_offline(&self, biz: Value) -> Result<OpenMiniVersionOfflineResponse> {
+    validate_json_fields(&biz, &["app_version"])?;
+    self.post_json(PATH_MINI_VERSION_OFFLINE, &biz).await
+  }
+
+  /// `POST /v3/alipay/open/mini/version/rollback` — roll back a mini app
+  /// version.
+  pub async fn open_mini_version_rollback(&self, biz: Value) -> Result<OpenMiniVersionRollbackResponse> {
+    validate_json_fields(&biz, &["app_version"])?;
+    self.post_json(PATH_MINI_VERSION_ROLLBACK, &biz).await
+  }
+
+  /// `POST /v3/alipay/open/mini/version/delete` — delete a mini app version.
+  pub async fn open_mini_version_delete(&self, biz: Value) -> Result<OpenMiniVersionDeleteResponse> {
+    validate_json_fields(&biz, &["app_version"])?;
+    self.post_json(PATH_MINI_VERSION_DELETE, &biz).await
+  }
+
+  /// `POST /v3/alipay/open/mini/version/audit/apply` — submit a mini app
+  /// version for audit (multipart).
+  pub async fn open_mini_version_audit_apply(
+    &self,
+    data: Value,
+    files: &[MiniAppUploadFile<'_>],
+  ) -> Result<OpenMiniVersionAuditApplyResponse> {
+    validate_json_fields(&data, &["app_version", "version_desc"])?;
+    let parts: Vec<MultipartFile<'_>> = files
+      .iter()
+      .map(|file| MultipartFile {
+        field: file.field,
+        file_name: file.file_name,
+        content_type: file.content_type,
+        bytes: file.bytes,
+      })
+      .collect();
+    self
+      .post_multipart_parts(PATH_MINI_VERSION_AUDIT_APPLY, &data, &parts)
+      .await
+  }
+
+  /// `POST /v3/alipay/open/mini/version/upload` — upload a mini app version
+  /// from a template.
+  pub async fn open_mini_version_upload(&self, biz: Value) -> Result<OpenMiniVersionUploadResponse> {
+    validate_json_fields(&biz, &["template_id", "app_version"])?;
+    self.post_json(PATH_MINI_VERSION_UPLOAD, &biz).await
+  }
+
+  /// `GET /v3/alipay/open/mini/template/usage/query` — list mini apps using a
+  /// template.
+  pub async fn open_mini_template_usage_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<OpenMiniTemplateUsageQueryResponse> {
+    require_query_field(query, "template_id")?;
+    self.get_query(PATH_MINI_TEMPLATE_USAGE_QUERY, query).await
+  }
+
+  /// `GET /v3/alipay/open/mini/version/build/query` — query version build
+  /// status.
+  pub async fn open_mini_version_build_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<OpenMiniVersionBuildQueryResponse> {
+    require_query_field(query, "app_version")?;
+    self.get_query(PATH_MINI_VERSION_BUILD_QUERY, query).await
+  }
+
+  /// `GET /v3/alipay/open/mini/version/detail/query` — query version details.
+  pub async fn open_mini_version_detail_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<OpenMiniVersionDetailQueryResponse> {
+    require_query_field(query, "app_version")?;
+    self.get_query(PATH_MINI_VERSION_DETAIL_QUERY, query).await
+  }
+
+  /// `GET /v3/alipay/open/mini/version/list/query` — list mini app versions.
+  pub async fn open_mini_version_list_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<OpenMiniVersionListQueryResponse> {
+    self.get_query(PATH_MINI_VERSION_LIST_QUERY, query).await
+  }
+
+  /// `POST /v3/alipay/open/mini/experience/create` — create an experience
+  /// version.
+  pub async fn open_mini_experience_create(&self, biz: Value) -> Result<OpenMiniExperienceCreateResponse> {
+    self.post_json(PATH_MINI_EXPERIENCE_CREATE, &biz).await
+  }
+
+  /// `GET /v3/alipay/open/mini/experience/query` — query experience version
+  /// status.
+  pub async fn open_mini_experience_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<OpenMiniExperienceQueryResponse> {
+    require_query_field(query, "app_version")?;
+    self.get_query(PATH_MINI_EXPERIENCE_QUERY, query).await
+  }
+
+  /// `POST /v3/alipay/open/mini/experience/cancel` — cancel an experience
+  /// version.
+  pub async fn open_mini_experience_cancel(&self, biz: Value) -> Result<OpenMiniExperienceCancelResponse> {
+    validate_json_fields(&biz, &["app_version"])?;
+    self.post_json(PATH_MINI_EXPERIENCE_CANCEL, &biz).await
+  }
+
+  // ------------------------------------------------------------------
+  // Business APIs — qipan (v3 棋盘密云)
+  // ------------------------------------------------------------------
+
+  /// `POST /v3/alipay/merchant/qipan/crowd/create` — create a crowd from a
+  /// user list.
+  pub async fn merchant_qipan_crowd_create(&self, biz: Value) -> Result<MerchantQipanCrowdCreateResponse> {
+    validate_json_fields(&biz, &["crowd_name", "external_crowd_code", "user_list"])?;
+    self.post_json(PATH_MERCHANT_QIPAN_CROWD_CREATE, &biz).await
+  }
+
+  /// `POST /v3/alipay/merchant/qipan/crowduser/add` — add users to a crowd.
+  pub async fn merchant_qipan_crowd_user_add(&self, biz: Value) -> Result<MerchantQipanCrowdUserAddResponse> {
+    validate_json_fields(&biz, &["crowd_code", "user_list"])?;
+    self.post_json(PATH_MERCHANT_QIPAN_CROWD_USER_ADD, &biz).await
+  }
+
+  /// `POST /v3/alipay/merchant/qipan/crowduser/delete` — remove users from a
+  /// crowd.
+  pub async fn merchant_qipan_crowd_user_delete(
+    &self,
+    biz: Value,
+  ) -> Result<MerchantQipanCrowdUserDeleteResponse> {
+    validate_json_fields(&biz, &["crowd_code", "user_list"])?;
+    self.post_json(PATH_MERCHANT_QIPAN_CROWD_USER_DELETE, &biz).await
+  }
+
+  /// `GET /v3/alipay/marketing/qipan/tagbase/query` — list base crowd tags.
+  pub async fn marketing_qipan_tag_base_batch_query(
+    &self,
+  ) -> Result<MarketingQipanTagBaseBatchQueryResponse> {
+    self
+      .get_query(PATH_MARKETING_QIPAN_TAG_BASE_QUERY, &BTreeMap::new())
+      .await
+  }
+
+  /// `GET /v3/alipay/marketing/qipan/operationnode/query` — query tag
+  /// selection values.
+  pub async fn marketing_qipan_tag_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<MarketingQipanTagQueryResponse> {
+    require_query_field(query, "tag_code")?;
+    self.get_query(PATH_MARKETING_QIPAN_TAG_QUERY, query).await
+  }
+
+  /// `POST /v3/alipay/merchant/qipan/crowd/batchquery` — list crowds.
+  pub async fn marketing_qipan_crowd_batch_query(
+    &self,
+    biz: Value,
+  ) -> Result<MarketingQipanCrowdBatchQueryResponse> {
+    self.post_json(PATH_MARKETING_QIPAN_CROWD_BATCH_QUERY, &biz).await
+  }
+
+  /// `GET /v3/alipay/merchant/qipan/crowd/query` — query crowd details.
+  pub async fn marketing_qipan_crowd_query(
+    &self,
+    query: &BTreeMap<String, String>,
+  ) -> Result<MarketingQipanCrowdQueryResponse> {
+    self.get_query(PATH_MARKETING_QIPAN_CROWD_QUERY, query).await
+  }
+
+  /// `POST /v3/alipay/merchant/qipan/crowd/modify` — modify a crowd.
+  pub async fn marketing_qipan_crowd_modify(&self, biz: Value) -> Result<MarketingQipanCrowdModifyResponse> {
+    validate_json_fields(&biz, &["crowd_code"])?;
+    self.post_json(PATH_MARKETING_QIPAN_CROWD_MODIFY, &biz).await
+  }
+
+  /// `POST /v3/alipay/merchant/qipan/crowd/spread` — spread a crowd.
+  pub async fn merchant_qipan_crowd_spread(&self, biz: Value) -> Result<MerchantQipanCrowdSpreadResponse> {
+    validate_json_fields(
+      &biz,
+      &[
+        "apply_channel_list",
+        "spread_count",
+        "crowd_name",
+        "seed_crowd_code",
+        "is_include_seed",
+      ],
+    )?;
+    self.post_json(PATH_MERCHANT_QIPAN_CROWD_SPREAD, &biz).await
+  }
+
+  /// `POST /v3/alipay/merchant/qipan/greyblackcrowd/create` — create a
+  /// grey/black crowd.
+  pub async fn merchant_qipan_grey_black_crowd_create(
+    &self,
+    biz: Value,
+  ) -> Result<MerchantQipanGreyBlackCrowdCreateResponse> {
+    validate_json_fields(&biz, &["crowd_name", "user_list"])?;
+    self
+      .post_json(PATH_MERCHANT_QIPAN_GREYBLACK_CROWD_CREATE, &biz)
+      .await
+  }
+
+  /// `POST /v3/alipay/merchant/qipan/greyblackcrowduser/add` — add users to a
+  /// grey/black crowd.
+  pub async fn merchant_qipan_grey_black_crowd_user_add(
+    &self,
+    biz: Value,
+  ) -> Result<MerchantQipanGreyBlackCrowdUserAddResponse> {
+    validate_json_fields(&biz, &["crowd_code", "user_list"])?;
+    self
+      .post_json(PATH_MERCHANT_QIPAN_GREYBLACK_CROWD_USER_ADD, &biz)
+      .await
+  }
+
+  /// `POST /v3/alipay/merchant/qipan/greyblackcrowduser/delete` — remove users
+  /// from a grey/black crowd.
+  pub async fn merchant_qipan_grey_black_crowd_user_delete(
+    &self,
+    biz: Value,
+  ) -> Result<MerchantQipanGreyBlackCrowdUserDeleteResponse> {
+    validate_json_fields(&biz, &["crowd_code", "user_list"])?;
+    self
+      .post_json(PATH_MERCHANT_QIPAN_GREYBLACK_CROWD_USER_DELETE, &biz)
+      .await
+  }
+
+  // ------------------------------------------------------------------
   // Notify handling (same form-urlencoded format as v2)
   // ------------------------------------------------------------------
 
@@ -1319,6 +2520,49 @@ fn require_any_query_field(query: &BTreeMap<String, String>, keys: &[&str]) -> R
     .iter()
     .any(|key| query.get(*key).is_some_and(|value| !value.trim().is_empty()))
   {
+    Ok(())
+  } else {
+    Err(Error::invalid_param(format!(
+      "one of {} must not be empty",
+      keys.join(" / ")
+    )))
+  }
+}
+
+/// One file part of a v3 multipart upload.
+#[derive(Debug, Clone)]
+pub struct MiniAppUploadFile<'a> {
+  /// Form field name (e.g. `app_logo`, `first_screen_shot`).
+  pub field: &'a str,
+  /// File name sent in the `Content-Disposition` header.
+  pub file_name: &'a str,
+  /// Part content type.
+  pub content_type: &'a str,
+  /// Raw file bytes.
+  pub bytes: &'a [u8],
+}
+
+impl<'a> MiniAppUploadFile<'a> {
+  /// Create a file part.
+  pub fn new(field: &'a str, file_name: &'a str, content_type: &'a str, bytes: &'a [u8]) -> Self {
+    Self {
+      field,
+      file_name,
+      content_type,
+      bytes,
+    }
+  }
+}
+
+struct MultipartFile<'a> {
+  field: &'a str,
+  file_name: &'a str,
+  content_type: &'a str,
+  bytes: &'a [u8],
+}
+
+fn require_any_json_field(biz: &Value, keys: &[&str]) -> Result<()> {
+  if keys.iter().any(|key| json_str(biz, key).is_some()) {
     Ok(())
   } else {
     Err(Error::invalid_param(format!(

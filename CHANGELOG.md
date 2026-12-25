@@ -95,6 +95,40 @@ adheres to [Semantic Versioning](https://semver.org/).
     `marketing_card_template_create` / `query` / `modify`,
     `marketing_card_form_template_set`, `marketing_card_query` / `update` /
     `delete` / `message_notify`
+  - OpenAPI v3 member / fund / face / ZmGo / ad / ant / mini-app / qipan:
+    `system_oauth_token`, `user_certify_open_initialize` / `query`,
+    `user_info_share`, `user_auth_relationship_query`,
+    `user_del_oauth_detail_query`, `user_agreement_query` / `unsign`,
+    `trade_relation_bind` / `unbind` / `batch_query`,
+    `trade_royalty_rate_query`, `trade_order_onsettle_query`,
+    `trade_order_info_sync`, `fund_auth_operation_detail_query` /
+    `fund_auth_order_freeze` / `fund_auth_order_unfreeze` /
+    `fund_auth_order_voucher_create`, `fund_account_query`, `fund_quota_query`,
+    `fund_trans_multistep_transfer` / `query`, `fund_trans_refund`,
+    `face_verification_initialize` / `query`, `face_certify_initialize` /
+    `verify` / `query`, `face_source_certify`, `face_check_initialize` /
+    `query`, `id_card_two_meta_check`, `bank_card_check`,
+    `mobile_three_meta_simple_check` / `detail_check`, `ocr_server_detect`,
+    `ocr_mobile_initialize`, `zmgo_preorder_create` / `cumulate_sync` /
+    `cumulate_query` / `settle_apply` / `settle_refund` / `agreement_query` /
+    `agreement_unsign` / `template_create` / `template_query`,
+    `ad_conversion_upload` / `reportdata_query` / `promotepage_batchquery` /
+    `promotepage_download` / `consumehistory_query` / `agentreportdata_query`,
+    `xlight_task_query`, `product_landinginfo_create_or_modify` / `query`,
+    `ant_merchant_shop_create` / `query` / `modify` / `close`,
+    `ant_merchant_order_query`, `ant_merchant_shop_page_query`,
+    `ant_merchant_expand_indirect_image_upload`,
+    `ant_merchant_expand_mcc_query`,
+    `ant_merchant_expand_shop_receipt_account_save`,
+    `open_mini_version_audited_cancel` / `gray_online` / `gray_cancel` /
+    `online` / `offline` / `rollback` / `delete` / `audit_apply` / `upload` /
+    `build_query` / `detail_query` / `list_query`,
+    `open_mini_template_usage_query`, `open_mini_experience_create` / `query` /
+    `cancel`, `merchant_qipan_crowd_create` / `crowd_user_add` /
+    `crowd_user_delete` / `crowd_spread` / `grey_black_crowd_create` /
+    `grey_black_crowd_user_add` / `grey_black_crowd_user_delete`,
+    `marketing_qipan_tag_base_batch_query` / `tag_query` /
+    `crowd_batch_query` / `crowd_query` / `crowd_modify`
   - Member / user: `system_oauth_token`, `user_auth_relationship_query`,
     `user_del_oauth_detail_query`, `user_info_share`, `user_info_auth`,
     `user_certify_open_init` / `certify` / `query`, `user_agreement_page_sign` /

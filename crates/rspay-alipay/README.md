@@ -65,6 +65,17 @@ Alipay (支付宝) channel for rspay, covering openapi v2 and OpenAPI v3.
   `status_modify` / `list_query` / `detail_query`、`marketing_campaign_order_voucher_consult`）、
   会员卡（`marketing_card_template_create` / `query` / `modify`、`marketing_card_form_template_set`、
   `marketing_card_query` / `update` / `delete` / `message_notify`）
+- **OpenAPI v3 会员 / 资金 / 人脸 / 芝麻 GO / 广告 / 蚂蚁店铺 / 小程序 / 棋盘**：
+  `system_oauth_token`、`user_certify_open_initialize` / `query`、`user_info_share`、
+  `user_auth_relationship_query`、`user_del_oauth_detail_query`、`user_agreement_query` / `unsign`、
+  `trade_relation_bind` / `unbind` / `batch_query`、`trade_royalty_rate_query`、
+  `trade_order_onsettle_query`、`trade_order_info_sync`、`fund_auth_operation_detail_query` /
+  `order_freeze` / `order_unfreeze` / `order_voucher_create`、`fund_account_query`、`fund_quota_query`、
+  `fund_trans_multistep_transfer` / `query`、`fund_trans_refund`、`face_*`、`id_card_two_meta_check`、
+  `bank_card_check`、`mobile_three_meta_simple_check` / `detail_check`、`ocr_server_detect`、
+  `ocr_mobile_initialize`、`zmgo_*`、`ad_*`、`xlight_task_query`、`product_landinginfo_*`、
+  `ant_merchant_shop_*`、`ant_merchant_order_query`、`ant_merchant_expand_*`、`open_mini_*`、
+  `merchant_qipan_*`、`marketing_qipan_*`
 
 ## Example
 
