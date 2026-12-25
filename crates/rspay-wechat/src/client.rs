@@ -24,6 +24,13 @@ use crate::models::{
   TransferBillCancelResponse, TransferBillQueryResponse, TransferBillRequest, TransferBillResponse,
   TransferDetailInfo, TransferDetailReceiptRequest, TransferReceiptRequest, TransferReceiptResponse,
 };
+use crate::notify::{
+  DecryptBusifavorResult, DecryptCombineResult, DecryptComplaintResult, DecryptCouponResult,
+  DecryptInvoiceResult, DecryptInvoiceTitleResult, DecryptParkingInResult, DecryptParkingPayResult,
+  DecryptPartnerPayResult, DecryptPartnerRefundResult, DecryptPayResult, DecryptProfitShareResult,
+  DecryptRefundResult, DecryptScorePermissionResult, DecryptScoreResult, DecryptTransferBatchResult,
+  DecryptTransferBillsResult, DecryptViolationResult, WechatNotify,
+};
 use crate::sign::{
   AppPayParams, JsapiPayParams, NotifyResource, SignatureHeaders, app_pay_params, authorization_header,
   decrypt_notify_resource, jsapi_pay_params, verify_signature_bytes,
@@ -1251,6 +1258,109 @@ impl WechatClient {
     let body = std::str::from_utf8(&request.body)
       .map_err(|_| Error::signature("wechat notification body is not valid UTF-8"))?;
     self.verify_signed_message(&headers, body)
+  }
+
+  /// Verify the notification signature and parse the outer envelope.
+  ///
+  /// The encrypted `resource` is left untouched; decrypt it with one of the
+  /// `decrypt_notify_*` helpers or [`WechatNotify::decrypt_to`].
+  pub fn parse_notify(&self, request: &NotifyRequest) -> Result<WechatNotify> {
+    self.verify_notify_signature(request)?;
+    let notify: WechatNotify = serde_json::from_slice(&request.body)?;
+    Ok(notify)
+  }
+
+  /// Decrypt a payment notification (`TRANSACTION.SUCCESS`).
+  pub fn decrypt_notify_pay(&self, notify: &WechatNotify) -> Result<DecryptPayResult> {
+    notify.decrypt_to(self.config.api_v3_key_bytes())
+  }
+
+  /// Decrypt a service-provider payment notification.
+  pub fn decrypt_notify_partner_pay(&self, notify: &WechatNotify) -> Result<DecryptPartnerPayResult> {
+    notify.decrypt_to(self.config.api_v3_key_bytes())
+  }
+
+  /// Decrypt a refund notification (`REFUND.*`).
+  pub fn decrypt_notify_refund(&self, notify: &WechatNotify) -> Result<DecryptRefundResult> {
+    notify.decrypt_to(self.config.api_v3_key_bytes())
+  }
+
+  /// Decrypt a service-provider refund notification.
+  pub fn decrypt_notify_partner_refund(&self, notify: &WechatNotify) -> Result<DecryptPartnerRefundResult> {
+    notify.decrypt_to(self.config.api_v3_key_bytes())
+  }
+
+  /// Decrypt a combine-transaction notification.
+  pub fn decrypt_notify_combine(&self, notify: &WechatNotify) -> Result<DecryptCombineResult> {
+    notify.decrypt_to(self.config.api_v3_key_bytes())
+  }
+
+  /// Decrypt a pay-score order confirmation notification.
+  pub fn decrypt_notify_score(&self, notify: &WechatNotify) -> Result<DecryptScoreResult> {
+    notify.decrypt_to(self.config.api_v3_key_bytes())
+  }
+
+  /// Decrypt a pay-score permission notification.
+  pub fn decrypt_notify_score_permission(
+    &self,
+    notify: &WechatNotify,
+  ) -> Result<DecryptScorePermissionResult> {
+    notify.decrypt_to(self.config.api_v3_key_bytes())
+  }
+
+  /// Decrypt a profit-sharing / return notification.
+  pub fn decrypt_notify_profit_share(&self, notify: &WechatNotify) -> Result<DecryptProfitShareResult> {
+    notify.decrypt_to(self.config.api_v3_key_bytes())
+  }
+
+  /// Decrypt a busi-favor coupon event notification.
+  pub fn decrypt_notify_busifavor(&self, notify: &WechatNotify) -> Result<DecryptBusifavorResult> {
+    notify.decrypt_to(self.config.api_v3_key_bytes())
+  }
+
+  /// Decrypt a parking entry state notification.
+  pub fn decrypt_notify_parking_in(&self, notify: &WechatNotify) -> Result<DecryptParkingInResult> {
+    notify.decrypt_to(self.config.api_v3_key_bytes())
+  }
+
+  /// Decrypt a parking payment result notification.
+  pub fn decrypt_notify_parking_pay(&self, notify: &WechatNotify) -> Result<DecryptParkingPayResult> {
+    notify.decrypt_to(self.config.api_v3_key_bytes())
+  }
+
+  /// Decrypt a coupon-use notification.
+  pub fn decrypt_notify_coupon_use(&self, notify: &WechatNotify) -> Result<DecryptCouponResult> {
+    notify.decrypt_to(self.config.api_v3_key_bytes())
+  }
+
+  /// Decrypt an invoice title filled notification.
+  pub fn decrypt_notify_invoice_title(&self, notify: &WechatNotify) -> Result<DecryptInvoiceTitleResult> {
+    notify.decrypt_to(self.config.api_v3_key_bytes())
+  }
+
+  /// Decrypt an invoice notification (void / issued / reversed / inserted).
+  pub fn decrypt_notify_invoice(&self, notify: &WechatNotify) -> Result<DecryptInvoiceResult> {
+    notify.decrypt_to(self.config.api_v3_key_bytes())
+  }
+
+  /// Decrypt a sub-merchant violation record notification.
+  pub fn decrypt_notify_violation(&self, notify: &WechatNotify) -> Result<DecryptViolationResult> {
+    notify.decrypt_to(self.config.api_v3_key_bytes())
+  }
+
+  /// Decrypt a transfer batch notification.
+  pub fn decrypt_notify_transfer_batch(&self, notify: &WechatNotify) -> Result<DecryptTransferBatchResult> {
+    notify.decrypt_to(self.config.api_v3_key_bytes())
+  }
+
+  /// Decrypt a new-version merchant transfer bill notification.
+  pub fn decrypt_notify_transfer_bills(&self, notify: &WechatNotify) -> Result<DecryptTransferBillsResult> {
+    notify.decrypt_to(self.config.api_v3_key_bytes())
+  }
+
+  /// Decrypt a consumer complaint notification.
+  pub fn decrypt_notify_complaint(&self, notify: &WechatNotify) -> Result<DecryptComplaintResult> {
+    notify.decrypt_to(self.config.api_v3_key_bytes())
   }
 
   /// Verify and decrypt a WeChat Pay v3 notification into a unified event.

@@ -7,12 +7,31 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [Unreleased]
-
 ## [0.2.0] - 2026-12-26
 
 ### Added
 
+- **WeChat Pay v3 (`rspay-wechat`)**
+  - Typed notification decryption: `WechatNotify` envelope, `WechatNotify::decrypt_to<T>` and
+    `decrypt_notify_resource_to<T>`, plus payload models `DecryptPayResult`,
+    `DecryptPartnerPayResult`, `DecryptRefundResult`, `DecryptPartnerRefundResult`,
+    `DecryptCombineResult`, `DecryptScoreResult`, `DecryptScorePermissionResult`,
+    `DecryptProfitShareResult`, `DecryptBusifavorResult`, `DecryptParkingInResult`,
+    `DecryptParkingPayResult`, `DecryptCouponResult`, `DecryptInvoiceTitleResult`,
+    `DecryptInvoiceResult`, `DecryptViolationResult`, `DecryptTransferBatchResult`,
+    `DecryptTransferBillsResult`, `DecryptComplaintResult` and nested models
+    (`NotifyPayer`, `NotifySceneInfo`, `NotifyPromotionDetail`, `NotifyGoodsDetail`,
+    `NotifyRefundAmount`, `NotifyProfitReceiver`, `NotifyBusifavorAttachInfo`,
+    `NotifySingleitemDiscountOff`, `NotifyDiscountTo`, `NotifyNormalCouponInformation`,
+    `NotifyCouponGoodsDetail`, `NotifyConsumeInformation`, `NotifyFapiaoInformation`)
+  - `WechatClient::parse_notify` plus `decrypt_notify_pay`, `decrypt_notify_partner_pay`,
+    `decrypt_notify_refund`, `decrypt_notify_partner_refund`, `decrypt_notify_combine`,
+    `decrypt_notify_score`, `decrypt_notify_score_permission`, `decrypt_notify_profit_share`,
+    `decrypt_notify_busifavor`, `decrypt_notify_parking_in`, `decrypt_notify_parking_pay`,
+    `decrypt_notify_coupon_use`, `decrypt_notify_invoice_title`, `decrypt_notify_invoice`,
+    `decrypt_notify_violation`, `decrypt_notify_transfer_batch`,
+    `decrypt_notify_transfer_bills`, `decrypt_notify_complaint` (gopay `V3ParseNotify` /
+    `Decrypt*CipherText` parity)
 - **Douyin (`rspay-douyin`)**
   - Typed notification decryption: `DouyinNotify`, `DecryptPayResult`, `DecryptRefundResult`,
     `DecryptProfitResult`, `DecryptProfitDynamic`, `DecryptTransferResult` and supporting

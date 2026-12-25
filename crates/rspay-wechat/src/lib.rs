@@ -29,7 +29,7 @@
 //!   服务商批量转账、代扣预扣费通知
 //! - 微信平台证书自动下载、解密、选择与定时刷新（`GET /v3/certificates`）
 //! - 响应与回调验签（微信平台证书 / 微信支付公钥）
-//! - 回调解密（AES-256-GCM）
+//! - 回调解密（AES-256-GCM）与强类型解析（`parse_notify` + `decrypt_notify_*`）
 //! - 敏感字段 RSA-OAEP 加密与解密
 //!
 //! ## API v2 XML ([`v2::WechatV2Client`])
@@ -99,6 +99,8 @@ mod marketing;
 mod merchant;
 /// Wire models for WeChat Pay v3 APIs.
 pub mod models;
+/// Typed notification parsing and decryption.
+pub mod notify;
 /// Papay scheduled deduction (委托代扣) APIs.
 mod papay;
 /// Pay score (支付分) APIs.
@@ -113,6 +115,7 @@ pub use client::WechatClient;
 pub use config::{PROD_BASE_URL, WechatConfig};
 pub use extended::decrypt_ecommerce_bill_detail_key;
 pub use models::*;
+pub use notify::*;
 pub use sign::{
   AUTH_SCHEMA, AppPayParams, JsapiPayParams, NotifyResource, ScorePayParams, SignatureHeaders,
   app_pay_params, authorization_header, decrypt_notify_resource, jsapi_pay_params, score_pay_params,

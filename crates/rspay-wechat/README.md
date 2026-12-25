@@ -33,6 +33,10 @@ WeChat Pay (微信支付) channel for rspay, covering API v3 and the legacy v2 X
   支付分确认 `score_pay_params` 与加密账单密钥解密 `decrypt_ecommerce_bill_detail_key`
 - 平台证书自动下载、解密、选择与定时刷新（`GET /v3/certificates`）
 - 响应与回调验签（平台证书 / 微信支付公钥）、AES-256-GCM 回调解密、RSA-OAEP 敏感字段加解密
+- 强类型回调解析：`parse_notify` + `decrypt_notify_pay` / `partner_pay` / `refund` / `partner_refund` /
+  `combine` / `score` / `score_permission` / `profit_share` / `busifavor` / `parking_in` / `parking_pay` /
+  `coupon_use` / `invoice_title` / `invoice` / `violation` / `transfer_batch` / `transfer_bills` /
+  `complaint`（对应 gopay `V3ParseNotify` + `Decrypt*CipherText`）
 
 ## API v2 XML (`v2::WechatV2Client`)
 

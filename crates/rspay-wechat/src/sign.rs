@@ -232,7 +232,7 @@ pub fn score_pay_params(
 }
 
 /// The `resource` object of a WeChat Pay v3 notification.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct NotifyResource {
   /// Encryption algorithm, always `AEAD_AES_256_GCM`.
   pub algorithm: String,

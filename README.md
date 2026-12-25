@@ -95,6 +95,10 @@ aggregation of Chinese payment channels.
     newest-certificate selection and optional 12-hour background refresh
   - v3: Response and notification signature verification (platform certificate or WeChat Pay public key)
   - v3: Notification decryption with AES-256-GCM
+  - v3: Typed notification decryption: `parse_notify` + `decrypt_notify_pay` / `partner_pay` /
+    `refund` / `partner_refund` / `combine` / `score` / `score_permission` / `profit_share` /
+    `busifavor` / `parking_in` / `parking_pay` / `coupon_use` / `invoice_title` / `invoice` /
+    `violation` / `transfer_batch` / `transfer_bills` / `complaint`
   - v3: Sensitive-field RSA-OAEP encryption / decryption
   - **v2 XML** (`WechatV2Client`): MD5 / HMAC-SHA256 signing (`k=v&...&key=API_KEY`, uppercase hex)
   - v2: 统一下单、付款码支付、订单查询、关单、撤销
