@@ -25,7 +25,8 @@ Alipay (支付宝) channel for rspay, covering openapi v2 and OpenAPI v3.
   `merchant.batchquery` / `app.batchquery` / `shop.batchquery` / `goods.batchquery` /
   `user.batchqueryvoucher` / `user.queryvoucher`）、推广计划（`alipay.marketing.activity.delivery.create` /
   `query` / `stop` / `changed`）
-- v2: 旧版 MAPI 报关（`alipay.acquire.customs`、`alipay.overseas.acquire.customs.query`，RSA/SHA-1 表单签名）
+- v2: 旧版 MAPI 报关（`alipay.acquire.customs`、`alipay.overseas.acquire.customs.query`，RSA/SHA-1 表单签名）、
+  通用跳转签名 `page_execute`、`user_agreement_page_sign_in_app`、`data_bill_download_url_query`
 - v2: 会员 / 用户（`alipay.system.oauth.token`、`alipay.user.info.share`、`alipay.open.auth.userauth.relationship.query`、
   `alipay.user.deloauth.detail.query`、`alipay.user.certify.open.*`、`alipay.user.agreement.*`、
   `alipay.user.alipaypoint.*`、`alipay.user.charity.recordexist.query`、`alipay.user.family.*`）
@@ -61,6 +62,7 @@ Alipay (支付宝) channel for rspay, covering openapi v2 and OpenAPI v3.
 - Synchronous response verification over the exact raw JSON response node
 - Asynchronous notification verification and parsing
 - **OpenAPI v3** (`v3::AlipayV3Client`): `ALIPAY-SHA256withRSA` Authorization header signing,
+  AES-CBC 手机号解密（`mobile_phone_number_decryption`、`AlipayConfig::aes_key`）、
   `alipay-timestamp` / `alipay-nonce` / `alipay-signature` response verification,
   `/v3/alipay/trade/*`, settlement, transfer and bill endpoints
 - **OpenAPI v3 营销**：商家券活动（`marketing_activity_order_voucher_create` / `code_deposit` / `modify` /

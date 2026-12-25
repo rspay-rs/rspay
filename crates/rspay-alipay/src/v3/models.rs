@@ -5161,3 +5161,23 @@ pub struct FundAccountbookNotifyQueryResponse {
   #[serde(default)]
   pub subscribe_status: Option<String>,
 }
+
+/// Response of the Alipay AES-CBC mobile phone number decryption helper.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MobilePhoneNumberDecryptionResponse {
+  /// Response code (`10000` on success).
+  #[serde(default)]
+  pub code: String,
+  /// Response message.
+  #[serde(default)]
+  pub msg: String,
+  /// Sub code.
+  #[serde(default, rename = "subCode")]
+  pub sub_code: String,
+  /// Sub message.
+  #[serde(default, rename = "subMsg")]
+  pub sub_msg: String,
+  /// Decrypted mobile phone number.
+  #[serde(default)]
+  pub mobile: String,
+}

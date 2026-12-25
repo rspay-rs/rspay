@@ -344,6 +344,19 @@ adheres to [Semantic Versioning](https://semver.org/).
     `report_status`, `report_sub_status`, `modify_report_single`,
     `modify_report_separate`, `resend_report_single`, `resend_report_separate`
   - `RetailPayRsp`, `ReportRsp` / `ReportSub` models
+- **Channel parity extras (`rspay-wechat`, `rspay-douyin`, `rspay-qq`, `rspay-alipay`)**
+  - WeChat v3: new-version transfer electronic receipts (`transfer_elecsign_merchant` /
+    `transfer_elecsign_merchant_query` / `transfer_elecsign` / `transfer_elecsign_query` /
+    `transfer_elecsign_download`), QQ mini-program H5 pay (`qq_transaction_h5`,
+    `combine_qq_transaction_h5`), client pay-sign helpers (`pay_sign_of_jsapi`,
+    `pay_sign_of_app`, `pay_sign_of_applet`), `WechatConfig::qq_base_url`
+  - WeChat v2: `report` (交易保障) and `ReportRequest` / `ReportResponse`
+  - Douyin: `pay_sign_of_app`, `pay_sign_of_jsapi` client helpers
+  - QQ: `statement_down` / `acc_roll` request validation matching gopay
+  - Alipay v2: `page_execute`, `user_agreement_page_sign_in_app`,
+    `data_bill_download_url_query` alias
+  - Alipay v3: `trade_fast_pay_refund_query` / `data_bill_download_url_query` aliases,
+    `mobile_phone_number_decryption` (AES-CBC, `AlipayConfig::aes_key`)
 
 ## [0.1.0] - 2026-12-25
 

@@ -25,8 +25,8 @@ use crate::models::{
   TransferDetailInfo, TransferDetailReceiptRequest, TransferReceiptRequest, TransferReceiptResponse,
 };
 use crate::sign::{
-  NotifyResource, SignatureHeaders, app_pay_params, authorization_header, decrypt_notify_resource,
-  jsapi_pay_params, verify_signature_bytes,
+  AppPayParams, JsapiPayParams, NotifyResource, SignatureHeaders, app_pay_params, authorization_header,
+  decrypt_notify_resource, jsapi_pay_params, verify_signature_bytes,
 };
 
 /// WeChat Pay API v3 client.
@@ -250,6 +250,51 @@ impl WechatClient {
   }
 
   // ------------------------------------------------------------------
+  // Pay sign helpers (PaySignOfJSAPI / PaySignOfApp / PaySignOfApplet)
+  // ------------------------------------------------------------------
+
+  /// Build the signed parameters for `wx.requestPayment` (JSAPI / mini
+  /// program), matching gopay's `PaySignOfJSAPI`.
+  pub fn pay_sign_of_jsapi(&self, app_id: &str, prepay_id: &str) -> Result<JsapiPayParams> {
+    if app_id.trim().is_empty() {
+      return Err(Error::invalid_param("app_id must not be empty"));
+    }
+    if prepay_id.trim().is_empty() {
+      return Err(Error::invalid_param("prepay_id must not be empty"));
+    }
+    let timestamp = Utc::now().timestamp();
+    let nonce = random_nonce();
+    jsapi_pay_params(&self.config.signer, app_id, prepay_id, timestamp, &nonce)
+  }
+
+  /// Build the signed parameters for the WeChat App SDK, matching gopay's
+  /// `PaySignOfApp`.
+  pub fn pay_sign_of_app(&self, app_id: &str, prepay_id: &str) -> Result<AppPayParams> {
+    if app_id.trim().is_empty() {
+      return Err(Error::invalid_param("app_id must not be empty"));
+    }
+    if prepay_id.trim().is_empty() {
+      return Err(Error::invalid_param("prepay_id must not be empty"));
+    }
+    let timestamp = Utc::now().timestamp();
+    let nonce = random_nonce();
+    app_pay_params(
+      &self.config.signer,
+      app_id,
+      &self.config.mch_id,
+      prepay_id,
+      timestamp,
+      &nonce,
+    )
+  }
+
+  /// Build the signed parameters for a mini-program payment, matching gopay's
+  /// `PaySignOfApplet` (identical to JSAPI parameters).
+  pub fn pay_sign_of_applet(&self, app_id: &str, prepay_id: &str) -> Result<JsapiPayParams> {
+    self.pay_sign_of_jsapi(app_id, prepay_id)
+  }
+
+  // ------------------------------------------------------------------
   // Platform certificates
   // ------------------------------------------------------------------
 
@@ -343,6 +388,87 @@ impl WechatClient {
 
   pub(crate) async fn post(&self, path: &str, body: Value) -> Result<Value> {
     Ok(self.request(reqwest::Method::POST, path, Some(body)).await?.0)
+  }
+
+  /// Send a signed POST to a custom host.
+  ///
+  /// `sign_path` is the canonical path included in the request signature
+  /// (e.g. `/v3/pay/transactions/h5`); `send_path` is the path actually
+  /// requested (which may include a prefix and query string for the QQ
+  /// mini-program H5 gateway).
+  pub(crate) async fn post_custom_host(
+    &self,
+    sign_path: &str,
+    send_path: &str,
+    host: &str,
+    body: Value,
+  ) -> Result<Value> {
+    if self.config.verify_response
+      && !self.config.has_platform_keys()
+      && let Err(err) = self.refresh_platform_certificates().await
+    {
+      tracing::warn!("failed to download wechat platform certificates: {err}");
+    }
+    let body_text = serde_json::to_string(&body)?;
+    let timestamp = Utc::now().timestamp();
+    let nonce = random_nonce();
+    let authorization = authorization_header(
+      &self.config.signer,
+      &self.config.mch_id,
+      &self.config.serial_no,
+      "POST",
+      sign_path,
+      &body_text,
+      timestamp,
+      &nonce,
+    )?;
+    let request = HttpRequest {
+      method: reqwest::Method::POST,
+      url: format!("{host}{send_path}"),
+      headers: vec![
+        ("Authorization".to_string(), authorization),
+        ("Accept".to_string(), "application/json".to_string()),
+        (
+          "User-Agent".to_string(),
+          format!("rspay/{}", env!("CARGO_PKG_VERSION")),
+        ),
+        (
+          "Request-ID".to_string(),
+          format!("{}-{}", random_nonce(), timestamp),
+        ),
+        ("Content-Type".to_string(), "application/json".to_string()),
+      ],
+      body: Some(body_text.into_bytes()),
+    };
+    let response = self.http.send(request).await?;
+    let headers = SignatureHeaders::from_lookup(|name| {
+      response
+        .headers
+        .get(name)
+        .and_then(|value| value.to_str().ok())
+        .map(str::to_string)
+    });
+    let text = response.text();
+    let parsed: Value = if text.trim().is_empty() {
+      json!({})
+    } else {
+      serde_json::from_str(&text).map_err(|e| {
+        Error::UnexpectedResponse(format!(
+          "invalid wechat response JSON (HTTP {}): {e}: {}",
+          response.status,
+          truncate(&text, 512)
+        ))
+      })?
+    };
+    if !response.is_success() {
+      let code = parsed.get("code").and_then(Value::as_str).unwrap_or("unknown");
+      let message = parsed.get("message").and_then(Value::as_str).unwrap_or("");
+      return Err(Error::Channel(ChannelError::new(code, message)));
+    }
+    if self.config.verify_response {
+      self.verify_signed_message(&headers, &text)?;
+    }
+    Ok(parsed)
   }
 
   /// Send a signed POST with extra request headers (e.g. `Idempotency-Key`)

@@ -68,7 +68,7 @@ async fn mock_api(mut req: Request) -> Response {
   verify_authorization(
     &state.merchant_verifier,
     method.as_str(),
-    &path,
+    &signed_path(&path),
     &body_text,
     &authorization,
   );
@@ -120,6 +120,16 @@ fn signed_response_bytes(timestamp: &str, nonce: &str, body: &str) -> Vec<u8> {
   message.extend_from_slice(body.as_bytes());
   message.push(b'\n');
   message
+}
+
+/// QQ mini-program H5 requests are sent to `/wxpay/v3/...?query` but signed
+/// with the canonical WeChat path `/v3/...` (no query).
+fn signed_path(path: &str) -> String {
+  if let Some(rest) = path.strip_prefix("/wxpay") {
+    rest.split('?').next().unwrap_or(rest).to_string()
+  } else {
+    path.to_string()
+  }
 }
 
 fn verify_authorization(verifier: &RsaVerifier, method: &str, path: &str, body: &str, header: &str) {
@@ -1304,4 +1314,219 @@ async fn partner_transfer_endpoints() {
   assert!(client.partner_transfer_query_by_out_no("", &[]).await.is_err());
   assert!(client.partner_transfer_detail("", "D").await.is_err());
   assert!(client.partner_transfer_detail_by_out_no("B", "").await.is_err());
+}
+
+#[tokio::test]
+async fn transfer_elecsign_flow() {
+  let (state, captured) = setup_typed(vec![
+    (
+      200,
+      r#"{"state":"ACCEPTED","create_time":"2024-01-01T12:00:00+08:00"}"#,
+      "application/json",
+    ),
+    (
+      200,
+      r#"{"state":"ACCEPTED","create_time":"2024-01-01T12:00:00+08:00"}"#,
+      "application/json",
+    ),
+    (
+      200,
+      r#"{"state":"FINISHED","create_time":"2024-01-01T12:00:00+08:00","update_time":"2024-01-01T12:05:00+08:00","hash_type":"SHA1","hash_value":"abc","download_url":"https://api.mch.weixin.qq.com/v3/transferdownload/signfile?token=t1"}"#,
+      "application/json",
+    ),
+    (
+      200,
+      r#"{"state":"FINISHED","create_time":"2024-01-01T12:00:00+08:00","update_time":"2024-01-01T12:05:00+08:00","hash_type":"SHA1","hash_value":"def","download_url":"https://api.mch.weixin.qq.com/v3/transferdownload/signfile?token=t2"}"#,
+      "application/json",
+    ),
+    (200, "PDFDATA", "application/pdf"),
+  ]);
+  let base = spawn_mock(state).await;
+  let client = client_for(&base);
+
+  let merchant_applied = client.transfer_elecsign_merchant("BILL_1").await.unwrap();
+  assert_eq!(merchant_applied.state, "ACCEPTED");
+  let wx_applied = client.transfer_elecsign("WX_BILL_1").await.unwrap();
+  assert_eq!(wx_applied.state, "ACCEPTED");
+
+  let merchant_query = client.transfer_elecsign_merchant_query("BILL_1").await.unwrap();
+  assert_eq!(merchant_query.state, "FINISHED");
+  assert_eq!(merchant_query.hash_value, "abc");
+  assert!(merchant_query.download_url.contains("token=t1"));
+
+  let wx_query = client.transfer_elecsign_query("WX_BILL_1").await.unwrap();
+  assert_eq!(wx_query.hash_type, "SHA1");
+  assert_eq!(
+    wx_query.download_url,
+    "https://api.mch.weixin.qq.com/v3/transferdownload/signfile?token=t2"
+  );
+
+  let pdf = client
+    .transfer_elecsign_download(&format!("{base}/v3/transferdownload/signfile?token=t2"))
+    .await
+    .unwrap();
+  assert_eq!(pdf, b"PDFDATA");
+
+  {
+    let captured = captured.lock().unwrap();
+    let paths: Vec<(&str, &str)> = captured
+      .iter()
+      .map(|r| (r.method.as_str(), r.path.as_str()))
+      .collect();
+    assert_eq!(
+      paths,
+      vec![
+        ("POST", "/v3/fund-app/mch-transfer/elecsign/out-bill-no"),
+        ("POST", "/v3/fund-app/mch-transfer/elecsign/transfer-bill-no"),
+        ("GET", "/v3/fund-app/mch-transfer/elecsign/out-bill-no/BILL_1"),
+        (
+          "GET",
+          "/v3/fund-app/mch-transfer/elecsign/transfer-bill-no/WX_BILL_1"
+        ),
+        ("GET", "/v3/transferdownload/signfile?token=t2"),
+      ]
+    );
+    let body: serde_json::Value = serde_json::from_str(&captured[0].body).unwrap();
+    assert_eq!(body["out_bill_no"], "BILL_1");
+    let body2: serde_json::Value = serde_json::from_str(&captured[1].body).unwrap();
+    assert_eq!(body2["transfer_bill_no"], "WX_BILL_1");
+  }
+
+  // Validation.
+  assert!(client.transfer_elecsign_merchant("").await.is_err());
+  assert!(client.transfer_elecsign_merchant_query(" ").await.is_err());
+  assert!(client.transfer_elecsign("").await.is_err());
+  assert!(client.transfer_elecsign_query("").await.is_err());
+  assert!(client.transfer_elecsign_download("").await.is_err());
+}
+
+#[tokio::test]
+async fn qq_h5_transactions_sign_canonical_path() {
+  let (state, captured) = setup(vec![
+    (200, r#"{"h5_url":"https://wx.qq.com/h5?prepay=1"}"#),
+    (200, r#"{"h5_url":"https://wx.qq.com/combine?prepay=2"}"#),
+  ]);
+  let base = spawn_mock(state).await;
+  let config = WechatConfig::new(MCH_ID, APP_ID, SERIAL_NO, API_V3_KEY, MERCHANT_PRIVATE)
+    .unwrap()
+    .base_url(&base)
+    .qq_base_url(&base)
+    .with_platform_key(PLATFORM_SERIAL, PLATFORM_PUBLIC)
+    .unwrap();
+  let client = WechatClient::new(config).unwrap();
+
+  let h5 = client
+    .qq_transaction_h5(
+      "qq_appid_1",
+      "ACCESS_TOKEN_1",
+      "https://merchant.example.com/notify",
+      serde_json::json!({
+        "description": "QQ H5",
+        "out_trade_no": "ORDER_QQ_1",
+        "amount": { "total": 100, "currency": "CNY" },
+        "scene_info": { "payer_client_ip": "127.0.0.1" }
+      }),
+    )
+    .await
+    .unwrap();
+  assert_eq!(h5.h5_url, "https://wx.qq.com/h5?prepay=1");
+
+  let combine = client
+    .combine_qq_transaction_h5(
+      "qq_appid_1",
+      "ACCESS_TOKEN_1",
+      "https://merchant.example.com/notify",
+      serde_json::json!({
+        "combine_out_trade_no": "COMBINE_QQ_1",
+        "sub_orders": [{
+          "mchid": MCH_ID,
+          "out_trade_no": "SUB_1",
+          "amount": { "total_amount": 100, "currency": "CNY" }
+        }]
+      }),
+    )
+    .await
+    .unwrap();
+  assert_eq!(combine.h5_url, "https://wx.qq.com/combine?prepay=2");
+
+  {
+    let captured = captured.lock().unwrap();
+    let paths: Vec<&str> = captured.iter().map(|r| r.path.as_str()).collect();
+    assert_eq!(
+      paths,
+      vec![
+        "/wxpay/v3/pay/transactions/h5?appid=qq_appid_1&access_token=ACCESS_TOKEN_1&real_notify_url=https%3A%2F%2Fmerchant.example.com%2Fnotify",
+        "/wxpay/v3/combine-transactions/h5?appid=qq_appid_1&access_token=ACCESS_TOKEN_1&real_notify_url=https%3A%2F%2Fmerchant.example.com%2Fnotify",
+      ]
+    );
+    let body: serde_json::Value = serde_json::from_str(&captured[0].body).unwrap();
+    assert_eq!(body["mchid"], MCH_ID);
+    let combine_body: serde_json::Value = serde_json::from_str(&captured[1].body).unwrap();
+    assert_eq!(combine_body["combine_mchid"], MCH_ID);
+  }
+
+  // Validation.
+  assert!(
+    client
+      .qq_transaction_h5("", "T", "https://n", serde_json::json!({}))
+      .await
+      .is_err()
+  );
+  assert!(
+    client
+      .qq_transaction_h5("A", "", "https://n", serde_json::json!({}))
+      .await
+      .is_err()
+  );
+  assert!(
+    client
+      .qq_transaction_h5("A", "T", "", serde_json::json!({}))
+      .await
+      .is_err()
+  );
+  assert!(
+    client
+      .combine_qq_transaction_h5("A", "", "https://n", serde_json::json!({}))
+      .await
+      .is_err()
+  );
+}
+
+#[tokio::test]
+async fn pay_sign_helpers_match_reference() {
+  let client = client_for("http://127.0.0.1:1");
+
+  let jsapi = client.pay_sign_of_jsapi(APP_ID, "prepay_1").unwrap();
+  assert_eq!(jsapi.app_id, APP_ID);
+  assert_eq!(jsapi.package, "prepay_id=prepay_1");
+  assert_eq!(jsapi.sign_type, "RSA");
+  let message = format!(
+    "{APP_ID}\n{}\n{}\nprepay_id=prepay_1\n",
+    jsapi.time_stamp, jsapi.nonce_str
+  );
+  RsaVerifier::from_pem(MERCHANT_PUBLIC)
+    .unwrap()
+    .verify(HashAlgorithm::Sha256, message.as_bytes(), &jsapi.pay_sign)
+    .unwrap();
+
+  let applet = client.pay_sign_of_applet(APP_ID, "prepay_1").unwrap();
+  assert_eq!(applet.package, "prepay_id=prepay_1");
+  assert_eq!(applet.sign_type, "RSA");
+
+  let app = client.pay_sign_of_app(APP_ID, "prepay_2").unwrap();
+  assert_eq!(app.appid, APP_ID);
+  assert_eq!(app.partnerid, MCH_ID);
+  assert_eq!(app.prepayid, "prepay_2");
+  assert_eq!(app.package, "Sign=WXPay");
+  let message = format!("{APP_ID}\n{}\n{}\nprepay_2\n", app.timestamp, app.noncestr);
+  RsaVerifier::from_pem(MERCHANT_PUBLIC)
+    .unwrap()
+    .verify(HashAlgorithm::Sha256, message.as_bytes(), &app.sign)
+    .unwrap();
+
+  assert!(client.pay_sign_of_jsapi("", "prepay_1").is_err());
+  assert!(client.pay_sign_of_jsapi(APP_ID, "").is_err());
+  assert!(client.pay_sign_of_app("", "prepay_1").is_err());
+  assert!(client.pay_sign_of_app(APP_ID, "").is_err());
+  assert!(client.pay_sign_of_applet("", "prepay_1").is_err());
 }

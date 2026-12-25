@@ -6120,3 +6120,53 @@ pub struct PapayContractNotifyResponse {
   #[serde(default)]
   pub message: String,
 }
+
+// ============================================================================
+// New-version merchant transfer electronic receipts (电子回单) models
+// ============================================================================
+
+/// Request body of `POST /v3/fund-app/mch-transfer/elecsign/out-bill-no`
+/// (商户单号申请电子回单).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TransferElecsignRequest {
+  /// Merchant transfer bill number.
+  pub out_bill_no: String,
+}
+
+/// Response of `POST /v3/fund-app/mch-transfer/elecsign/out-bill-no` and
+/// `POST /v3/fund-app/mch-transfer/elecsign/transfer-bill-no`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TransferElecsignResponse {
+  /// State: `ACCEPTED` / `FINISHED`.
+  #[serde(default)]
+  pub state: String,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: String,
+}
+
+/// Response of the transfer electronic receipt query APIs.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TransferElecsignQueryResponse {
+  /// State: `ACCEPTED` / `FINISHED`.
+  #[serde(default)]
+  pub state: String,
+  /// Creation time.
+  #[serde(default)]
+  pub create_time: String,
+  /// Update time.
+  #[serde(default)]
+  pub update_time: String,
+  /// Hash algorithm.
+  #[serde(default)]
+  pub hash_type: String,
+  /// Hash value.
+  #[serde(default)]
+  pub hash_value: String,
+  /// Receipt download URL (valid for 10 minutes).
+  #[serde(default, rename = "download_url")]
+  pub download_url: String,
+  /// Failure reason.
+  #[serde(default)]
+  pub fail_reason: String,
+}

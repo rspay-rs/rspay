@@ -651,3 +651,41 @@ fn base64_encode(data: &[u8]) -> String {
   }
   out
 }
+
+#[tokio::test]
+async fn pay_sign_helpers_match_reference() {
+  let client = client_for("http://127.0.0.1:1");
+
+  let jsapi = client.pay_sign_of_jsapi(None, "dy_prepay_001").unwrap();
+  assert_eq!(jsapi.app_id, APP_ID);
+  assert_eq!(jsapi.package, "prepay_id=dy_prepay_001");
+  assert_eq!(jsapi.sign_type, "DouyinPay-RSA");
+  let message = format!(
+    "{}\n{}\n{}\n{}\n",
+    jsapi.app_id, jsapi.time_stamp, jsapi.nonce_str, jsapi.package
+  );
+  RsaVerifier::from_pem(MERCHANT_PUBLIC)
+    .unwrap()
+    .verify(HashAlgorithm::Sha256, message.as_bytes(), &jsapi.pay_sign)
+    .unwrap();
+
+  let app = client
+    .pay_sign_of_app(Some("dy_custom_app"), "dy_prepay_002")
+    .unwrap();
+  assert_eq!(app.appid, "dy_custom_app");
+  assert_eq!(app.partnerid, MCH_ID);
+  assert_eq!(app.prepayid, "dy_prepay_002");
+  assert_eq!(app.package, "Sign=DYPay");
+  let message = format!(
+    "{}\n{}\n{}\n{}\n",
+    app.appid, app.timestamp, app.noncestr, app.prepayid
+  );
+  RsaVerifier::from_pem(MERCHANT_PUBLIC)
+    .unwrap()
+    .verify(HashAlgorithm::Sha256, message.as_bytes(), &app.sign)
+    .unwrap();
+
+  assert!(client.pay_sign_of_jsapi(None, "").is_err());
+  assert!(client.pay_sign_of_app(None, "").is_err());
+  assert!(client.pay_sign_of_app(Some(""), "prepay").is_err());
+}

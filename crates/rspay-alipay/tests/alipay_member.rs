@@ -590,3 +590,34 @@ async fn member_validation() {
       .is_err()
   );
 }
+
+#[tokio::test]
+async fn page_execute_and_agreement_in_app_alias() {
+  let (state, _captured) = state_for(r#"{"code":"10000","msg":"Success"}"#);
+  let gateway = spawn_mock(state).await;
+  let client = client_for(&gateway);
+
+  let biz = serde_json::json!({
+    "personal_product_code": "CYCLE_PAY_AUTH_P",
+    "access_params": { "channel": "QRCODE" },
+    "external_agreement_no": "EXT_1"
+  });
+  let url = client
+    .page_execute("alipay.user.agreement.page.sign", &biz)
+    .unwrap();
+  assert!(url.contains("method=alipay.user.agreement.page.sign"));
+  assert!(url.contains("sign="));
+
+  let link = client.user_agreement_page_sign_in_app(&biz).unwrap();
+  assert!(link.starts_with("alipays://platformapi/startapp?appId=60000157"));
+  assert!(link.contains("sign_params="));
+
+  // Missing required access_params.
+  assert!(
+    client
+      .user_agreement_page_sign_in_app(&serde_json::json!({
+        "personal_product_code": "CYCLE_PAY_AUTH_P"
+      }))
+      .is_err()
+  );
+}

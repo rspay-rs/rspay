@@ -22,8 +22,8 @@ use crate::models::{
   RefundAmountInfo, RefundResponse as DouyinRefundResponse, TransferBillRequest, TransferBillResponse,
 };
 use crate::sign::{
-  NotifyResource, SignatureHeaders, app_pay_params, authorization_header, decrypt_notify_resource,
-  jsapi_pay_params, verify_signature,
+  AppPayParams, JsapiPayParams, NotifyResource, SignatureHeaders, app_pay_params, authorization_header,
+  decrypt_notify_resource, jsapi_pay_params, verify_signature,
 };
 
 /// Douyin Pay client.
@@ -285,6 +285,47 @@ impl DouyinClient {
     }
     merge_extra(&mut body, request.extra.as_ref());
     Ok(body)
+  }
+
+  /// Build the signed parameters for Douyin App SDK payment invocation
+  /// (`PaySignOfApp`).
+  ///
+  /// `app_id` defaults to the configured app id when `None`.
+  pub fn pay_sign_of_app(&self, app_id: Option<&str>, prepay_id: &str) -> Result<AppPayParams> {
+    if prepay_id.trim().is_empty() {
+      return Err(Error::invalid_param("prepay_id must not be empty"));
+    }
+    let app_id = app_id
+      .map(str::to_string)
+      .or_else(|| self.config.app_id.clone())
+      .filter(|value| !value.trim().is_empty())
+      .ok_or_else(|| Error::invalid_param("appid is required (set DouyinConfig::app_id or pass app_id)"))?;
+    let timestamp = Utc::now().timestamp();
+    let nonce = random_nonce();
+    app_pay_params(
+      &self.config.signer,
+      &app_id,
+      &self.config.mch_id,
+      prepay_id,
+      timestamp,
+      &nonce,
+    )
+  }
+
+  /// Build the signed parameters for Douyin JSAPI / mini-program payment
+  /// invocation (`PaySignOfJSAPI`).
+  pub fn pay_sign_of_jsapi(&self, app_id: Option<&str>, prepay_id: &str) -> Result<JsapiPayParams> {
+    if prepay_id.trim().is_empty() {
+      return Err(Error::invalid_param("prepay_id must not be empty"));
+    }
+    let app_id = app_id
+      .map(str::to_string)
+      .or_else(|| self.config.app_id.clone())
+      .filter(|value| !value.trim().is_empty())
+      .ok_or_else(|| Error::invalid_param("appid is required (set DouyinConfig::app_id or pass app_id)"))?;
+    let timestamp = Utc::now().timestamp();
+    let nonce = random_nonce();
+    jsapi_pay_params(&self.config.signer, &app_id, prepay_id, timestamp, &nonce)
   }
 
   /// `POST /v1/trade/transactions/native` — Native payment.

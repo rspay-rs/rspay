@@ -1385,3 +1385,59 @@ async fn request_model_validation() {
   );
   assert!(client.send_cash_red(&RedPacketRequest::default()).await.is_err());
 }
+
+#[tokio::test]
+async fn report_execution_status() {
+  let response = r"<xml>
+<return_code><![CDATA[SUCCESS]]></return_code>
+<return_msg><![CDATA[OK]]></return_msg>
+<result_code><![CDATA[SUCCESS]]></result_code>
+</xml>";
+  let (state, captured, _response) = mock_state(response);
+  let base = spawn_mock(state).await;
+  let client = client_for(&base);
+
+  let resp = client
+    .report(&rspay_wechat::v2::ReportRequest {
+      interface_url: "https://api.mch.weixin.qq.com/pay/unifiedorder".into(),
+      execute_time: 100,
+      return_code: "SUCCESS".into(),
+      return_msg: "OK".into(),
+      result_code: "SUCCESS".into(),
+      user_ip: "127.0.0.1".into(),
+      ..rspay_wechat::v2::ReportRequest::default()
+    })
+    .await
+    .unwrap();
+  assert_eq!(resp.return_code, "SUCCESS");
+  assert_eq!(resp.result_code, "SUCCESS");
+
+  {
+    let captured = captured.lock().unwrap();
+    assert_eq!(captured[0].path, "/payitil/report");
+    assert_eq!(
+      captured[0].fields.get("interface_url").map(String::as_str),
+      Some("https://api.mch.weixin.qq.com/pay/unifiedorder")
+    );
+    assert_eq!(
+      captured[0].fields.get("execute_time").map(String::as_str),
+      Some("100")
+    );
+    assert_eq!(
+      captured[0].fields.get("user_ip").map(String::as_str),
+      Some("127.0.0.1")
+    );
+  }
+
+  let invalid = rspay_wechat::v2::ReportRequest::default();
+  assert!(client.report(&invalid).await.is_err());
+  let invalid = rspay_wechat::v2::ReportRequest {
+    interface_url: "https://example.com".into(),
+    return_code: "SUCCESS".into(),
+    return_msg: "OK".into(),
+    result_code: "SUCCESS".into(),
+    user_ip: " ".into(),
+    ..rspay_wechat::v2::ReportRequest::default()
+  };
+  assert!(client.report(&invalid).await.is_err());
+}

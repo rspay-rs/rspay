@@ -17,14 +17,15 @@ use crate::models::{
   AbnormalRefundRequest, BankCityListResponse, BankProvinceListResponse, BankSearchResponse,
   BillDownloadResponse, BillQuery, BusinessAuthPointsQueryResponse, BusinessPointsStatusQueryResponse,
   CodePayResponse, CodePayReverseResponse, DiscountCardApplyResponse, DiscountCardQueryResponse,
-  EcommerceBillDetail, EcommerceFundFlowBillResponse, MarketMediaUploadResponse, MedInsOrderResponse,
-  MedInsQueryOrderResponse, MediaUploadResponse, MerchantIncomeRecordResponse, MerchantLimitationsResponse,
-  PalmServiceOpenidQueryResponse, PalmServicePreAuthorizeResponse, PartnerCodePayResponse,
-  PartnerCodePayReverseResponse, PartnerTransferDetailInfo, PartnerTransferQueryResponse,
-  PartnerTransferResponse, PartnershipsBuildResponse, PartnershipsListResponse,
+  EcommerceBillDetail, EcommerceFundFlowBillResponse, H5Response, MarketMediaUploadResponse,
+  MedInsOrderResponse, MedInsQueryOrderResponse, MediaUploadResponse, MerchantIncomeRecordResponse,
+  MerchantLimitationsResponse, PalmServiceOpenidQueryResponse, PalmServicePreAuthorizeResponse,
+  PartnerCodePayResponse, PartnerCodePayReverseResponse, PartnerTransferDetailInfo,
+  PartnerTransferQueryResponse, PartnerTransferResponse, PartnershipsBuildResponse, PartnershipsListResponse,
   PartnershipsTerminateResponse, ProfitSharingMerchantConfigsResponse, ProfitSharingUnsplitAmountResponse,
   RefundOrderResponse, ScoreOrderPartnerCompleteRequest, ScoreOrderPartnerCreateRequest, ScoreOrderResponse,
-  SmartGuideQueryResponse, SmartGuideRegResponse, VehicleParkingInResponse, VehicleParkingOrderResponse,
+  SmartGuideQueryResponse, SmartGuideRegResponse, TransferElecsignQueryResponse, TransferElecsignRequest,
+  TransferElecsignResponse, VehicleParkingInResponse, VehicleParkingOrderResponse,
   VehicleParkingQueryResponse, ViolationNotifyUrlResponse, WithdrawErrBillQuery, WithdrawErrBillResponse,
 };
 use crate::sign::{ScorePayParams, score_pay_params};
@@ -905,6 +906,83 @@ impl WechatClient {
     Ok(serde_json::from_value(value)?)
   }
 
+  // ------------------------------------------------------------------
+  // New-version transfer electronic receipts (电子回单)
+  // ------------------------------------------------------------------
+
+  /// `POST /v3/fund-app/mch-transfer/elecsign/out-bill-no` — apply for a
+  /// transfer electronic receipt by merchant bill number.
+  pub async fn transfer_elecsign_merchant(&self, out_bill_no: &str) -> Result<TransferElecsignResponse> {
+    require_non_empty(out_bill_no, "out_bill_no")?;
+    let body = serde_json::to_value(TransferElecsignRequest {
+      out_bill_no: out_bill_no.to_string(),
+    })?;
+    let value = self
+      .post("/v3/fund-app/mch-transfer/elecsign/out-bill-no", body)
+      .await?;
+    Ok(serde_json::from_value(value)?)
+  }
+
+  /// `GET /v3/fund-app/mch-transfer/elecsign/out-bill-no/{out_bill_no}` —
+  /// query a transfer electronic receipt by merchant bill number.
+  pub async fn transfer_elecsign_merchant_query(
+    &self,
+    out_bill_no: &str,
+  ) -> Result<TransferElecsignQueryResponse> {
+    require_non_empty(out_bill_no, "out_bill_no")?;
+    let value = self
+      .get(&format!(
+        "/v3/fund-app/mch-transfer/elecsign/out-bill-no/{out_bill_no}"
+      ))
+      .await?;
+    Ok(serde_json::from_value(value)?)
+  }
+
+  /// `POST /v3/fund-app/mch-transfer/elecsign/transfer-bill-no` — apply for a
+  /// transfer electronic receipt by WeChat transfer bill number.
+  pub async fn transfer_elecsign(&self, transfer_bill_no: &str) -> Result<TransferElecsignResponse> {
+    require_non_empty(transfer_bill_no, "transfer_bill_no")?;
+    let value = self
+      .post(
+        "/v3/fund-app/mch-transfer/elecsign/transfer-bill-no",
+        json!({ "transfer_bill_no": transfer_bill_no }),
+      )
+      .await?;
+    Ok(serde_json::from_value(value)?)
+  }
+
+  /// `GET /v3/fund-app/mch-transfer/elecsign/transfer-bill-no/{transfer_bill_no}`
+  /// — query a transfer electronic receipt by WeChat transfer bill number.
+  pub async fn transfer_elecsign_query(
+    &self,
+    transfer_bill_no: &str,
+  ) -> Result<TransferElecsignQueryResponse> {
+    require_non_empty(transfer_bill_no, "transfer_bill_no")?;
+    let value = self
+      .get(&format!(
+        "/v3/fund-app/mch-transfer/elecsign/transfer-bill-no/{transfer_bill_no}"
+      ))
+      .await?;
+    Ok(serde_json::from_value(value)?)
+  }
+
+  /// Download a transfer electronic receipt PDF from the `download_url`
+  /// returned by the query APIs (only path and query are signed).
+  pub async fn transfer_elecsign_download(&self, download_url: &str) -> Result<Vec<u8>> {
+    require_non_empty(download_url, "download_url")?;
+    let parsed = reqwest::Url::parse(download_url)
+      .map_err(|e| Error::invalid_param(format!("invalid download url: {e}")))?;
+    let mut path_and_query = parsed.path().to_string();
+    if let Some(query) = parsed.query() {
+      path_and_query.push('?');
+      path_and_query.push_str(query);
+    }
+    let (_, _, body) = self
+      .request_bytes(reqwest::Method::GET, &path_and_query, true)
+      .await?;
+    Ok(body)
+  }
+
   /// `POST /v3/papay/contracts/{contract_id}/notify` — send a pre-deduction
   /// notification for a papay contract.
   pub async fn entrust_pay_notify(&self, contract_id: &str, body: Value) -> Result<()> {
@@ -1001,6 +1079,83 @@ impl WechatClient {
       .get(&format!(
         "/v3/partner-transfer/batches/out-batch-no/{out_batch_no}/details/out-detail-no/{out_detail_no}"
       ))
+      .await?;
+    Ok(serde_json::from_value(value)?)
+  }
+
+  // ------------------------------------------------------------------
+  // QQ mini-program H5 pay (QQ小程序H5下单)
+  // ------------------------------------------------------------------
+
+  /// QQ mini-program H5 pay.
+  ///
+  /// Sends `POST /wxpay/v3/pay/transactions/h5?appid=..&access_token=..&real_notify_url=..`
+  /// to the QQ host (`api.q.qq.com`) while signing the canonical WeChat path
+  /// `/v3/pay/transactions/h5`.
+  pub async fn qq_transaction_h5(
+    &self,
+    qq_appid: &str,
+    access_token: &str,
+    real_notify_url: &str,
+    body: Value,
+  ) -> Result<H5Response> {
+    require_non_empty(qq_appid, "qq_appid")?;
+    require_non_empty(access_token, "access_token")?;
+    require_non_empty(real_notify_url, "real_notify_url")?;
+    let mut body = body;
+    if let Value::Object(map) = &mut body {
+      map
+        .entry("mchid".to_string())
+        .or_insert_with(|| json!(self.config.mch_id));
+    }
+    let mut serializer = form_urlencoded::Serializer::new(String::new());
+    serializer.append_pair("appid", qq_appid);
+    serializer.append_pair("access_token", access_token);
+    serializer.append_pair("real_notify_url", real_notify_url);
+    let send_path = format!("/wxpay/v3/pay/transactions/h5?{}", serializer.finish());
+    let value = self
+      .post_custom_host(
+        "/v3/pay/transactions/h5",
+        &send_path,
+        &self.config.qq_base_url,
+        body,
+      )
+      .await?;
+    Ok(serde_json::from_value(value)?)
+  }
+
+  /// Combine QQ mini-program H5 pay (合单QQ小程序下单-H5).
+  ///
+  /// Sends `POST /wxpay/v3/combine-transactions/h5?...` to the QQ host while
+  /// signing the canonical path `/v3/combine-transactions/h5`.
+  pub async fn combine_qq_transaction_h5(
+    &self,
+    qq_appid: &str,
+    access_token: &str,
+    real_notify_url: &str,
+    body: Value,
+  ) -> Result<H5Response> {
+    require_non_empty(qq_appid, "qq_appid")?;
+    require_non_empty(access_token, "access_token")?;
+    require_non_empty(real_notify_url, "real_notify_url")?;
+    let mut body = body;
+    if let Value::Object(map) = &mut body {
+      map
+        .entry("combine_mchid".to_string())
+        .or_insert_with(|| json!(self.config.mch_id));
+    }
+    let mut serializer = form_urlencoded::Serializer::new(String::new());
+    serializer.append_pair("appid", qq_appid);
+    serializer.append_pair("access_token", access_token);
+    serializer.append_pair("real_notify_url", real_notify_url);
+    let send_path = format!("/wxpay/v3/combine-transactions/h5?{}", serializer.finish());
+    let value = self
+      .post_custom_host(
+        "/v3/combine-transactions/h5",
+        &send_path,
+        &self.config.qq_base_url,
+        body,
+      )
       .await?;
     Ok(serde_json::from_value(value)?)
   }

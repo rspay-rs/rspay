@@ -11,6 +11,8 @@ use crate::cert::PlatformCertificate;
 
 /// Production WeChat Pay API v3 base URL.
 pub const PROD_BASE_URL: &str = "https://api.mch.weixin.qq.com";
+/// QQ mini-program H5 pay host.
+pub const QQ_BASE_URL: &str = "https://api.q.qq.com";
 
 /// Configuration for [`crate::WechatClient`].
 ///
@@ -25,6 +27,7 @@ pub struct WechatConfig {
   pub(crate) api_v3_key: String,
   pub(crate) signer: RsaSigner,
   pub(crate) base_url: String,
+  pub(crate) qq_base_url: String,
   pub(crate) notify_url: Option<String>,
   pub(crate) platform_keys: Arc<RwLock<HashMap<String, RsaVerifier>>>,
   pub(crate) platform_certs: Arc<RwLock<HashMap<String, PlatformCertificate>>>,
@@ -108,6 +111,7 @@ impl WechatConfig {
       api_v3_key,
       signer,
       base_url,
+      qq_base_url: QQ_BASE_URL.to_string(),
       notify_url: None,
       platform_keys: Arc::new(RwLock::new(HashMap::new())),
       platform_certs: Arc::new(RwLock::new(HashMap::new())),
@@ -122,6 +126,13 @@ impl WechatConfig {
   #[must_use]
   pub fn base_url(mut self, base_url: impl Into<String>) -> Self {
     self.base_url = base_url.into().trim_end_matches('/').to_string();
+    self
+  }
+
+  /// Override the QQ mini-program H5 pay host (defaults to [`QQ_BASE_URL`]).
+  #[must_use]
+  pub fn qq_base_url(mut self, base_url: impl Into<String>) -> Self {
+    self.qq_base_url = base_url.into().trim_end_matches('/').to_string();
     self
   }
 

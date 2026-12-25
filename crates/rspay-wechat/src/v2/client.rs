@@ -30,9 +30,9 @@ use crate::v2::models::{
   ProfitSharingReturnResponse, QueryBankRequest, QueryBankResponse, QueryRedRecordRequest,
   QueryRedRecordResponse, QueryRefundRequest as WxQueryRefundRequest, QueryRefundResponse, RedPacketRequest,
   RefundNotify, RefundNotifyRequest, RefundOrderRequest, RefundQueryItem, RefundResponse as WxRefundResponse,
-  ReverseRequest, ReverseResponse, RsaPublicKeyResponse, SendRedPacketResponse, TransferInfoRequest,
-  TransferRequest as WxTransferRequest, TransfersInfoResponse, TransfersResponse, UnifiedOrderRequest,
-  UnifiedOrderResponse, WxResponse,
+  ReportRequest, ReportResponse, ReverseRequest, ReverseResponse, RsaPublicKeyResponse,
+  SendRedPacketResponse, TransferInfoRequest, TransferRequest as WxTransferRequest, TransfersInfoResponse,
+  TransfersResponse, UnifiedOrderRequest, UnifiedOrderResponse, WxResponse,
 };
 use crate::v2::sign::{
   SignType, app_pay_params, decrypt_refund_notify_req_info, jsapi_pay_params, sign_params, verify_params,
@@ -630,6 +630,29 @@ impl WechatV2Client {
     let fields = serde_json::to_value(request)?;
     self
       .call(endpoints::REVERSE, fields, RequestOptions::default().tls())
+      .await
+  }
+
+  /// `POST /payitil/report` — report API execution status (交易保障).
+  pub async fn report(&self, request: &ReportRequest) -> Result<ReportResponse> {
+    if request.interface_url.trim().is_empty() {
+      return Err(Error::invalid_param("interface_url must not be empty"));
+    }
+    if request.return_code.trim().is_empty() {
+      return Err(Error::invalid_param("return_code must not be empty"));
+    }
+    if request.return_msg.trim().is_empty() {
+      return Err(Error::invalid_param("return_msg must not be empty"));
+    }
+    if request.result_code.trim().is_empty() {
+      return Err(Error::invalid_param("result_code must not be empty"));
+    }
+    if request.user_ip.trim().is_empty() {
+      return Err(Error::invalid_param("user_ip must not be empty"));
+    }
+    let fields = serde_json::to_value(request)?;
+    self
+      .call(endpoints::REPORT, fields, RequestOptions::default())
       .await
   }
 

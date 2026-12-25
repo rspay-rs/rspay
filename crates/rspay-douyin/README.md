@@ -16,6 +16,7 @@ Douyin Pay (抖音支付) channel for rspay.
 - 账单申请与下载（交易 / 资金 / 分账账单）
 - 分账（申请 / 查询 / 回退 / 完结 / 剩余待分 / 接收方管理）
 - 商家转账（转账 / 商户单号查询 / 抖音单号查询）
+- 客户端调起支付签名参数（`pay_sign_of_app` / `pay_sign_of_jsapi`）
 
 ## Example
 

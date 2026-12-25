@@ -1442,6 +1442,46 @@ pub struct BatchQueryCommentRequest {
   pub extra: BTreeMap<String, serde_json::Value>,
 }
 
+/// Request body of `POST /payitil/report` (交易保障).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ReportRequest {
+  /// Interface URL that was called.
+  pub interface_url: String,
+  /// Execution time in milliseconds.
+  pub execute_time: i64,
+  /// Return code of the reported call.
+  pub return_code: String,
+  /// Return message of the reported call.
+  pub return_msg: String,
+  /// Result code of the reported call.
+  pub result_code: String,
+  /// User client IP.
+  pub user_ip: String,
+  /// Interface return status.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub interface_return_status: Option<String>,
+  /// Out trade no.
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub out_trade_no: Option<String>,
+  /// Extra fields merged into the request.
+  #[serde(flatten)]
+  pub extra: BTreeMap<String, serde_json::Value>,
+}
+
+/// Response of `POST /payitil/report`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ReportResponse {
+  /// Communication status.
+  #[serde(default)]
+  pub return_code: String,
+  /// Communication message.
+  #[serde(default)]
+  pub return_msg: String,
+  /// Business result.
+  #[serde(default)]
+  pub result_code: String,
+}
+
 /// Request body of `POST /tools/authcodetoopenid`.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct AuthCodeToOpenIdRequest {

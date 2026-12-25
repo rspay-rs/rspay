@@ -63,13 +63,14 @@ use crate::v3::models::{
   MerchantQipanCrowdCreateResponse, MerchantQipanCrowdSpreadResponse, MerchantQipanCrowdUserAddResponse,
   MerchantQipanCrowdUserDeleteResponse, MerchantQipanGreyBlackCrowdCreateResponse,
   MerchantQipanGreyBlackCrowdUserAddResponse, MerchantQipanGreyBlackCrowdUserDeleteResponse,
-  MobileThreeMetaDetailCheckResponse, MobileThreeMetaSimpleCheckResponse, OcrMobileInitializeResponse,
-  OcrServerDetectResponse, OfflineMaterialImageUploadResponse, OpenAuthAppAesGetResponse,
-  OpenAuthAppAesSetResponse, OpenAuthTokenAppQueryResponse, OpenAuthTokenAppResponse,
-  OpenMiniBaseinfoModifyResponse, OpenMiniBaseinfoNameCheckResponse, OpenMiniBaseinfoQueryResponse,
-  OpenMiniCategoryQueryResponse, OpenMiniExperienceCancelResponse, OpenMiniExperienceCreateResponse,
-  OpenMiniExperienceQueryResponse, OpenMiniQrcodeBindResponse, OpenMiniQrcodeQueryResponse,
-  OpenMiniQrcodeUnbindResponse, OpenMiniTemplateUsageQueryResponse, OpenMiniTipsDeliveryBatchqueryResponse,
+  MobilePhoneNumberDecryptionResponse, MobileThreeMetaDetailCheckResponse,
+  MobileThreeMetaSimpleCheckResponse, OcrMobileInitializeResponse, OcrServerDetectResponse,
+  OfflineMaterialImageUploadResponse, OpenAuthAppAesGetResponse, OpenAuthAppAesSetResponse,
+  OpenAuthTokenAppQueryResponse, OpenAuthTokenAppResponse, OpenMiniBaseinfoModifyResponse,
+  OpenMiniBaseinfoNameCheckResponse, OpenMiniBaseinfoQueryResponse, OpenMiniCategoryQueryResponse,
+  OpenMiniExperienceCancelResponse, OpenMiniExperienceCreateResponse, OpenMiniExperienceQueryResponse,
+  OpenMiniQrcodeBindResponse, OpenMiniQrcodeQueryResponse, OpenMiniQrcodeUnbindResponse,
+  OpenMiniTemplateUsageQueryResponse, OpenMiniTipsDeliveryBatchqueryResponse,
   OpenMiniTipsDeliveryCreateResponse, OpenMiniTipsDeliveryModifyResponse, OpenMiniTipsDeliveryQueryResponse,
   OpenMiniTipsStatisticQueryResponse, OpenMiniVersionAuditApplyResponse,
   OpenMiniVersionAuditedCancelResponse, OpenMiniVersionBuildQueryResponse, OpenMiniVersionDeleteResponse,
@@ -2855,6 +2856,24 @@ impl AlipayV3Client {
     self.get_query(PATH_FUND_TRANS_PAYEE_BIND_QUERY, query).await
   }
 
+  /// Alias of [`Self::trade_refund_query`] matching gopay's
+  /// `TradeFastPayRefundQuery` name.
+  pub async fn trade_fast_pay_refund_query(
+    &self,
+    request: &TradeFastPayRefundQueryRequest,
+  ) -> Result<TradeFastPayRefundQueryResponse> {
+    self.trade_refund_query(request).await
+  }
+
+  /// Alias of [`Self::bill_download_url_query`] matching gopay's
+  /// `DataBillDownloadUrlQuery` name.
+  pub async fn data_bill_download_url_query(
+    &self,
+    request: &BillDownloadUrlQueryRequest,
+  ) -> Result<BillDownloadUrlQueryResponse> {
+    self.bill_download_url_query(request).await
+  }
+
   /// `POST /v3/alipay/fund/accountbook/create` — create a fund account book.
   pub async fn fund_accountbook_create(&self, biz: Value) -> Result<FundAccountbookCreateResponse> {
     validate_json_fields(&biz, &["scene_code", "merchant_user_id"])?;
@@ -2901,6 +2920,60 @@ impl AlipayV3Client {
     require_query_field(query, "product_code")?;
     require_query_field(query, "biz_scene")?;
     self.get_query(PATH_FUND_ACCOUNTBOOK_NOTIFY_QUERY, query).await
+  }
+
+  /// Decrypt an Alipay-encrypted mobile phone number with the app AES key.
+  ///
+  /// The encrypted value is base64-encoded AES-CBC ciphertext (zero IV,
+  /// PKCS#5/PKCS#7 padding) whose plaintext is a JSON document containing
+  /// `code`, `msg`, `subCode`, `subMsg` and `mobile`. The AES key comes from
+  /// [`AlipayConfig::aes_key`] (base64-encoded 16/24/32-byte key).
+  pub fn mobile_phone_number_decryption(
+    &self,
+    encrypted: &str,
+  ) -> Result<MobilePhoneNumberDecryptionResponse> {
+    use base64::Engine;
+    use base64::engine::general_purpose::STANDARD as BASE64;
+
+    let aes_key_b64 = self
+      .config
+      .aes_key
+      .as_deref()
+      .filter(|key| !key.trim().is_empty())
+      .ok_or_else(|| Error::config("alipay aes_key is empty"))?;
+    let key = BASE64
+      .decode(aes_key_b64.trim())
+      .map_err(|e| Error::crypto(format!("invalid alipay aes_key base64: {e}")))?;
+    let data = BASE64
+      .decode(encrypted.trim())
+      .map_err(|e| Error::crypto(format!("invalid alipay encrypted phone base64: {e}")))?;
+    if data.is_empty() || data.len() % 16 != 0 {
+      return Err(Error::crypto(
+        "alipay encrypted phone ciphertext is not a multiple of 16 bytes",
+      ));
+    }
+    let decrypted = match key.len() {
+      16 => aes_cbc_decrypt_zero_iv::<aes::Aes128>(&key, &data)?,
+      24 => aes_cbc_decrypt_zero_iv::<aes::Aes192>(&key, &data)?,
+      32 => aes_cbc_decrypt_zero_iv::<aes::Aes256>(&key, &data)?,
+      other => {
+        return Err(Error::crypto(format!(
+          "unsupported alipay AES key length: {other} bytes"
+        )));
+      }
+    };
+    let resp: MobilePhoneNumberDecryptionResponse = serde_json::from_slice(&decrypted)?;
+    if !resp.code.is_empty() && resp.code != "10000" {
+      return Err(Error::Channel(rspay_core::ChannelError::new(
+        resp.code.clone(),
+        if resp.sub_msg.is_empty() {
+          resp.msg.clone()
+        } else {
+          resp.sub_msg.clone()
+        },
+      )));
+    }
+    Ok(resp)
   }
 
   // ------------------------------------------------------------------
@@ -2989,6 +3062,36 @@ fn require_any_json_field(biz: &Value, keys: &[&str]) -> Result<()> {
       keys.join(" / ")
     )))
   }
+}
+
+/// AES-CBC decrypt with an all-zero IV and PKCS#5/PKCS#7 unpadding.
+fn aes_cbc_decrypt_zero_iv<C>(key: &[u8], data: &[u8]) -> Result<Vec<u8>>
+where
+  C: aes::cipher::BlockCipherDecrypt
+    + aes::cipher::KeyInit
+    + aes::cipher::BlockSizeUser<BlockSize = aes::cipher::consts::U16>,
+{
+  let cipher = C::new_from_slice(key).map_err(|e| Error::crypto(format!("AES key error: {e}")))?;
+  let mut out = data.to_vec();
+  let mut previous = [0u8; 16];
+  let (chunks, _) = out.as_chunks_mut::<16>();
+  for (block_index, chunk) in chunks.iter_mut().enumerate() {
+    let mut decrypted = aes::cipher::Block::<C>::default();
+    decrypted.copy_from_slice(chunk);
+    cipher.decrypt_block(&mut decrypted);
+    for (index, byte) in decrypted.iter_mut().enumerate() {
+      *byte ^= previous[index];
+    }
+    let ciphertext = &data[block_index * 16..block_index * 16 + 16];
+    previous.copy_from_slice(ciphertext);
+    chunk.copy_from_slice(&decrypted);
+  }
+  let pad = usize::from(*out.last().unwrap_or(&0));
+  if pad == 0 || pad > 16 || out.len() < pad {
+    return Err(Error::crypto("invalid alipay encrypted phone padding"));
+  }
+  out.truncate(out.len() - pad);
+  Ok(out)
 }
 
 fn parse_method(method: &str) -> Result<reqwest::Method> {

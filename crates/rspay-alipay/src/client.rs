@@ -720,6 +720,15 @@ impl AlipayClient {
     Ok(resp)
   }
 
+  /// Build a signed v2 gateway redirect URL for an arbitrary `method`.
+  ///
+  /// Equivalent to gopay's `PageExecute`: signs the request with GET-style
+  /// parameters and appends the query string to [`AlipayConfig::gateway`].
+  pub fn page_execute(&self, method: &str, biz: &Value) -> Result<String> {
+    let overrides = notify_override(&self.config);
+    build_redirect_url_with(&self.config, method, biz, &overrides)
+  }
+
   /// Build the signed order string for `alipay.trade.app.pay`.
   pub fn trade_app_pay(&self, biz: &TradePageBiz) -> Result<String> {
     let mut biz = biz.clone();
@@ -1999,6 +2008,13 @@ impl AlipayClient {
     ))
   }
 
+  /// `alipay.user.agreement.page.sign` — build the `alipays://` link that opens
+  /// the agreement signing page inside the Alipay app (deprecated alias of
+  /// [`Self::user_agreement_page_sign_qrcode`], kept for gopay compatibility).
+  pub fn user_agreement_page_sign_in_app(&self, biz: &Value) -> Result<String> {
+    self.user_agreement_page_sign_qrcode(biz)
+  }
+
   /// `alipay.user.agreement.unsign` — terminate a personal agreement.
   pub async fn user_agreement_page_unsign(&self, biz: Value) -> Result<UserAgreementUnsignResponse> {
     let (resp, _) = self
@@ -2990,6 +3006,15 @@ impl AlipayClient {
       )
       .await?;
     Ok(resp)
+  }
+
+  /// Alias of [`Self::bill_download_url_query`] matching gopay's
+  /// `DataBillDownloadUrlQuery` name.
+  pub async fn data_bill_download_url_query(
+    &self,
+    biz: &BillDownloadUrlQueryBiz,
+  ) -> Result<BillDownloadUrlQueryResponse> {
+    self.bill_download_url_query(biz).await
   }
 
   /// Download a bill file from the URL returned by [`Self::bill_download_url_query`].

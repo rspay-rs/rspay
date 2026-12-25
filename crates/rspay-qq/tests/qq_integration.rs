@@ -337,3 +337,27 @@ async fn business_error_maps_to_channel_error() {
   assert_eq!(channel.code, "ORDERPAID");
   assert_eq!(channel.message, "订单已支付");
 }
+
+#[tokio::test]
+async fn bill_requests_validate_required_fields() {
+  let client = client_for("http://127.0.0.1:1");
+  let mut fields = BTreeMap::new();
+  fields.insert("bill_date".to_string(), "2024-01-01".to_string());
+  fields.insert("bill_type".to_string(), "INVALID".to_string());
+  assert!(client.statement_down(fields).await.is_err());
+
+  let mut fields = BTreeMap::new();
+  fields.insert("bill_date".to_string(), "2024-01-01".to_string());
+  fields.insert("bill_type".to_string(), "ALL".to_string());
+  fields.remove("bill_date");
+  assert!(client.statement_down(fields).await.is_err());
+
+  let mut fields = BTreeMap::new();
+  fields.insert("bill_date".to_string(), "2024-01-01".to_string());
+  fields.insert("acc_type".to_string(), "INVALID".to_string());
+  assert!(client.acc_roll(fields).await.is_err());
+
+  let mut fields = BTreeMap::new();
+  fields.insert("acc_type".to_string(), "CASH".to_string());
+  assert!(client.acc_roll(fields).await.is_err());
+}

@@ -251,14 +251,38 @@ impl QqClient {
   }
 
   /// `StatementDown` — request a trade bill file (returns raw CSV bytes).
+  ///
+  /// `bill_date` is required and `bill_type` must be one of `ALL`, `SUCCESS`,
+  /// `REFUND` or `RECHAR` (matching gopay's validation).
   pub async fn statement_down(&self, fields: BTreeMap<String, String>) -> Result<Vec<u8>> {
+    let bill_date = fields.get("bill_date").map(String::as_str).unwrap_or_default();
+    if bill_date.trim().is_empty() {
+      return Err(Error::invalid_param("bill_date must not be empty"));
+    }
+    let bill_type = fields.get("bill_type").map(String::as_str).unwrap_or_default();
+    if !matches!(bill_type, "ALL" | "SUCCESS" | "REFUND" | "RECHAR") {
+      return Err(Error::invalid_param(
+        "bill_type must be one of ALL, SUCCESS, REFUND or RECHAR",
+      ));
+    }
     let map = self.post_xml(endpoints::STATEMENT_DOWN, fields, false).await?;
     Self::check_business(&map)?;
     Ok(map_to_bytes(&map))
   }
 
   /// `AccRoll` — request a fund bill file (returns raw CSV bytes).
+  ///
+  /// `bill_date` is required and `acc_type` must be `CASH` or `MARKETING`
+  /// (matching gopay's validation).
   pub async fn acc_roll(&self, fields: BTreeMap<String, String>) -> Result<Vec<u8>> {
+    let bill_date = fields.get("bill_date").map(String::as_str).unwrap_or_default();
+    if bill_date.trim().is_empty() {
+      return Err(Error::invalid_param("bill_date must not be empty"));
+    }
+    let acc_type = fields.get("acc_type").map(String::as_str).unwrap_or_default();
+    if !matches!(acc_type, "CASH" | "MARKETING") {
+      return Err(Error::invalid_param("acc_type must be CASH or MARKETING"));
+    }
     let map = self.post_xml(endpoints::ACC_ROLL, fields, false).await?;
     Self::check_business(&map)?;
     Ok(map_to_bytes(&map))

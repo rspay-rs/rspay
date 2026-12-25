@@ -32,6 +32,7 @@ pub struct AlipayConfig {
   pub(crate) notify_url: Option<String>,
   pub(crate) return_url: Option<String>,
   pub(crate) app_auth_token: Option<String>,
+  pub(crate) aes_key: Option<String>,
   pub(crate) app_cert_sn: Option<String>,
   pub(crate) alipay_root_cert_sn: Option<String>,
   pub(crate) alipay_cert_sn: Option<String>,
@@ -111,6 +112,7 @@ impl AlipayConfig {
       notify_url: None,
       return_url: None,
       app_auth_token: None,
+      aes_key: None,
       app_cert_sn: None,
       alipay_root_cert_sn: None,
       alipay_cert_sn: None,
@@ -191,6 +193,7 @@ impl AlipayConfig {
       notify_url: None,
       return_url: None,
       app_auth_token: None,
+      aes_key: None,
       app_cert_sn: Some(app_cert.cert_sn()),
       alipay_root_cert_sn: Some(root_sn),
       alipay_cert_sn: Some(alipay_cert.cert_sn()),
@@ -255,6 +258,19 @@ impl AlipayConfig {
   pub fn app_auth_token(mut self, token: impl Into<String>) -> Self {
     self.app_auth_token = Some(token.into());
     self
+  }
+
+  /// Set the app AES key (base64-encoded 16/24/32-byte key) used to decrypt
+  /// encrypted sensitive fields such as mobile phone numbers.
+  #[must_use]
+  pub fn aes_key(mut self, aes_key: impl Into<String>) -> Self {
+    self.aes_key = Some(aes_key.into());
+    self
+  }
+
+  /// Configured app AES key, if any.
+  pub fn aes_key_value(&self) -> Option<&str> {
+    self.aes_key.as_deref()
   }
 
   /// Per-request HTTP timeout (defaults to 30 seconds).

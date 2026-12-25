@@ -2471,3 +2471,125 @@ async fn v3_remaining_validation() {
 
   assert!(captured.lock().unwrap().is_empty());
 }
+
+#[tokio::test]
+async fn v3_aliases_and_mobile_phone_decryption() {
+  use base64::Engine;
+  use base64::engine::general_purpose::STANDARD as BASE64;
+
+  let (state, captured) = state_for(&[
+    r#"{"trade_no":"T1","out_trade_no":"O1","out_request_no":"R1","refund_amount":"0.01","refund_status":"REFUND_SUCCESS"}"#,
+    r#"{"bill_download_url":"https://dl.alipay.com/bill.csv","bill_file_code":"CODE_1"}"#,
+  ]);
+  let base = spawn_mock(state).await;
+  let client = client_for(&base);
+
+  let refund = client
+    .trade_fast_pay_refund_query(&rspay_alipay::v3::TradeFastPayRefundQueryRequest {
+      out_trade_no: Some("O1".into()),
+      trade_no: None,
+      out_request_no: "R1".into(),
+      query_options: None,
+      org_pid: None,
+      extra: BTreeMap::new(),
+    })
+    .await
+    .unwrap();
+  assert_eq!(refund.refund_status.as_deref(), Some("REFUND_SUCCESS"));
+
+  let bill = client
+    .data_bill_download_url_query(&rspay_alipay::v3::BillDownloadUrlQueryRequest {
+      bill_type: "trade".into(),
+      bill_date: "2024-01-01".into(),
+      smid: None,
+    })
+    .await
+    .unwrap();
+  assert_eq!(bill.bill_file_code.as_deref(), Some("CODE_1"));
+
+  {
+    let captured = captured.lock().unwrap();
+    assert_eq!(captured[0].method, "POST");
+    assert_eq!(
+      captured[0].path_and_query,
+      "/v3/alipay/trade/fastpay/refund/query"
+    );
+    assert_eq!(captured[1].method, "GET");
+    assert!(captured[1].path_and_query.starts_with(
+      "/v3/alipay/data/dataservice/bill/downloadurl/query?bill_date=2024-01-01&bill_type=trade"
+    ));
+  }
+
+  // AES-128-CBC mobile phone decryption (zero IV, PKCS#7 padding).
+  let key = [0x11u8; 16];
+  let plaintext = br#"{"code":"10000","msg":"Success","mobile":"13800138000"}"#;
+  let mut padded = plaintext.to_vec();
+  let pad = 16 - (padded.len() % 16);
+  padded.extend(std::iter::repeat_n(u8::try_from(pad).unwrap(), pad));
+  let cipher = {
+    use aes::cipher::{BlockCipherEncrypt, KeyInit};
+    let cipher = aes::Aes128::new_from_slice(&key).unwrap();
+    let mut previous = [0u8; 16];
+    let mut out = Vec::new();
+    for chunk in padded.chunks(16) {
+      let mut block = [0u8; 16];
+      for (index, byte) in chunk.iter().enumerate() {
+        block[index] = *byte ^ previous[index];
+      }
+      let mut arr = aes::Block::default();
+      arr.copy_from_slice(&block);
+      cipher.encrypt_block(&mut arr);
+      out.extend_from_slice(&arr);
+      previous.copy_from_slice(&arr);
+    }
+    BASE64.encode(&out)
+  };
+  let config = AlipayConfig::new("2021000000000001", APP_PRIVATE, ALIPAY_PUBLIC)
+    .unwrap()
+    .v3_base_url(&base)
+    .aes_key(BASE64.encode(key));
+  let aes_client = AlipayV3Client::new(config).unwrap();
+  let decrypted = aes_client.mobile_phone_number_decryption(&cipher).unwrap();
+  assert_eq!(decrypted.code, "10000");
+  assert_eq!(decrypted.mobile, "13800138000");
+
+  // Without an AES key configured, decryption fails.
+  let plain_client = client_for(&base);
+  assert!(plain_client.mobile_phone_number_decryption(&cipher).is_err());
+  assert!(aes_client.mobile_phone_number_decryption("not-base64!!").is_err());
+  assert!(
+    aes_client
+      .mobile_phone_number_decryption(&BASE64.encode(b"short"))
+      .is_err()
+  );
+
+  // Error code inside the decrypted payload maps to a channel error.
+  let error_plain = br#"{"code":"40004","msg":"Business Failed","subCode":"INVALID","subMsg":"bad"}"#;
+  let mut padded = error_plain.to_vec();
+  let pad = 16 - (padded.len() % 16);
+  padded.extend(std::iter::repeat_n(u8::try_from(pad).unwrap(), pad));
+  let error_cipher = {
+    use aes::cipher::{BlockCipherEncrypt, KeyInit};
+    let cipher = aes::Aes128::new_from_slice(&key).unwrap();
+    let mut previous = [0u8; 16];
+    let mut out = Vec::new();
+    for chunk in padded.chunks(16) {
+      let mut block = [0u8; 16];
+      for (index, byte) in chunk.iter().enumerate() {
+        block[index] = *byte ^ previous[index];
+      }
+      let mut arr = aes::Block::default();
+      arr.copy_from_slice(&block);
+      cipher.encrypt_block(&mut arr);
+      out.extend_from_slice(&arr);
+      previous.copy_from_slice(&arr);
+    }
+    BASE64.encode(&out)
+  };
+  let err = aes_client
+    .mobile_phone_number_decryption(&error_cipher)
+    .unwrap_err();
+  let channel = err.as_channel_error().expect("expected channel error");
+  assert_eq!(channel.code, "40004");
+  assert_eq!(channel.message, "bad");
+}
