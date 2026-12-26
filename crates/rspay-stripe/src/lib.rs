@@ -13,6 +13,8 @@
 //! - Billing: Subscriptions (create / retrieve / update / cancel / pause / resume /
 //!   list / search / items) and Invoices (create / retrieve / update / delete /
 //!   finalize / pay / void / send / mark uncollectible / list / search / lines)
+//! - Connect: connected accounts, account / login links, transfers, transfer
+//!   reversals and application fee refunds
 //! - Reporting report runs and authenticated file downloads (`BillChannel`)
 //! - Webhook signature verification (`Stripe-Signature`, HMAC-SHA256 over
 //!   `{timestamp}.{raw_body}`) with timestamp tolerance and secret rotation
@@ -25,6 +27,8 @@ pub mod billing;
 mod client;
 /// Client configuration.
 pub mod config;
+/// Stripe Connect: connected accounts, transfers, reversals and application fees.
+pub mod connect;
 /// Stripe bracketed form encoding.
 pub mod form;
 /// Wire models for Stripe REST API objects.
@@ -38,6 +42,7 @@ pub use billing::{
 };
 pub use client::StripeClient;
 pub use config::{FILES_BASE_URL, PROD_BASE_URL, STRIPE_API_VERSION, StripeConfig};
+pub use connect::{Account, AccountLink, ApplicationFee, FeeRefund, LoginLink, Transfer, TransferReversal};
 pub use form::{FormField, encode_fields, fields_map, flatten_value, merge_extra};
 pub use models::*;
 pub use webhook::{

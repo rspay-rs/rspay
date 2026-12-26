@@ -26,6 +26,17 @@ adheres to [Semantic Versioning](https://semver.org/).
     `invoice.marked_uncollectible` / `customer.subscription.deleted` -> Closed, invoice
     lifecycle and subscription events -> Pending) with invoice amount extraction
   - 8 mock-server billing integration tests (`tests/stripe_billing.rs`)
+  - Connect module (`connect`): connected accounts (`create_account` / `retrieve_account` /
+    `update_account` / `delete_account` / `list_accounts` / `reject_account`), onboarding
+    links (`create_account_link`, `create_login_link`), transfers (`create_transfer` /
+    `retrieve_transfer` / `update_transfer` / `list_transfers`), transfer reversals
+    (`create_transfer_reversal` / `retrieve_transfer_reversal` / `update_transfer_reversal` /
+    `list_transfer_reversals`) and application fees (`retrieve_application_fee` /
+    `list_application_fees` / `create_application_fee_refund` /
+    `retrieve_application_fee_refund` / `update_application_fee_refund` /
+    `list_application_fee_refunds` / `refund_application_fee`) with typed `Account`,
+    `AccountLink`, `LoginLink`, `Transfer`, `TransferReversal`, `ApplicationFee` and
+    `FeeRefund` models; 4 mock-server integration tests (`tests/stripe_connect.rs`)
 
 ## [0.2.0] - 2026-12-26
 

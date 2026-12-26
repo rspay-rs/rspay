@@ -23,6 +23,10 @@ Stripe REST API channel for rspay.
   period end / pause / resume / delete discount / list / search / subscription
   items) and Invoices (create / retrieve / update / delete / finalize / pay /
   void / send / mark uncollectible / list / search / line items)
+- Connect: connected accounts (create / retrieve / update / delete / list /
+  reject), account onboarding links and Express login links, transfers
+  (create / retrieve / update / list), transfer reversals (create / retrieve /
+  update / list) and application fees with fee refunds
 - Reporting report runs and authenticated file downloads (`files.stripe.com`)
 - Webhook signature verification (`Stripe-Signature`, HMAC-SHA256 over
   `{timestamp}.{raw_body}`) with timestamp tolerance and secret rotation
