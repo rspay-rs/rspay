@@ -19,6 +19,10 @@ Stripe REST API channel for rspay.
 - Refunds: create / retrieve / list / cancel
 - SetupIntents, Customers, Events, Webhook Endpoints
 - Payouts, Balance, Balance Transactions, Products and Prices
+- Billing: Subscriptions (create / retrieve / update / cancel / cancel at
+  period end / pause / resume / delete discount / list / search / subscription
+  items) and Invoices (create / retrieve / update / delete / finalize / pay /
+  void / send / mark uncollectible / list / search / line items)
 - Reporting report runs and authenticated file downloads (`files.stripe.com`)
 - Webhook signature verification (`Stripe-Signature`, HMAC-SHA256 over
   `{timestamp}.{raw_body}`) with timestamp tolerance and secret rotation
@@ -59,6 +63,26 @@ let resp = client
   )
   .await?;
 println!("{resp:?}");
+# Ok(())
+# }
+```
+
+## Billing
+
+```rust,no_run
+use rspay_stripe::{StripeClient, StripeConfig};
+use serde_json::json;
+
+# async fn demo() -> rspay_core::Result<()> {
+let client = StripeClient::new(StripeConfig::new("sk_test_...")?)?;
+let subscription = client
+  .create_subscription(
+    &json!({ "customer": "cus_123", "items": [{ "price": "price_123" }] }),
+    None,
+  )
+  .await?;
+let invoice = client.finalize_invoice("in_123", &json!({})).await?;
+println!("{} {} {}", subscription.id, subscription.status, invoice.status);
 # Ok(())
 # }
 ```

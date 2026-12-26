@@ -10,6 +10,9 @@
 //! - Refunds: create / retrieve / list / cancel
 //! - SetupIntents, Customers, Events, Webhook Endpoints
 //! - Payouts, Balance, Balance Transactions, Products and Prices
+//! - Billing: Subscriptions (create / retrieve / update / cancel / pause / resume /
+//!   list / search / items) and Invoices (create / retrieve / update / delete /
+//!   finalize / pay / void / send / mark uncollectible / list / search / lines)
 //! - Reporting report runs and authenticated file downloads (`BillChannel`)
 //! - Webhook signature verification (`Stripe-Signature`, HMAC-SHA256 over
 //!   `{timestamp}.{raw_body}`) with timestamp tolerance and secret rotation
@@ -17,6 +20,8 @@
 
 #![doc(html_root_url = "https://docs.rs/rspay-stripe/0.2.0")]
 
+/// Stripe Billing: subscriptions and invoices.
+pub mod billing;
 mod client;
 /// Client configuration.
 pub mod config;
@@ -27,6 +32,10 @@ pub mod models;
 /// Stripe webhook signature verification.
 pub mod webhook;
 
+pub use billing::{
+  Invoice, InvoiceLineItem, InvoiceLineList, InvoiceLinePeriod, Subscription,
+  SubscriptionCancellationDetails, SubscriptionItem, SubscriptionItemList, invoice_amount,
+};
 pub use client::StripeClient;
 pub use config::{FILES_BASE_URL, PROD_BASE_URL, STRIPE_API_VERSION, StripeConfig};
 pub use form::{FormField, encode_fields, fields_map, flatten_value, merge_extra};

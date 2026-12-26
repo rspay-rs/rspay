@@ -78,7 +78,7 @@ impl StripeClient {
 
   /// Send a request with Stripe authentication, API version header and
   /// automatic retries for network errors, HTTP 429 and HTTP 5xx.
-  async fn send(
+  pub(crate) async fn send(
     &self,
     method: reqwest::Method,
     path: &str,
@@ -161,7 +161,7 @@ impl StripeClient {
     }
   }
 
-  async fn post_form<T: DeserializeOwned>(
+  pub(crate) async fn post_form<T: DeserializeOwned>(
     &self,
     path: &str,
     params: &Value,
@@ -175,13 +175,21 @@ impl StripeClient {
     parse_json(status, &response)
   }
 
-  async fn get_query<T: DeserializeOwned>(&self, path: &str, query: &[(&str, String)]) -> Result<T> {
+  pub(crate) async fn get_query<T: DeserializeOwned>(
+    &self,
+    path: &str,
+    query: &[(&str, String)],
+  ) -> Result<T> {
     let url = with_query(path, query);
     let (status, response) = self.send(reqwest::Method::GET, &url, None, None).await?;
     parse_json(status, &response)
   }
 
-  async fn delete_query<T: DeserializeOwned>(&self, path: &str, query: &[(&str, String)]) -> Result<T> {
+  pub(crate) async fn delete_query<T: DeserializeOwned>(
+    &self,
+    path: &str,
+    query: &[(&str, String)],
+  ) -> Result<T> {
     let url = with_query(path, query);
     let (status, response) = self.send(reqwest::Method::DELETE, &url, None, None).await?;
     parse_json(status, &response)
@@ -1244,8 +1252,36 @@ impl PaymentChannel for StripeClient {
       .get("amount_received")
       .and_then(Value::as_i64)
       .filter(|amount| *amount > 0)
-      .or_else(|| object.get("amount").and_then(Value::as_i64))
-      .or_else(|| object.get("amount_total").and_then(Value::as_i64))
+      .or_else(|| {
+        object
+          .get("amount")
+          .and_then(Value::as_i64)
+          .filter(|amount| *amount > 0)
+      })
+      .or_else(|| {
+        object
+          .get("amount_total")
+          .and_then(Value::as_i64)
+          .filter(|amount| *amount > 0)
+      })
+      .or_else(|| {
+        object
+          .get("amount_paid")
+          .and_then(Value::as_i64)
+          .filter(|amount| *amount > 0)
+      })
+      .or_else(|| {
+        object
+          .get("amount_due")
+          .and_then(Value::as_i64)
+          .filter(|amount| *amount > 0)
+      })
+      .or_else(|| {
+        object
+          .get("total")
+          .and_then(Value::as_i64)
+          .filter(|amount| *amount > 0)
+      })
       .or_else(|| object.get("amount_refunded").and_then(Value::as_i64));
     Ok(NotifyEvent {
       channel: "stripe".to_string(),
@@ -1372,7 +1408,7 @@ impl StripeClient {
 
 /// Parse a Stripe response body, mapping non-2xx responses to
 /// [`Error::Channel`].
-fn parse_json<T: DeserializeOwned>(status: u16, body: &[u8]) -> Result<T> {
+pub(crate) fn parse_json<T: DeserializeOwned>(status: u16, body: &[u8]) -> Result<T> {
   let text = String::from_utf8_lossy(body).into_owned();
   if !(200..300).contains(&status) {
     return Err(Error::Channel(stripe_error(&text, status)));
@@ -1493,7 +1529,11 @@ fn map_refund_state(status: &str) -> RefundState {
 
 fn map_event_state(event_type: &str, object: &Value) -> TradeState {
   match event_type {
-    "payment_intent.succeeded" | "charge.succeeded" | "checkout.session.completed" => {
+    "payment_intent.succeeded"
+    | "charge.succeeded"
+    | "checkout.session.completed"
+    | "invoice.paid"
+    | "invoice.payment_succeeded" => {
       if event_type == "checkout.session.completed" {
         let payment_status = object
           .get("payment_status")
@@ -1512,7 +1552,11 @@ fn map_event_state(event_type: &str, object: &Value) -> TradeState {
     | "payment_intent.canceled"
     | "charge.failed"
     | "checkout.session.async_payment_failed"
-    | "checkout.session.expired" => TradeState::Closed,
+    | "checkout.session.expired"
+    | "invoice.payment_failed"
+    | "invoice.voided"
+    | "invoice.marked_uncollectible"
+    | "customer.subscription.deleted" => TradeState::Closed,
     "charge.refunded" | "refund.created" | "refund.updated" => {
       let status = object
         .get("status")
@@ -1528,7 +1572,16 @@ fn map_event_state(event_type: &str, object: &Value) -> TradeState {
     | "payment_intent.requires_action"
     | "payment_intent.requires_capture"
     | "payment_intent.created"
-    | "checkout.session.async_payment_pending" => TradeState::Pending,
+    | "checkout.session.async_payment_pending"
+    | "invoice.created"
+    | "invoice.finalized"
+    | "invoice.updated"
+    | "invoice.sent"
+    | "invoice.payment_action_required"
+    | "customer.subscription.created"
+    | "customer.subscription.updated"
+    | "customer.subscription.paused"
+    | "customer.subscription.resumed" => TradeState::Pending,
     other => TradeState::Unknown(other.to_string()),
   }
 }
@@ -1575,7 +1628,7 @@ fn stripe_error(text: &str, status: u16) -> ChannelError {
   ChannelError::new(status.to_string(), truncate(text, 256))
 }
 
-fn require_non_empty(value: &str, name: &str) -> Result<()> {
+pub(crate) fn require_non_empty(value: &str, name: &str) -> Result<()> {
   if value.trim().is_empty() {
     return Err(Error::invalid_param(format!("{name} must not be empty")));
   }
@@ -1586,7 +1639,7 @@ fn escape_search_value(value: &str) -> String {
   value.replace('\\', "\\\\").replace('\'', "\\'")
 }
 
-fn with_query(path: &str, query: &[(&str, String)]) -> String {
+pub(crate) fn with_query(path: &str, query: &[(&str, String)]) -> String {
   if query.is_empty() {
     return path.to_string();
   }
@@ -1597,7 +1650,7 @@ fn with_query(path: &str, query: &[(&str, String)]) -> String {
   format!("{path}?{}", serializer.finish())
 }
 
-fn urlencoding_encode(value: &str) -> String {
+pub(crate) fn urlencoding_encode(value: &str) -> String {
   use std::fmt::Write as _;
   let mut out = String::with_capacity(value.len());
   for byte in value.bytes() {

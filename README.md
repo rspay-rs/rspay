@@ -167,6 +167,9 @@ aggregation of Chinese payment channels.
   - Checkout Sessions (create / retrieve / expire / list / line items)
   - Refunds (create / retrieve / list / cancel), SetupIntents, Customers, Events, Webhook Endpoints
   - Payouts, Balance, Balance Transactions, Products and Prices
+  - Billing: Subscriptions (create / retrieve / update / cancel / cancel at period end / pause /
+    resume / delete discount / list / search / items) and Invoices (create / retrieve / update /
+    delete / finalize / pay / void / send / mark uncollectible / list / search / lines)
   - Reporting report runs and authenticated file downloads (`files.stripe.com`)
   - Webhook signature verification (`Stripe-Signature`, HMAC-SHA256 over
     `{timestamp}.{raw_body}`, 5-minute tolerance, secret rotation) and typed `parse_webhook`

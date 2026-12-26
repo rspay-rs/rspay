@@ -7,6 +7,26 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Stripe (`rspay-stripe`)**
+  - Billing module (`billing`): Subscriptions (`create_subscription` /
+    `retrieve_subscription` / `update_subscription` / `cancel_subscription` /
+    `cancel_subscription_at_period_end` / `pause_subscription` / `resume_subscription` /
+    `delete_subscription_discount` / `list_subscriptions` / `search_subscriptions` /
+    `list_subscription_items`) and Invoices (`create_invoice` / `retrieve_invoice` /
+    `update_invoice` / `delete_invoice` / `finalize_invoice` / `pay_invoice` /
+    `void_invoice` / `send_invoice` / `mark_invoice_uncollectible` / `list_invoices` /
+    `search_invoices` / `list_invoice_lines`), with typed `Subscription`,
+    `SubscriptionItem`, `SubscriptionItemList`, `SubscriptionCancellationDetails`,
+    `Invoice`, `InvoiceLineItem`, `InvoiceLineList`, `InvoiceLinePeriod` models and
+    `invoice_amount` helper
+  - Billing webhook events mapped in `verify_notify` (`invoice.paid` /
+    `invoice.payment_succeeded` -> Paid, `invoice.payment_failed` / `invoice.voided` /
+    `invoice.marked_uncollectible` / `customer.subscription.deleted` -> Closed, invoice
+    lifecycle and subscription events -> Pending) with invoice amount extraction
+  - 8 mock-server billing integration tests (`tests/stripe_billing.rs`)
+
 ## [0.2.0] - 2026-12-26
 
 ### Added
