@@ -172,6 +172,8 @@ aggregation of Chinese payment channels.
     delete / finalize / pay / void / send / mark uncollectible / list / search / lines)
   - Connect: connected accounts, account / login links, transfers, transfer reversals and
     application fee refunds
+  - Payment Links, Payment Methods (create / attach / detach / list) and the Billing Portal
+    (sessions + configurations)
   - Reporting report runs and authenticated file downloads (`files.stripe.com`)
   - Webhook signature verification (`Stripe-Signature`, HMAC-SHA256 over
     `{timestamp}.{raw_body}`, 5-minute tolerance, secret rotation) and typed `parse_webhook`

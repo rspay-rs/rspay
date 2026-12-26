@@ -37,6 +37,18 @@ adheres to [Semantic Versioning](https://semver.org/).
     `list_application_fee_refunds` / `refund_application_fee`) with typed `Account`,
     `AccountLink`, `LoginLink`, `Transfer`, `TransferReversal`, `ApplicationFee` and
     `FeeRefund` models; 4 mock-server integration tests (`tests/stripe_connect.rs`)
+  - Payment Links (`payment_links`): `create_payment_link` / `retrieve_payment_link` /
+    `update_payment_link` / `list_payment_links` / `list_payment_link_line_items` with
+    `PaymentLink` and `PaymentLinkLineItem` models
+  - Payment Methods (`payment_methods`): `create_payment_method` / `retrieve_payment_method` /
+    `update_payment_method` / `list_payment_methods` / `attach_payment_method` /
+    `detach_payment_method` with `PaymentMethod`, `PaymentMethodBillingDetails` and
+    `PaymentMethodCard` models
+  - Billing Portal (`billing_portal`): `create_billing_portal_session`,
+    `create_billing_portal_configuration` / `retrieve_billing_portal_configuration` /
+    `update_billing_portal_configuration` / `list_billing_portal_configurations` with
+    `BillingPortalSession` and `BillingPortalConfiguration` models
+  - 4 mock-server integration tests (`tests/stripe_links_portal.rs`)
 
 ## [0.2.0] - 2026-12-26
 

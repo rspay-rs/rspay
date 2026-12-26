@@ -15,6 +15,8 @@
 //!   finalize / pay / void / send / mark uncollectible / list / search / lines)
 //! - Connect: connected accounts, account / login links, transfers, transfer
 //!   reversals and application fee refunds
+//! - Payment Links, Payment Methods (create / attach / detach / list) and the
+//!   Billing Portal (sessions + configurations)
 //! - Reporting report runs and authenticated file downloads (`BillChannel`)
 //! - Webhook signature verification (`Stripe-Signature`, HMAC-SHA256 over
 //!   `{timestamp}.{raw_body}`) with timestamp tolerance and secret rotation
@@ -24,6 +26,8 @@
 
 /// Stripe Billing: subscriptions and invoices.
 pub mod billing;
+/// Stripe Billing Portal: customer portal sessions and configurations.
+pub mod billing_portal;
 mod client;
 /// Client configuration.
 pub mod config;
@@ -33,6 +37,10 @@ pub mod connect;
 pub mod form;
 /// Wire models for Stripe REST API objects.
 pub mod models;
+/// Stripe Payment Links: shareable hosted checkout URLs.
+pub mod payment_links;
+/// Stripe Payment Methods: saved cards and payment instruments.
+pub mod payment_methods;
 /// Stripe webhook signature verification.
 pub mod webhook;
 
@@ -45,6 +53,8 @@ pub use config::{FILES_BASE_URL, PROD_BASE_URL, STRIPE_API_VERSION, StripeConfig
 pub use connect::{Account, AccountLink, ApplicationFee, FeeRefund, LoginLink, Transfer, TransferReversal};
 pub use form::{FormField, encode_fields, fields_map, flatten_value, merge_extra};
 pub use models::*;
+pub use payment_links::{PaymentLink, PaymentLinkLineItem};
+pub use payment_methods::{PaymentMethod, PaymentMethodBillingDetails, PaymentMethodCard};
 pub use webhook::{
   DEFAULT_TOLERANCE_SECONDS, SignatureHeader, compute_signature, parse_signature_header, sign_payload,
   verify_webhook_signature,
