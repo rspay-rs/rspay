@@ -67,6 +67,15 @@ adheres to [Semantic Versioning](https://semver.org/).
     `list_tax_registrations` with `TaxCalculation`, `TaxCalculationLineItem`,
     `TaxTransaction`, `TaxTransactionLineItem`, `TaxRate`, `TaxSettings` and
     `TaxRegistration` models; 4 mock-server integration tests (`tests/stripe_tax.rs`)
+  - Credit Notes (`credit_notes`): `create_credit_note` / `retrieve_credit_note` /
+    `update_credit_note` / `void_credit_note` / `list_credit_notes` / `list_credit_note_lines` /
+    `preview_credit_note` / `preview_credit_note_lines` with `CreditNote` and
+    `CreditNoteLineItem` models
+  - Quotes (`quotes`): `create_quote` / `retrieve_quote` / `update_quote` / `list_quotes` /
+    `finalize_quote` / `accept_quote` / `cancel_quote` / `quote_pdf` (PDF bytes) /
+    `list_quote_line_items` / `list_quote_computed_upfront_line_items` with `Quote` and
+    `QuoteLineItem` models
+  - 4 mock-server integration tests (`tests/stripe_credit_notes_quotes.rs`)
 
 ## [0.2.0] - 2026-12-26
 

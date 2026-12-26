@@ -21,6 +21,8 @@
 //!   upload / retrieve / list)
 //! - Tax: calculations, transactions (create / reverse), rates, settings and
 //!   registrations
+//! - Credit Notes (create / preview / update / void / lines) and Quotes
+//!   (create / finalize / accept / cancel / PDF / line items)
 //! - Reporting report runs and authenticated file downloads (`BillChannel`)
 //! - Webhook signature verification (`Stripe-Signature`, HMAC-SHA256 over
 //!   `{timestamp}.{raw_body}`) with timestamp tolerance and secret rotation
@@ -39,6 +41,8 @@ mod client;
 pub mod config;
 /// Stripe Connect: connected accounts, transfers, reversals and application fees.
 pub mod connect;
+/// Stripe Credit Notes.
+pub mod credit_notes;
 /// Stripe Disputes (chargebacks) and evidence submission.
 pub mod disputes;
 /// Stripe Files: multipart uploads and file metadata.
@@ -51,6 +55,8 @@ pub mod models;
 pub mod payment_links;
 /// Stripe Payment Methods: saved cards and payment instruments.
 pub mod payment_methods;
+/// Stripe Quotes.
+pub mod quotes;
 /// Stripe Tax: calculations, transactions, rates, settings and registrations.
 pub mod tax;
 /// Stripe webhook signature verification.
@@ -67,6 +73,7 @@ pub use form::{FormField, encode_fields, fields_map, flatten_value, merge_extra}
 pub use models::*;
 pub use payment_links::{PaymentLink, PaymentLinkLineItem};
 pub use payment_methods::{PaymentMethod, PaymentMethodBillingDetails, PaymentMethodCard};
+pub use quotes::{Quote, QuoteLineItem};
 pub use tax::{
   TaxCalculation, TaxCalculationLineItem, TaxRate, TaxRegistration, TaxSettings, TaxTransaction,
   TaxTransactionLineItem,

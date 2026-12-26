@@ -1630,7 +1630,7 @@ fn refund_response(
   }
 }
 
-fn stripe_error(text: &str, status: u16) -> ChannelError {
+pub(crate) fn stripe_error(text: &str, status: u16) -> ChannelError {
   if let Ok(parsed) = serde_json::from_str::<StripeErrorResponse>(text) {
     let detail = parsed.error;
     if !detail.message.is_empty() || detail.code.is_some() || !detail.error_type.is_empty() {
