@@ -33,6 +33,8 @@ Stripe REST API channel for rspay.
 - Charges (create / retrieve / update / capture / list / search, charge-level
   refunds), Disputes (retrieve / list / update evidence / close, charge-scoped
   dispute endpoints) and Files (multipart upload / retrieve / list)
+- Tax: calculations, tax transactions (create from calculation / reverse),
+  tax rates, settings and registrations
 - Reporting report runs and authenticated file downloads (`files.stripe.com`)
 - Webhook signature verification (`Stripe-Signature`, HMAC-SHA256 over
   `{timestamp}.{raw_body}`) with timestamp tolerance and secret rotation

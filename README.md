@@ -176,6 +176,8 @@ aggregation of Chinese payment channels.
     (sessions + configurations)
   - Charges (create / retrieve / update / capture / list / search, charge refunds), Disputes
     (evidence submission / close) and Files (multipart upload / retrieve / list)
+  - Tax: calculations, tax transactions (create from calculation / reverse), tax rates, settings
+    and registrations
   - Reporting report runs and authenticated file downloads (`files.stripe.com`)
   - Webhook signature verification (`Stripe-Signature`, HMAC-SHA256 over
     `{timestamp}.{raw_body}`, 5-minute tolerance, secret rotation) and typed `parse_webhook`

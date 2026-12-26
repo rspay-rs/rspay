@@ -58,6 +58,15 @@ adheres to [Semantic Versioning](https://semver.org/).
   - Files (`files`): `create_file` (multipart upload to the files host), `retrieve_file`,
     `list_files`; the client now supports raw bodies with explicit content types
   - 5 mock-server integration tests (`tests/stripe_charges_disputes_files.rs`)
+  - Tax (`tax`): `create_tax_calculation` / `retrieve_tax_calculation` /
+    `list_tax_calculation_line_items`, `create_tax_transaction_from_calculation` /
+    `create_tax_transaction_reversal` / `retrieve_tax_transaction` /
+    `list_tax_transaction_line_items`, `create_tax_rate` / `retrieve_tax_rate` /
+    `update_tax_rate` / `list_tax_rates`, `retrieve_tax_settings` / `update_tax_settings`,
+    `create_tax_registration` / `retrieve_tax_registration` / `update_tax_registration` /
+    `list_tax_registrations` with `TaxCalculation`, `TaxCalculationLineItem`,
+    `TaxTransaction`, `TaxTransactionLineItem`, `TaxRate`, `TaxSettings` and
+    `TaxRegistration` models; 4 mock-server integration tests (`tests/stripe_tax.rs`)
 
 ## [0.2.0] - 2026-12-26
 

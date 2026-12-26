@@ -19,6 +19,8 @@
 //!   Billing Portal (sessions + configurations)
 //! - Charges, Disputes (evidence submission / closing) and Files (multipart
 //!   upload / retrieve / list)
+//! - Tax: calculations, transactions (create / reverse), rates, settings and
+//!   registrations
 //! - Reporting report runs and authenticated file downloads (`BillChannel`)
 //! - Webhook signature verification (`Stripe-Signature`, HMAC-SHA256 over
 //!   `{timestamp}.{raw_body}`) with timestamp tolerance and secret rotation
@@ -49,6 +51,8 @@ pub mod models;
 pub mod payment_links;
 /// Stripe Payment Methods: saved cards and payment instruments.
 pub mod payment_methods;
+/// Stripe Tax: calculations, transactions, rates, settings and registrations.
+pub mod tax;
 /// Stripe webhook signature verification.
 pub mod webhook;
 
@@ -63,6 +67,10 @@ pub use form::{FormField, encode_fields, fields_map, flatten_value, merge_extra}
 pub use models::*;
 pub use payment_links::{PaymentLink, PaymentLinkLineItem};
 pub use payment_methods::{PaymentMethod, PaymentMethodBillingDetails, PaymentMethodCard};
+pub use tax::{
+  TaxCalculation, TaxCalculationLineItem, TaxRate, TaxRegistration, TaxSettings, TaxTransaction,
+  TaxTransactionLineItem,
+};
 pub use webhook::{
   DEFAULT_TOLERANCE_SECONDS, SignatureHeader, compute_signature, parse_signature_header, sign_payload,
   verify_webhook_signature,
