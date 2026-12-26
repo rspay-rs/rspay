@@ -174,6 +174,8 @@ aggregation of Chinese payment channels.
     application fee refunds
   - Payment Links, Payment Methods (create / attach / detach / list) and the Billing Portal
     (sessions + configurations)
+  - Charges (create / retrieve / update / capture / list / search, charge refunds), Disputes
+    (evidence submission / close) and Files (multipart upload / retrieve / list)
   - Reporting report runs and authenticated file downloads (`files.stripe.com`)
   - Webhook signature verification (`Stripe-Signature`, HMAC-SHA256 over
     `{timestamp}.{raw_body}`, 5-minute tolerance, secret rotation) and typed `parse_webhook`

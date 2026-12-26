@@ -49,6 +49,15 @@ adheres to [Semantic Versioning](https://semver.org/).
     `update_billing_portal_configuration` / `list_billing_portal_configurations` with
     `BillingPortalSession` and `BillingPortalConfiguration` models
   - 4 mock-server integration tests (`tests/stripe_links_portal.rs`)
+  - Charges (`charges`): `create_charge` / `retrieve_charge` / `update_charge` / `capture_charge` /
+    `list_charges` / `search_charges` / `create_charge_refund` / `list_charge_refunds` /
+    `retrieve_charge_refund` / `update_charge_refund` with the `Charge` model
+  - Disputes (`disputes`): `retrieve_dispute` / `list_disputes` / `update_dispute` /
+    `close_dispute` / `retrieve_charge_dispute` / `update_charge_dispute` / `close_charge_dispute`
+    with `Dispute`, `DisputeEvidence` and `DisputeEvidenceDetails` models
+  - Files (`files`): `create_file` (multipart upload to the files host), `retrieve_file`,
+    `list_files`; the client now supports raw bodies with explicit content types
+  - 5 mock-server integration tests (`tests/stripe_charges_disputes_files.rs`)
 
 ## [0.2.0] - 2026-12-26
 

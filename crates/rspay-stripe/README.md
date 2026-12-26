@@ -30,6 +30,9 @@ Stripe REST API channel for rspay.
 - Payment Links (create / retrieve / update / list / line items), Payment
   Methods (create / retrieve / update / list / attach / detach) and the
   Billing Portal (sessions + configurations)
+- Charges (create / retrieve / update / capture / list / search, charge-level
+  refunds), Disputes (retrieve / list / update evidence / close, charge-scoped
+  dispute endpoints) and Files (multipart upload / retrieve / list)
 - Reporting report runs and authenticated file downloads (`files.stripe.com`)
 - Webhook signature verification (`Stripe-Signature`, HMAC-SHA256 over
   `{timestamp}.{raw_body}`) with timestamp tolerance and secret rotation

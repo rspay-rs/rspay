@@ -85,6 +85,27 @@ impl StripeClient {
     body: Option<String>,
     idempotency_key: Option<&str>,
   ) -> Result<(u16, Vec<u8>)> {
+    let content_type = body.as_ref().map(|_| "application/x-www-form-urlencoded");
+    self
+      .send_raw(
+        method,
+        path,
+        body.map(String::into_bytes),
+        content_type,
+        idempotency_key,
+      )
+      .await
+  }
+
+  /// Send a raw request body with an explicit content type.
+  pub(crate) async fn send_raw(
+    &self,
+    method: reqwest::Method,
+    path: &str,
+    body: Option<Vec<u8>>,
+    content_type: Option<&str>,
+    idempotency_key: Option<&str>,
+  ) -> Result<(u16, Vec<u8>)> {
     let url = if path.starts_with("http://") || path.starts_with("https://") {
       path.to_string()
     } else {
@@ -104,13 +125,12 @@ impl StripeClient {
             format!("rspay-stripe/{}", env!("CARGO_PKG_VERSION")),
           ),
         ],
-        body: body.as_ref().map(|text| text.as_bytes().to_vec()),
+        body: body.clone(),
       };
-      if body.is_some() {
-        request.headers.push((
-          "content-type".to_string(),
-          "application/x-www-form-urlencoded".to_string(),
-        ));
+      if let Some(content_type) = content_type {
+        request
+          .headers
+          .push(("content-type".to_string(), content_type.to_string()));
       }
       if let Some(key) = idempotency_key.filter(|key| !key.trim().is_empty()) {
         request

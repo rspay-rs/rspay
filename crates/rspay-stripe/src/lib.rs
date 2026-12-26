@@ -17,6 +17,8 @@
 //!   reversals and application fee refunds
 //! - Payment Links, Payment Methods (create / attach / detach / list) and the
 //!   Billing Portal (sessions + configurations)
+//! - Charges, Disputes (evidence submission / closing) and Files (multipart
+//!   upload / retrieve / list)
 //! - Reporting report runs and authenticated file downloads (`BillChannel`)
 //! - Webhook signature verification (`Stripe-Signature`, HMAC-SHA256 over
 //!   `{timestamp}.{raw_body}`) with timestamp tolerance and secret rotation
@@ -28,11 +30,17 @@
 pub mod billing;
 /// Stripe Billing Portal: customer portal sessions and configurations.
 pub mod billing_portal;
+/// Stripe Charges and charge-level refunds.
+pub mod charges;
 mod client;
 /// Client configuration.
 pub mod config;
 /// Stripe Connect: connected accounts, transfers, reversals and application fees.
 pub mod connect;
+/// Stripe Disputes (chargebacks) and evidence submission.
+pub mod disputes;
+/// Stripe Files: multipart uploads and file metadata.
+pub mod files;
 /// Stripe bracketed form encoding.
 pub mod form;
 /// Wire models for Stripe REST API objects.
