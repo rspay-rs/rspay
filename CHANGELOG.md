@@ -87,6 +87,20 @@ adheres to [Semantic Versioning](https://semver.org/).
     `update_payment_method_configuration` / `list_payment_method_configurations` with
     `PaymentMethodConfiguration` (payment method entries preserved in `methods`)
   - 4 mock-server integration tests (`tests/stripe_radar_mandates_pmc.rs`)
+  - Terminal (`terminal`): locations (`create_terminal_location` / `retrieve_terminal_location` /
+    `update_terminal_location` / `delete_terminal_location` / `list_terminal_locations`),
+    configurations (`create_terminal_configuration` / `retrieve_terminal_configuration` /
+    `update_terminal_configuration` / `delete_terminal_configuration` /
+    `list_terminal_configurations`), `create_terminal_connection_token`,
+    `create_terminal_onboarding_link`, readers (`create_terminal_reader` /
+    `retrieve_terminal_reader` / `update_terminal_reader` / `delete_terminal_reader` /
+    `list_terminal_readers`) and reader actions (`cancel_terminal_reader_action` /
+    `collect_terminal_reader_inputs` / `collect_terminal_reader_payment_method` /
+    `confirm_terminal_reader_payment_intent` / `process_terminal_reader_payment_intent` /
+    `process_terminal_reader_setup_intent` / `refund_terminal_reader_payment` /
+    `set_terminal_reader_display`) with `TerminalLocation`, `TerminalReader`,
+    `TerminalConfiguration`, `ConnectionToken` and `OnboardingLink` models; 5 mock-server
+    integration tests (`tests/stripe_terminal.rs`)
 
 ## [0.2.0] - 2026-12-26
 

@@ -182,6 +182,8 @@ aggregation of Chinese payment channels.
     accept / cancel / PDF / line items)
   - Radar (early fraud warnings, value lists / items), Mandates and Payment Method
     Configurations
+  - Terminal: locations, configurations, connection tokens, onboarding links, readers and
+    reader actions
   - Reporting report runs and authenticated file downloads (`files.stripe.com`)
   - Webhook signature verification (`Stripe-Signature`, HMAC-SHA256 over
     `{timestamp}.{raw_body}`, 5-minute tolerance, secret rotation) and typed `parse_webhook`

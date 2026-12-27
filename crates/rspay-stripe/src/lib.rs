@@ -25,6 +25,8 @@
 //!   (create / finalize / accept / cancel / PDF / line items)
 //! - Radar (early fraud warnings, value lists / items), Mandates and Payment
 //!   Method Configurations
+//! - Terminal: locations, configurations, connection tokens, onboarding links,
+//!   readers and reader actions (process / confirm / refund / display)
 //! - Reporting report runs and authenticated file downloads (`BillChannel`)
 //! - Webhook signature verification (`Stripe-Signature`, HMAC-SHA256 over
 //!   `{timestamp}.{raw_body}`) with timestamp tolerance and secret rotation
@@ -67,6 +69,8 @@ pub mod quotes;
 pub mod radar;
 /// Stripe Tax: calculations, transactions, rates, settings and registrations.
 pub mod tax;
+/// Stripe Terminal: locations, readers, configurations and reader actions.
+pub mod terminal;
 /// Stripe webhook signature verification.
 pub mod webhook;
 
@@ -87,6 +91,9 @@ pub use radar::{EarlyFraudWarning, ValueList, ValueListItem};
 pub use tax::{
   TaxCalculation, TaxCalculationLineItem, TaxRate, TaxRegistration, TaxSettings, TaxTransaction,
   TaxTransactionLineItem,
+};
+pub use terminal::{
+  ConnectionToken, OnboardingLink, TerminalConfiguration, TerminalLocation, TerminalReader,
 };
 pub use webhook::{
   DEFAULT_TOLERANCE_SECONDS, SignatureHeader, compute_signature, parse_signature_header, sign_payload,

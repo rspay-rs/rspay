@@ -39,6 +39,8 @@ Stripe REST API channel for rspay.
   (create / finalize / accept / cancel / PDF / line items)
 - Radar (early fraud warnings, value lists / items), Mandates and Payment
   Method Configurations
+- Terminal: locations, configurations, connection tokens, onboarding links,
+  readers and reader actions (process / confirm / refund / display)
 - Reporting report runs and authenticated file downloads (`files.stripe.com`)
 - Webhook signature verification (`Stripe-Signature`, HMAC-SHA256 over
   `{timestamp}.{raw_body}`) with timestamp tolerance and secret rotation
