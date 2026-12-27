@@ -29,6 +29,11 @@
 //!   readers and reader actions (process / confirm / refund / display)
 //! - Billing usage: meters, meter events / adjustments, usage alerts and
 //!   credit grants / credit balance
+//! - Issuing: cardholders, cards, authorizations (approve / decline), disputes,
+//!   transactions and network tokens
+//! - Treasury: financial accounts (and features), transactions / entries,
+//!   outbound payments / transfers, inbound transfers, received credits / debits
+//!   and credit / debit reversals
 //! - Reporting report runs and authenticated file downloads (`BillChannel`)
 //! - Webhook signature verification (`Stripe-Signature`, HMAC-SHA256 over
 //!   `{timestamp}.{raw_body}`) with timestamp tolerance and secret rotation
@@ -57,6 +62,8 @@ pub mod disputes;
 pub mod files;
 /// Stripe bracketed form encoding.
 pub mod form;
+/// Stripe Issuing: cardholders, cards, authorizations, disputes, transactions and tokens.
+pub mod issuing;
 /// Stripe Mandates.
 pub mod mandates;
 /// Stripe Billing Meters, meter events and usage alerts.
@@ -77,6 +84,8 @@ pub mod radar;
 pub mod tax;
 /// Stripe Terminal: locations, readers, configurations and reader actions.
 pub mod terminal;
+/// Stripe Treasury: financial accounts, money movement and ledger entries.
+pub mod treasury;
 /// Stripe webhook signature verification.
 pub mod webhook;
 
@@ -100,6 +109,11 @@ pub use tax::{
 };
 pub use terminal::{
   ConnectionToken, OnboardingLink, TerminalConfiguration, TerminalLocation, TerminalReader,
+};
+pub use treasury::{
+  TreasuryCreditReversal, TreasuryDebitReversal, TreasuryFinancialAccount, TreasuryInboundTransfer,
+  TreasuryOutboundPayment, TreasuryOutboundTransfer, TreasuryReceivedCredit, TreasuryReceivedDebit,
+  TreasuryTransaction, TreasuryTransactionEntry,
 };
 pub use webhook::{
   DEFAULT_TOLERANCE_SECONDS, SignatureHeader, compute_signature, parse_signature_header, sign_payload,

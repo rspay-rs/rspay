@@ -115,6 +115,42 @@ adheres to [Semantic Versioning](https://semver.org/).
     `retrieve_credit_balance_transaction` with `CreditGrant`, `CreditBalanceSummary` and
     `CreditBalanceTransaction` models
   - 5 mock-server integration tests (`tests/stripe_meters_credit_grants.rs`)
+  - Issuing (`issuing`): authorizations (`list_issuing_authorizations` /
+    `retrieve_issuing_authorization` / `update_issuing_authorization` /
+    `approve_issuing_authorization` / `decline_issuing_authorization`), cardholders
+    (`create_issuing_cardholder` / `retrieve_issuing_cardholder` / `update_issuing_cardholder` /
+    `list_issuing_cardholders`), cards (`create_issuing_card` / `retrieve_issuing_card` /
+    `update_issuing_card` / `list_issuing_cards`), disputes (`create_issuing_dispute` /
+    `retrieve_issuing_dispute` / `update_issuing_dispute` / `list_issuing_disputes` /
+    `submit_issuing_dispute`), transactions (`retrieve_issuing_transaction` /
+    `update_issuing_transaction` / `list_issuing_transactions`) and network tokens
+    (`retrieve_issuing_token` / `update_issuing_token` / `list_issuing_tokens`) with
+    `IssuingAuthorization`, `IssuingCardholder`, `IssuingCard`, `IssuingDispute`,
+    `IssuingTransaction` and `IssuingToken` models
+  - Treasury (`treasury`): financial accounts (`create_treasury_financial_account` /
+    `retrieve_treasury_financial_account` / `update_treasury_financial_account` /
+    `list_treasury_financial_accounts` / `close_treasury_financial_account` /
+    `retrieve_treasury_financial_account_features` /
+    `update_treasury_financial_account_features`), transactions and entries
+    (`retrieve_treasury_transaction` / `list_treasury_transactions` /
+    `retrieve_treasury_transaction_entry` / `list_treasury_transaction_entries`), outbound
+    payments (`create_treasury_outbound_payment` / `retrieve_treasury_outbound_payment` /
+    `cancel_treasury_outbound_payment` / `list_treasury_outbound_payments`), outbound
+    transfers (`create_treasury_outbound_transfer` / `retrieve_treasury_outbound_transfer` /
+    `cancel_treasury_outbound_transfer` / `list_treasury_outbound_transfers`), inbound
+    transfers (`create_treasury_inbound_transfer` / `retrieve_treasury_inbound_transfer` /
+    `cancel_treasury_inbound_transfer` / `list_treasury_inbound_transfers`), received
+    credits / debits (`retrieve_treasury_received_credit` /
+    `list_treasury_received_credits` / `retrieve_treasury_received_debit` /
+    `list_treasury_received_debits`) and credit / debit reversals
+    (`create_treasury_credit_reversal` / `retrieve_treasury_credit_reversal` /
+    `list_treasury_credit_reversals` / `create_treasury_debit_reversal` /
+    `retrieve_treasury_debit_reversal` / `list_treasury_debit_reversals`) with
+    `TreasuryFinancialAccount`, `TreasuryTransaction`, `TreasuryTransactionEntry`,
+    `TreasuryOutboundPayment`, `TreasuryOutboundTransfer`, `TreasuryInboundTransfer`,
+    `TreasuryReceivedCredit`, `TreasuryReceivedDebit`, `TreasuryCreditReversal` and
+    `TreasuryDebitReversal` models
+  - 5 mock-server integration tests (`tests/stripe_issuing_treasury.rs`)
 
 ## [0.2.0] - 2026-12-26
 

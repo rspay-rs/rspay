@@ -43,6 +43,11 @@ Stripe REST API channel for rspay.
   readers and reader actions (process / confirm / refund / display)
 - Billing usage: meters, meter events / adjustments, usage alerts, credit
   grants and credit balance summary / transactions
+- Issuing: cardholders, cards, authorizations (approve / decline), disputes,
+  transactions and network tokens
+- Treasury: financial accounts (and features), transactions / entries, outbound
+  payments / transfers, inbound transfers, received credits / debits and
+  credit / debit reversals
 - Reporting report runs and authenticated file downloads (`files.stripe.com`)
 - Webhook signature verification (`Stripe-Signature`, HMAC-SHA256 over
   `{timestamp}.{raw_body}`) with timestamp tolerance and secret rotation
