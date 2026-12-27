@@ -180,6 +180,8 @@ aggregation of Chinese payment channels.
     and registrations
   - Credit Notes (create / preview / update / void / lines) and Quotes (create / finalize /
     accept / cancel / PDF / line items)
+  - Radar (early fraud warnings, value lists / items), Mandates and Payment Method
+    Configurations
   - Reporting report runs and authenticated file downloads (`files.stripe.com`)
   - Webhook signature verification (`Stripe-Signature`, HMAC-SHA256 over
     `{timestamp}.{raw_body}`, 5-minute tolerance, secret rotation) and typed `parse_webhook`

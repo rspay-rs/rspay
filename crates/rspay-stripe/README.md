@@ -37,6 +37,8 @@ Stripe REST API channel for rspay.
   tax rates, settings and registrations
 - Credit Notes (create / preview / update / void / lines) and Quotes
   (create / finalize / accept / cancel / PDF / line items)
+- Radar (early fraud warnings, value lists / items), Mandates and Payment
+  Method Configurations
 - Reporting report runs and authenticated file downloads (`files.stripe.com`)
 - Webhook signature verification (`Stripe-Signature`, HMAC-SHA256 over
   `{timestamp}.{raw_body}`) with timestamp tolerance and secret rotation

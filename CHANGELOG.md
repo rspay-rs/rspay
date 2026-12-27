@@ -76,6 +76,17 @@ adheres to [Semantic Versioning](https://semver.org/).
     `list_quote_line_items` / `list_quote_computed_upfront_line_items` with `Quote` and
     `QuoteLineItem` models
   - 4 mock-server integration tests (`tests/stripe_credit_notes_quotes.rs`)
+  - Radar (`radar`): `retrieve_early_fraud_warning` / `list_early_fraud_warnings`,
+    `create_value_list` / `retrieve_value_list` / `update_value_list` / `delete_value_list` /
+    `list_value_lists`, `create_value_list_item` / `retrieve_value_list_item` /
+    `delete_value_list_item` / `list_value_list_items` with `EarlyFraudWarning`, `ValueList`
+    and `ValueListItem` models
+  - Mandates (`mandates`): `retrieve_mandate` with the `Mandate` model
+  - Payment Method Configurations (`payment_method_configurations`):
+    `create_payment_method_configuration` / `retrieve_payment_method_configuration` /
+    `update_payment_method_configuration` / `list_payment_method_configurations` with
+    `PaymentMethodConfiguration` (payment method entries preserved in `methods`)
+  - 4 mock-server integration tests (`tests/stripe_radar_mandates_pmc.rs`)
 
 ## [0.2.0] - 2026-12-26
 

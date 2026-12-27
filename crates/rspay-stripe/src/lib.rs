@@ -23,6 +23,8 @@
 //!   registrations
 //! - Credit Notes (create / preview / update / void / lines) and Quotes
 //!   (create / finalize / accept / cancel / PDF / line items)
+//! - Radar (early fraud warnings, value lists / items), Mandates and Payment
+//!   Method Configurations
 //! - Reporting report runs and authenticated file downloads (`BillChannel`)
 //! - Webhook signature verification (`Stripe-Signature`, HMAC-SHA256 over
 //!   `{timestamp}.{raw_body}`) with timestamp tolerance and secret rotation
@@ -49,14 +51,20 @@ pub mod disputes;
 pub mod files;
 /// Stripe bracketed form encoding.
 pub mod form;
+/// Stripe Mandates.
+pub mod mandates;
 /// Wire models for Stripe REST API objects.
 pub mod models;
 /// Stripe Payment Links: shareable hosted checkout URLs.
 pub mod payment_links;
+/// Stripe Payment Method Configurations.
+pub mod payment_method_configurations;
 /// Stripe Payment Methods: saved cards and payment instruments.
 pub mod payment_methods;
 /// Stripe Quotes.
 pub mod quotes;
+/// Stripe Radar: early fraud warnings, value lists and items.
+pub mod radar;
 /// Stripe Tax: calculations, transactions, rates, settings and registrations.
 pub mod tax;
 /// Stripe webhook signature verification.
@@ -72,8 +80,10 @@ pub use connect::{Account, AccountLink, ApplicationFee, FeeRefund, LoginLink, Tr
 pub use form::{FormField, encode_fields, fields_map, flatten_value, merge_extra};
 pub use models::*;
 pub use payment_links::{PaymentLink, PaymentLinkLineItem};
+pub use payment_method_configurations::PaymentMethodConfiguration;
 pub use payment_methods::{PaymentMethod, PaymentMethodBillingDetails, PaymentMethodCard};
 pub use quotes::{Quote, QuoteLineItem};
+pub use radar::{EarlyFraudWarning, ValueList, ValueListItem};
 pub use tax::{
   TaxCalculation, TaxCalculationLineItem, TaxRate, TaxRegistration, TaxSettings, TaxTransaction,
   TaxTransactionLineItem,
