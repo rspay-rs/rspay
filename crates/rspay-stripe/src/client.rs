@@ -1648,6 +1648,20 @@ pub(crate) fn stripe_error(text: &str, status: u16) -> ChannelError {
   ChannelError::new(status.to_string(), truncate(text, 256))
 }
 
+pub(crate) fn validate_required(params: &Value, fields: &[&str]) -> Result<()> {
+  for field in fields {
+    let present = params
+      .get(*field)
+      .is_some_and(|value| !value.is_null() && value.as_str() != Some(""));
+    if !present {
+      return Err(Error::invalid_param(format!(
+        "missing required Stripe parameter `{field}`"
+      )));
+    }
+  }
+  Ok(())
+}
+
 pub(crate) fn require_non_empty(value: &str, name: &str) -> Result<()> {
   if value.trim().is_empty() {
     return Err(Error::invalid_param(format!("{name} must not be empty")));

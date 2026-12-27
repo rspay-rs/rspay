@@ -101,6 +101,20 @@ adheres to [Semantic Versioning](https://semver.org/).
     `set_terminal_reader_display`) with `TerminalLocation`, `TerminalReader`,
     `TerminalConfiguration`, `ConnectionToken` and `OnboardingLink` models; 5 mock-server
     integration tests (`tests/stripe_terminal.rs`)
+  - Billing meters and alerts (`meters`): `create_billing_meter` / `retrieve_billing_meter` /
+    `update_billing_meter` / `list_billing_meters` / `deactivate_billing_meter` /
+    `reactivate_billing_meter` / `list_billing_meter_event_summaries`,
+    `create_billing_meter_event`, `create_billing_meter_event_adjustment` and
+    `create_billing_alert` / `retrieve_billing_alert` / `list_billing_alerts` /
+    `activate_billing_alert` / `deactivate_billing_alert` / `archive_billing_alert` with
+    `Meter`, `MeterEventSummary`, `MeterEvent`, `MeterEventAdjustment` and `BillingAlert`
+    models
+  - Credit grants (`credit_grants`): `create_credit_grant` / `retrieve_credit_grant` /
+    `update_credit_grant` / `list_credit_grants` / `expire_credit_grant` / `void_credit_grant`,
+    `retrieve_credit_balance_summary`, `list_credit_balance_transactions` /
+    `retrieve_credit_balance_transaction` with `CreditGrant`, `CreditBalanceSummary` and
+    `CreditBalanceTransaction` models
+  - 5 mock-server integration tests (`tests/stripe_meters_credit_grants.rs`)
 
 ## [0.2.0] - 2026-12-26
 

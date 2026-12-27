@@ -27,6 +27,8 @@
 //!   Method Configurations
 //! - Terminal: locations, configurations, connection tokens, onboarding links,
 //!   readers and reader actions (process / confirm / refund / display)
+//! - Billing usage: meters, meter events / adjustments, usage alerts and
+//!   credit grants / credit balance
 //! - Reporting report runs and authenticated file downloads (`BillChannel`)
 //! - Webhook signature verification (`Stripe-Signature`, HMAC-SHA256 over
 //!   `{timestamp}.{raw_body}`) with timestamp tolerance and secret rotation
@@ -45,6 +47,8 @@ mod client;
 pub mod config;
 /// Stripe Connect: connected accounts, transfers, reversals and application fees.
 pub mod connect;
+/// Stripe Billing Credit Grants and credit balance.
+pub mod credit_grants;
 /// Stripe Credit Notes.
 pub mod credit_notes;
 /// Stripe Disputes (chargebacks) and evidence submission.
@@ -55,6 +59,8 @@ pub mod files;
 pub mod form;
 /// Stripe Mandates.
 pub mod mandates;
+/// Stripe Billing Meters, meter events and usage alerts.
+pub mod meters;
 /// Wire models for Stripe REST API objects.
 pub mod models;
 /// Stripe Payment Links: shareable hosted checkout URLs.
